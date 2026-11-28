@@ -75,6 +75,30 @@
     const extra = span < 55 ? (55 - span) * 0.55 : 0;
     return Math.min(72, Math.max(base, need) + extra);
   }
+  // Rigid 3D fold of P about the axis a→c by theta degrees (0 = as is,
+  // 180 = reflection). The result is the unprojected point {x,y,z}; z is
+  // the height off the page. Side lengths in 3D stay constant.
+  function fold3(P, a, c, theta) {
+    const ux = c.x - a.x, uy = c.y - a.y, L = Math.hypot(ux, uy) || 1;
+    const u = { x: ux / L, y: uy / L };
+    const t = (P.x - a.x) * u.x + (P.y - a.y) * u.y;
+    const F = { x: a.x + u.x * t, y: a.y + u.y * t };
+    const vx = P.x - F.x, vy = P.y - F.y, w = Math.hypot(vx, vy);
+    const th = rad(theta), cth = Math.cos(th), sth = Math.sin(th);
+    if (w < 1e-9) return { x: P.x, y: P.y, z: 0, F, w: 0, vx: 0, vy: 0, ux: u.x, uy: u.y };
+    return { x: F.x + vx * cth, y: F.y + vy * cth, z: w * sth, F, w, vx: vx / w, vy: vy / w, ux: u.x, uy: u.y };
+  }
+  const dist3 = (p, q) => Math.hypot(p.x - q.x, p.y - q.y, (p.z || 0) - (q.z || 0));
+  // Skewed projection so a mid-fold flap stays visible (not a line). The
+  // "height" leans along the axis toward the midpoint of a—c.
+  function projectFold(P3, a, c, tilt = 58) {
+    if (Math.abs(P3.z) < 1e-9) return { x: P3.x, y: P3.y };
+    const M = mid(a, c);
+    let sx = P3.ux, sy = P3.uy;
+    if ((M.x - P3.F.x) * sx + (M.y - P3.F.y) * sy < 0) { sx = -sx; sy = -sy; }
+    const aT = rad(tilt);
+    return { x: P3.x + (P3.vx * Math.cos(aT) + sx * Math.sin(aT)) * P3.z, y: P3.y + (P3.vy * Math.cos(aT) + sy * Math.sin(aT)) * P3.z };
+  }
 
   // ---------- SVG pieces (strings) ----------
   const f = n => (Math.round(n * 10) / 10).toString();
@@ -118,7 +142,24 @@
     const P1 = { x: v.x + a.x * s, y: v.y + a.y * s }, P2 = { x: P1.x + b.x * s, y: P1.y + b.y * s }, P3 = { x: v.x + b.x * s, y: v.y + b.y * s };
     return `<polyline class="ga-mk" points="${f(P1.x)},${f(P1.y)} ${f(P2.x)},${f(P2.y)} ${f(P3.x)},${f(P3.y)}"/>`;
   }
-  const readout = (s, x = 150, y = 0) => txt({ x, y }, s, 'ga-read');
+  function paraSign(x, y) {
+    const h = 5.6, g = 1.7;
+    return `<g class="ga-par" aria-hidden="true"><line x1="${f(x - g)}" y1="${f(y - h)}" x2="${f(x - g)}" y2="${f(y + h)}"/><line x1="${f(x + g)}" y1="${f(y - h)}" x2="${f(x + g)}" y2="${f(y + h)}"/></g>`;
+  }
+  function readout(s, x = 150, y = 0) {
+    const parts = String(s).split('∥');
+    if (parts.length === 1) return txt({ x, y }, s, 'ga-read');
+    const cw = 7.2, mark = 12;
+    const widths = parts.map(p => [...p].length * cw);
+    const total = widths.reduce((a, b) => a + b, 0) + mark * (parts.length - 1);
+    let g = '', cx = x - total / 2;
+    for (let i = 0; i < parts.length; i++) {
+      if (parts[i]) g += txt({ x: cx + widths[i] / 2, y }, parts[i], 'ga-read');
+      cx += widths[i];
+      if (i < parts.length - 1) { g += paraSign(cx + mark / 2, y); cx += mark; }
+    }
+    return g;
+  }
 
   // ---------- scenes ----------
   const SCENES = {};
@@ -338,20 +379,20 @@
       { t: 0.72, text: 'Base angles of an isosceles triangle are equal: ∠s opp equal sides.' },
     ],
     state(t) {
-      const k = sample([[0, 1], [0.14, 1], [0.5, -1], [0.72, -1], [1, 1]], t);
-      const { B, D } = isoFrame();
-      return { t, k, Bx: D.x + (B.x - D.x) * k, angle: IB };
+      const theta = sample([[0, 0], [0.14, 0], [0.5, 180], [0.72, 180], [1, 0]], t);
+      const { A, B, C, D } = isoFrame(), B3 = fold3(B, A, D, theta), Bp = projectFold(B3, A, D);
+      return { t, theta, Bp, B3, A, B, C, D, Bx: Bp.x, By: Bp.y, lenAB: dist3(A, B3), lenDB: dist3(D, B3) };
     },
     draw(s) {
-      const { A, C, D } = isoFrame();
-      const Bp = { x: s.Bx, y: C.y };
-      let g = `<polygon class="ga-face${s.k < 0 ? ' back' : ''}" points="${f(A.x)},${f(A.y)} ${f(Bp.x)},${f(Bp.y)} ${f(D.x)},${f(D.y)}"/>`;
+      const { A, C, D, Bp, theta } = s, back = theta > 90;
+      let g = `<polygon class="ga-face${back ? ' back' : ''}" points="${f(A.x)},${f(A.y)} ${f(Bp.x)},${f(Bp.y)} ${f(D.x)},${f(D.y)}"/>`;
       g += wedge(C, 22, 180 - IB, 180, 1, deg(IB));
-      if (Math.abs(s.k) > 0.12) { const [a1, a2] = between(Bp, D, A); g += wedge(Bp, 22, a1, a2, 1, Math.abs(s.k) > 0.98 && s.k > 0 ? deg(IB) : ''); }
+      if (Math.abs(Math.cos(rad(theta))) > 0.2) { const [a1, a2] = between(Bp, D, A); g += wedge(Bp, 22, a1, a2, 1, theta < 8 || (theta > 172 && theta < 188) ? deg(IB) : ''); }
+      if (theta > 2 && theta < 178) g += seg(A, s.B, 'ga-ln ga-dash') + seg(s.B, D, 'ga-ln ga-dash');
       g += seg(A, C) + seg(D, C) + seg(A, D, 'ga-ln ga-dash') + square(D, C, A);
       g += seg(A, Bp) + seg(Bp, D) + ticks(A, Bp) + ticks(A, C);
       g += name(A, 'A', { x: A.x, y: A.y + 40 }, 13) + name(C, 'C', { x: C.x - 20, y: C.y - 20 }) + name(D, 'D', { x: D.x, y: D.y - 30 }, 13);
-      if (Math.abs(s.k) > 0.2) g += name(Bp, 'B', { x: Bp.x + (s.k > 0 ? 20 : -20), y: Bp.y - 20 });
+      if (theta < 75 || theta > 105) g += name(Bp, 'B', { x: Bp.x + (theta < 90 ? 20 : -20), y: Bp.y - 20 });
       g += readout(s.t >= 0.72 ? `∠B = ∠C = ${deg(IB)}` : 'AB = AC', 150, 222);
       return g;
     },
@@ -488,7 +529,7 @@
   const KITE = { A: { x: 40, y: 110 }, B: { x: 130, y: 40 }, C: { x: 290, y: 110 }, D: { x: 130, y: 180 } };
   SCENES['kite-flip'] = {
     title: 'Kite: fold along the diagonal',
-    view: '14 12 300 222', dur: 8000,
+    view: '14 0 300 234', dur: 8000,
     alt: 'A kite is folded along its diagonal AC. Corner B lands exactly on corner D, so the two triangles are congruent and the angles at B and D are equal.',
     steps: [
       { t: 0, text: 'AB = AD and CB = CD, and AC belongs to both triangles.' },
@@ -496,31 +537,31 @@
       { t: 0.58, text: '…B lands exactly on D: △ABC ≡ △ADC (SSS), so ∠B = ∠D (≡△s).' },
     ],
     state(t) {
-      const k = sample([[0, 1], [0.15, 1], [0.56, -1], [1, -1]], t);
-      const { B } = KITE, axis = KITE.A.y;
-      return { t, k, Bp: { x: B.x, y: axis + (B.y - axis) * k } };
+      const theta = sample([[0, 0], [0.15, 0], [0.56, 180], [1, 180]], t);
+      const { A, B, C, D } = KITE, B3 = fold3(B, A, C, theta), Bp = projectFold(B3, A, C);
+      return { t, theta, Bp, B3, A, B, C, D, lenAB: dist3(A, B3), lenCB: dist3(C, B3) };
     },
     draw(s) {
-      const { A, B, C, D } = KITE, Bp = s.Bp, done = s.t >= 0.58;
-      let g = poly([A, D, C]) + poly([A, Bp, C], s.k < 0 ? 'ga-face back' : 'ga-face');
+      const { A, B, C, D, Bp, theta } = s, done = s.t >= 0.58, back = theta > 90;
+      let g = poly([A, D, C]) + poly([A, Bp, C], back ? 'ga-face back' : 'ga-face');
       g += corner([A, D, C], 1, 18, 1);
-      if (Math.abs(s.k) > 0.1) g += corner([A, Bp, C], 1, 18, 1);
-      if (s.k < 0.98) g += seg(A, B, 'ga-ln ga-dash') + seg(B, C, 'ga-ln ga-dash');
+      if (Math.abs(Math.cos(rad(theta))) > 0.2) g += corner([A, Bp, C], 1, 18, 1);
+      if (theta > 2 && theta < 178) g += seg(A, B, 'ga-ln ga-dash') + seg(B, C, 'ga-ln ga-dash');
       g += seg(A, D) + seg(D, C) + seg(A, C) + seg(A, Bp) + seg(Bp, C);
       g += ticks(A, Bp, 1) + ticks(A, D, 1) + ticks(C, Bp, 2) + ticks(C, D, 2);
       g += name(A, 'A', C) + name(C, 'C', A) + name(D, 'D', { x: D.x, y: D.y - 30 }, 14);
-      if (s.k > 0.2) g += name(Bp, 'B', { x: Bp.x, y: Bp.y + 30 }, 14);
+      if (theta < 80) g += name(Bp, 'B', { x: Bp.x, y: Bp.y + 30 }, 14);
       g += readout(done ? '△ABC ≡ △ADC (SSS)   ∠B = ∠D' : 'AB = AD   CB = CD   AC common', 152, 222);
       return g;
     },
   };
 
   // Bow-tie: AE and BD cross at C, AC = CE, BC = CD. A half-turn about C maps ABC onto EDC.
-  const BOW = (() => { const A = { x: 40, y: 40 }, B = { x: 40, y: 175 }, C = { x: 160, y: 110 };
+  const BOW = (() => { const C = { x: 160, y: 118 }, A = { x: 78, y: 68 }, B = { x: 78, y: 168 };
     return { A, B, C, D: { x: 2 * C.x - B.x, y: 2 * C.y - B.y }, E: { x: 2 * C.x - A.x, y: 2 * C.y - A.y } }; })();
   SCENES['bowtie-turn'] = {
     title: 'Bow-tie: half a turn about the crossing point',
-    view: '12 22 296 214', dur: 8000,
+    view: '16 8 288 236', dur: 8000,
     alt: 'Two lines cross at C. Triangle ABC turns half a turn about C and lands exactly on triangle EDC.',
     steps: [
       { t: 0, text: 'AE and BD cross at C, with AC = CE and BC = CD.' },
@@ -531,7 +572,7 @@
     state(t) {
       const phi = 180 * phase(t, 0.34, 0.74);
       const { A, B, C } = BOW;
-      return { t, phi, Ap: rotate(A, C, phi), Bp: rotate(B, C, phi) };
+      return { t, phi, Ap: rotate(A, C, phi), Bp: rotate(B, C, phi), C };
     },
     draw(s) {
       const { A, B, C, D, E } = BOW, done = s.t >= 0.76;
@@ -541,17 +582,19 @@
       g += ticks(A, C, 1) + ticks(C, E, 1) + ticks(B, C, 2) + ticks(C, D, 2);
       if (s.phi > 0 && !done) g += poly([s.Ap, s.Bp, C], 'ga-face back') + outline([s.Ap, s.Bp, C], 'ga-ln ga-dash');
       g += name(A, 'A', C) + name(B, 'B', C) + name(D, 'D', C) + name(E, 'E', C) + name(C, 'C', { x: C.x, y: C.y + 40 }, 14);
-      g += readout(done ? '△ABC ≡ △EDC (SAS)   AB = ED' : s.t >= 0.12 ? 'AC = CE   ∠ACB = ∠ECD   BC = CD' : 'AC = CE   BC = CD', 160, 222);
+      g += readout(done ? '△ABC ≡ △EDC (SAS)   AB = ED' : s.t >= 0.12 ? 'AC = CE   ∠ACB = ∠ECD   BC = CD' : 'AC = CE   BC = CD', 160, 232);
       return g;
     },
   };
 
   // Parallelogram ABCD: a half-turn about O (where the diagonals meet) maps it onto itself.
-  const PARA = (() => { const A = { x: 30, y: 140 }, B = { x: 220, y: 140 }, C = { x: 280, y: 30 }, D = { x: 90, y: 30 };
-    return { A, B, C, D, O: mid(A, C) }; })();
+  const PARA = (() => {
+    const O = { x: 155, y: 108 }, A = { x: O.x - 88, y: O.y + 40 }, B = { x: O.x + 52, y: O.y + 40 };
+    return { A, B, C: { x: 2 * O.x - A.x, y: 2 * O.y - A.y }, D: { x: 2 * O.x - B.x, y: 2 * O.y - B.y }, O };
+  })();
   SCENES['para-turn'] = {
     title: 'Parallelogram: half a turn about the centre',
-    view: '8 10 300 196', dur: 9000,
+    view: '20 -6 270 246', dur: 9000,
     alt: 'A parallelogram turns half a turn about the point where its diagonals meet and lands on itself: opposite sides and angles swap places, and each diagonal half lands on the other half.',
     steps: [
       { t: 0, text: 'ABCD is a parallelogram. Its diagonals meet at O.' },
@@ -576,7 +619,7 @@
       }
       if (s.phi === 0) g += corner(Q, 0, 20, 1);
       g += name(A, 'A', O) + name(B, 'B', O) + name(C, 'C', O) + name(D, 'D', O) + name(O, 'O', { x: O.x, y: O.y + 40 }, 14);
-      g += readout(done ? 'AB = CD   AD = CB   OA = OC   OB = OD' : s.t >= 0.56 ? 'A → C   B → D   C → A   D → B' : `turned ${Math.round(s.phi)}°`, 155, 186);
+      g += readout(done ? 'AB = CD   AD = CB   OA = OC   OB = OD' : s.t >= 0.56 ? 'A → C   B → D   C → A   D → B' : `turned ${Math.round(s.phi)}°`, 155, 226);
       return g;
     },
   };
@@ -605,7 +648,7 @@
       if (nx && t > b && t < nx[1]) {
         const u = ease((t - b) / (nx[1] - b)), from = QF[id], to = QF[nx[0]];
         shape = from.map((p, j) => ({ x: lerp(p.x, to[j].x, u), y: lerp(p.y, to[j].y, u) }));
-        name = ''; hold = false; break;
+        name = nm + ' → ' + nx[3]; hold = false; break;
       }
     }
     return { P: shape.map(p => ({ x: QO.x + p.x, y: QO.y + p.y })), name, hold };
@@ -676,7 +719,7 @@
       g += name(A, 'A', { x: A.x, y: A.y + 40 }, 13) + name(B, 'B', { x: B.x + 20, y: B.y - 20 }) + name(C, 'C', { x: C.x - 20, y: C.y - 20 });
       g += name(D, 'D', { x: D.x + 30, y: D.y + 6 }, 13) + name(E, 'E', { x: E.x - 30, y: E.y + 6 }, 13);
       const de = (s.de / CM).toFixed(1), bc = (s.bc / CM).toFixed(1);
-      g += readout(s.t >= 0.94 ? `BC = 2 × DE, so DE = ½BC = ${de}` : s.locked ? `DE = ${de}   BC = ${bc}   DE || BC` : `AD/AB = ${s.r.toFixed(2)}   DE = ${s.r.toFixed(2)} × BC`, 160, 206);
+      g += readout(s.t >= 0.94 ? `DE ∥ BC and DE = ½BC = ${de}` : s.locked ? `DE = ${de}   BC = ${bc}   DE ∥ BC` : `AD/AB = ${s.r.toFixed(2)}   DE = ${s.r.toFixed(2)} × BC`, 160, 206);
       return g;
     },
   };
@@ -703,7 +746,7 @@
       if (s.locked) g += arrow(D, E, 0.6) + arrow(B, C, 0.62) + ticks(A, E, 2) + ticks(E, C, 2);
       g += name(A, 'A', { x: A.x, y: A.y + 40 }, 13) + name(B, 'B', { x: B.x + 20, y: B.y - 20 }) + name(C, 'C', { x: C.x - 20, y: C.y - 20 });
       g += name(D, 'D', { x: D.x + 30, y: D.y + 6 }, 13) + name(E, 'E', { x: E.x - 30, y: E.y + 6 }, 13);
-      g += readout(s.locked ? `DE || BC, so AE = EC = ${(s.ae / CM).toFixed(1)}` : `AE = ${(s.ae / CM).toFixed(1)}   EC = ${(s.ec / CM).toFixed(1)}`, 160, 206);
+      g += readout(s.locked ? `DE ∥ BC, so AE = EC = ${(s.ae / CM).toFixed(1)}` : `AE = ${(s.ae / CM).toFixed(1)}   EC = ${(s.ec / CM).toFixed(1)}`, 160, 206);
       return g;
     },
   };
@@ -789,7 +832,7 @@
     if (root.document.body) start(); else root.document.addEventListener('DOMContentLoaded', start);
   }
 
-  const GeoAnim = { SCENES, slot, mount, mountAll, svgOf, clamp, lerp, ease, phase, sample, stepAt, nextStop, prevStop, polar, angleOf, rotate, apex, between, mid, labelR, place, meet, dist, quadFacts, ssaFrame };
+  const GeoAnim = { SCENES, slot, mount, mountAll, svgOf, clamp, lerp, ease, phase, sample, stepAt, nextStop, prevStop, polar, angleOf, rotate, apex, between, mid, labelR, place, meet, dist, dist3, fold3, projectFold, quadFacts, ssaFrame, isoFrame, BOW, PARA, KITE };
   if (typeof module !== 'undefined' && module.exports) module.exports = GeoAnim;
   root.GeoAnim = GeoAnim;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

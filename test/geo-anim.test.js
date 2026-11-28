@@ -118,9 +118,11 @@ t('exterior angle equals the sum of the two interior opposite angles', () => {
 t('isosceles fold: at full fold B lands exactly on C; it unfolds back to the start', () => {
   const sc = G.SCENES['iso-fold'];
   const folded = sc.state(0.6), start = sc.state(0), end = sc.state(1);
-  assert.ok(near(folded.k, -1)); assert.ok(near(folded.Bx, 230), 'B lands on C');
-  assert.ok(near(start.Bx, 70)); assert.ok(near(end.Bx, 70));
-  for (const x of frames()) { const s = sc.state(x); assert.ok(s.k >= -1 - 1e-9 && s.k <= 1 + 1e-9); }
+  const same = (p, q) => near(p.x, q.x) && near(p.y, q.y);
+  assert.ok(near(folded.theta, 180));
+  assert.ok(same(folded.Bp, start.C), 'B lands on C');
+  assert.ok(same(start.Bp, start.B) && same(end.Bp, start.B));
+  assert.ok(near(start.theta, 0) && near(end.theta, 0));
 });
 
 
@@ -221,23 +223,53 @@ t('AAA keeps the angles while the size changes; SSA gives two different triangle
   assert.match(sc.draw(sc.state(1)), /two triangles fit/);
 });
 
-t('kite: folding along AC puts B exactly on D', () => {
-  const sc = G.SCENES['kite-flip'], s = sc.state(1);
-  assert.ok(near2(s.Bp, { x: 130, y: 180 }));
-  assert.ok(near2(sc.state(0).Bp, { x: 130, y: 40 }));
+t("folds keep the flap side lengths at every frame, and land on the reflection", () => {
+  for (const [id, endT, dest, lenKeys] of [
+    ['iso-fold', 0.6, 'C', ['lenAB', 'lenDB']],
+    ['kite-flip', 1, 'D', ['lenAB', 'lenCB']],
+  ]) {
+    const sc = G.SCENES[id], start = sc.state(0), end = sc.state(endT);
+    const AB0 = start[lenKeys[0]], L20 = start[lenKeys[1]];
+    assert.ok(AB0 > 10 && L20 > 10, id);
+    for (const x of frames(80)) {
+      const s = sc.state(x);
+      assert.ok(near(s[lenKeys[0]], AB0, 1e-6), `${id} ${lenKeys[0]} at t=${x}`);
+      assert.ok(near(s[lenKeys[1]], L20, 1e-6), `${id} ${lenKeys[1]} at t=${x}`);
+    }
+    assert.ok(near(end.theta, 180));
+    assert.ok(near2({ x: end.B3.x, y: end.B3.y }, start[dest]), `${id} 3D landing`);
+    assert.ok(near2(end.Bp, start[dest]), `${id} projected landing`);
+    assert.ok(near2(start.Bp, start.B));
+  }
 });
 
 t('bow-tie: half a turn about C sends A to E and B to D', () => {
-  const s = G.SCENES['bowtie-turn'].state(0.75);
+  const s = G.SCENES['bowtie-turn'].state(0.75), { E, D } = G.BOW;
   assert.equal(s.phi, 180);
-  assert.ok(near2(s.Ap, { x: 280, y: 180 })); assert.ok(near2(s.Bp, { x: 280, y: 45 }));
+  assert.ok(near2(s.Ap, E) && near2(s.Bp, D));
 });
 
 t('parallelogram: half a turn about O maps it onto itself, swapping opposite corners', () => {
-  const s = G.SCENES['para-turn'].state(0.6);
+  const s = G.SCENES['para-turn'].state(0.6), { A, B, C, D } = G.PARA;
   assert.equal(s.phi, 180);
-  const [A, B, C, D] = [{ x: 30, y: 140 }, { x: 220, y: 140 }, { x: 280, y: 30 }, { x: 90, y: 30 }];
   assert.ok(near2(s.P[0], C) && near2(s.P[1], D) && near2(s.P[2], A) && near2(s.P[3], B));
+});
+
+t('turning copies in the bow-tie and the parallelogram stay in the frame and above the readout', () => {
+  for (const id of ['bowtie-turn', 'para-turn']) {
+    const sc = G.SCENES[id], [vx, vy, vw, vh] = sc.view.split(/\s+/).map(Number);
+    for (const x of frames(180)) {
+      const st = sc.state(x), svg = sc.draw(st);
+      const m = svg.match(/<text class="ga-read" x="([0-9.-]+)" y="([0-9.-]+)"/);
+      assert.ok(m, `${id} readout at t=${x}`);
+      const Ry = +m[2];
+      const pts = id === 'bowtie-turn' ? [st.Ap, st.Bp, st.C] : st.P;
+      for (const p of pts) {
+        assert.ok(p.x > vx + 4 && p.x < vx + vw - 4 && p.y > vy + 4 && p.y < vy + vh - 4, `${id} vertex out of view at t=${x}: ${p.x.toFixed(1)},${p.y.toFixed(1)} view=${sc.view}`);
+        assert.ok(p.y < Ry - 14, `${id} vertex crosses the readout at t=${x}: y=${p.y.toFixed(1)} vs ${Ry}`);
+      }
+    }
+  }
 });
 
 t('quadrilateral family: each stage shows its diagonal property', () => {
@@ -250,6 +282,11 @@ t('quadrilateral family: each stage shows its diagonal property', () => {
   assert.equal(kite.name, 'Kite'); assert.ok(near(kite.cross, 90, 1e-6));
   assert.ok(near(kite.sides[0], kite.sides[3]) && near(kite.sides[1], kite.sides[2]), 'kite: AB = AD and CB = CD');
   assert.ok(!kite.bisect, 'a kite is not a parallelogram');
+  for (const x of frames(80)) {
+    const s = at(x);
+    assert.ok(s.name && s.name.length, 'stage name visible at t=' + x);
+    if (!s.hold) assert.ok(s.name.includes('→'), 'morph shows both names at t=' + x);
+  }
 });
 
 t('midpoint theorem: DE stays parallel to BC at the same ratio, and ends at exactly half', () => {
@@ -273,6 +310,14 @@ t('midpoint converse: E always lies on AC, and the parallel line hits its midpoi
   }
   const end = sc.state(1);
   assert.ok(end.locked && near2(end.E, G.mid(A, C)) && near(end.ae, end.ec, 1e-9));
+});
+
+t('the midpoint readouts draw a parallel sign instead of using ||', () => {
+  for (const id of ['midpoint', 'midpoint-converse']) {
+    const svg = G.SCENES[id].draw(G.SCENES[id].state(1));
+    assert.match(svg, /class="ga-par"/, id);
+    assert.ok(!svg.includes('||'), id);
+  }
 });
 
 // Labels must stay inside the frame, above the readout, and apart from each other.
