@@ -30,6 +30,23 @@ const UNITS = [
 ];
 
 const p = html => `<p>${html}</p>`;
+// The Unit 0 geometry introduction, as two short screens. Degrees are plain text (not
+// TeX) so they survive copy and paste and show even before MathJax has loaded.
+const EUC_NOTES_V1 = p('Grade 12 geometry in Paper 2 is about circles and similar triangles. Every proof you write there leans on facts from Grades 10 and 11: how angles behave on straight lines and parallel lines, what you know about a triangle’s angles, when two triangles are exact copies of each other, what makes a shape a parallelogram, and the midpoint theorem. This unit rebuilds those facts from the start, so it does not matter if you have forgotten them.') +
+      p('It comes in three parts. Each part explains its ideas one small step at a time, with a diagram and worked examples from easy to harder, and then gives you questions like them:') +
+      '<ol><li><b>Isosceles triangles and the angle sum.</b> Angles on a straight line and round a point, vertically opposite angles, the angles made by parallel lines, the angles of a triangle, and isosceles and equilateral triangles.</li><li><b>Congruence.</b> When two triangles are exact copies, the four tests that prove it, and how they give the properties of parallelograms, rectangles, rhombuses, squares and kites.</li><li><b>The midpoint theorem</b> and its converse.</li></ol>' +
+      p('In the exam, each line of a geometry answer has two parts: a <b>statement</b> (what you found) and a <b>reason</b> (the fact that makes it true). Examiners expect the reasons in a short standard form, such as “∠s on a str line” for “angles on a straight line add up to $180^\\circ$”. Each short form is explained in plain words the first time it appears.') +
+      p('How to read the diagrams: sides with the same tick marks are equal, angles with the same arc are equal, matching arrows mark parallel lines, and a small square marks a right angle ($90^\\circ$).');
+const EUC_NOTES =
+  '<section class="nscreen" data-title="Why this unit">' +
+  p('Grade 12 geometry (Paper 2) is about circles and similar triangles, and every proof there leans on facts from Grades 10 and 11. This unit rebuilds those facts from the start, so it is fine if you have forgotten them.') +
+  p('It comes in three parts. Each one teaches a small step at a time, with a diagram and worked examples from easy to harder, then questions like them:') +
+  '<ol><li><b>Isosceles triangles and the angle sum.</b> Angles on a straight line, round a point and vertically opposite; parallel lines; the angles of a triangle; isosceles and equilateral triangles.</li><li><b>Congruence.</b> The four tests for two exact copies, and what they prove about parallelograms, rectangles, rhombuses, squares and kites.</li><li><b>The midpoint theorem</b> and its converse.</li></ol>' +
+  '</section><section class="nscreen" data-title="Exam answers and diagrams" hidden>' +
+  p('Each line of a geometry answer has a <b>statement</b> (what you found) and a <b>reason</b> (the fact that makes it true). Reasons use short exam forms, such as “∠s on a str line” for “angles on a straight line add up to 180°”. Each one is explained the first time it appears.') +
+  p('How to read the diagrams:') +
+  '<ul class="nlegend"><li><svg viewBox="0 0 44 26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><line x1="4" y1="20" x2="40" y2="6"/><line x1="20" y1="9" x2="24" y2="17"/></svg><span>Same tick marks: equal sides.</span></li><li><svg viewBox="0 0 44 26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><line x1="6" y1="21" x2="40" y2="21"/><line x1="6" y1="21" x2="34" y2="4"/><path d="M22 21 A16 16 0 0 0 19.7 12.7"/></svg><span>Same arc: equal angles.</span></li><li><svg viewBox="0 0 44 26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><line x1="4" y1="7" x2="40" y2="7"/><line x1="4" y1="19" x2="40" y2="19"/><polyline points="20,3 25,7 20,11"/><polyline points="20,15 25,19 20,23"/></svg><span>Matching arrows: parallel lines.</span></li><li><svg viewBox="0 0 44 26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><line x1="8" y1="22" x2="40" y2="22"/><line x1="8" y1="22" x2="8" y2="3"/><polyline points="8,14 16,14 16,22"/></svg><span>A small square: a right angle, 90°.</span></li></ul>' +
+  '</section>';
 
 // existing: true means the id is already a master-graph node. pre is ignored then
 // (the node's own edges stay). New nodes carry the edges below.
@@ -59,12 +76,9 @@ const TOPICS = [
   { id: 'area-rule', unit: 'c0', name: 'Area rule', pre: ['oblique'],
     notes: p('Area of $\\triangle ABC=\\frac12 ab\\sin C$. Use it when you know two sides and the included angle.') },
   { id: 'euc-revision', unit: 'c0', name: 'Triangles, congruence and the midpoint theorem', pre: [],
-    oldNotes: [p('Grade 10–11 geometry used in Grade 12: vertically opposite, corresponding and alternate angles; congruence (SSS, SAS, AAS, RHS); properties of parallelograms, rectangles, rhombi, squares and kites; the midpoint theorem and its converse. Reasons must be written in the accepted form.')],
-    notes: p('Grade 12 geometry in Paper 2 is about circles and similar triangles. Every proof you write there leans on facts from Grades 10 and 11: how angles behave on straight lines and parallel lines, what you know about a triangle’s angles, when two triangles are exact copies of each other, what makes a shape a parallelogram, and the midpoint theorem. This unit rebuilds those facts from the start, so it does not matter if you have forgotten them.') +
-      p('It comes in three parts. Each part explains its ideas one small step at a time, with a diagram and worked examples from easy to harder, and then gives you questions like them:') +
-      '<ol><li><b>Isosceles triangles and the angle sum.</b> Angles on a straight line and round a point, vertically opposite angles, the angles made by parallel lines, the angles of a triangle, and isosceles and equilateral triangles.</li><li><b>Congruence.</b> When two triangles are exact copies, the four tests that prove it, and how they give the properties of parallelograms, rectangles, rhombuses, squares and kites.</li><li><b>The midpoint theorem</b> and its converse.</li></ol>' +
-      p('In the exam, each line of a geometry answer has two parts: a <b>statement</b> (what you found) and a <b>reason</b> (the fact that makes it true). Examiners expect the reasons in a short standard form, such as “∠s on a str line” for “angles on a straight line add up to $180^\\circ$”. Each short form is explained in plain words the first time it appears.') +
-      p('How to read the diagrams: sides with the same tick marks are equal, angles with the same arc are equal, matching arrows mark parallel lines, and a small square marks a right angle ($90^\\circ$).') },
+    oldNotes: [p('Grade 10–11 geometry used in Grade 12: vertically opposite, corresponding and alternate angles; congruence (SSS, SAS, AAS, RHS); properties of parallelograms, rectangles, rhombi, squares and kites; the midpoint theorem and its converse. Reasons must be written in the accepted form.'),
+      EUC_NOTES_V1],
+    notes: EUC_NOTES },
   { id: 'growth-decay', unit: 'c0', name: 'Simple and compound growth and decay', pre: ['exp-int'],
     notes: p('Simple: $A=P(1+in)$ and $A=P(1-in)$. Compound growth: $A=P(1+i)^n$. Compound decay (reducing balance): $A=P(1-i)^n$. Straight-line depreciation is the simple-decay formula. No continuous compounding.') },
   { id: 'five-number', unit: 'c0', name: 'Five-number summary and ogives', pre: [],
