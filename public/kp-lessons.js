@@ -27,6 +27,7 @@
 <li>A straight line is half a turn, so angles sitting side by side <b>on a straight line</b> add up to $180^\\circ$.</li>
 <li>When two straight lines cross, the angles directly <b>opposite</b> each other are equal. These are called <b>vertically opposite</b> angles. (“Vertically” refers to the shared vertex, not to up and down.)</li></ul>`,
       fig: () => FIG.cross(60, { 1: '1', 2: '2', 3: '3', 4: '4' }),
+      anims: ['straight-line', 'round-point', 'vert-opp'],
       figNote: '$\\hat O_1=\\hat O_3$ and $\\hat O_2=\\hat O_4$ (vertically opposite). $\\hat O_1+\\hat O_2=180^\\circ$ (on the straight line $AB$).',
       reasons: [['∠s on a str line', 'Angles on a straight line add up to 180°.'], ['∠s round a pt', 'Angles round a point add up to 360°.'], ['vert opp ∠s', 'Vertically opposite angles are equal.']],
       examples: [
@@ -55,6 +56,7 @@
 <li><b>Co-interior angles</b> sit between the parallel lines, on the same side of the transversal. Think of a C or U shape. They add up to $180^\\circ$.</li></ul>
 <p>These facts are only true because the lines are parallel, so the reason must name the parallel lines, for example “alt ∠s; $AB\\parallel CD$”. They also work backwards: if alternate (or corresponding) angles are equal, or co-interior angles add up to $180^\\circ$, the lines are parallel.</p>`,
       fig: () => FIG.parallel(60, [['EGB', 'a', { r: 14 }], ['GHD', 'a', { r: 14 }], ['BGH', 'b', { r: 14 }], ['CHG', 'b', { r: 14 }]]),
+      anims: ['parallel'],
       figNote: 'The two angles marked $a$ are corresponding (same position at each crossing). The two marked $b$ are alternate (between the lines, on opposite sides of $EF$). $B\\hat GH$ and $G\\hat HD$ are co-interior (between the lines, same side), so $a+b=180^\\circ$.',
       reasons: [['corresp ∠s; AB ∥ CD', 'Corresponding angles are equal because AB ∥ CD.'], ['alt ∠s; AB ∥ CD', 'Alternate angles are equal because AB ∥ CD.'], ['co-int ∠s; AB ∥ CD', 'Co-interior angles add up to 180° because AB ∥ CD.']],
       examples: [
@@ -81,6 +83,7 @@
       explain: `<p>The three angles inside any triangle add up to $180^\\circ$. You can see why with the last lesson: draw a line through the top corner parallel to the base. The two base angles reappear at the top as alternate angles, and the three angles now sit on a straight line.</p>
 <p>If you extend one side of a triangle, the angle between the extension and the next side is an <b>exterior angle</b>. It equals the sum of the two inside angles that are <b>not</b> next to it (the <b>interior opposite angles</b>). That is because the exterior angle and its neighbour make $180^\\circ$ on the straight line, and so do the neighbour and the other two angles.</p>`,
       fig: () => FIG.tri(65, 55, { ext: true, arcs: [['BAC', 'a'], ['ABC', 'b'], ['ACD', 'a+b']] }),
+      anims: ['tri-sum', 'ext-angle'],
       figNote: 'With $BC$ extended to $D$: $A\\hat CD=\\hat A+\\hat B$.',
       reasons: [['sum of ∠s in △', 'The three angles of a triangle add up to 180°.'], ['ext ∠ of △', 'An exterior angle of a triangle equals the sum of the two interior opposite angles.']],
       examples: [
@@ -107,6 +110,7 @@
 <p>It works backwards too: if two angles of a triangle are equal, the sides opposite them are equal, so the triangle is isosceles.</p>
 <p>An <b>equilateral</b> triangle has all <b>three</b> sides equal, so all three angles are equal: $180^\\circ\\div 3=60^\\circ$ each. Every equilateral triangle is also isosceles, but most isosceles triangles are not equilateral.</p>`,
       fig: () => FIG.tri(65, 65, { ticks: [['AB', 1], ['AC', 1]], arcs: [['ABC', '', { r: 18 }], ['ACB', '', { r: 18 }]] }),
+      anims: ['iso-fold'],
       figNote: '$AB=AC$ (one tick each), so $\\hat B=\\hat C$ (one arc each).',
       reasons: [['∠s opp equal sides', 'In a triangle, the angles opposite equal sides are equal.'], ['sides opp equal ∠s', 'In a triangle, the sides opposite equal angles are equal.'], ['sum of ∠s in △', 'The three angles of a triangle add up to 180°.']],
       examples: [

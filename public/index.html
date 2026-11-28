@@ -319,6 +319,30 @@ details.help ul{margin:6px 0 0;padding-left:18px}
 .kpl .qfig{margin:12px 0 4px}
 .kpl .qfig svg{max-height:240px;width:auto;max-width:100%}
 .fignote{font-size:.9rem;color:var(--muted);margin:0 0 12px;max-width:65ch}
+/* geometry animations (geo-anim.js) */
+.ganims{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin:6px 0 14px}
+.ganim{margin:0;padding:10px 12px 12px;border:1px solid var(--paper-line,var(--line));border-radius:10px;background:var(--paper-input,var(--surface));--ga1:#D99A00;--ga2:#3B7DDD;--ga3:#1F9D63;--ga4:#9A5BC6}
+.ganim .ga-svg{display:block;width:100%;height:auto;max-height:250px;color:var(--paper-ink,var(--ink));touch-action:pan-y}
+.ga-ln{stroke:currentColor;stroke-width:1.6;stroke-linecap:round}.ga-ln.ga-dash{stroke-dasharray:5 4}.ga-ln.ga-hot{stroke:var(--ga2);stroke-width:2}
+.ga-mk{fill:none;stroke:currentColor;stroke-width:1.4;stroke-linejoin:round;stroke-linecap:round}
+.ga-dot{fill:currentColor}
+.ga-w{stroke:none;fill-opacity:.3}.ga-arc{fill:none;stroke-width:1.6}
+.ga-c1{fill:var(--ga1)}.ga-c2{fill:var(--ga2)}.ga-c3{fill:var(--ga3)}.ga-c4{fill:var(--ga4)}
+.ga-s1{stroke:var(--ga1)}.ga-s2{stroke:var(--ga2)}.ga-s3{stroke:var(--ga3)}.ga-s4{stroke:var(--ga4)}
+.ga-face{fill:currentColor;fill-opacity:.05;stroke:none}.ga-face.back{fill-opacity:.12}
+.ga-t,.ga-pt,.ga-read{fill:currentColor;paint-order:stroke;stroke:var(--paper-input,var(--surface));stroke-width:3px;stroke-linejoin:round}
+.ga-t{font:600 12px var(--f-body)}.ga-pt{font:italic 14px var(--f-body)}.ga-read{font:600 12.5px var(--f-mono);font-variant-numeric:tabular-nums}
+.ga-cap{font-size:.88rem;line-height:1.4;margin:6px 0 8px;min-height:2.8em;color:var(--paper-ink,var(--ink))}
+.ga-bar{display:flex;align-items:center;gap:6px}
+.ga-bar .ga-play{min-width:74px}.ga-bar .ga-prev,.ga-bar .ga-next{min-width:36px;padding:0 8px;font-size:1.1rem}
+.ga-scrub{flex:1;min-width:60px;accent-color:var(--paper-ink,var(--ink));height:28px}
+@media (max-width:420px){.ganim{padding:8px}.ga-cap{font-size:.84rem}}
+/* topic notes split into short screens */
+.nscreens .nscreen[hidden]{display:none}
+.nsbar{display:flex;align-items:center;gap:10px;margin-top:14px}.nsbar .nsk{font-size:.82rem;color:var(--paper-muted,var(--muted));margin-right:auto}
+.nlegend{list-style:none;padding:0;margin:4px 0 12px;display:grid;gap:8px}
+.nlegend li{display:grid;grid-template-columns:44px 1fr;align-items:center;gap:10px}
+.nlegend svg{width:44px;height:26px;color:var(--paper-ink,var(--ink))}
 .rsn{margin:14px 0 4px;padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
 .rsn h4{margin:0 0 8px;font-size:.95rem}
 .rsn dl{margin:0;display:grid;gap:6px}
@@ -544,6 +568,7 @@ window.MathJax={tex:{inlineMath:[['$','$'],['\\(','\\)']]},svg:{fontCache:'globa
 
 <script src="/core.js"></script>
 <script src="/caps-gen.js"></script>
+<script src="/geo-anim.js"></script>
 <script src="/kp-lessons-gr12.js"></script>
 <script src="/kp-lessons.js"></script>
 <script src="/mastery.js"></script>
@@ -759,6 +784,12 @@ function skillHTML(id,tab){const s=SKM[id];const un=UNITS.find(u=>u[0]===s.unit)
   <div class="tabs" role="tablist"><button class="tab" role="tab" aria-selected="${tab==='learn'}" data-tab="learn" type="button">Learn</button><button class="tab" role="tab" aria-selected="${tab==='practice'}" data-tab="practice" type="button">Practice</button></div>
   ${tab==='learn'?`<div class="notes washi-paper">${s.notes||'<p class="muted">No notes have been written for this topic yet.</p>'}</div>${kpPartsHTML(s)}<div class="example"><h3>${kpLesson(s.id,0)?'Practice-style example':'Worked example'}</h3><div id="exHost"></div><div class="row" style="margin-top:12px"><button class="btn" type="button" data-act="another">Another example</button><button class="btn primary" type="button" data-tab="practice">Practice this topic</button></div></div>`:'<div id="pHost"></div>'}`}
 
+// Topic notes may come as several short screens (<section class="nscreen">); show one at a time.
+function bindNoteScreens(scope){(scope||document).querySelectorAll('.notes').forEach(n=>{if(n.dataset.ns)return;const sc=[...n.querySelectorAll(':scope>.nscreen')];if(sc.length<2)return;n.dataset.ns='1';n.classList.add('nscreens');let i=0;
+  const bar=document.createElement('div');bar.className='nsbar';bar.innerHTML=`<span class="nsk" aria-live="polite"></span><button class="btn ghost sm" type="button" data-ns="-1">Back</button><button class="btn sm primary" type="button" data-ns="1"></button>`;n.appendChild(bar);
+  const show=()=>{sc.forEach((x,k)=>x.hidden=k!==i);bar.querySelector('.nsk').textContent=`${i+1} of ${sc.length}`;const b=bar.querySelector('[data-ns="-1"]');b.style.display=i===0?'none':'';const f=bar.querySelector('[data-ns="1"]');const nx=sc[i+1];f.style.display=nx?'':'none';if(nx)f.textContent='Next: '+(nx.dataset.title||'continue')};
+  bar.onclick=e=>{const b=e.target.closest('[data-ns]');if(!b)return;i=Math.max(0,Math.min(sc.length-1,i+Number(b.dataset.ns)));show();const top=n.getBoundingClientRect().top;if(top<0)n.scrollIntoView({block:'start',behavior:'auto'})};show()})}
+new MutationObserver(list=>{for(const m of list)for(const x of m.addedNodes)if(x.nodeType===1&&(x.matches('.notes')||x.querySelector('.notes')))bindNoteScreens(x.matches('.notes')?x.parentNode:x)}).observe(document.body,{childList:true,subtree:true});
 function stepList(steps){return `<ol class="steps">${(steps||[]).map((x,i)=>`<li><span class="subgoal">Step ${i+1}</span> ${x}</li>`).join('')}</ol>`}
 function kpMeta(id){const topic=SKM[id];if(!Mastery.isStaged(topic)||st(id).lv>0||st(id).fix)return '';const kp=Mastery.currentKp(Store.data,id,catView());if(!kp)return '';const total=(topic.kps||[]).length;const need=Mastery.LESSON.passCount;const n=st(id).kpS||0;return `<span class="kppart">Part ${kp.position+1} of ${total}: ${esc(kp.name)}</span><span>Get ${need} close variant${need===1?'':'s'} right</span><span class="streakdots">${Array.from({length:need},(_,i)=>`<i class="${i<Math.min(need,n)?'on':''}"></i>`).join('')}</span>`}
 function kpLesson(id,pos){return typeof KpLessons!=='undefined'&&pos!=null?KpLessons.get(id,pos):null}
@@ -774,7 +805,7 @@ function srTable(rows){return `<div class="srwrap"><table class="srt"><thead><tr
 function wexHTML(e,i,n,hide,label){return `<section class="wex kblk${hide?' is-hidden':''}"${hide?' hidden':''} data-next="${esc(label)}" aria-label="Worked example ${i+1} of ${n}"><div class="wexhead"><span class="wexk">Worked example ${i+1} of ${n}</span><span class="wexlv">${esc(e.level)}</span></div>${e.fig()}<p class="wexq">${e.q}</p>${srTable(e.rows)}<p class="ansline"><b>Answer:</b> ${e.answer}</p>${e.note?`<p class="wexnote">${e.note}</p>`:''}</section>`}
 function stepIntroHTML(S,k,m,hide){const label=m>1?`Step ${k+1} of ${m}: ${S.title}`:S.title;return `<section class="kstep kblk${hide?' is-hidden':''}"${hide?' hidden':''} data-next="${esc(label)}">${m>1?`<div class="kstepk">Step ${k+1} of ${m}</div><h4 class="ksteph">${esc(S.title)}</h4>`:''}
   ${S.words&&S.words.length?`<div class="kwords"><h4>Key words</h4><dl>${S.words.map(([w,d])=>`<div><dt><mark>${esc(w)}</mark></dt><dd>${d}</dd></div>`).join('')}</dl></div>`:''}
-  <div class="notes kplx">${S.explain}</div>${S.fig()}${S.figNote?`<p class="fignote"><span aria-hidden="true">↑ </span>${S.figNote}</p>`:''}
+  <div class="notes kplx">${S.explain}</div>${S.fig()}${S.figNote?`<p class="fignote"><span aria-hidden="true">↑ </span>${S.figNote}</p>`:''}${S.anims&&window.GeoAnim?`<div class="ganims">${S.anims.map(id=>GeoAnim.slot(id)).join('')}</div>`:''}
   <div class="rsn"><h4>Reasons you will write</h4><dl>${S.reasons.map(([a,m])=>`<div><dt>${esc(a)}</dt><dd>${esc(m)}</dd></div>`).join('')}</dl></div>
   ${S.tip?`<aside class="ktip"><b>Remember</b> ${S.tip}</aside>`:''}</section>`}
 // A staged knowledge point: one or more small steps, each an explanation plus
