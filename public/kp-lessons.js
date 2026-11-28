@@ -134,6 +134,7 @@
     },
     {
       title: 'Congruent triangles: SSS, SAS, AAS and RHS',
+      anims: ['cong-tests', 'cong-fail', 'kite-flip', 'bowtie-turn'],
       explain: `<p>Two triangles are <b>congruent</b> when one is an exact copy of the other: same size and same shape, so all three sides and all three angles match. We write $\\triangle ABC\\equiv\\triangle DEF$. The order of the letters matters: $A$ matches $D$, $B$ matches $E$ and $C$ matches $F$.</p>
 <p>You never need to check all six parts. Any one of these four tests is enough:</p>
 <ul><li><b>SSS</b> (side, side, side): all three sides match.</li>
@@ -169,6 +170,7 @@
     },
     {
       title: 'Properties of quadrilaterals',
+      anims: ['para-turn', 'quad-family'],
       explain: `<p>A quadrilateral has four sides. A diagonal splits it into two triangles, so its angles add up to $2\\times180^\\circ=360^\\circ$. The special ones form a family, and each inherits everything from the one above it:</p>
 <ul><li><b>Parallelogram</b>: both pairs of opposite sides are parallel. Then the opposite sides are equal, the opposite angles are equal, and the diagonals <b>bisect</b> each other (cut each other in half).</li>
 <li><b>Rectangle</b>: a parallelogram with right angles. Its diagonals are also equal in length.</li>
@@ -198,6 +200,7 @@
     },
     {
       title: 'The midpoint theorem and its converse',
+      anims: ['midpoint', 'midpoint-converse'],
       explain: `<p>The <b>midpoint</b> of a side is the point halfway along it. The <b>midpoint theorem</b> says: in any triangle, the line joining the midpoints of two sides is <b>parallel</b> to the third side and <b>half</b> as long.</p>
 <p>The <b>converse</b> runs the other way: a line through the midpoint of one side, drawn parallel to a second side, meets the third side at its midpoint.</p>
 <p>Grade 12 proofs use both, often together with the parallel-line angles from earlier in this unit.</p>`,

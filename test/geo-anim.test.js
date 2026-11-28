@@ -184,6 +184,133 @@ t('parallel readout stays clear of H and F at every frame', () => {
   }
 });
 
+
+// ---------- parts 2 and 3 ----------
+const near2 = (p, q, eps = 1e-6) => Math.abs(p.x - q.x) < eps && Math.abs(p.y - q.y) < eps;
+const NEW = ['cong-tests', 'cong-fail', 'kite-flip', 'bowtie-turn', 'para-turn', 'quad-family', 'midpoint', 'midpoint-converse'];
+
+t('congruence tests: each moving copy starts on ABC and lands exactly on DEF', () => {
+  const sc = G.SCENES['cong-tests'];
+  const ids = [];
+  for (let i = 0; i < 4; i++) {
+    const start = sc.state(i * 0.25 + 0.01), end = sc.state(i * 0.25 + 0.25 * 0.92);
+    ids.push(end.id);
+    start.M.forEach((p, j) => assert.ok(near2(p, start.L[j]), `${end.id} copy starts on ABC`));
+    end.M.forEach((p, j) => assert.ok(near2(p, end.R[j]), `${end.id} copy lands on DEF`));
+    // Same size: every side of DEF equals the matching side of ABC.
+    for (let j = 0; j < 3; j++) assert.ok(near(G.dist(end.L[j], end.L[(j + 1) % 3]), G.dist(end.R[j], end.R[(j + 1) % 3])));
+    assert.match(sc.draw(end), new RegExp(`≡ △DEF \\(${end.id}\\)`));
+  }
+  assert.deepEqual(ids, ['SSS', 'SAS', 'AAS', 'RHS']);
+  // The AAS copy is a mirror image (flip); the RHS triangle has a right angle at C.
+  const aas = sc.state(0.5 + 0.25 * 0.86), cross = P => (P[1].x - P[0].x) * (P[2].y - P[0].y) - (P[1].y - P[0].y) * (P[2].x - P[0].x);
+  assert.ok(Math.sign(cross(aas.L)) !== Math.sign(cross(aas.R)), 'AAS uses a flip');
+  const r = sc.state(1).L, v1 = { x: r[0].x - r[2].x, y: r[0].y - r[2].y }, v2 = { x: r[1].x - r[2].x, y: r[1].y - r[2].y };
+  assert.ok(near(v1.x * v2.x + v1.y * v2.y, 0), 'RHS has a right angle at C');
+});
+
+t('AAA keeps the angles while the size changes; SSA gives two different triangles', () => {
+  const sc = G.SCENES['cong-fail'];
+  const sizes = new Set();
+  for (const x of frames(40)) { const s = sc.state(x); if (x < 0.5) sizes.add(s.sc.toFixed(2)); }
+  assert.ok(sizes.size > 10, 'the AAA triangle really changes size');
+  const { A, B, C1, C2 } = G.ssaFrame();
+  assert.ok(near(G.dist(A, C1), 100) && near(G.dist(A, C2), 100), 'AC is the same length in both');
+  assert.ok(near(C1.y, B.y) && near(C2.y, B.y), 'both C positions sit on the base line');
+  assert.ok(G.dist(C1, C2) > 50, 'the two triangles are clearly different');
+  assert.match(sc.draw(sc.state(1)), /two triangles fit/);
+});
+
+t('kite: folding along AC puts B exactly on D', () => {
+  const sc = G.SCENES['kite-flip'], s = sc.state(1);
+  assert.ok(near2(s.Bp, { x: 130, y: 180 }));
+  assert.ok(near2(sc.state(0).Bp, { x: 130, y: 40 }));
+});
+
+t('bow-tie: half a turn about C sends A to E and B to D', () => {
+  const s = G.SCENES['bowtie-turn'].state(0.75);
+  assert.equal(s.phi, 180);
+  assert.ok(near2(s.Ap, { x: 280, y: 180 })); assert.ok(near2(s.Bp, { x: 280, y: 45 }));
+});
+
+t('parallelogram: half a turn about O maps it onto itself, swapping opposite corners', () => {
+  const s = G.SCENES['para-turn'].state(0.6);
+  assert.equal(s.phi, 180);
+  const [A, B, C, D] = [{ x: 30, y: 140 }, { x: 220, y: 140 }, { x: 280, y: 30 }, { x: 90, y: 30 }];
+  assert.ok(near2(s.P[0], C) && near2(s.P[1], D) && near2(s.P[2], A) && near2(s.P[3], B));
+});
+
+t('quadrilateral family: each stage shows its diagonal property', () => {
+  const sc = G.SCENES['quad-family'], at = x => sc.state(x);
+  const para = at(0.06), rect = at(0.3), rh = at(0.52), sq = at(0.73), kite = at(0.95);
+  assert.equal(para.name, 'Parallelogram'); assert.ok(para.bisect); assert.ok(Math.abs(para.ac - para.bd) > 5);
+  assert.equal(rect.name, 'Rectangle'); assert.ok(rect.bisect && near(rect.ac, rect.bd, 1e-9));
+  assert.equal(rh.name, 'Rhombus'); assert.ok(rh.bisect && near(rh.cross, 90, 1e-6)); rh.sides.forEach(x => assert.ok(near(x, 104, 1e-6)));
+  assert.equal(sq.name, 'Square'); assert.ok(near(sq.ac, sq.bd, 1e-9) && near(sq.cross, 90, 1e-6));
+  assert.equal(kite.name, 'Kite'); assert.ok(near(kite.cross, 90, 1e-6));
+  assert.ok(near(kite.sides[0], kite.sides[3]) && near(kite.sides[1], kite.sides[2]), 'kite: AB = AD and CB = CD');
+  assert.ok(!kite.bisect, 'a kite is not a parallelogram');
+});
+
+t('midpoint theorem: DE stays parallel to BC at the same ratio, and ends at exactly half', () => {
+  const sc = G.SCENES['midpoint'];
+  for (const x of frames(80)) {
+    const s = sc.state(x), v = { x: s.E.x - s.D.x, y: s.E.y - s.D.y };
+    assert.ok(near(v.y, 0, 1e-9), 'DE ∥ BC'); // BC is horizontal
+    assert.ok(near(s.de, s.r * s.bc, 1e-9), 'DE = r × BC');
+  }
+  const end = sc.state(1);
+  assert.ok(near(end.de, end.bc / 2, 1e-9), 'DE = ½BC');
+  assert.ok(near2(end.D, G.mid({ x: 120, y: 30 }, { x: 30, y: 170 })) && near2(end.E, G.mid({ x: 120, y: 30 }, { x: 290, y: 170 })));
+  assert.ok(near2(end.K1[0], { x: 30, y: 170 }) && near2(end.K2[1], { x: 290, y: 170 }), 'two copies of DE fill BC exactly');
+});
+
+t('midpoint converse: E always lies on AC, and the parallel line hits its midpoint', () => {
+  const sc = G.SCENES['midpoint-converse'], A = { x: 120, y: 30 }, C = { x: 290, y: 170 };
+  for (const x of frames(80)) {
+    const s = sc.state(x), cr = (C.x - A.x) * (s.E.y - A.y) - (C.y - A.y) * (s.E.x - A.x);
+    assert.ok(near(cr, 0, 1e-6), 'E on AC');
+  }
+  const end = sc.state(1);
+  assert.ok(end.locked && near2(end.E, G.mid(A, C)) && near(end.ae, end.ec, 1e-9));
+});
+
+// Labels must stay inside the frame, above the readout, and apart from each other.
+function labels(svg) {
+  const out = [];
+  for (const m of svg.matchAll(/<text class="(ga-pt|ga-t|ga-read|ga-big)" x="([0-9.-]+)" y="([0-9.-]+)"[^>]*>([^<]*)<\/text>/g)) out.push({ cls: m[1], x: +m[2], y: +m[3], s: m[4] });
+  return out;
+}
+t('parts 2 and 3: point labels stay in frame, clear of the readout and of each other at every frame', () => {
+  for (const id of NEW) {
+    const sc = G.SCENES[id], [vx, vy, vw, vh] = sc.view.split(/\s+/).map(Number);
+    for (const x of frames(120)) {
+      const L = labels(sc.draw(sc.state(x))), R = L.find(l => l.cls === 'ga-read');
+      assert.ok(R, `${id} has a readout at t=${x}`);
+      assert.ok(R.y < vy + vh - 6 && R.y > vy, `${id} readout in view`);
+      const pts = L.filter(l => l.cls === 'ga-pt' || l.cls === 'ga-t');
+      for (const p of pts) {
+        assert.ok(p.x > vx + 5 && p.x < vx + vw - 5 && p.y > vy + 5 && p.y < vy + vh - 5, `${id} label ${p.s} out of view at t=${x}: ${p.x},${p.y}`);
+        assert.ok(p.y < R.y - 13, `${id} label ${p.s} too close to the readout at t=${x}: ${p.y} vs ${R.y}`);
+      }
+      const big = L.find(l => l.cls === 'ga-big');
+      for (let i = 0; i < pts.length; i++) {
+        for (let j = i + 1; j < pts.length; j++) {
+          const d = Math.hypot(pts[i].x - pts[j].x, pts[i].y - pts[j].y);
+          assert.ok(d > 12, `${id} labels ${pts[i].s} and ${pts[j].s} overlap at t=${x} (${d.toFixed(1)})`);
+        }
+        if (big && big.s) assert.ok(Math.abs(pts[i].y - big.y) > 12 || Math.abs(pts[i].x - big.x) > 60, `${id} label ${pts[i].s} under the heading at t=${x}`);
+      }
+    }
+  }
+});
+
+t('Unit 0 parts 2 and 3 carry their animations', () => {
+  const p2 = KpLessons.get('euc-revision', 1), p3 = KpLessons.get('euc-revision', 2);
+  assert.deepEqual(p2.steps.map(s => s.anims), [['cong-tests', 'cong-fail', 'kite-flip', 'bowtie-turn'], ['para-turn', 'quad-family']]);
+  assert.deepEqual(p3.steps.map(s => s.anims), [['midpoint', 'midpoint-converse']]);
+});
+
 t('Unit 0 part 1 lessons carry the animations, and every named scene exists', () => {
   const part1 = KpLessons.get('euc-revision', 0);
   const ids = part1.steps.flatMap(s => s.anims || []);
