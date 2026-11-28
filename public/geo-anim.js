@@ -75,6 +75,30 @@
     const extra = span < 55 ? (55 - span) * 0.55 : 0;
     return Math.min(72, Math.max(base, need) + extra);
   }
+  // Rigid 3D fold of P about the axis a→c by theta degrees (0 = as is,
+  // 180 = reflection). The result is the unprojected point {x,y,z}; z is
+  // the height off the page. Side lengths in 3D stay constant.
+  function fold3(P, a, c, theta) {
+    const ux = c.x - a.x, uy = c.y - a.y, L = Math.hypot(ux, uy) || 1;
+    const u = { x: ux / L, y: uy / L };
+    const t = (P.x - a.x) * u.x + (P.y - a.y) * u.y;
+    const F = { x: a.x + u.x * t, y: a.y + u.y * t };
+    const vx = P.x - F.x, vy = P.y - F.y, w = Math.hypot(vx, vy);
+    const th = rad(theta), cth = Math.cos(th), sth = Math.sin(th);
+    if (w < 1e-9) return { x: P.x, y: P.y, z: 0, F, w: 0, vx: 0, vy: 0, ux: u.x, uy: u.y };
+    return { x: F.x + vx * cth, y: F.y + vy * cth, z: w * sth, F, w, vx: vx / w, vy: vy / w, ux: u.x, uy: u.y };
+  }
+  const dist3 = (p, q) => Math.hypot(p.x - q.x, p.y - q.y, (p.z || 0) - (q.z || 0));
+  // Skewed projection so a mid-fold flap stays visible (not a line). The
+  // "height" leans along the axis toward the midpoint of a—c.
+  function projectFold(P3, a, c, tilt = 58) {
+    if (Math.abs(P3.z) < 1e-9) return { x: P3.x, y: P3.y };
+    const M = mid(a, c);
+    let sx = P3.ux, sy = P3.uy;
+    if ((M.x - P3.F.x) * sx + (M.y - P3.F.y) * sy < 0) { sx = -sx; sy = -sy; }
+    const aT = rad(tilt);
+    return { x: P3.x + (P3.vx * Math.cos(aT) + sx * Math.sin(aT)) * P3.z, y: P3.y + (P3.vy * Math.cos(aT) + sy * Math.sin(aT)) * P3.z };
+  }
 
   // ---------- SVG pieces (strings) ----------
   const f = n => (Math.round(n * 10) / 10).toString();
@@ -118,7 +142,24 @@
     const P1 = { x: v.x + a.x * s, y: v.y + a.y * s }, P2 = { x: P1.x + b.x * s, y: P1.y + b.y * s }, P3 = { x: v.x + b.x * s, y: v.y + b.y * s };
     return `<polyline class="ga-mk" points="${f(P1.x)},${f(P1.y)} ${f(P2.x)},${f(P2.y)} ${f(P3.x)},${f(P3.y)}"/>`;
   }
-  const readout = (s, x = 150, y = 0) => txt({ x, y }, s, 'ga-read');
+  function paraSign(x, y) {
+    const h = 5.6, g = 1.7;
+    return `<g class="ga-par" aria-hidden="true"><line x1="${f(x - g)}" y1="${f(y - h)}" x2="${f(x - g)}" y2="${f(y + h)}"/><line x1="${f(x + g)}" y1="${f(y - h)}" x2="${f(x + g)}" y2="${f(y + h)}"/></g>`;
+  }
+  function readout(s, x = 150, y = 0) {
+    const parts = String(s).split('∥');
+    if (parts.length === 1) return txt({ x, y }, s, 'ga-read');
+    const cw = 7.2, mark = 12;
+    const widths = parts.map(p => [...p].length * cw);
+    const total = widths.reduce((a, b) => a + b, 0) + mark * (parts.length - 1);
+    let g = '', cx = x - total / 2;
+    for (let i = 0; i < parts.length; i++) {
+      if (parts[i]) g += txt({ x: cx + widths[i] / 2, y }, parts[i], 'ga-read');
+      cx += widths[i];
+      if (i < parts.length - 1) { g += paraSign(cx + mark / 2, y); cx += mark; }
+    }
+    return g;
+  }
 
   // ---------- scenes ----------
   const SCENES = {};
@@ -338,21 +379,374 @@
       { t: 0.72, text: 'Base angles of an isosceles triangle are equal: ∠s opp equal sides.' },
     ],
     state(t) {
-      const k = sample([[0, 1], [0.14, 1], [0.5, -1], [0.72, -1], [1, 1]], t);
-      const { B, D } = isoFrame();
-      return { t, k, Bx: D.x + (B.x - D.x) * k, angle: IB };
+      const theta = sample([[0, 0], [0.14, 0], [0.5, 180], [0.72, 180], [1, 0]], t);
+      const { A, B, C, D } = isoFrame(), B3 = fold3(B, A, D, theta), Bp = projectFold(B3, A, D);
+      return { t, theta, Bp, B3, A, B, C, D, Bx: Bp.x, By: Bp.y, lenAB: dist3(A, B3), lenDB: dist3(D, B3) };
     },
     draw(s) {
-      const { A, C, D } = isoFrame();
-      const Bp = { x: s.Bx, y: C.y };
-      let g = `<polygon class="ga-face${s.k < 0 ? ' back' : ''}" points="${f(A.x)},${f(A.y)} ${f(Bp.x)},${f(Bp.y)} ${f(D.x)},${f(D.y)}"/>`;
+      const { A, C, D, Bp, theta } = s, back = theta > 90;
+      let g = `<polygon class="ga-face${back ? ' back' : ''}" points="${f(A.x)},${f(A.y)} ${f(Bp.x)},${f(Bp.y)} ${f(D.x)},${f(D.y)}"/>`;
       g += wedge(C, 22, 180 - IB, 180, 1, deg(IB));
-      if (Math.abs(s.k) > 0.12) { const [a1, a2] = between(Bp, D, A); g += wedge(Bp, 22, a1, a2, 1, Math.abs(s.k) > 0.98 && s.k > 0 ? deg(IB) : ''); }
+      if (Math.abs(Math.cos(rad(theta))) > 0.2) { const [a1, a2] = between(Bp, D, A); g += wedge(Bp, 22, a1, a2, 1, theta < 8 || (theta > 172 && theta < 188) ? deg(IB) : ''); }
+      if (theta > 2 && theta < 178) g += seg(A, s.B, 'ga-ln ga-dash') + seg(s.B, D, 'ga-ln ga-dash');
       g += seg(A, C) + seg(D, C) + seg(A, D, 'ga-ln ga-dash') + square(D, C, A);
       g += seg(A, Bp) + seg(Bp, D) + ticks(A, Bp) + ticks(A, C);
       g += name(A, 'A', { x: A.x, y: A.y + 40 }, 13) + name(C, 'C', { x: C.x - 20, y: C.y - 20 }) + name(D, 'D', { x: D.x, y: D.y - 30 }, 13);
-      if (Math.abs(s.k) > 0.2) g += name(Bp, 'B', { x: Bp.x + (s.k > 0 ? 20 : -20), y: Bp.y - 20 });
+      if (theta < 75 || theta > 105) g += name(Bp, 'B', { x: Bp.x + (theta < 90 ? 20 : -20), y: Bp.y - 20 });
       g += readout(s.t >= 0.72 ? `∠B = ∠C = ${deg(IB)}` : 'AB = AC', 150, 222);
+      return g;
+    },
+  };
+
+  // ---------- part 2 (congruence, quadrilaterals) and part 3 (midpoints) ----------
+  const poly = (pts, cls = 'ga-face') => `<polygon class="${cls}" points="${pts.map(p => f(p.x) + ',' + f(p.y)).join(' ')}"/>`;
+  const dist = (p, q) => Math.hypot(q.x - p.x, q.y - p.y);
+  const centroid = P => ({ x: P.reduce((a, p) => a + p.x, 0) / P.length, y: P.reduce((a, p) => a + p.y, 0) / P.length });
+  const along = (p, q, r) => ({ x: lerp(p.x, q.x, r), y: lerp(p.y, q.y, r) });
+  // Where line p1p2 meets line p3p4 (null if parallel).
+  function meet(p1, p2, p3, p4) {
+    const d = (p1.x - p2.x) * (p3.y - p4.y) - (p1.y - p2.y) * (p3.x - p4.x);
+    if (Math.abs(d) < 1e-12) return null;
+    const a = p1.x * p2.y - p1.y * p2.x, b = p3.x * p4.y - p3.y * p4.x;
+    return { x: (a * (p3.x - p4.x) - (p1.x - p2.x) * b) / d, y: (a * (p3.y - p4.y) - (p1.y - p2.y) * b) / d };
+  }
+  // Place a shape given in local coordinates: mirror x by k (1 as is, -1 flipped),
+  // turn it rot degrees on screen (clockwise), then move its origin to (cx, cy).
+  function place(shape, o) {
+    const a = rad(o.rot || 0), c = Math.cos(a), s = Math.sin(a), k = o.k == null ? 1 : o.k;
+    return shape.map(p => { const x = p.x * k, y = p.y; return { x: o.cx + x * c - y * s, y: o.cy + x * s + y * c }; });
+  }
+  // The inside angle at corner i of polygon P, as a filled wedge.
+  function corner(P, i, r, colour, label = '') {
+    const n = P.length, [a1, a2] = between(P[i], P[(i + n - 1) % n], P[(i + 1) % n]);
+    return wedge(P[i], r, a1, a2, colour, label, 13);
+  }
+  const big = (s, x, y) => txt({ x, y }, s, 'ga-big');
+  const names = (P, letters, d = 13) => { const c = centroid(P); return P.map((p, i) => name(p, letters[i], c, d)).join(''); };
+  const outline = (P, cls = 'ga-ln') => P.map((p, i) => seg(p, P[(i + 1) % P.length], cls)).join('');
+
+  // Four congruence tests. Each moves a copy of ABC onto DEF: slide, turn, flip, turn.
+  const TRI = [{ x: -42, y: 30 }, { x: 46, y: 34 }, { x: 2, y: -40 }];
+  const RTRI = [{ x: -30, y: -40 }, { x: 40, y: 32 }, { x: -30, y: 32 }];
+  const CONG_L = { cx: 80, cy: 108, rot: 0, k: 1 };
+  const CONG = [
+    { id: 'SSS', shape: TRI, to: { cx: 222, cy: 108, rot: 0, k: 1 },
+      parts: [['s', 0, 1, 1, 'S'], ['s', 1, 2, 2, 'S'], ['s', 2, 0, 3, 'S']] },
+    { id: 'SAS', shape: TRI, to: { cx: 222, cy: 110, rot: 180, k: 1 },
+      parts: [['s', 0, 1, 1, 'S'], ['a', 0, 0, 1, 'A'], ['s', 2, 0, 2, 'S']] },
+    { id: 'AAS', shape: TRI, to: { cx: 222, cy: 108, rot: 0, k: -1 },
+      parts: [['a', 0, 0, 1, 'A'], ['a', 1, 1, 2, 'A'], ['s', 1, 2, 3, 'S']] },
+    { id: 'RHS', shape: RTRI, to: { cx: 222, cy: 108, rot: -90, k: 1 },
+      parts: [['r', 2, 2, 0, 'R'], ['s', 0, 1, 1, 'H'], ['s', 1, 2, 2, 'S']] },
+  ];
+  SCENES['cong-tests'] = {
+    title: 'Congruence tests: SSS, SAS, AAS and RHS',
+    view: '0 30 300 196', dur: 16000,
+    alt: 'For each congruence test, the matching parts of two triangles light up, then a copy of the first triangle slides, turns or flips and lands exactly on the second.',
+    steps: [
+      { t: 0, text: 'SSS: all three sides match. Slide △ABC across: it lands exactly on △DEF.' },
+      { t: 0.25, text: 'SAS: two sides and the angle between them. Turn the copy half a turn and it fits.' },
+      { t: 0.5, text: 'AAS: two angles and a side in the same position. Flip the copy over and it fits.' },
+      { t: 0.75, text: 'RHS: a right angle, the hypotenuse and one more side. Turn the copy a quarter turn and it fits.' },
+    ],
+    state(t) {
+      const i = Math.min(3, Math.floor(t * 4)), u = clamp(t * 4 - i), c = CONG[i];
+      const reveal = clamp((u - 0.04) / 0.36), mv = phase(u, 0.44, 0.84);
+      const o = { cx: lerp(CONG_L.cx, c.to.cx, mv), cy: lerp(CONG_L.cy, c.to.cy, mv), rot: lerp(0, c.to.rot, mv), k: lerp(1, c.to.k, mv) };
+      return { t, i, u, id: c.id, reveal, mv, shown: Math.floor(reveal * c.parts.length + 1e-9), done: u >= 0.88,
+        L: place(c.shape, CONG_L), R: place(c.shape, c.to), M: place(c.shape, o) };
+    },
+    draw(s) {
+      const c = CONG[s.i], { L, R, M } = s;
+      let g = poly(L) + poly(R);
+      const mark = P => c.parts.slice(0, s.shown).map(([kind, i, j, col]) =>
+        kind === 's' ? seg(P[i], P[j], 'ga-ln ga-k' + col) + ticks(P[i], P[j], col) :
+        kind === 'a' ? corner(P, i, 16, col) : square(P[i], P[(i + 2) % 3], P[(i + 1) % 3])).join('');
+      g += mark(L) + mark(R) + outline(L) + outline(R);
+      if (s.mv > 0 && !s.done) g += poly(M, 'ga-face back') + outline(M, 'ga-ln ga-dash');
+      g += names(L, 'ABC') + names(R, 'DEF');
+      g += big(c.parts.slice(0, s.shown).map(p => p[4]).join(' '), 150, 46);
+      g += readout(s.done ? `△ABC ≡ △DEF (${c.id})` : `test ${s.i + 1} of 4: ${c.id}`, 150, 212);
+      return g;
+    },
+  };
+
+  // AAA and SSA do not prove congruence.
+  const FA = { b: 50, c: 65 }, SSA = { B: { x: 40, y: 190 }, ang: 35, ba: 150, ac: 100 };
+  function ssaFrame() {
+    const { B, ang, ba, ac } = SSA, A = polar(B, ba, ang), h = B.y - A.y, dx = Math.sqrt(ac * ac - h * h);
+    return { B, A, C1: { x: A.x - dx, y: B.y }, C2: { x: A.x + dx, y: B.y } };
+  }
+  SCENES['cong-fail'] = {
+    title: 'Why AAA and SSA are not congruence tests',
+    view: '8 30 288 200', dur: 13000,
+    alt: 'A triangle grows and shrinks while its angles stay the same, so equal angles do not fix the size. Then a side swings to two different positions, so two sides and a non-included angle can make two different triangles.',
+    steps: [
+      { t: 0, text: 'AAA: these triangles have the same three angles…' },
+      { t: 0.08, text: '…but the size can change freely. Equal angles fix the shape, not the size: AAA is not a test.' },
+      { t: 0.5, text: 'SSA: fix ∠B, side BA and the length AC. Swing AC round A…' },
+      { t: 0.74, text: '…it meets the base at two places. Two different triangles fit, so SSA is not a test (unless the angle is 90°: RHS).' },
+    ],
+    state(t) {
+      const sc = sample([[0, 1], [0.08, 1], [0.2, 1.55], [0.32, 0.7], [0.42, 1.4], [0.5, 1.4]], t);
+      const { A, C1, C2 } = ssaFrame();
+      const a1 = angleOf(A, C1), a2 = angleOf(A, C2);
+      const sw = sample([[0.5, a1 + 50], [0.56, a1 + 50], [0.64, a1], [0.7, a1], [0.78, a2], [0.84, a2], [0.9, a1], [1, a1]], t);
+      return { t, ph: t < 0.5 ? 1 : 2, sc, sw, C1, C2, A };
+    },
+    draw(s) {
+      let g = '';
+      if (s.ph === 1) {
+        const B0 = { x: 28, y: 186 }, C0 = { x: 104, y: 186 }, B1 = { x: 156, y: 186 }, C1 = { x: 156 + 76 * s.sc, y: 186 };
+        const T0 = [B0, C0, apex(B0, C0, FA.b, FA.c)], T1 = [B1, C1, apex(B1, C1, FA.b, FA.c)];
+        for (const T of [T0, T1]) g += poly(T) + corner(T, 0, 14, 1) + corner(T, 1, 14, 3) + corner(T, 2, 12, 2) + outline(T);
+        g += names(T0, 'BCA') + names(T1, 'EFD');
+        g += readout(`same angles, sides × ${s.sc.toFixed(2)}: not ≡`, 150, 214);
+        g += big('A A A', 150, 46);
+      } else {
+        const { A, C1, C2 } = s, { B } = SSA, P = polar(A, SSA.ac, s.sw), end = s.t >= 0.9;
+        g += seg(B, { x: 284, y: B.y }) + wedge(B, 26, 0, SSA.ang, 1, deg(SSA.ang), 14) + seg(B, A) + ticks(B, A, 1);
+        const a1 = angleOf(A, C1) - 14, a2 = angleOf(A, C2) + 14, pts = [];
+        for (let i = 0; i <= 24; i++) { const q = polar(A, SSA.ac, lerp(a1, a2, i / 24)); pts.push(f(q.x) + ',' + f(q.y)); }
+        g += `<polyline class="ga-mk" points="${pts.join(' ')}" stroke-dasharray="3 4" opacity=".5"/>`;
+        if (end) {
+          g += poly([B, C1, A]) + poly([B, C2, A], 'ga-face back');
+          g += seg(A, C1, 'ga-ln ga-k2') + ticks(A, C1, 2) + seg(A, C2, 'ga-ln ga-k2') + ticks(A, C2, 2);
+          g += name(C1, 'C', { x: C1.x, y: C1.y - 30 }, 14) + name(C2, 'C′', { x: C2.x, y: C2.y - 30 }, 14);
+        } else {
+          g += seg(A, P, 'ga-ln ga-k2') + ticks(A, P, 2) + dot(P);
+          if (Math.abs(P.y - B.y) < 0.6) g += name(P, P.x < A.x ? 'C' : 'C′', { x: P.x, y: P.y - 30 }, 14);
+        }
+        g += name(A, 'A', B, 13) + name(B, 'B', { x: B.x + 20, y: B.y - 20 }, 13);
+        g += readout(end ? 'two triangles fit: SSA is not a test' : 'BA and AC fixed, ∠B fixed', 150, 220);
+        g += big('S S A', 150, 46);
+      }
+      return g;
+    },
+  };
+
+  // Kite ABCD (AB = AD, CB = CD): fold along AC and B lands on D.
+  const KITE = { A: { x: 40, y: 110 }, B: { x: 130, y: 40 }, C: { x: 290, y: 110 }, D: { x: 130, y: 180 } };
+  SCENES['kite-flip'] = {
+    title: 'Kite: fold along the diagonal',
+    view: '14 0 300 234', dur: 8000,
+    alt: 'A kite is folded along its diagonal AC. Corner B lands exactly on corner D, so the two triangles are congruent and the angles at B and D are equal.',
+    steps: [
+      { t: 0, text: 'AB = AD and CB = CD, and AC belongs to both triangles.' },
+      { t: 0.15, text: 'Fold △ABC over the diagonal AC…' },
+      { t: 0.58, text: '…B lands exactly on D: △ABC ≡ △ADC (SSS), so ∠B = ∠D (≡△s).' },
+    ],
+    state(t) {
+      const theta = sample([[0, 0], [0.15, 0], [0.56, 180], [1, 180]], t);
+      const { A, B, C, D } = KITE, B3 = fold3(B, A, C, theta), Bp = projectFold(B3, A, C);
+      return { t, theta, Bp, B3, A, B, C, D, lenAB: dist3(A, B3), lenCB: dist3(C, B3) };
+    },
+    draw(s) {
+      const { A, B, C, D, Bp, theta } = s, done = s.t >= 0.58, back = theta > 90;
+      let g = poly([A, D, C]) + poly([A, Bp, C], back ? 'ga-face back' : 'ga-face');
+      g += corner([A, D, C], 1, 18, 1);
+      if (Math.abs(Math.cos(rad(theta))) > 0.2) g += corner([A, Bp, C], 1, 18, 1);
+      if (theta > 2 && theta < 178) g += seg(A, B, 'ga-ln ga-dash') + seg(B, C, 'ga-ln ga-dash');
+      g += seg(A, D) + seg(D, C) + seg(A, C) + seg(A, Bp) + seg(Bp, C);
+      g += ticks(A, Bp, 1) + ticks(A, D, 1) + ticks(C, Bp, 2) + ticks(C, D, 2);
+      g += name(A, 'A', C) + name(C, 'C', A) + name(D, 'D', { x: D.x, y: D.y - 30 }, 14);
+      if (theta < 80) g += name(Bp, 'B', { x: Bp.x, y: Bp.y + 30 }, 14);
+      g += readout(done ? '△ABC ≡ △ADC (SSS)   ∠B = ∠D' : 'AB = AD   CB = CD   AC common', 152, 222);
+      return g;
+    },
+  };
+
+  // Bow-tie: AE and BD cross at C, AC = CE, BC = CD. A half-turn about C maps ABC onto EDC.
+  const BOW = (() => { const C = { x: 160, y: 118 }, A = { x: 78, y: 68 }, B = { x: 78, y: 168 };
+    return { A, B, C, D: { x: 2 * C.x - B.x, y: 2 * C.y - B.y }, E: { x: 2 * C.x - A.x, y: 2 * C.y - A.y } }; })();
+  SCENES['bowtie-turn'] = {
+    title: 'Bow-tie: half a turn about the crossing point',
+    view: '16 8 288 236', dur: 8000,
+    alt: 'Two lines cross at C. Triangle ABC turns half a turn about C and lands exactly on triangle EDC.',
+    steps: [
+      { t: 0, text: 'AE and BD cross at C, with AC = CE and BC = CD.' },
+      { t: 0.12, text: '∠ACB = ∠ECD (vert opp ∠s): the angle sits between the equal sides, so this is SAS.' },
+      { t: 0.32, text: 'Turn △ABC half a turn about C…' },
+      { t: 0.76, text: '…A lands on E and B on D: △ABC ≡ △EDC (SAS), so AB = ED (≡△s).' },
+    ],
+    state(t) {
+      const phi = 180 * phase(t, 0.34, 0.74);
+      const { A, B, C } = BOW;
+      return { t, phi, Ap: rotate(A, C, phi), Bp: rotate(B, C, phi), C };
+    },
+    draw(s) {
+      const { A, B, C, D, E } = BOW, done = s.t >= 0.76;
+      let g = poly([A, B, C]) + poly([E, D, C]);
+      if (s.t >= 0.12) g += corner([A, C, B], 1, 18, 1) + corner([E, C, D], 1, 18, 1);
+      g += seg(A, E) + seg(B, D) + seg(A, B, done ? 'ga-ln ga-k3' : 'ga-ln') + seg(D, E, done ? 'ga-ln ga-k3' : 'ga-ln');
+      g += ticks(A, C, 1) + ticks(C, E, 1) + ticks(B, C, 2) + ticks(C, D, 2);
+      if (s.phi > 0 && !done) g += poly([s.Ap, s.Bp, C], 'ga-face back') + outline([s.Ap, s.Bp, C], 'ga-ln ga-dash');
+      g += name(A, 'A', C) + name(B, 'B', C) + name(D, 'D', C) + name(E, 'E', C) + name(C, 'C', { x: C.x, y: C.y + 40 }, 14);
+      g += readout(done ? '△ABC ≡ △EDC (SAS)   AB = ED' : s.t >= 0.12 ? 'AC = CE   ∠ACB = ∠ECD   BC = CD' : 'AC = CE   BC = CD', 160, 232);
+      return g;
+    },
+  };
+
+  // Parallelogram ABCD: a half-turn about O (where the diagonals meet) maps it onto itself.
+  const PARA = (() => {
+    const O = { x: 155, y: 108 }, A = { x: O.x - 88, y: O.y + 40 }, B = { x: O.x + 52, y: O.y + 40 };
+    return { A, B, C: { x: 2 * O.x - A.x, y: 2 * O.y - A.y }, D: { x: 2 * O.x - B.x, y: 2 * O.y - B.y }, O };
+  })();
+  SCENES['para-turn'] = {
+    title: 'Parallelogram: half a turn about the centre',
+    view: '20 -6 270 246', dur: 9000,
+    alt: 'A parallelogram turns half a turn about the point where its diagonals meet and lands on itself: opposite sides and angles swap places, and each diagonal half lands on the other half.',
+    steps: [
+      { t: 0, text: 'ABCD is a parallelogram. Its diagonals meet at O.' },
+      { t: 0.12, text: 'Turn a copy half a turn about O…' },
+      { t: 0.56, text: '…it lands on itself: A goes to C, and B goes to D.' },
+      { t: 0.74, text: 'So AB = CD, AD = CB and ∠A = ∠C, and OA = OC, OB = OD: the diagonals bisect each other.' },
+    ],
+    state(t) {
+      const phi = 180 * phase(t, 0.14, 0.54), { A, B, C, D, O } = PARA;
+      return { t, phi, P: [A, B, C, D].map(p => rotate(p, O, phi)) };
+    },
+    draw(s) {
+      const { A, B, C, D, O } = PARA, Q = [A, B, C, D], done = s.t >= 0.74, P = s.P;
+      let g = poly(Q);
+      if (done) g += corner(Q, 0, 20, 1) + corner(Q, 2, 20, 1) + corner(Q, 1, 16, 2) + corner(Q, 3, 16, 2);
+      g += seg(A, C, 'ga-ln ga-dash') + seg(B, D, 'ga-ln ga-dash');
+      g += seg(A, B, done ? 'ga-ln ga-k1' : 'ga-ln') + seg(D, C, done ? 'ga-ln ga-k1' : 'ga-ln') + seg(A, D, done ? 'ga-ln ga-k3' : 'ga-ln') + seg(B, C, done ? 'ga-ln ga-k3' : 'ga-ln');
+      g += arrow(A, B, 0.55) + arrow(D, C, 0.55) + arrow(A, D, 0.5) + arrow(B, C, 0.5);
+      if (done) g += ticks(A, O, 1) + ticks(O, C, 1) + ticks(B, O, 2) + ticks(O, D, 2);
+      if (s.phi > 0 && !done) {
+        g += poly(P, 'ga-face back') + seg(P[0], P[1], 'ga-ln ga-k1') + seg(P[0], P[3], 'ga-ln ga-k3') + corner(P, 0, 20, 1);
+      }
+      if (s.phi === 0) g += corner(Q, 0, 20, 1);
+      g += name(A, 'A', O) + name(B, 'B', O) + name(C, 'C', O) + name(D, 'D', O) + name(O, 'O', { x: O.x, y: O.y + 40 }, 14);
+      g += readout(done ? 'AB = CD   AD = CB   OA = OC   OB = OD' : s.t >= 0.56 ? 'A → C   B → D   C → A   D → B' : `turned ${Math.round(s.phi)}°`, 155, 226);
+      return g;
+    },
+  };
+
+  // The quadrilateral family. Corners morph through five shapes; the readout measures the diagonals live.
+  function rhomb(sd, angDeg) {
+    const h = sd * Math.sin(rad(angDeg)), w = sd * Math.cos(rad(angDeg));
+    const A = { x: -(sd + w) / 2, y: h / 2 };
+    return [A, { x: A.x + sd, y: A.y }, { x: A.x + sd + w, y: A.y - h }, { x: A.x + w, y: A.y - h }];
+  }
+  const QF = {
+    para: [{ x: -95, y: 45 }, { x: 55, y: 45 }, { x: 95, y: -45 }, { x: -55, y: -45 }],
+    rect: [{ x: -80, y: 45 }, { x: 80, y: 45 }, { x: 80, y: -45 }, { x: -80, y: -45 }],
+    rhombus: rhomb(104, 60),
+    square: [{ x: -52, y: 52 }, { x: 52, y: 52 }, { x: 52, y: -52 }, { x: -52, y: -52 }],
+    kite: [{ x: -82, y: 0 }, { x: 0, y: 56 }, { x: 62, y: 0 }, { x: 0, y: -56 }],
+  };
+  const QSTAGES = [['para', 0, 0.12, 'Parallelogram'], ['rect', 0.22, 0.36, 'Rectangle'], ['rhombus', 0.46, 0.58, 'Rhombus'], ['square', 0.68, 0.78, 'Square'], ['kite', 0.88, 1, 'Kite']];
+  const QO = { x: 150, y: 116 };
+  function quadAt(t) {
+    let shape = QF.para, name = 'Parallelogram', hold = true;
+    for (let i = 0; i < QSTAGES.length; i++) {
+      const [id, a, b, nm] = QSTAGES[i];
+      if (t >= a && t <= b) { shape = QF[id]; name = nm; hold = true; break; }
+      const nx = QSTAGES[i + 1];
+      if (nx && t > b && t < nx[1]) {
+        const u = ease((t - b) / (nx[1] - b)), from = QF[id], to = QF[nx[0]];
+        shape = from.map((p, j) => ({ x: lerp(p.x, to[j].x, u), y: lerp(p.y, to[j].y, u) }));
+        name = nm + ' → ' + nx[3]; hold = false; break;
+      }
+    }
+    return { P: shape.map(p => ({ x: QO.x + p.x, y: QO.y + p.y })), name, hold };
+  }
+  function quadFacts(P) {
+    const [A, B, C, D] = P, O = meet(A, C, B, D);
+    const ac = dist(A, C), bd = dist(B, D);
+    let cross = Math.abs(angleOf(O, C) - angleOf(O, B)) % 180; if (cross > 90) cross = 180 - cross;
+    return { O, ac, bd, cross, sides: [dist(A, B), dist(B, C), dist(C, D), dist(D, A)],
+      bisect: dist(O, mid(A, C)) < 0.01 && dist(O, mid(B, D)) < 0.01 };
+  }
+  SCENES['quad-family'] = {
+    title: 'The quadrilateral family and their diagonals',
+    view: '20 18 260 210', dur: 15000,
+    alt: 'A quadrilateral changes from a parallelogram to a rectangle, a rhombus, a square and a kite, and the diagonals are measured live at each stage.',
+    steps: [
+      { t: 0, text: 'Parallelogram: the diagonals bisect each other at O.' },
+      { t: 0.16, text: 'Rectangle: add right angles, and the diagonals become equal.' },
+      { t: 0.4, text: 'Rhombus: make all sides equal, and the diagonals cross at 90°.' },
+      { t: 0.62, text: 'Square: a rectangle and a rhombus at once. Equal diagonals at 90°.' },
+      { t: 0.82, text: 'Kite: two pairs of equal sides next to each other. The diagonals still cross at 90°.' },
+    ],
+    state(t) { const q = quadAt(t); return { t, ...q, ...quadFacts(q.P) }; },
+    draw(s) {
+      const P = s.P, [A, B, C, D] = P, O = s.O, nm = s.name;
+      let g = poly(P) + seg(A, C, 'ga-ln ga-dash') + seg(B, D, 'ga-ln ga-dash') + outline(P);
+      const eqd = Math.abs(s.ac - s.bd) < 0.5, perp = Math.abs(s.cross - 90) < 0.5;
+      if (s.hold && eqd) g += seg(A, C, 'ga-ln ga-k3') + seg(B, D, 'ga-ln ga-k3');
+      if (s.hold && perp) g += square(O, C, B, 8);
+      if (s.hold && (nm === 'Rectangle' || nm === 'Square')) g += P.map((p, i) => square(p, P[(i + 1) % 4], P[(i + 3) % 4], 8)).join('');
+      if (s.hold && (nm === 'Rhombus' || nm === 'Square')) g += P.map((p, i) => ticks(p, P[(i + 1) % 4], 1)).join('');
+      if (s.hold && nm === 'Kite') g += ticks(A, B, 1) + ticks(A, D, 1) + ticks(C, B, 2) + ticks(C, D, 2);
+      if (s.hold && (nm === 'Parallelogram' || nm === 'Rectangle')) g += ticks(A, O, 1) + ticks(O, C, 1) + ticks(B, O, 2) + ticks(O, D, 2);
+      g += names(P, 'ABCD') + dot(O);
+      g += big(nm, 150, 34);
+      g += readout(`AC = ${(s.ac / 20).toFixed(1)}  BD = ${(s.bd / 20).toFixed(1)}  ∠ ${Math.round(s.cross)}°`, 150, 218);
+      return g;
+    },
+  };
+
+  // Midpoint theorem: D and E slide along AB and AC with DE ∥ BC; at the midpoints DE = ½BC.
+  const MID = { A: { x: 120, y: 30 }, B: { x: 30, y: 170 }, C: { x: 290, y: 170 } }, CM = 20;
+  SCENES['midpoint'] = {
+    title: 'The midpoint theorem',
+    view: '12 4 296 216', dur: 11000,
+    alt: 'Points D and E slide along AB and AC so that DE stays parallel to BC, always the same fraction of BC. At the midpoints DE is half of BC, and two copies of DE fill BC exactly.',
+    steps: [
+      { t: 0, text: 'D on AB and E on AC cut both sides in the same ratio, so DE ∥ BC.' },
+      { t: 0.08, text: 'Slide them: DE is always that same fraction of BC.' },
+      { t: 0.6, text: 'Stop at the midpoints: AD = DB and AE = EC.' },
+      { t: 0.66, text: 'Lay DE along BC twice: it fills BC exactly. DE ∥ BC and DE = ½BC (midpt theorem).' },
+    ],
+    state(t) {
+      const r = sample([[0, 0.78], [0.08, 0.78], [0.26, 0.3], [0.42, 0.68], [0.58, 0.5], [1, 0.5]], t);
+      const { A, B, C } = MID, D = along(A, B, r), E = along(A, C, r), v = { x: E.x - D.x, y: E.y - D.y };
+      const c1 = phase(t, 0.68, 0.8), c2 = phase(t, 0.82, 0.94);
+      const B2 = { x: B.x + v.x, y: B.y + v.y };
+      return { t, r, D, E, de: dist(D, E), bc: dist(B, C), locked: t >= 0.6,
+        K1: [along(D, B, c1), along(E, B2, c1)], K2: [along(D, B2, c2), along(E, { x: B2.x + v.x, y: B2.y + v.y }, c2)], c1, c2 };
+    },
+    draw(s) {
+      const { A, B, C } = MID, { D, E } = s;
+      let g = poly([A, B, C]) + seg(A, B) + seg(A, C) + seg(B, C) + seg(D, E, 'ga-ln ga-k2');
+      g += arrow(D, E, 0.6) + arrow(B, C, 0.62);
+      if (s.locked) g += ticks(A, D, 1) + ticks(D, B, 1) + ticks(A, E, 2) + ticks(E, C, 2);
+      if (s.c1 > 0) g += seg(s.K1[0], s.K1[1], 'ga-ln ga-k1');
+      if (s.c2 > 0) g += seg(s.K2[0], s.K2[1], 'ga-ln ga-k4');
+      g += name(A, 'A', { x: A.x, y: A.y + 40 }, 13) + name(B, 'B', { x: B.x + 20, y: B.y - 20 }) + name(C, 'C', { x: C.x - 20, y: C.y - 20 });
+      g += name(D, 'D', { x: D.x + 30, y: D.y + 6 }, 13) + name(E, 'E', { x: E.x - 30, y: E.y + 6 }, 13);
+      const de = (s.de / CM).toFixed(1), bc = (s.bc / CM).toFixed(1);
+      g += readout(s.t >= 0.94 ? `DE ∥ BC and DE = ½BC = ${de}` : s.locked ? `DE = ${de}   BC = ${bc}   DE ∥ BC` : `AD/AB = ${s.r.toFixed(2)}   DE = ${s.r.toFixed(2)} × BC`, 160, 206);
+      return g;
+    },
+  };
+
+  // Converse: through the midpoint D of AB, the line parallel to BC meets AC at its midpoint.
+  SCENES['midpoint-converse'] = {
+    title: 'The converse of the midpoint theorem',
+    view: '12 4 296 216', dur: 9000,
+    alt: 'A line through the midpoint of AB turns. Only when it is parallel to BC does it cut AC exactly in half.',
+    steps: [
+      { t: 0, text: 'D is the midpoint of AB. Turn a line through D and see where it meets AC.' },
+      { t: 0.66, text: 'When the line is parallel to BC it meets AC at its midpoint: AE = EC (converse midpt theorem).' },
+    ],
+    state(t) {
+      const phi = sample([[0, 24], [0.1, 24], [0.3, -18], [0.48, 10], [0.64, 0], [1, 0]], t);
+      const { A, B, C } = MID, D = mid(A, B), dir = polar(D, 100, phi);
+      const E = meet(D, dir, A, C);
+      return { t, phi, D, E, ae: dist(A, E), ec: dist(E, C), locked: Math.abs(phi) < 0.05 && t >= 0.64 };
+    },
+    draw(s) {
+      const { A, B, C } = MID, { D, E } = s;
+      let g = poly([A, B, C]) + seg(A, B) + seg(A, C) + seg(B, C) + ticks(A, D, 1) + ticks(D, B, 1);
+      g += seg(E, along(D, E, 1.14), 'ga-ln ga-dash') + seg(D, E, 'ga-ln ga-k2');
+      if (s.locked) g += arrow(D, E, 0.6) + arrow(B, C, 0.62) + ticks(A, E, 2) + ticks(E, C, 2);
+      g += name(A, 'A', { x: A.x, y: A.y + 40 }, 13) + name(B, 'B', { x: B.x + 20, y: B.y - 20 }) + name(C, 'C', { x: C.x - 20, y: C.y - 20 });
+      g += name(D, 'D', { x: D.x + 30, y: D.y + 6 }, 13) + name(E, 'E', { x: E.x - 30, y: E.y + 6 }, 13);
+      g += readout(s.locked ? `DE ∥ BC, so AE = EC = ${(s.ae / CM).toFixed(1)}` : `AE = ${(s.ae / CM).toFixed(1)}   EC = ${(s.ec / CM).toFixed(1)}`, 160, 206);
       return g;
     },
   };
@@ -438,7 +832,7 @@
     if (root.document.body) start(); else root.document.addEventListener('DOMContentLoaded', start);
   }
 
-  const GeoAnim = { SCENES, slot, mount, mountAll, svgOf, clamp, lerp, ease, phase, sample, stepAt, nextStop, prevStop, polar, angleOf, rotate, apex, between, mid, labelR };
+  const GeoAnim = { SCENES, slot, mount, mountAll, svgOf, clamp, lerp, ease, phase, sample, stepAt, nextStop, prevStop, polar, angleOf, rotate, apex, between, mid, labelR, place, meet, dist, dist3, fold3, projectFold, quadFacts, ssaFrame, isoFrame, BOW, PARA, KITE };
   if (typeof module !== 'undefined' && module.exports) module.exports = GeoAnim;
   root.GeoAnim = GeoAnim;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
