@@ -123,6 +123,67 @@ t('isosceles fold: at full fold B lands exactly on C; it unfolds back to the sta
   for (const x of frames()) { const s = sc.state(x); assert.ok(s.k >= -1 - 1e-9 && s.k <= 1 + 1e-9); }
 });
 
+
+t('wedge labels move out as the angle shrinks, and hide when the wedge is too tight', () => {
+  assert.ok(G.labelR(30, 40) > G.labelR(60, 40) + 5);
+  assert.equal(G.labelR(90, 40), 40);
+  assert.ok(G.labelR(20, 40) >= G.labelR(30, 40));
+  assert.ok(G.labelR(8, 40) <= 72);
+  const sc = G.SCENES['vert-opp'];
+  const O = { x: 150, y: 100 };
+  const loc = (svg, label) => {
+    const m = svg.match(new RegExp(`<text class="ga-t" x="([0-9.-]+)" y="([0-9.-]+)"[^>]*>${label}</text>`));
+    assert.ok(m, label);
+    return { x: +m[1], y: +m[2] };
+  };
+  const radOf = (svg, label) => { const p = loc(svg, label); return Math.hypot(p.x - O.x, p.y - O.y); };
+  const tight = sc.draw(sc.state(0));   // θ = 35°
+  const open = sc.draw(sc.state(1));    // θ = 60°
+  assert.ok(radOf(tight, '1') > radOf(open, '1') + 4, 'label 1 moves out at 35°');
+  assert.ok(radOf(tight, '3') > radOf(open, '3') + 4, 'label 3 moves out at 35°');
+});
+
+
+t('vert-opp: C and D stay in frame and clear of the readout at every angle', () => {
+  const sc = G.SCENES['vert-opp'];
+  const [vx, vy, vw, vh] = sc.view.split(/\s+/).map(Number);
+  for (const x of frames(80)) {
+    const svg = sc.draw(sc.state(x));
+    const pts = {}, reads = [];
+    for (const m of svg.matchAll(/<text class="(ga-pt|ga-read)" x="([0-9.-]+)" y="([0-9.-]+)"[^>]*>([^<]*)<\/text>/g)) {
+      const p = { x: +m[2], y: +m[3], s: m[4] };
+      if (m[1] === 'ga-read') reads.push(p); else pts[m[4]] = p;
+    }
+    assert.ok(pts.C && pts.D && pts.A && pts.B && reads.length === 1, 'labels at t=' + x);
+    const R = reads[0];
+    for (const k of ['A', 'B', 'C', 'D']) {
+      const p = pts[k];
+      assert.ok(p.x > vx + 6 && p.x < vx + vw - 6 && p.y > vy + 6 && p.y < vy + vh - 6, `${k} out of view at t=${x}: ${p.x},${p.y} view=${sc.view}`);
+      assert.ok(p.y < R.y - 16, `${k} not above the readout at t=${x}: y=${p.y} vs ${R.y}`);
+    }
+  }
+});
+
+t('parallel readout stays clear of H and F at every frame', () => {
+  const sc = G.SCENES['parallel'];
+  const loc = (svg, label) => {
+    const m = svg.match(new RegExp(`<text class="ga-pt" x="([0-9.-]+)" y="([0-9.-]+)"[^>]*>${label}</text>`));
+    assert.ok(m, label);
+    return { x: +m[1], y: +m[2] };
+  };
+  for (const x of frames(80)) {
+    const svg = sc.draw(sc.state(x));
+    const H = loc(svg, 'H'), F = loc(svg, 'F');
+    const m = svg.match(/<text class="ga-read" x="([0-9.-]+)" y="([0-9.-]+)"/);
+    assert.ok(m, 'readout at t=' + x);
+    const R = { x: +m[1], y: +m[2] };
+    const dH = Math.hypot(R.x - H.x, R.y - H.y), dF = Math.hypot(R.x - F.x, R.y - F.y);
+    assert.ok(dH > 50, `readout too close to H at t=${x}: ${dH.toFixed(1)}`);
+    assert.ok(dF > 36, `readout too close to F at t=${x}: ${dF.toFixed(1)}`);
+    assert.ok(R.y > H.y + 40 && R.y > F.y + 16, `readout not below H and F at t=${x}`);
+  }
+});
+
 t('Unit 0 part 1 lessons carry the animations, and every named scene exists', () => {
   const part1 = KpLessons.get('euc-revision', 0);
   const ids = part1.steps.flatMap(s => s.anims || []);

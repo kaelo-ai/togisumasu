@@ -68,6 +68,13 @@
     return d >= 0 ? [a, a + d] : [b, b - d];
   }
   const deg = d => Math.round(d) + '°';
+  // Radius from the vertex for a wedge label. Grows as the angle narrows so
+  // the digit stays clear of the two rays, and is never closer than `base`.
+  function labelR(span, base, minClear = 11) {
+    const need = minClear / Math.sin(rad(Math.max(span, 8) / 2));
+    const extra = span < 55 ? (55 - span) * 0.55 : 0;
+    return Math.min(72, Math.max(base, need) + extra);
+  }
 
   // ---------- SVG pieces (strings) ----------
   const f = n => (Math.round(n * 10) / 10).toString();
@@ -86,7 +93,7 @@
     const arcD = `M${f(p1.x)},${f(p1.y)} A${r},${r} 0 ${big} 0 ${f(p2.x)},${f(p2.y)}`;
     let s = `<path class="ga-w ga-c${colour}" d="M${f(v.x)},${f(v.y)} L${f(p1.x)},${f(p1.y)} A${r},${r} 0 ${big} 0 ${f(p2.x)},${f(p2.y)} Z"/>`;
     s += `<path class="ga-arc ga-s${colour}" d="${arcD}"/>`;
-    if (label && span > 9) s += txt(polar(v, r + lr, a1 + span / 2), label);
+    if (label && span > 12) s += txt(polar(v, labelR(span, r + lr), a1 + span / 2), label);
     return s;
   }
   function ticks(p, q, n = 1) {
@@ -118,7 +125,7 @@
 
   SCENES['vert-opp'] = {
     title: 'Vertically opposite angles',
-    view: '15 -2 270 214', dur: 7000,
+    view: '8 -16 284 250', dur: 7000,
     alt: 'Two lines cross at O. As one line turns, angles 1 and 3 stay equal, and so do angles 2 and 4.',
     steps: [
       { t: 0, text: 'Lines AB and CD cross at O, making four angles.' },
@@ -130,13 +137,14 @@
       return { th, a1: th, a2: 180 - th, a3: th, a4: 180 - th };
     },
     draw(s) {
-      const O = { x: 150, y: 100 }, A = polar(O, 120, 180), B = polar(O, 120, 0), C = polar(O, 108, 180 + s.th), D = polar(O, 108, s.th);
+      const O = { x: 150, y: 100 }, A = polar(O, 120, 180), B = polar(O, 120, 0), C = polar(O, 96, 180 + s.th), D = polar(O, 96, s.th);
       let g = wedge(O, 26, 0, s.th, 1, '1') + wedge(O, 26, 180, 180 + s.th, 1, '3') +
         wedge(O, 20, s.th, 180, 2, '2') + wedge(O, 20, 180 + s.th, 360, 2, '4');
       g += seg(A, B) + seg(C, D);
       const away = { x: O.x, y: O.y };
-      g += name(A, 'A', away) + name(B, 'B', away) + name(C, 'C', away) + name(D, 'D', away) + name(O, 'O', { x: O.x + 30, y: O.y + 60 }, 14);
-      g += readout(`∠1 = ∠3 = ${deg(s.a1)}    ∠2 = ∠4 = ${deg(s.a2)}`, 150, 200);
+      const cap = (p, s) => name(p, s, { x: p.x - (p.x >= O.x ? 20 : -20), y: p.y });
+      g += name(A, 'A', away) + name(B, 'B', away) + cap(C, 'C') + cap(D, 'D') + name(O, 'O', { x: O.x + 30, y: O.y + 60 }, 16);
+      g += readout(`∠1 = ∠3 = ${deg(s.a1)}    ∠2 = ∠4 = ${deg(s.a2)}`, 150, 222);
       return g;
     },
   };
@@ -202,7 +210,7 @@
   }
   SCENES['parallel'] = {
     title: 'Parallel lines: corresponding, alternate and co-interior angles',
-    view: '10 6 300 196', dur: 11000,
+    view: '10 6 300 230', dur: 11000,
     alt: 'An angle slides down a transversal between parallel lines to show corresponding angles, turns half a turn to show alternate angles, and the co-interior pair always adds up to 180 degrees.',
     steps: [
       { t: 0, text: 'AB ∥ CD, cut by the transversal EF.' },
@@ -232,9 +240,9 @@
       }
       g += seg(A, B) + seg(C, D) + seg(E, F) + arrow(A, B, 0.88) + arrow(C, D, 0.88);
       g += name(A, 'A', { x: 40, y: 0 }) + name(B, 'B', { x: 280, y: 0 }) + name(C, 'C', { x: 40, y: 400 }) + name(D, 'D', { x: 280, y: 400 });
-      g += name(G, 'G', { x: G.x + 20, y: 20 }, 13) + name(H, 'H', { x: H.x - 20, y: 190 }, 13) + name(E, 'E', G) + name(F, 'F', H);
+      g += name(G, 'G', { x: G.x + 20, y: 20 }, 13) + name(H, 'H', { x: H.x - 20, y: 190 }, 13) + name(E, 'E', G) + name(F, 'F', { x: F.x + 30, y: F.y });
       const r = s.ph === 1 ? `corresp ∠s: ${deg(s.th)} = ${deg(s.th)}` : s.ph === 2 ? `alt ∠s: ${deg(s.th)} = ${deg(s.th)}` : `co-int ∠s: ${deg(s.coG)} + ${deg(s.coH)} = 180°`;
-      g += readout(r, 160, 192);
+      g += readout(r, 160, 222);
       return g;
     },
   };
@@ -430,7 +438,7 @@
     if (root.document.body) start(); else root.document.addEventListener('DOMContentLoaded', start);
   }
 
-  const GeoAnim = { SCENES, slot, mount, mountAll, svgOf, clamp, lerp, ease, phase, sample, stepAt, nextStop, prevStop, polar, angleOf, rotate, apex, between, mid };
+  const GeoAnim = { SCENES, slot, mount, mountAll, svgOf, clamp, lerp, ease, phase, sample, stepAt, nextStop, prevStop, polar, angleOf, rotate, apex, between, mid, labelR };
   if (typeof module !== 'undefined' && module.exports) module.exports = GeoAnim;
   root.GeoAnim = GeoAnim;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
