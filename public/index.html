@@ -117,7 +117,7 @@ code{font-family:var(--f-mono);font-size:.88em;background:var(--grid);padding:.0
 .lv i.on{background:var(--good)}
 
 /* skill page */
-.crumb{margin-top:20px}
+.crumb{margin-top:20px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .shead{margin-top:10px;display:grid;gap:8px}
 .shead h1{font-size:clamp(1.7rem,4.4vw,2.4rem);letter-spacing:-.02em}
 .pill{display:inline-flex;align-items:center;gap:6px;font-size:.8rem;font-weight:600;padding:3px 10px;border-radius:99px;background:var(--grid);color:var(--muted);width:max-content}
@@ -208,7 +208,7 @@ details.help ul{margin:6px 0 0;padding-left:18px}
 .newtopic .notes{margin-top:10px}
 
 /* session */
-.sbar{margin-top:22px;display:flex;align-items:center;gap:12px}
+.sbar{margin-top:22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .sbar .meter{flex:1;margin:0}
 .sbar .meter i{background:var(--accent)}
 .summary{margin-top:28px}
@@ -515,6 +515,25 @@ details.help ul{margin:6px 0 0;padding-left:18px}
   .qcard .actions .btn{flex:1 1 auto;min-height:46px}
   .qcard.done .actions{position:sticky;bottom:calc(env(safe-area-inset-bottom,0px) + 6px);z-index:4;margin:14px -10px -10px;padding:10px;background:color-mix(in srgb,var(--paper) 94%,transparent);backdrop-filter:blur(8px);border-top:1px solid var(--line);border-radius:0 0 10px 10px}
 }
+#qPrev[hidden]{display:none}
+#qReview{margin-top:18px}
+#app.is-reviewing #learnHost,
+#app.is-reviewing #pHost,
+#sessHost.is-reviewing #sq,
+#sessHost.is-reviewing .boot{display:none}
+.qcard.review-card{overflow:hidden}
+.review-card .qmeta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.review-pager{display:inline-flex;align-items:center;gap:4px}
+.review-pager .btn{min-height:28px;min-width:28px;padding:0 8px}
+.review-card .prompt,.review-card .ansline,.review-card .steps{overflow-wrap:anywhere}
+.btn:disabled,.btn[aria-disabled="true"]{opacity:.55;cursor:default}
+@media (max-width:520px){
+  .sbar .meter{order:1;flex:1 1 100%;min-width:0}
+}
+@media (max-width:640px){
+  .review-card .actions{position:sticky;bottom:calc(env(safe-area-inset-bottom,0px) + 6px);z-index:4;margin:14px -10px -10px;padding:10px;background:color-mix(in srgb,var(--paper) 94%,transparent);backdrop-filter:blur(8px);border-top:1px solid var(--line);border-radius:0 0 10px 10px}
+  .review-card .actions .btn{flex:1 1 auto}
+}
 @media (max-width:620px){
   .maphead .map-tools{width:100%;margin-left:0}
   .mapselect{flex:1}
@@ -574,6 +593,7 @@ window.MathJax={tex:{inlineMath:[['$','$'],['\\(','\\)']]},svg:{fontCache:'globa
 <script src="/kp-lessons.js"></script>
 <script src="/mastery.js"></script>
 <script src="/pace.js"></script>
+<script src="/review-history.js"></script>
 <script src="/shelf-layout.js"></script>
 <script src="/course-catalog.js"></script>
 <script src="/courses.js"></script>
@@ -715,7 +735,7 @@ function renderAcct(){const a=$('#acct');if(!a)return;
 
 /* ---------- views ---------- */
 let view={name:'home'},sess=null,quiz=null;
-function go(v){if(!USER&&v.name!=='auth'&&v.name!=='landing'&&v.name!=='verify'&&v.name!=='reset')v={name:'landing'};view=v;
+function go(v){qReviewI=-1;if(!USER&&v.name!=='auth'&&v.name!=='landing'&&v.name!=='verify'&&v.name!=='reset')v={name:'landing'};view=v;
   try{const want=v.name==='courses'?'#courses':'';if(USER&&(location.hash.startsWith('#courses')?want!==location.hash.split('/')[0]:want))history.replaceState(null,'',location.pathname+location.search+want)}catch(e){}
   render();window.scrollTo(0,0)}
 function render(){if(view.name!=='exam'&&window.ExamUI)ExamUI.stop();renderStats();const app=$('#app');
@@ -732,7 +752,7 @@ function render(){if(view.name!=='exam'&&window.ExamUI)ExamUI.stop();renderStats
   else if(view.name==='exam')app.innerHTML=`<div id="examHost"></div>`;
   else if(view.name==='place')app.innerHTML=`<div id="placeHost"></div>`;
   app.insertAdjacentHTML('beforeend','<footer class="foot" id="foot"></footer>');renderFoot();
-  if(view.name==='skill'){if(view.tab==='learn')mountExample();else mountPractice()}
+  if(view.name==='skill'){setQHistScope('practice:'+view.id);if(view.tab==='learn')mountExample();else mountPractice();syncPrevBtn()}
   if(view.name==='home'&&homeMode==='graph')mountGraph();
   if(view.name==='session')sessionStep();
   if(view.name==='quiz')quizStep();
@@ -780,10 +800,11 @@ function pillOf(id){let k=stateOf(id);const x=st(id);if(k==='held'){const names=
   return {new:'<span class="pill">Not started</span>',locked:'<span class="pill">Locked</span>',learning:`<span class="pill learning">Learning · ${x.s}/3 in a row</span>`,mastered:`<span class="pill mastered">Mastered · review level ${x.lv}</span>`,due:'<span class="pill due">Review due</span>',repair:`<span class="pill repair">Needs repair · ${x.s||0}/2 in a row</span>`}[k]}
 function skillHTML(id,tab){const s=SKM[id];const un=UNITS.find(u=>u[0]===s.unit)[1];
   const pre=s.pre.length?`<p style="color:var(--muted);font-size:.88rem;margin:4px 0 0">Builds on: ${s.pre.map(p=>`<a href="#" data-skill="${p}">${esc(SKM[p].name)}</a>${courseMastered(p)?' ✓':''}`).join(', ')}</p>`:'';
-  return `<div class="crumb"><button class="btn ghost sm" type="button" data-act="home">← Course map</button></div>
+  return `<div class="crumb"><button class="btn ghost sm" type="button" data-act="home">← Course map</button><button class="btn ghost sm" type="button" id="qPrev" hidden title="Previous question (←)" aria-keyshortcuts="ArrowLeft">← Previous</button></div>
   <div class="shead"><div class="eyebrow">Unit ${s.unit} · ${esc(un)}</div><h1>${esc(s.name)}</h1><span id="pill">${pillOf(id)}</span>${pre}${srcLinks(s)}</div>
   <div class="tabs" role="tablist"><button class="tab" role="tab" aria-selected="${tab==='learn'}" data-tab="learn" type="button">Learn</button><button class="tab" role="tab" aria-selected="${tab==='practice'}" data-tab="practice" type="button">Practice</button></div>
-  ${tab==='learn'?`<div class="notes washi-paper">${s.notes||'<p class="muted">No notes have been written for this topic yet.</p>'}</div>${kpPartsHTML(s)}<div class="example"><h3>${kpLesson(s.id,0)?'Practice-style example':'Worked example'}</h3><div id="exHost"></div><div class="row" style="margin-top:12px"><button class="btn" type="button" data-act="another">Another example</button><button class="btn primary" type="button" data-tab="practice">Practice this topic</button></div></div>`:'<div id="pHost"></div>'}`}
+  <div id="qReview" hidden></div>
+  ${tab==='learn'?`<div id="learnHost"><div class="notes washi-paper">${s.notes||'<p class="muted">No notes have been written for this topic yet.</p>'}</div>${kpPartsHTML(s)}<div class="example"><h3>${kpLesson(s.id,0)?'Practice-style example':'Worked example'}</h3><div id="exHost"></div><div class="row" style="margin-top:12px"><button class="btn" type="button" data-act="another">Another example</button><button class="btn primary" type="button" data-tab="practice">Practice this topic</button></div></div></div>`:'<div id="pHost"></div>'}`}
 
 // Topic notes may come as several short screens (<section class="nscreen">); show one at a time.
 function bindNoteScreens(scope){(scope||document).querySelectorAll('.notes').forEach(n=>{if(n.dataset.ns)return;const sc=[...n.querySelectorAll(':scope>.nscreen')];if(sc.length<2)return;n.dataset.ns='1';n.classList.add('nscreens');let i=0;
@@ -864,7 +885,7 @@ function showMasteryComplete(host,info){
   const act=host.querySelector('#qAct');
   if(act){act.innerHTML=`<button class="btn primary" type="button" id="qNext">${esc(label)}</button><button class="btn" type="button" data-act="home">Course map</button>${info.session?'':`<button class="btn ghost" type="button" id="qKeep">Keep practising this topic</button>`}`;
     const goNext=()=>{if(info.session){sessionStep();window.scrollTo(0,0);return}openNextTask(task)};
-    const nextBtn=act.querySelector('#qNext');if(nextBtn){nextBtn.onclick=goNext;nextBtn.focus({preventScroll:true})}
+    const nextBtn=act.querySelector('#qNext');if(nextBtn){ReviewHistory.armNext(nextBtn,goNext,{ok:true});nextBtn.focus({preventScroll:true})}
     const keep=act.querySelector('#qKeep');if(keep)keep.onclick=()=>mountPractice()}
   const live=host.querySelector('#qLive');if(live)live.textContent=info.session?'Topic mastered. Continue to the next topic.':`Topic mastered. ${label} is ready.`;
 }
@@ -876,6 +897,16 @@ const EVT={mastered:()=>'<div class="event mastery">Topic mastered · review lev
   repairing:e=>`<div class="event ${e.n?'':'miss'}">Repair: ${e.n}/2 in a row.</div>`,pulled:()=>'<div class="event miss">Missed. This topic comes back for review tomorrow.</div>',
   shore:e=>e&&e.reason==='rate'?`<div class="event miss">Accuracy on this topic is under ${Math.round(Mastery.RATE.minAccuracy*100)}% over the last ${Mastery.RATE.window} tries. Let's shore up a key foundation first.</div>`:''};
 let activeQ=null;
+let qHist=typeof ReviewHistory==='undefined'?{scope:'',items:[]}:ReviewHistory.create('');
+let qReviewI=-1;
+function qHistStorage(){try{return sessionStorage}catch(e){return null}}
+function setQHistScope(scope){if(qHist&&qHist.scope===scope)return;qHist=ReviewHistory.load(scope,qHistStorage());qReviewI=-1}
+function rememberAnswered(entry){qHist=ReviewHistory.push(qHist,entry);ReviewHistory.save(qHist,qHistStorage());syncPrevBtn()}
+function liveQuestionAnswered(){return !!(activeQ&&activeQ.done)}
+function syncPrevBtn(){const btn=$('#qPrev');if(!btn)return;const show=ReviewHistory.canGoPrev(qHist,qReviewI,liveQuestionAnswered());btn.hidden=!(show||qReviewI>=0);btn.disabled=!show}
+function closeReview(){qReviewI=-1;const rev=$('#qReview');if(rev){rev.hidden=true;rev.innerHTML=''}const sessHost=$('#sessHost');if(sessHost)sessHost.classList.remove('is-reviewing');const app=$('#app');if(app)app.classList.remove('is-reviewing');const sq=$('#sq');if(sq)sq.hidden=false;const ph=$('#pHost');if(ph)ph.hidden=false;syncPrevBtn()}
+function openReview(i){if(i<0||!qHist.items[i]){closeReview();return}qReviewI=i;const host=$('#qReview');if(!host)return;const sessHost=$('#sessHost');if(sessHost)sessHost.classList.add('is-reviewing');else if($('#app'))$('#app').classList.add('is-reviewing');const sq=$('#sq');if(sq)sq.hidden=true;const ph=$('#pHost');if(ph)ph.hidden=true;host.hidden=false;host.innerHTML=ReviewHistory.card(qHist.items[i],{index:i,total:qHist.items.length});typeset(host);const back=host.querySelector('#qReviewBack');if(back){back.onclick=()=>closeReview();back.focus({preventScroll:true})}const older=host.querySelector('#qReviewOlder');if(older)older.onclick=()=>openReview(i-1);const newer=host.querySelector('#qReviewNewer');if(newer)newer.onclick=()=>openReview(i+1);syncPrevBtn();window.scrollTo(0,0)}
+function goPrevQuestion(){if(!ReviewHistory.canGoPrev(qHist,qReviewI,liveQuestionAnswered()))return;if(qReviewI>=0){openReview(qReviewI-1);return}openReview(ReviewHistory.startIndex(qHist,liveQuestionAnswered()))}
 function givenText(q,inp){if(inp==null)return '<em>Skipped</em>';if(q.type==='mc')return q.options[inp].tex;
   if(q.type==='geom')return Array.isArray(inp)?inp.map((step,i)=>`${i+1}. ${esc((q.statements.find(s=>s.id===step.statement)||{}).text||step.statement)} (${esc((q.reasons.find(s=>s.id===step.reason)||{}).text||step.reason)})`).join('<br>'):'';
   if(q.type==='fields')return q.fields.map((f,i)=>`$${f.label}=$ <code>${esc(inp[i])}</code>`).join(', ');return `<code>${esc(inp)}</code>`}
@@ -914,12 +945,13 @@ function mountQuestion(host,q,ctx){let done=false,sel=null,lastIn=null,geomChain
     const xp=ok?Mastery.xpFor(ctx.mode||'practice'):0;
     const canSimilar=!ctx.test&&q.id&&view.name==='skill'&&view.tab==='practice';
     fb.hidden=false;fb.innerHTML=`<div class="verdict ${ok?'ok':'no'}">${ok?'Correct':gaveUp?'Here is how it works':'Not quite'}${ok&&xp?`<span class="xp">+${xp}</span>`:''}</div>
-      ${ok?'':`<div class="ansline"><b>Answer:</b> ${ansDisplay(q)}</div>`}<details ${ok?'':'open'}><summary>Worked solution</summary><ol class="steps">${q.steps.map(x=>`<li>${tipStep(x)}</li>`).join('')}</ol></details>${!ok&&AI_ON?`<div class="row" style="margin-top:10px"><button class="btn ghost sm" type="button" id="qAi">${gaveUp?'Explain it another way':'Explain my mistake'}</button></div><div id="qAiOut"></div>`:''}${!ok&&canSimilar?`<div class="row" style="margin-top:10px"><button class="btn sm" type="button" id="qSimilar">Try a similar question</button><span class="warn" id="qSimMsg" role="status"></span></div>`:''}${evh}`;
-    const live=host.querySelector('#qLive');if(live)live.textContent=ok?'Correct answer.':gaveUp?'Solution shown. Review the worked solution.':'Not quite. Review the answer and worked solution.';
+      ${ok?'':`<div class="ansline"><b>Answer:</b> ${ansDisplay(q)}</div>`}<details open><summary>Worked solution</summary><ol class="steps">${q.steps.map(x=>`<li>${tipStep(x)}</li>`).join('')}</ol></details>${!ok&&AI_ON?`<div class="row" style="margin-top:10px"><button class="btn ghost sm" type="button" id="qAi">${gaveUp?'Explain it another way':'Explain my mistake'}</button></div><div id="qAiOut"></div>`:''}${!ok&&canSimilar?`<div class="row" style="margin-top:10px"><button class="btn sm" type="button" id="qSimilar">Try a similar question</button><span class="warn" id="qSimMsg" role="status"></span></div>`:''}${evh}`;
+    const live=host.querySelector('#qLive');if(live)live.textContent=ok?'Correct. Review the worked solution before you go on.':gaveUp?'Solution shown. Review the worked solution.':'Not quite. Review the answer and worked solution.';
+    rememberAnswered({prompt:q.prompt,ok,gaveUp,given:givenText(q,gaveUp?null:inp),answer:ansDisplay(q),steps:(q.steps||[]).map(tipStep),topicName:(SKM[q.skillId]||SKM[view.id]||{}).name||'',topicId:q.skillId||view.id||'',mode:ctx.mode||'',xp});
     const aib=fb.querySelector('#qAi');if(aib)aib.onclick=()=>askTutor(aib,fb.querySelector('#qAiOut'),{topic:ctx.meta(),prompt:q.prompt,answer:q.ansTex||ansDisplay(q),given:gaveUp?'':givenText(q,inp),steps:q.steps});
     const sim=fb.querySelector('#qSimilar');
     if(sim)sim.onclick=async()=>{const msg=fb.querySelector('#qSimMsg');sim.disabled=true;sim.textContent='Finding a similar question…';if(live)live.textContent='Finding a similar question.';try{const nq=await similarBankQuestion(q);if(!host.isConnected)return;if(!nq){sim.disabled=false;sim.textContent='Try a similar question';if(msg)msg.textContent='No similar question is available yet.';if(live)live.textContent='No similar question is available yet.';return}mountQuestion(host,nq,ctx);host.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});if(live)live.textContent='A similar question is ready.'}catch(e){sim.disabled=false;sim.textContent='Try a similar question';if(msg)msg.textContent=e.message;if(live)live.textContent=e.message}};
-    host.querySelector('#qAct').innerHTML=`<button class="btn primary" type="button" id="qNext">${ctx.nextLabel||'Next question'}</button>`;host.querySelector('#qNext').onclick=ctx.next;host.querySelector('#qNext').focus({preventScroll:true});if(ev&&ev.k==='mastered'&&ctx.onMastered)ctx.onMastered(ev,{xp,host,fb});typeset(fb);
+    host.querySelector('#qAct').innerHTML=`<button class="btn primary" type="button" id="qNext">${ctx.nextLabel||'Next question'}</button>`;const nextBtn=host.querySelector('#qNext');ReviewHistory.armNext(nextBtn,ctx.next,{ok});nextBtn.focus({preventScroll:true});if(ev&&ev.k==='mastered'&&ctx.onMastered)ctx.onMastered(ev,{xp,host,fb});typeset(fb);
     if(matchMedia('(max-width:640px)').matches)setTimeout(()=>fb.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'}),60)}
   if(q.type==='geom'){const draw=()=>{const list=$('#geomChain');if(!list)return;list.innerHTML=geomChain.map((step,i)=>{const st=q.statements.find(s=>s.id===step.statement),rs=q.reasons.find(s=>s.id===step.reason);return `<li>${esc(plainTex(st?st.text:step.statement))} <span style="color:var(--muted)">because</span> ${esc(plainTex(rs?rs.text:step.reason))} <button class="btn ghost sm" type="button" data-geom-up="${i}">Up</button> <button class="btn ghost sm" type="button" data-geom-down="${i}">Down</button> <button class="btn ghost sm" type="button" data-geom-del="${i}">Remove</button></li>`}).join('')||'<li class="gnote">No steps yet.</li>';
     list.querySelectorAll('[data-geom-del]').forEach(b=>b.onclick=()=>{geomChain.splice(+b.dataset.geomDel,1);draw()});
@@ -1006,7 +1038,7 @@ async function placementStep(){
 }
 
 function startSession(){const due=dueList().map(s=>s.id).slice(0,8);sess={n:0,right:0,mastered:[],reviewed:0,flagged:[],repaired:[],reviews:due,cur:null,curN:0,tried:[],lastKind:null,sinceMix:0,lastMix:null,repTries:{},fluency:null,fluencyDone:false,
-  max:Math.max(12,Math.min(24,due.length+repairList().length*2+8))};go({name:'session'})}
+  max:Math.max(12,Math.min(24,due.length+repairList().length*2+8))};setQHistScope('session:'+Date.now());go({name:'session'})}
 function mixPool(){return masteredIds().filter(id=>id!==sess.cur&&!isDue(id))}
 function pickMix(){const P=mixPool();const not=P.filter(p=>p!==sess.lastMix);const base=not.length?not:P;const pre=sess.cur?SKM[sess.cur].pre.filter(p=>base.includes(p)):[];
   const c=pre.length&&Math.random()<.6?pick(pre):pick(base);sess.lastMix=c;return c}
@@ -1034,14 +1066,14 @@ function nextItem(){const sh=shoreQueue();
   return {id:sess.cur,kind:'new',first:sess.curN===1&&st(sess.cur).a===0}}
 const KIND={new:['New',''],review:['Review','rev'],mixed:['Mixed review','mix'],fluency:['Fluency','flu'],repair:['Repair','rep'],shore:['Shore up','shore'],example:['Example','']};
 let sessBusy=false;
-async function sessionStep(){if(sessBusy)return;sessBusy=true;try{const host=$('#sessHost');const it=nextItem();
+async function sessionStep(){if(sessBusy)return;qReviewI=-1;sessBusy=true;try{const host=$('#sessHost');const it=nextItem();
   if(it&&it.quiz){const now=Date.now();Store.data=Mastery.noteQuizDue(Store.data,now,true,courseId());Store.save();const must=Mastery.mustTakeQuiz(Store.data,now,true,courseId());const left=Math.max(0,Mastery.DAILY.quiz.maxDefers-((courseQuiz().defers)||0));const skip=must?'':`<button class="btn" type="button" id="skipQuiz">Not now, keep going</button>`;const note=must?`You've put this quiz off as often as the course allows. New work on this route waits until you take it.`:`You can put this off ${left} more time${left===1?'':'s'}, or for up to ${Mastery.DAILY.quiz.deferDays} days from when it first came due. Until you take it, only topics that build on your newly mastered ones wait. Other routes stay open.`;host.innerHTML=`<section class="summary panel"><div class="eyebrow">Quiz time</div><h1>Show what you've kept</h1><p>You've mastered new topics since your last quiz. This one mixes ${Math.min(8,Math.max(5,masteredIds().length))} fresh questions from across everything you've mastered, in random order. No hints; solutions come at the end.</p><p>Any topic you miss goes into repair. You'll answer a few questions on it before anything that builds on it opens.</p><div class="row" style="margin-top:14px"><button class="btn primary" type="button" data-act="quiz">Start the quiz</button>${skip}</div><p style="margin:10px 0 0;font-size:.86rem;color:var(--muted)">${note}</p></section>`;if($('#skipQuiz'))$('#skipQuiz').onclick=()=>{const out=Mastery.deferQuiz(Store.data,Date.now(),courseId());Store.data=out.progress;Store.save();if(out.ok){sess.skipQuiz=true;sessionStep()}};return}
   if(!it||it.stop){const stuck=it&&it.stop;host.innerHTML=`<section class="summary panel"><div class="eyebrow">Session complete</div><h1>${sess.right} of ${sess.n} correct</h1>
     <ul>${sess.reviewed?`<li>${sess.reviewed} review${sess.reviewed===1?'':'s'} passed</li>`:''}${sess.repaired.map(id=>`<li>Repaired: ${esc(SKM[id].name)}</li>`).join('')}${sess.flagged.map(id=>`<li>Needs repair: ${esc(SKM[id].name)}</li>`).join('')}${sess.mastered.map(id=>`<li>Mastered: ${esc(SKM[id].name)}</li>`).join('')}${!sess.reviewed&&!sess.mastered.length&&!sess.repaired.length?'<li>No new topics mastered yet. Keep going; you need 3 in a row.</li>':''}</ul>
     ${stuck?`<div class="lock repair"><b>${esc(SKM[stuck].name)}</b> still needs repair. Reread the notes, then come back to it.<div class="row" style="margin-top:10px"><a class="btn" href="${SKM[stuck].paul}" target="_blank" rel="noopener">Paul's notes</a><button class="btn" type="button" data-skill="${stuck}">Open the topic</button></div></div>`:''}
     <div class="row" style="margin-top:16px"><button class="btn primary" type="button" data-act="session">Another session</button><button class="btn" type="button" data-act="home">Course map</button></div></section>`;typeset(host);return}
   const s=SKM[it.id],[lab,cls]=KIND[it.kind];
-  host.innerHTML=`<div class="sbar"><button class="btn ghost sm" type="button" data-act="home">End session</button><div class="meter"><i style="width:${Math.min(100,sess.n/sess.max*100)}%"></i></div><span class="tnum" style="font-size:.85rem;color:var(--muted)">${sess.n+1} / ${Math.max(sess.max,sess.n+1)}</span></div><div class="boot">Loading question…</div><div id="sq"></div>`;
+  host.innerHTML=`<div class="sbar"><button class="btn ghost sm" type="button" data-act="home">End session</button><button class="btn ghost sm" type="button" id="qPrev" hidden title="Previous question (←)" aria-keyshortcuts="ArrowLeft">← Previous</button><div class="meter"><i style="width:${Math.min(100,sess.n/sess.max*100)}%"></i></div><span class="tnum" style="font-size:.85rem;color:var(--muted)">${sess.n+1} / ${Math.max(sess.max,sess.n+1)}</span></div><div id="qReview" hidden></div><div class="boot">Loading question…</div><div id="sq"></div>`;syncPrevBtn();
   let q;try{q=await fresh(it.id)}catch(e){host.innerHTML=`<p class="warn">Could not load a question. ${esc(e.message)}</p>`;return}
   if(!host.isConnected)return;const loading=host.querySelector('.boot');if(loading)loading.remove();
   const noteBox=(title,extra)=>`<details class="newtopic${it.kind==='repair'?' rep':''}" open><summary>${title}</summary>${extra||''}<div class="notes">${s.notes}</div>${s.paul?`<p style="margin:6px 0 0;font-size:.88rem"><a href="${s.paul}" target="_blank" rel="noopener">Full notes on Paul's Online Notes</a></p>`:''}</details>`;
@@ -1186,9 +1218,17 @@ document.addEventListener('click',e=>{const u=e.target.closest('[data-unit-toggl
 document.addEventListener('change',e=>{if(e.target.id!=='mapFilter')return;mapFilter=e.target.value;saveMapPrefs();const y=window.scrollY;render();window.scrollTo(0,y)});
 document.addEventListener('click',e=>{if(e.target.id==='resetBtn'){$('#resetZone').innerHTML='<span class="confirm">Erase all progress? <button class="btn sm" type="button" id="resetYes">Erase</button><button class="btn ghost sm" type="button" id="resetNo">Keep</button></span>'}
   if(e.target.id==='resetNo')renderFoot();if(e.target.id==='resetYes'){Store.data={...EMPTY(),...(Store.data.goal?{goal:Store.data.goal}:{})};Store.save();go({name:'home'})}});
-document.addEventListener('keydown',e=>{if(!activeQ||!document.querySelector('.qcard #qAct'))return;const tag=(e.target.tagName||'').toLowerCase();
+document.addEventListener('keydown',e=>{
+  if(!ReviewHistory.shouldIgnoreKey(e)&&($('#qPrev')||$('#qReview'))){
+    if(e.key==='Escape'&&qReviewI>=0){e.preventDefault();closeReview();return}
+    if(e.key==='ArrowLeft'&&ReviewHistory.canGoPrev(qHist,qReviewI,liveQuestionAnswered())){e.preventDefault();goPrevQuestion();return}
+    if(e.key==='ArrowRight'&&qReviewI>=0){e.preventDefault();if(qReviewI<qHist.items.length-1)openReview(qReviewI+1);else closeReview();return}
+  }
+  if(qReviewI>=0)return;
+  if(!activeQ||!document.querySelector('.qcard #qAct'))return;const tag=(e.target.tagName||'').toLowerCase();
   if(e.key==='Enter'&&(tag==='input'||tag==='body'||e.target.id==='qNext')){if(e.target.id==='qNext')return;e.preventDefault();activeQ.done?activeQ.next():activeQ.check()}
   else if(tag!=='input'&&/^[1-4]$/.test(e.key)&&!activeQ.done)activeQ.pick(+e.key-1)});
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#qPrev')){e.preventDefault();goPrevQuestion()}});
 
 /* ---------- sign in / create account ---------- */
 let REG_OPEN=true,AI_ON=false;
