@@ -130,6 +130,16 @@ server.listen(0, async () => {
   });
   await t('path traversal blocked', async () => assert.notEqual((await fetch(base + '/..%2fserver.js')).status, 200));
   await t('SPA fallback serves index', async () => assert.equal((await fetch(base + '/some/route')).status, 200));
+  await t('HTML, JS and CSS are no-cache so a refresh after deploy gets new code', async () => {
+    const pages = ['/', '/index.html', '/admin.html', '/geo-anim.js', '/kp-lessons.js', '/courses.css'];
+    for (const url of pages) {
+      const r = await fetch(base + url);
+      assert.equal(r.status, 200, url);
+      const cc = r.headers.get('cache-control') || '';
+      assert.match(cc, /no-cache/, `${url} Cache-Control: ${cc}`);
+      assert.doesNotMatch(cc, /max-age=3600/, `${url} should not be cached for an hour`);
+    }
+  });
   await t('login rate limited after many tries', async () => {
     let last; for (let i = 0; i < 12; i++) last = await anon('POST', '/api/auth/login', { email: 'bob@example.com', password: 'bad-guess-' + i });
     assert.equal(last.status, 429);
