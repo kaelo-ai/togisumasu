@@ -100,6 +100,32 @@ fake.listen(0, async () => {
     await call('POST', '/api/ai/explain', Q);
     await t('daily limit enforced', async () => assert.equal((await call('POST', '/api/ai/explain', Q)).status, 429));
 
+    // A second learner, with saved progress, asks about a CAPS topic: the server adds context.
+    cookie = '';
+    const reg2 = await registerVerified(call, { email: 'thandi.secret@example.com', name: 'Thandi Zulu', password: 'password123' }, sent);
+    if (reg2.status !== 200) throw new Error('register/verify 2 failed: ' + reg2.status);
+    await call('PUT', '/api/progress', { data: { skills: { 'quad-factor': { lv: 0, a: 3, rec: [0, 1, 0] }, factoring: { lv: 1, rec: [1, 1, 1] }, 'poly-mult': { lv: 1 }, 'exp-int': { lv: 1 } } } });
+    await t('explain adds course, topic, learner and prerequisite context', async () => {
+      const r = await call('POST', '/api/ai/explain', { ...Q, topic: '<span class="tag">Practice</span>', topicId: 'quad-factor', courseId: 'gr12-caps', prompt: 'Solve $x^2-5x+6=0$', answer: '$x=2$ or $x=3$', given: 'x=-2' });
+      assert.equal(r.status, 200);
+      const sent2 = seen.at(-1).body.messages;
+      assert.match(sent2[0].content, /memo/);
+      const u = sent2[1].content;
+      assert.match(u, /CAPS Grade 12, NSC exam style, Paper 1/);
+      assert.match(u, /Topic: /); assert.match(u, /Earlier topics this builds on/);
+      assert.match(u, /\[mastered\]/);
+      assert.match(u, /2 of the last 3 answers wrong/);
+      const prereqLines = u.split('\n').filter(l => l.startsWith('- '));
+      assert.ok(prereqLines.length >= 1 && prereqLines.length <= 3, 'at most 3 prerequisites');
+      assert.ok(!/thandi|zulu|example\.com/i.test(u), 'no personal details reach the provider');
+      assert.ok(!/Practice/.test(u));
+    });
+    await t('explain with a bogus topic id still answers', async () => {
+      const r = await call('POST', '/api/ai/explain', { ...Q, topicId: '../../etc', courseId: 'nope' });
+      assert.equal(r.status, 200);
+      assert.match(seen.at(-1).body.messages[1].content, /^Topic: Linear equations/);
+    });
+
     for (const r of results) console.log(r[0].padEnd(4), r[1], r[2] ? '— ' + r[2] : '');
     const failed = results.filter(r => r[0] === 'FAIL').length;
     console.log(`\n${results.length - failed}/${results.length} passed`);
