@@ -10,6 +10,7 @@ const crypto = require('node:crypto');
 const { DatabaseSync } = require('node:sqlite');
 const ai = require('./ai.js');
 const bank = require('./questions.js');
+const tutorContext = require('./tutor-context.js');
 const catalog = require('./catalog.js');
 const quizEngine = require('./quiz.js');
 const keys = require('./keys.js');
@@ -862,7 +863,7 @@ async function api(req, res, url) {
     if (used >= AI.dailyLimit) return send(res, 429, { error: `You've used today's ${AI.dailyLimit} AI explanations. They reset at midnight UTC.` });
     if (rateLimited('ai:' + user.id, 6, 60 * 1000)) return send(res, 429, { error: 'Slow down a little: try again in a minute.' });
     try {
-      const text = await ai.complete(AI, ai.TUTOR_SYSTEM, ai.tutorMessage(body));
+      const text = await ai.complete(AI, ai.TUTOR_SYSTEM, ai.tutorMessage(body, tutorContextFor(user.id, body)));
       q.aiBump.run(user.id, day);
       return send(res, 200, { text, remaining: Math.max(0, AI.dailyLimit - used - 1) });
     } catch (e) {
@@ -887,6 +888,30 @@ async function api(req, res, url) {
   }
 
   return send(res, 404, { error: 'Not found' });
+}
+
+/* ---------------- AI tutor context ---------------- */
+// Course, topic, the learner's standing and up to 3 prerequisite topics, read from the
+// server's own catalogue and progress row. Bounded, and never includes the learner's
+// name or email. Any failure falls back to the bare question (the old behaviour).
+function tutorContextFor(userId, body) {
+  try {
+    const idOk = v => typeof v === 'string' && /^[\w.-]{1,80}$/.test(v) ? v : '';
+    let topicId = idOk(body.topicId);
+    const qid = Number(body.questionId);
+    if (Number.isInteger(qid) && qid > 0) {
+      const bq = bank.getActive(db, qid);
+      if (bq && bq.skillId) topicId = bq.skillId;
+    }
+    const graph = tutorContext.dbGraph(db, idOk(body.courseId));
+    const row = q.getProgress.get(userId);
+    let skills = {};
+    if (row) { try { skills = (JSON.parse(row.data) || {}).skills || {}; } catch { skills = {}; } }
+    return tutorContext.buildTutorContext({ graph, course: graph.course, topicId, skills });
+  } catch (e) {
+    console.error('[ai] context', e.message);
+    return null;
+  }
 }
 
 /* ---------------- static files ---------------- */
