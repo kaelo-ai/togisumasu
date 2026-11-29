@@ -10,7 +10,7 @@ const fake = http.createServer((req, res) => {
   let b = ''; req.on('data', c => b += c); req.on('end', () => {
     seen.push({ url: req.url, headers: req.headers, body: JSON.parse(b) });
     res.writeHead(200, { 'content-type': 'application/json' });
-    if (req.url === '/v1/messages') res.end(JSON.stringify({ content: [{ type: 'text', text: 'anthropic reply' }] }));
+    if (String(req.url).endsWith('/v1/messages')) res.end(JSON.stringify({ content: [{ type: 'text', text: 'anthropic reply' }] }));
     else res.end(JSON.stringify({ choices: [{ message: { content: 'You flipped the sign.\n\n1. Move $3$ across: $x=5-3$' } }] }));
   });
 });
@@ -32,6 +32,42 @@ fake.listen(0, async () => {
     const c = ai.loadConfig({ LLM_PROVIDER: 'anthropic', LLM_API_KEY: 'ak-1', LLM_BASE_URL: fakeUrl });
     assert.equal(await ai.complete(c, 'sys', 'hi'), 'anthropic reply');
     const r = seen.at(-1); assert.equal(r.headers['x-api-key'], 'ak-1'); assert.equal(r.body.system, 'sys');
+  });
+  await t('config: deepseek default stays OpenAI-format', async () => {
+    const c = ai.loadConfig({ LLM_PROVIDER: 'deepseek', LLM_API_KEY: 'sk-x' });
+    assert.equal(c.kind, 'openai');
+    assert.equal(c.baseUrl, 'https://api.deepseek.com');
+  });
+  await t('config: deepseek Anthropic base switches request format', async () => {
+    const c = ai.loadConfig({
+      LLM_PROVIDER: 'deepseek', LLM_API_KEY: 'sk-x',
+      LLM_BASE_URL: 'https://api.deepseek.com/anthropic',
+    });
+    assert.equal(c.enabled, true);
+    assert.equal(c.kind, 'anthropic');
+    assert.equal(c.baseUrl, 'https://api.deepseek.com/anthropic');
+    assert.equal(c.model, 'deepseek-flash');
+  });
+  await t('config: trailing slash on Anthropic base still switches', async () => {
+    const c = ai.loadConfig({
+      LLM_PROVIDER: 'deepseek', LLM_API_KEY: 'sk-x',
+      LLM_BASE_URL: 'https://api.deepseek.com/anthropic/',
+    });
+    assert.equal(c.kind, 'anthropic');
+    assert.equal(c.baseUrl, 'https://api.deepseek.com/anthropic');
+  });
+  await t('deepseek Anthropic base posts to /v1/messages, not /chat/completions', async () => {
+    const c = ai.loadConfig({
+      LLM_PROVIDER: 'deepseek', LLM_API_KEY: 'sk-ds', LLM_BASE_URL: fakeUrl + '/anthropic',
+    });
+    assert.equal(c.kind, 'anthropic');
+    assert.equal(await ai.complete(c, 'sys', 'hi'), 'anthropic reply');
+    const r = seen.at(-1);
+    assert.equal(r.url, '/anthropic/v1/messages');
+    assert.equal(r.headers['x-api-key'], 'sk-ds');
+    assert.equal(r.body.system, 'sys');
+    assert.deepEqual(r.body.thinking, { type: 'disabled' });
+    assert.ok(!seen.some(s => s.url === '/anthropic/chat/completions'));
   });
 
   // Full server with an OpenAI-compatible provider

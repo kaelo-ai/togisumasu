@@ -3,7 +3,7 @@
 //
 // Supported providers (set LLM_PROVIDER):
 //   openai      https://api.openai.com/v1                       (OpenAI chat completions)
-//   deepseek    https://api.deepseek.com                        (OpenAI-compatible)
+//   deepseek    https://api.deepseek.com                        (OpenAI-compatible; or .../anthropic)
 //   anthropic   https://api.anthropic.com                       (Anthropic Messages API)
 //   gemini      https://generativelanguage.googleapis.com/v1beta/openai   (OpenAI-compatible)
 //   openrouter  https://openrouter.ai/api/v1                    (OpenAI-compatible, many models)
@@ -15,6 +15,8 @@
 
 const PROVIDERS = {
   openai: { kind: 'openai', base: 'https://api.openai.com/v1', model: null, needsKey: true },
+  // Default is the OpenAI-compatible base. DeepSeek also publishes an Anthropic-format
+  // base at https://api.deepseek.com/anthropic — loadConfig switches kind if that is set.
   deepseek: { kind: 'openai', base: 'https://api.deepseek.com', model: 'deepseek-flash', needsKey: true },
   anthropic: { kind: 'anthropic', base: 'https://api.anthropic.com', model: 'claude-haiku-4-5-20251001', needsKey: true },
   gemini: { kind: 'openai', base: 'https://generativelanguage.googleapis.com/v1beta/openai', model: null, needsKey: true },
@@ -39,9 +41,20 @@ function loadConfig(env = process.env) {
     dailyLimit: Number(env.LLM_DAILY_LIMIT || 30),
   };
   if (!cfg.baseUrl) return { enabled: false, reason: `LLM_PROVIDER=${name} needs LLM_BASE_URL.` };
+  // DeepSeek's Anthropic gateway has no /chat/completions route (it 404s). Use Messages API.
+  cfg.kind = kindForBase(cfg.baseUrl, cfg.kind);
   if (p.needsKey && !cfg.apiKey) return { enabled: false, reason: `LLM_PROVIDER=${name} needs LLM_API_KEY.` };
   if (!cfg.model) return { enabled: false, reason: `LLM_PROVIDER=${name} needs LLM_MODEL (the provider's model id).` };
   return { enabled: true, ...cfg };
+}
+
+// Exported for tests. Detects an Anthropic-format base such as https://api.deepseek.com/anthropic.
+function kindForBase(baseUrl, fallback) {
+  try {
+    const path = new URL(baseUrl).pathname.replace(/\/+$/, '');
+    if (path === '/anthropic' || path.endsWith('/anthropic')) return 'anthropic';
+  } catch { /* leave fallback */ }
+  return fallback;
 }
 
 // Send a system prompt and one user message; resolve to the reply text.
@@ -54,6 +67,8 @@ async function complete(cfg, system, userText, options = {}) {
       url = cfg.baseUrl + '/v1/messages';
       headers = { 'content-type': 'application/json', 'x-api-key': cfg.apiKey, 'anthropic-version': '2023-06-01' };
       body = { model: cfg.model, max_tokens: cfg.maxTokens, system, messages: [{ role: 'user', content: userText }] };
+      // DeepSeek Flash defaults to thinking mode, which can consume a small max_tokens budget.
+      if (cfg.provider === 'deepseek') body.thinking = { type: 'disabled' };
     } else {
       url = cfg.baseUrl + '/chat/completions';
       headers = { 'content-type': 'application/json', ...(cfg.apiKey ? { authorization: 'Bearer ' + cfg.apiKey } : {}) };
@@ -105,7 +120,7 @@ function tutorMessage({ topic, prompt, answer, given, steps }) {
   ].filter(Boolean).join('\n\n');
 }
 
-module.exports = { loadConfig, complete, tutorMessage, TUTOR_SYSTEM, PROVIDERS };
+module.exports = { loadConfig, complete, kindForBase, tutorMessage, TUTOR_SYSTEM, PROVIDERS };
 
 /* ---------------- `node ai.js check` ---------------- */
 if (require.main === module) {
