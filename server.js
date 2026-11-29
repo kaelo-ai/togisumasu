@@ -906,9 +906,12 @@ function serveStatic(req, res, url) {
   if (!file.startsWith(PUBLIC_DIR + path.sep)) return send(res, 403, 'Forbidden');
   fs.readFile(file, (err, buf) => {
     if (err) return send(res, 404, 'Not found');
-    const noCache = rel === '/index.html' || rel === '/admin.html';
     const body = injectBasePath(buf, rel);
-    res.writeHead(200, { ...SECURITY_HEADERS, 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream', 'Cache-Control': noCache ? 'no-cache' : 'public, max-age=3600' });
+    const ext = path.extname(file);
+    // HTML is no-cache already; JS/CSS must be too, otherwise a refresh after
+    // deploy can keep serving the previous bundle for up to an hour.
+    const noCache = ext === '.html' || ext === '.js' || ext === '.css' || rel === '/index.html' || rel === '/admin.html';
+    res.writeHead(200, { ...SECURITY_HEADERS, 'Content-Type': TYPES[ext] || 'application/octet-stream', 'Cache-Control': noCache ? 'no-cache' : 'public, max-age=3600' });
     res.end(req.method === 'HEAD' ? undefined : body);
   });
 }
