@@ -1,0 +1,61 @@
+# Research notes
+
+This folder holds the research behind Togisumasu ("Togi") and the PhD it feeds into. Togi is a CAPS Grade 12 maths mastery app and the working prototype. The longer-term goal is **Dipalo**, a research-based AI STEM learning app for African learners. The PhD studies one question that both depend on: **does an AI explanation that knows where a learner sits in a knowledge graph help them learn and remember more?**
+
+## What's here
+
+| File | What it is | Use it when |
+|---|---|---|
+| [reading-list.md](reading-list.md) | A prioritised, verified reading list: 13 *Start here* items, then 14 themes, plus open textbooks and an assessment of algebrica.org | Planning what to read next, or writing the literature review |
+| [references.bib](references.bib) | BibTeX for every item in the reading list | Importing into Zotero (*File → Import*), or citing in LaTeX or Word via Zotero |
+| [phd-kg-aware-ai-explanations.md](phd-kg-aware-ai-explanations.md) | The PhD idea: research question, study designs, measures and interventions | Shaping a proposal, or deciding what Togi should log |
+| [tutor-prompt-research.md](tutor-prompt-research.md) | The literature synthesis behind the current "Explain my mistake" prompt | Changing the tutor prompt |
+
+**How to work with it:**
+1. Read the *Start here* list in order and keep notes in Zotero.
+2. When a paper changes what Togi should do, add a line to the relevant file here and open an issue for the change.
+3. Add new readings to `reading-list.md` and `references.bib` together, only after checking that the DOI or arXiv link resolves.
+
+> This repo is public. Keep anything personal, unpublished data, learner information, supervisor feedback and draft chapters out of this folder.
+
+## PhD framing: from Togi to Dipalo
+
+- **Togi (now):** a single-subject prototype. It has a hand-built topic graph, mastery-based progression with spaced review (FIRe), NSC past papers tagged to 136 skills, examiner misconceptions from the NSC Diagnostic Reports (2016-2025), and a memo-grounded LLM tutor that sees the learner's position in the graph.
+- **Dipalo (goal):** the same research-backed engine extended to the wider STEM curriculum, built for multilingual African classrooms, low-bandwidth phones, and the teachers who support learners.
+- **The PhD sits between them.** Togi is where the interventions are built and first tested. Dipalo is where they're tested at scale in schools. The thesis contributes evidence about *which* AI explanation design improves learning and retention, and *for whom*.
+
+## A 3-4 year arc
+
+| Phase | Roughly | Main work | Output |
+|---|---|---|---|
+| 1. Foundations | Year 1 | Systematic literature review (mastery learning, knowledge spaces and tracing, feedback, LLM tutors, SA maths education). Find a supervisor and refine the questions. Apply for ethics clearance. Add logging to Togi. | Lit review chapter, research proposal, ethics approval |
+| 2. Prototype studies | Year 1-2 | Offline evaluation of explanation quality (expert and rubric ratings), then small in-app A/B studies with volunteer learners. | 1-2 conference papers (e.g. AIED, EDM, L@S, LAK) |
+| 3. Field trials | Year 2-3 | Pilots in South African schools with Dipalo, then a larger randomised or quasi-experimental trial over at least one school term. Include teacher interviews. | Main empirical chapter(s), a journal paper |
+| 4. Synthesis | Year 3-4 | Analysis, design principles for graph-aware AI feedback, and the thesis. | Thesis, a design-principles paper |
+
+## Candidate research questions
+
+1. **RQ1, explanation design:** does a knowledge-graph-aware AI explanation (course, topic, nearby prerequisite mastery) improve near-transfer and delayed retention more than a generic AI explanation, or the worked solution alone?
+2. **RQ2, misconception grounding:** does giving the tutor examiner-reported misconceptions for the skill (from the NSC Diagnostic Reports) improve how accurately it diagnoses errors, and does that lead to better learning?
+3. **RQ3, exam-driven scheduling:** when mock-exam misses feed back into mastery (repairs and earlier reviews on the topics involved), do learners score better on later exam-style items than when exams are only reported?
+4. **RQ4, context:** how do learners and teachers in South African schools, including multilingual learners, use and trust AI explanations, and what conditions make them work (engagement, language, devices)?
+
+## Possible methods
+
+- **In-app A/B experiments:** randomise per learner (not per request) to avoid contamination, pre-register the hypotheses, and log the prompt variant with every explanation (see Kohavi et al. 2020; Heffernan & Heffernan 2014).
+- **Quasi-experimental designs:** where randomisation isn't possible, e.g. whole schools, use matched comparison groups, difference-in-differences or regression discontinuity around mastery thresholds.
+- **Design-based research:** iterative cycles of design, deploy, analyse and refine in real classrooms, which matches building Dipalo while studying it (Design-Based Research Collective 2003; McKenney & Reeves 2018).
+- **Explanation quality ratings:** expert teachers and a validated rubric (e.g. Maurya et al. 2025) rate a sample of explanations for correct diagnosis, memo agreement and prerequisite relevance, with an LLM grader checked against the human ratings.
+- **Learning analytics:** mastery time, repairs, review pass rates and forgetting curves from Togi's logs (knowledge-tracing models).
+- **Qualitative:** learner think-alouds and teacher interviews for RQ4.
+- **Interpreting effects:** benchmark against Kraft (2020) and plan power with Lortie-Forgues & Inglis (2019).
+
+## Ethics notes
+
+- **Minors:** most Grade 12 learners are 17-18, and Dipalo will reach younger learners. Research with under-18s needs university ethics clearance, consent from a parent or guardian, the learner's own assent, and usually Department of Basic Education and provincial approval before going into public schools. Plan for this early, since approvals take months.
+- **POPIA:** the Protection of Personal Information Act 4 of 2013 treats children's personal information as a special category (sections 34-35), so processing it needs consent from a competent person or another lawful basis. Collect only what's needed, pseudonymise learner IDs in analysis data, keep data in secure storage with a retention limit, and record a data-processing purpose for the study.
+- **AI-specific:** don't send learner names or contact details to the LLM provider (Togi already doesn't). Tell learners when they're seeing AI-generated content, and keep the memo as the source of truth. Monitor for harmful or wrong explanations and give learners a way to flag them. Consider UNICEF's *Policy guidance on AI for children*.
+- **Fairness:** A/B tests must not withhold something already known to help. Keep the control condition at least as good as current practice (e.g. the worked solution), and offer the better condition to everyone after the study.
+- **Language:** check explanation quality in the learner's language before using it in a trial. LLM maths reasoning is weaker in many African languages (Adelani et al. 2024).
+
+*This is planning guidance, not legal advice. Confirm the requirements with the university's research ethics committee.*
