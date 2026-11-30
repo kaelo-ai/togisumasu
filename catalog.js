@@ -99,6 +99,8 @@ function init(db) {
   keys.init(db);
   const memoDir = require('node:path').join(__dirname, 'data', 'nsc', 'memos');
   if (require('node:fs').existsSync(memoDir)) keys.importMemos(db, memoDir);
+  // Topic changes made in Admin → Skill review win over the built-in SKILL_TOPIC map.
+  require('./skills-review').applyOverrides(db);
   syncCore(db);
 }
 
@@ -307,6 +309,7 @@ function nscLeafCounts(db) {
       JOIN nsc_papers p ON p.id = n.paper_id
       WHERE n.is_leaf = 1 AND p.pool = 'practice' AND p.year < 2022
         AND COALESCE(n.on_syllabus, 1) = 1
+        AND ns.bank_code NOT IN (SELECT skill_id FROM skill_reviews WHERE status = 'rejected')
       GROUP BY bsm.topic_id
     `).all();
     return Object.fromEntries(rows.map(r => [r.id, r.n]));

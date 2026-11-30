@@ -86,4 +86,11 @@ The full verified list is in [reading-list.md](reading-list.md), with BibTeX in 
 - DBE NSC Diagnostic Reports (2024 edition): https://www.education.gov.za/Portals/0/Documents/Reports/2024/2024%20NSC%20Diagnostics%20Book%201.pdf
 - Math Academy, how its AI works: https://mathacademy.com/how-our-ai-works
 
-See also: [tutor-prompt-research.md](tutor-prompt-research.md), the literature synthesis behind the current prompt.
+## Related threads (added 30 Nov 2026)
+- **Examiner misconceptions in the prompt.** A second arm: graph-aware, with and without the NSC Diagnostic Report misconceptions. Measure whether the tutor's diagnosis matches the student's actual error. Otero et al. 2024 (https://arxiv.org/abs/2412.03765) found that restricting candidate misconceptions to the topic lifted GPT-4's diagnosis from about 0.53 to about 0.75 precision and recall.
+- **Skill tags as a Q-matrix.** Validate the NSC skill tags empirically: de la Torre & Chiu 2016 (https://doi.org/10.1007/s11336-015-9467-8) and Learning Factors Analysis, Cen et al. 2006 (https://doi.org/10.1007/11774303_17).
+- **Exam evidence in the learner model.** Mock-exam misses now schedule reviews or repairs. Calibrate the thresholds against outcomes (knowledge tracing: Corbett & Anderson 1994, https://doi.org/10.1007/BF01099821).
+
+See also:
+- [tutor-prompt-research.md](tutor-prompt-research.md): the literature synthesis behind the current prompt.
+- [skills-misconceptions-exam-evidence.md](skills-misconceptions-exam-evidence.md): skill review, misconceptions, exam evidence, the Algebrica licence and a reading order.

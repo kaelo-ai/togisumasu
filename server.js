@@ -11,6 +11,7 @@ const { DatabaseSync } = require('node:sqlite');
 const ai = require('./ai.js');
 const bank = require('./questions.js');
 const tutorContext = require('./tutor-context.js');
+const skillsReview = require('./skills-review.js');
 const catalog = require('./catalog.js');
 const quizEngine = require('./quiz.js');
 const keys = require('./keys.js');
@@ -394,6 +395,26 @@ async function adminApi(req, res, url, admin) {
   if (route === 'GET /api/admin/skills') return send(res, 200, { items: bank.skills(), units: bank.units() });
 
   if (route === 'GET /api/admin/catalog') return send(res, 200, catalog.admin(db));
+
+  // Skill review: Kaelo approves, edits or rejects the proposed NSC skill taxonomy.
+  if (route === 'GET /api/admin/skill-review') {
+    const topics = db.prepare(`SELECT t.id, t.name, ct.unit_id AS unit FROM course_topics ct JOIN topics t ON t.id = ct.topic_id
+      JOIN course_units cu ON cu.course_id = ct.course_id AND cu.unit_id = ct.unit_id
+      WHERE ct.course_id = 'gr12-caps' AND t.status = 'active' ORDER BY cu.position, ct.position`).all();
+    return send(res, 200, { items: skillsReview.list(db), topics });
+  }
+  if (route === 'GET /api/admin/skill-review.md') {
+    res.writeHead(200, { ...SECURITY_HEADERS, 'Content-Type': 'text/markdown; charset=utf-8', 'Content-Disposition': 'attachment; filename="skills-review.md"', 'Cache-Control': 'no-store' });
+    return res.end(skillsReview.markdown(db) + '\n');
+  }
+  if (route === 'GET /api/admin/skill-review.json') return send(res, 200, { decisions: skillsReview.exportDecisions(db) });
+  const skillReviewMatch = url.pathname.match(/^\/api\/admin\/skill-review\/([a-z0-9.-]{1,80})$/);
+  if (skillReviewMatch && req.method === 'PATCH') {
+    const body = await readJson(req);
+    const item = skillsReview.update(db, skillReviewMatch[1], body || {}, admin.id);
+    audit(admin, 'skill.review', 'skill', item.id, { status: item.status, topicId: item.topicOverride || undefined, name: item.name !== item.bankName ? item.name : undefined });
+    return send(res, 200, { item });
+  }
 
   if (route === 'POST /api/admin/units') {
     const body = await readJson(req);
@@ -907,7 +928,12 @@ function tutorContextFor(userId, body) {
     const row = q.getProgress.get(userId);
     let skills = {};
     if (row) { try { skills = (JSON.parse(row.data) || {}).skills || {}; } catch { skills = {}; } }
-    return tutorContext.buildTutorContext({ graph, course: graph.course, topicId, skills });
+    // Examiner-reported errors: an NSC paper part's own skills, else the topic's skills.
+    const nodeId = idOk(body.nodeId);
+    let codes = nodeId ? skillsReview.codesForNode(db, nodeId) : [];
+    if (!codes.length && topicId) codes = skillsReview.codesForTopic(db, topicId);
+    const misconceptions = codes.length ? skillsReview.misconceptionsFor(db, codes, { limit: 3 }) : [];
+    return tutorContext.buildTutorContext({ graph, course: graph.course, topicId, skills, misconceptions });
   } catch (e) {
     console.error('[ai] context', e.message);
     return null;
