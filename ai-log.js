@@ -250,7 +250,9 @@ function aggregate(db, input = {}) {
   // Topics where the button was offered but never used.
   for (const [k, n] of offers) {
     const [courseId, topicId] = k.split('|');
-    items.push({ courseId: courseId || null, unitId: null, topicId: topicId || null, topicName: null, explains: 0, ok: 0, errors: 0,
+    let topicName = null;
+    try { topicName = topicId ? (db.prepare('SELECT name FROM topics WHERE id = ?').get(topicId) || {}).name || null : null; } catch { /* name is optional */ }
+    items.push({ courseId: courseId || null, unitId: null, topicId: topicId || null, topicName, explains: 0, ok: 0, errors: 0,
       errorRate: null, learners: 0, offered: n, usedRate: 0, ratings: { helpful: 0, wrong: 0, unsure: 0 }, avgLatencyMs: null });
   }
   const tot = items.reduce((m, x) => (m.explains += x.explains, m.ok += x.ok, m.errors += x.errors, m.offered += x.offered, m), { explains: 0, ok: 0, errors: 0, offered: 0 });

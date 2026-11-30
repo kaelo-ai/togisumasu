@@ -127,7 +127,9 @@ select[multiple]{min-height:128px}
 .badge.error,.badge.wrong{background:var(--bad-soft);color:var(--bad)}
 .badge.helpful{background:var(--good-soft);color:var(--good)}
 .badge.unsure{background:var(--mark-soft);color:var(--ink)}
-@media (max-width:640px){.axtable .axhide{display:none}.bar input{min-width:0;width:100%}.bar label{flex:1 1 140px}}
+@media (max-width:640px){.axtable .axhide{display:none}.bar input{min-width:0;width:100%}.bar label{flex:1 1 140px}
+  .tabs{overflow-x:auto;flex-wrap:nowrap;-webkit-overflow-scrolling:touch}.tab{white-space:nowrap;padding:9px 10px}
+  .axdetail td{position:sticky;left:0}.axgrid{width:calc(100vw - 62px)}.axsum .stat{min-width:0;flex:1 1 40%}}
 .msg{font-size:.86rem;margin-top:8px;min-height:20px}
 .msg.ok{color:var(--good)}
 .msg.bad{color:var(--bad)}
