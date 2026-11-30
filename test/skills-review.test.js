@@ -100,6 +100,18 @@ t('codesForNode reads an NSC leaf\'s own skills', () => {
   assert.deepEqual(sr.codesForNode(db, 'nope'), []);
 });
 
+t('a rejected skill stops mapping paper parts to topics (no quiz gating, no exam evidence); un-rejecting restores it', () => {
+  const nsc = require('../nsc.js');
+  const row = db.prepare("SELECT ns.node_id FROM nsc_node_skills ns WHERE ns.bank_code = 'trig.reduction-formulae' AND (SELECT COUNT(*) FROM nsc_node_skills x WHERE x.node_id = ns.node_id) = 1 LIMIT 1").get();
+  assert.ok(row, 'a leaf tagged only with trig.reduction-formulae');
+  const before = nsc.topicsForNode(db, row.node_id);
+  assert.equal(before.length, 1);
+  sr.update(db, 'trig.reduction-formulae', { status: 'rejected' }, 1);
+  assert.deepEqual(nsc.topicsForNode(db, row.node_id), []);
+  sr.update(db, 'trig.reduction-formulae', { status: 'proposed' }, 1);
+  assert.deepEqual(nsc.topicsForNode(db, row.node_id), before);
+});
+
 for (const r of results) console.log(r[0].padEnd(4), r[1], r[2] ? '— ' + r[2] : '');
 const failed = results.filter(r => r[0] === 'FAIL').length;
 console.log(`\n${results.length - failed}/${results.length} passed`);

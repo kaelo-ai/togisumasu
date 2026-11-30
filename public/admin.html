@@ -791,7 +791,7 @@ function renderSkillReview() {
       <a class="btn ghost" href="${bp('/api/admin/skill-review.json')}" target="_blank" rel="noopener">Decisions (.json)</a>
       <span class="muted">${shown.length} shown</span>
     </form>
-    <p class="muted" style="margin:-4px 0 12px">Leaves = paper parts tagged with the skill: practice pool (before 2022) / exam pool (Nov 2022+). Approving changes nothing in the app yet; editing the topic changes which course topic the skill's paper parts count for.</p>
+    <p class="muted" style="margin:-4px 0 12px">Leaves = paper parts tagged with the skill: practice pool (before 2022) / exam pool (Nov 2022+). Approving changes nothing in the app yet. Rejecting stops the skill's paper parts counting for any topic (quizzes, exam evidence) and drops its misconceptions from the tutor. Editing the topic takes effect at once.</p>
     <div class="tablewrap"><table class="srtable"><thead><tr><th>Skill</th><th>Course topic</th><th>Prerequisites</th><th>Leaves</th><th>Top misconception</th><th>Status</th></tr></thead>
       <tbody>${shown.map(reviewRowHTML).join('') || '<tr><td colspan="6" class="muted">No skills match.</td></tr>'}</tbody></table></div>`;
   $('#srFilter').onsubmit = e => {
