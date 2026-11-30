@@ -96,16 +96,31 @@ t('Kaelo\'s progress: no Euclidean rider parts open on triangles revision alone'
   }
 });
 
-t('with levels, a raw paper part waits until its topics have passed a review', () => {
+t('with levels, a raw paper part waits until its topics have passed two reviews', () => {
   const mastered = closure(['exp-int']);
   const levels = Object.fromEntries(mastered.map(id => [id, 1]));
   assert.ok(open(mastered).has('2014-nov-p1-1.1.3'));
   assert.ok(!open(mastered, { levels }).has('2014-nov-p1-1.1.3'));
-  levels['exp-int'] = quiz.PAPER_MIN_LEVEL;
+  assert.equal(quiz.PAPER_MIN_LEVEL, 3, 'mastered (1) plus two passed reviews');
+  levels['exp-int'] = 2;
+  assert.ok(!open(mastered, { levels }).has('2014-nov-p1-1.1.3'), 'one review is not enough');
+  levels['exp-int'] = 3;
   assert.ok(open(mastered, { levels }).has('2014-nov-p1-1.1.3'));
   const built = quiz.assembleQuiz(db, { mastered, levels: Object.fromEntries(mastered.map(id => [id, 1])), courseId: 'gr12-caps' });
   assert.equal(built.ok, true);
   assert.equal(built.paper, false);
+});
+
+t('quiz geometry: Save and continue with no step added submits the picked step, not an empty answer', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'public', 'index.html'), 'utf8');
+  const save = html.slice(html.indexOf("$('#paperSave').onclick"), html.indexOf("$('#paperSave').onclick") + 400);
+  assert.match(save, /if\(it\.geom&&!chain\.length\)\{chain\.push\(\{statement:\$\('#paperStmt'\)\.value,reason:\$\('#paperReason'\)\.value\}\)/);
+  // The picked pair is then marked like any added step.
+  const leaf = quiz.eligibleLeaves(db, capsIds, 'gr12-caps').find(l => l.form === 'geom');
+  if (leaf) {
+    const key = JSON.parse(db.prepare('SELECT answer_json FROM nsc_answer_keys WHERE node_id = ?').get(leaf.id).answer_json);
+    if (key.chain && key.chain.length === 1) assert.equal(keys.markNode(db, leaf.id, [key.chain[0]]).ok, true);
+  }
 });
 
 t('every quiz-eligible part has all its needed topics mastered (whole bank)', () => {

@@ -138,10 +138,11 @@ function requiredTopics(db, nodeId, members, cache) {
   return { own, extra, context, all };
 }
 
-// A topic must be at this spaced-repetition level (mastered, then passed at least one
-// review) before raw past-paper parts on it enter quizzes. Only applied when the
+// A topic must be at this spaced-repetition level before raw past-paper parts on it
+// enter quizzes: mastering sets level 1 and each passed spaced review adds one, so 3
+// means mastered and then two reviews passed. Only applied when the
 // client sends levels, so older clients keep the mastered-only rule.
-const PAPER_MIN_LEVEL = 2;
+const PAPER_MIN_LEVEL = 3;
 
 // Leaves the learner may be quizzed on. Reads nsc_practice_leaves only.
 // A leaf is open only when ALL topics it needs (own tags, memo extras, shared-diagram

@@ -39,7 +39,7 @@ Ladder per topic: **practice → exam-style → raw past paper**.
    - "Name the theorem" and "which given do you use" prompts come before the calculation.
    - The scaffolds fade over about 3 passes: full scaffold, then reasons only, then bare.
 2. **Gate.** Raw paper parts on a topic enter quizzes only after the learner passes that topic's exam-style set, for example 4 of 5, at least once after mastery.
-3. **Slower ramp.** This PR ships a stand-in: a topic must be mastered *and* have passed one spaced review before raw paper parts on it appear.
+3. **Slower ramp.** Shipped: a topic must be mastered *and* have passed two spaced reviews before raw paper parts on it appear.
 
 Choices for Kaelo:
 
