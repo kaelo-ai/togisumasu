@@ -119,6 +119,8 @@ fake.listen(0, async () => {
       assert.ok(prereqLines.length >= 1 && prereqLines.length <= 3, 'at most 3 prerequisites');
       assert.ok(!/thandi|zulu|example\.com/i.test(u), 'no personal details reach the provider');
       assert.ok(!/Practice/.test(u));
+      assert.match(u, /Common errors examiners report for this skill/);
+      assert.ok(u.split('Common errors')[1].split('\n\n')[0].split('\n- ').length - 1 <= 3, 'at most 3 examiner errors');
     });
     await t('explain with a bogus topic id still answers', async () => {
       const r = await call('POST', '/api/ai/explain', { ...Q, topicId: '../../etc', courseId: 'nope' });

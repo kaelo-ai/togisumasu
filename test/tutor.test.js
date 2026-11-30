@@ -195,6 +195,40 @@ t('payload stays bounded for huge inputs', () => {
   assert.ok(msg.length < 50000 + 6000, `length ${msg.length}`);
 });
 
+/* ---------- examiner misconceptions ---------- */
+t('misconceptions: capped at 3, clipped, deduplicated, empty when none', () => {
+  const many = Array.from({ length: 10 }, (_, i) => ({ text: (i % 2 ? 'Same error repeated. ' : 'Distinct error number ' + i + '. ') + 'x'.repeat(400), year: 2020 + i }));
+  const ctx = tc.buildTutorContext({ graph: G, course: null, topicId: 'quad', skills: {}, misconceptions: many });
+  assert.ok(ctx.misconceptions.length <= tc.MAX_MISCONCEPTIONS);
+  assert.ok(ctx.misconceptions.every(m => m.text.length <= tc.MISCONCEPTION_CHARS));
+  assert.equal(new Set(ctx.misconceptions.map(m => m.text.toLowerCase().replace(/[^a-z]/g, '').slice(0, 60))).size, ctx.misconceptions.length);
+  assert.deepEqual(tc.buildTutorContext({ graph: G, topicId: 'quad', skills: {} }).misconceptions, []);
+  assert.deepEqual(tc.buildTutorContext({ graph: G, topicId: 'quad', skills: {}, misconceptions: 'junk' }).misconceptions, []);
+});
+
+t('user message lists examiner errors as hypotheses; prompt says they must fit the answer', () => {
+  const ctx = tc.buildTutorContext({ graph: G, course: { id: 'gr12-caps', name: 'Grade 12 Mathematics (CAPS)' }, topicId: 'quad', skills: {},
+    misconceptions: [{ text: 'Many candidates divided by x and lost a root.', year: 2020 }] });
+  const msg = ai.tutorMessage({ prompt: 'Solve $x^2=3x$', answer: '$x=0$ or $x=3$', given: 'x=3', steps: [] }, ctx);
+  assert.match(msg, /Common errors examiners report for this skill \(NSC Diagnostic Reports; hypotheses only/);
+  assert.match(msg, /- \(2020\) Many candidates divided by x and lost a root\./);
+  assert.ok(msg.indexOf('Common errors') < msg.indexOf('Question:'));
+  assert.match(ai.TUTOR_SYSTEM, /Treat them as hypotheses/);
+  assert.match(ai.TUTOR_SYSTEM, /only if it explains the answer the student actually wrote/);
+  const none = ai.tutorMessage({ prompt: 'q', answer: 'a', given: 'b' }, tc.buildTutorContext({ graph: G, topicId: 'quad', skills: {} }));
+  assert.ok(!/Common errors/.test(none));
+});
+
+t('real DB: the CAPS quad-factor topic gets examiner errors from its skills', () => {
+  const sr = require('../skills-review.js');
+  const g = tc.dbGraph(db, 'gr12-caps');
+  const m = sr.misconceptionsFor(db, sr.codesForTopic(db, 'quad-factor'));
+  const ctx = tc.buildTutorContext({ graph: g, course: g.course, topicId: 'quad-factor', skills: {}, misconceptions: m });
+  assert.ok(ctx.misconceptions.length >= 1 && ctx.misconceptions.length <= 3);
+  const msg = ai.tutorMessage({ prompt: 'q', answer: 'a', given: 'b' }, ctx);
+  assert.ok(msg.length < 2500, 'bounded: ' + msg.length);
+});
+
 for (const r of results) console.log(r[0].padEnd(4), r[1], r[2] ? '— ' + r[2] : '');
 const failed = results.filter(r => r[0] === 'FAIL').length;
 console.log(`\n${results.length - failed}/${results.length} passed`);

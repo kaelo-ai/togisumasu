@@ -93,6 +93,15 @@ dialog textarea{width:100%;min-height:160px;resize:vertical;border:1px solid var
 .topicfull input,.topicfull select,.topicfull textarea,.topicgrid input,.topicgrid select{border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink);padding:8px 10px;font-size:.9rem}
 .topicfull textarea{min-height:140px;resize:vertical;font-family:ui-monospace,Menlo,monospace}
 select[multiple]{min-height:128px}
+.srtable td{vertical-align:top}
+.srtable .srmis{max-width:300px;font-size:.84rem}
+.srtable .srpre{font-size:.84rem}
+.srflag{margin-top:4px;font-size:.8rem;color:var(--bad)}
+.srcheck{display:flex!important;align-items:center;gap:6px}
+.srform{display:grid;gap:10px;max-width:720px}
+.srform label{display:grid;gap:4px;font-size:.78rem;color:var(--muted);font-weight:600}
+.srform input,.srform select,.srform textarea{border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink);padding:8px 10px;font-size:.9rem}
+.srform textarea{min-height:70px}
 .msg{font-size:.86rem;margin-top:8px;min-height:20px}
 .msg.ok{color:var(--good)}
 .msg.bad{color:var(--bad)}
@@ -152,6 +161,7 @@ const state = {
   users: { items: [], total: 0, limit: 50, offset: 0, q: '', status: 'all' },
   questions: { items: [], total: 0, limit: 50, offset: 0, skill: '', status: 'all', source: 'all', q: '' },
   audit: [], editor: null,
+  review: { items: [], topics: [], q: '', status: 'proposed', flagged: false, editing: null },
 };
 
 const bp = p => (window.BASE_PATH || '') + p;
@@ -207,6 +217,7 @@ function shellHTML() {
       <button class="tab" role="tab" data-tab="users" aria-selected="${state.tab === 'users'}">Users</button>
       <button class="tab" role="tab" data-tab="topics" aria-selected="${state.tab === 'topics'}">Topics</button>
       <button class="tab" role="tab" data-tab="questions" aria-selected="${state.tab === 'questions'}">Questions</button>
+      <button class="tab" role="tab" data-tab="skillreview" aria-selected="${state.tab === 'skillreview'}">Skill review</button>
       <button class="tab" role="tab" data-tab="audit" aria-selected="${state.tab === 'audit'}">Audit log</button>
     </div><div id="panel"><p class="muted">Loading…</p></div>`;
 }
@@ -731,6 +742,94 @@ function renderAudit() {
     <tbody>${rows || '<tr><td colspan="5" class="muted">No admin changes yet.</td></tr>'}</tbody></table></div>`;
 }
 
+/* ---------- skill review ---------- */
+// Kaelo approves the proposed NSC skill taxonomy here. Decisions are stored in the
+// skill_reviews table (persistent volume), not in skills.json.
+function reviewRowHTML(x) {
+  const R = state.review;
+  const st = `<span class="badge ${x.status === 'approved' ? 'active' : x.status === 'rejected' ? 'deleted' : ''}">${esc(x.status)}</span>`;
+  const topic = x.topic ? `${esc(x.topic.name)}<div class="muted">${esc(x.topic.id)}${x.topic.unit ? ' · ' + esc(x.topic.unit) : ''}${x.topicOverride ? ' · edited' : ''}</div>` : '<span class="muted">—</span>';
+  const pre = x.prerequisites.length ? x.prerequisites.map(p => `<div title="${esc(p.id)}">${esc(p.name)}</div>`).join('') : '<span class="muted">—</span>';
+  const flags = x.flags.length ? `<div class="srflag">⚠︎ ${x.flags.map(esc).join(' ')}</div>` : '';
+  const note = x.note ? `<div class="muted">Note: ${esc(x.note)}</div>` : '';
+  if (R.editing === x.id) {
+    const opts = R.topics.map(t => `<option value="${esc(t.id)}"${x.topic && x.topic.id === t.id ? ' selected' : ''}>${esc(t.unit)} · ${esc(t.name)}</option>`).join('');
+    return `<tr class="sredit"><td colspan="6"><form class="srform" data-skill="${esc(x.id)}">
+      <div class="muted">${esc(x.id)} · ${esc(x.section)}</div>
+      <label>Name<input name="name" value="${esc(x.name)}" maxlength="200"></label>
+      <label>Course topic<select name="topicId"${x.syllabus ? '' : ' disabled'}><option value="">(built-in mapping)</option>${opts}</select></label>
+      <label>Note<textarea name="note" maxlength="1000" placeholder="Why, or what to change later">${esc(x.note)}</textarea></label>
+      <div class="row"><button class="btn primary" type="submit" name="as" value="approved">Save and approve</button><button class="btn" type="submit" name="as" value="">Save</button><button class="btn ghost" type="button" data-act="sr-cancel">Cancel</button></div>
+    </form></td></tr>`;
+  }
+  return `<tr>
+    <td><b>${esc(x.name)}</b><div class="muted">${esc(x.id)} · ${esc(x.section)}</div>${flags}${note}</td>
+    <td>${topic}</td>
+    <td class="srpre">${pre}</td>
+    <td class="tnum">${x.leaves.practice} / ${x.leaves.exam}${x.evidence ? `<div class="muted">${x.evidence.count} examiner flag${x.evidence.count === 1 ? '' : 's'}</div>` : ''}</td>
+    <td class="srmis">${x.topMisconception ? esc(x.topMisconception) : '<span class="muted">—</span>'}</td>
+    <td>${st}<div class="actions" style="margin-top:6px">
+      <button class="btn sm" type="button" data-act="sr-set" data-skill="${esc(x.id)}" data-status="approved"${x.status === 'approved' ? ' disabled' : ''}>Approve</button>
+      <button class="btn sm" type="button" data-act="sr-edit" data-skill="${esc(x.id)}">Edit</button>
+      <button class="btn sm danger" type="button" data-act="sr-set" data-skill="${esc(x.id)}" data-status="${x.status === 'rejected' ? 'proposed' : 'rejected'}">${x.status === 'rejected' ? 'Undo reject' : 'Reject'}</button>
+    </div></td></tr>`;
+}
+
+function renderSkillReview() {
+  const R = state.review;
+  const q = R.q.toLowerCase();
+  const shown = R.items.filter(x => (R.status === 'all' || x.status === R.status) && (!R.flagged || x.flags.length) &&
+    (!q || [x.id, x.name, x.topic && x.topic.name, x.topic && x.topic.id].join(' ').toLowerCase().includes(q)));
+  const counts = R.items.reduce((m, x) => (m[x.status] = (m[x.status] || 0) + 1, m), {});
+  $('#panel').innerHTML = `
+    <form class="bar" id="srFilter">
+      <label>Search<input name="q" value="${esc(R.q)}" placeholder="skill, topic or code"></label>
+      <label>Status<select name="status">${['proposed', 'approved', 'rejected', 'all'].map(s => `<option value="${s}"${R.status === s ? ' selected' : ''}>${s}${counts[s] != null ? ` (${counts[s]})` : s === 'all' ? ` (${R.items.length})` : ' (0)'}</option>`).join('')}</select></label>
+      <label class="srcheck"><span>Flagged only</span><input type="checkbox" name="flagged"${R.flagged ? ' checked' : ''}></label>
+      <button class="btn" type="submit">Filter</button>
+      <a class="btn ghost" href="${bp('/api/admin/skill-review.md')}" download>Download review (.md)</a>
+      <a class="btn ghost" href="${bp('/api/admin/skill-review.json')}" target="_blank" rel="noopener">Decisions (.json)</a>
+      <span class="muted">${shown.length} shown</span>
+    </form>
+    <p class="muted" style="margin:-4px 0 12px">Leaves = paper parts tagged with the skill: practice pool (before 2022) / exam pool (Nov 2022+). Approving changes nothing in the app yet; editing the topic changes which course topic the skill's paper parts count for.</p>
+    <div class="tablewrap"><table class="srtable"><thead><tr><th>Skill</th><th>Course topic</th><th>Prerequisites</th><th>Leaves</th><th>Top misconception</th><th>Status</th></tr></thead>
+      <tbody>${shown.map(reviewRowHTML).join('') || '<tr><td colspan="6" class="muted">No skills match.</td></tr>'}</tbody></table></div>`;
+  $('#srFilter').onsubmit = e => {
+    e.preventDefault();
+    R.q = e.target.q.value.trim(); R.status = e.target.status.value; R.flagged = e.target.flagged.checked; renderSkillReview();
+  };
+  $('#srFilter').status.onchange = () => $('#srFilter').requestSubmit();
+  $('#srFilter').flagged.onchange = () => $('#srFilter').requestSubmit();
+  const form = document.querySelector('.srform');
+  if (form) {
+    form.querySelector('input[name=name]').focus();
+    form.onsubmit = async e => {
+      e.preventDefault();
+      const as = e.submitter && e.submitter.value;
+      const body = { name: form.elements.namedItem('name').value, note: form.elements.namedItem('note').value };
+      const tsel = form.elements.namedItem('topicId'); if (!tsel.disabled) body.topicId = tsel.value;
+      if (as) body.status = as;
+      try { await saveSkillReview(form.dataset.skill, body); R.editing = null; renderSkillReview(); flash('Skill saved.'); }
+      catch (ex) { flash(ex.message, 'bad'); }
+    };
+  }
+}
+
+async function saveSkillReview(id, body) {
+  const r = await api('PATCH', '/api/admin/skill-review/' + encodeURIComponent(id), body);
+  const R = state.review;
+  R.items = R.items.map(x => x.id === id ? r.item : x);
+  return r.item;
+}
+
+async function loadSkillReview() {
+  try {
+    const r = await api('GET', '/api/admin/skill-review');
+    state.review.items = r.items; state.review.topics = r.topics || [];
+    renderSkillReview();
+  } catch (e) { $('#panel').innerHTML = `<p class="msg bad">${esc(e.message)}</p>`; }
+}
+
 async function loadAudit() {
   try {
     state.audit = (await api('GET', '/api/admin/audit?limit=200')).items;
@@ -742,6 +841,7 @@ async function loadTab() {
   if (state.tab === 'users') await loadUsers();
   else if (state.tab === 'topics') await loadCatalogAdmin();
   else if (state.tab === 'questions') await loadQuestions();
+  else if (state.tab === 'skillreview') await loadSkillReview();
   else await loadAudit();
 }
 
@@ -754,6 +854,12 @@ document.addEventListener('click', async e => {
   const id = Number(b.dataset.id);
   const user = state.users.items.find(x => x.id === id);
   try {
+    if (act === 'sr-set') {
+      const item = await saveSkillReview(b.dataset.skill, { status: b.dataset.status });
+      renderSkillReview(); flash(`${item.name}: ${item.status}.`); return;
+    }
+    if (act === 'sr-edit') { state.review.editing = b.dataset.skill; renderSkillReview(); return; }
+    if (act === 'sr-cancel') { state.review.editing = null; renderSkillReview(); return; }
     if (act === 'logout') {
       try { await api('POST', '/api/auth/logout'); } catch (e) {}
       state.me = null; render(); return;

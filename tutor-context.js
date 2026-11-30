@@ -98,10 +98,24 @@ function walkPrereqs(graph, topicId, skills, opts = {}) {
   return { prereqs: pick.slice(0, limit), visited: seen.size };
 }
 
-function buildTutorContext({ graph, course, topicId, skills, limit }) {
+const MAX_MISCONCEPTIONS = 3;
+const MISCONCEPTION_CHARS = 170;
+
+function buildTutorContext({ graph, course, topicId, skills, limit, misconceptions }) {
   const sk = skills && typeof skills === 'object' ? skills : {};
   const topic = topicId && graph ? graph.topic(topicId) : null;
-  const ctx = { course: null, topic: null, learner: null, prereqs: [], visited: 0 };
+  const ctx = { course: null, topic: null, learner: null, prereqs: [], visited: 0, misconceptions: [] };
+  // Examiner-reported errors for the question's skills: bounded and deduplicated here
+  // whatever the caller passes, so the prompt stays a fixed size.
+  const seenErr = new Set();
+  for (const m of Array.isArray(misconceptions) ? misconceptions : []) {
+    if (ctx.misconceptions.length >= MAX_MISCONCEPTIONS) break;
+    const text = clip(m && m.text, MISCONCEPTION_CHARS);
+    const key = text.toLowerCase().replace(/[^a-z]/g, '').slice(0, 60);
+    if (!text || seenErr.has(key)) continue;
+    seenErr.add(key);
+    ctx.misconceptions.push({ text, year: Number(m.year) || null });
+  }
   if (course) {
     const caps = /caps/i.test(course.id || '');
     ctx.course = {
@@ -172,4 +186,4 @@ function dbGraph(db, courseId) {
   return { course, topic };
 }
 
-module.exports = { buildTutorContext, walkPrereqs, standing, dbGraph, MAX_PREREQS, MAX_DEPTH, MAX_VISIT };
+module.exports = { buildTutorContext, walkPrereqs, standing, dbGraph, MAX_PREREQS, MAX_DEPTH, MAX_VISIT, MAX_MISCONCEPTIONS, MISCONCEPTION_CHARS };

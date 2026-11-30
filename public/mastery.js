@@ -1191,6 +1191,87 @@ function pickFluencySet(progress, catalog, now) {
   return Array.from({ length: FLUENCY.setSize }, () => id);
 }
 
+/* ---------- mock-exam evidence ---------- */
+
+// A marked mock exam is evidence about course topics, applied once per attempt.
+// Conservative on purpose: exam marks are all-or-nothing per part and only
+// auto-marked parts the learner actually answered count, so blanks (often just
+// time) and memo-judged parts (sketches, proofs) are ignored. Correct answers
+// give no credit; the exam pool is for checking, not for earning mastery.
+const EXAM_EVIDENCE = {
+  // Marks lost on one topic, across at least `strongParts` parts, that count as
+  // strong evidence the topic has slipped (repair, like a failed review).
+  strongMarks: 4,
+  strongParts: 2,
+  // A miss on the same topic in an earlier attempt within this window is also strong.
+  repeatDays: 60,
+  // Remembered attempts (for idempotency and repeats).
+  keep: 20,
+};
+
+function examEvidenceState(progress) {
+  const ev = progress && progress.examEvidence;
+  return ev && typeof ev === 'object' && ev.applied && typeof ev.applied === 'object' ? ev : { applied: {} };
+}
+
+function examEvidenceFor(progress, key) {
+  return examEvidenceState(progress).applied[String(key)] || null;
+}
+
+// input: { key, paperId, now, rows: [{ id, marks, ok, checkable, answered, topics: [topicId] }] }
+// Returns { progress, summary, applied } where applied is false when this attempt
+// was already applied (re-marking the same attempt changes nothing).
+function applyExamEvidence(progress, input, catalog) {
+  const key = String(input && input.key || '');
+  const now = input && input.now != null ? input.now : Date.now();
+  const state = examEvidenceState(progress);
+  if (!key) return { progress, summary: null, applied: false };
+  if (state.applied[key]) return { progress, summary: state.applied[key], applied: false };
+  const cat = indexCatalog(catalog);
+  const byTopic = new Map();
+  for (const row of (input && input.rows) || []) {
+    if (!row || !row.checkable || !row.answered || row.ok !== false) continue;
+    const topics = [...new Set((row.topics || []).map(String))].filter(id => cat.byId[id]);
+    if (!topics.length) continue;
+    const share = (Number(row.marks) || 0) / topics.length;
+    for (const id of topics) {
+      const t = byTopic.get(id) || { id, lost: 0, parts: 0 };
+      t.lost += share; t.parts += 1;
+      byTopic.set(id, t);
+    }
+  }
+  const since = now - EXAM_EVIDENCE.repeatDays * DAY;
+  const earlierMiss = id => Object.values(state.applied).some(sum => sum && sum.at >= since &&
+    (sum.topics || []).some(x => x.id === id));
+  const topics = [];
+  for (const t of byTopic.values()) {
+    const name = (cat.byId[t.id] && cat.byId[t.id].name) || t.id;
+    const lost = Math.round(t.lost * 10) / 10;
+    const s = skillOf(progress, t.id);
+    const repeated = earlierMiss(t.id);
+    const strong = (lost >= EXAM_EVIDENCE.strongMarks && t.parts >= EXAM_EVIDENCE.strongParts) || repeated;
+    let action;
+    if (s.lv <= 0) action = 'not-learned';          // nothing to schedule; lessons will teach it
+    else if (s.fix) action = 'already-repair';
+    else if (strong) {
+      progress = writeSkill(progress, t.id, { ...s, fix: 1, s: 0, lv: Math.max(1, s.lv - 1), due: now, repairFails: 0 });
+      // Same as a failed review: FIRe pulls the topics that build on this one earlier.
+      progress = applyFire(progress, t.id, false, now, cat).progress;
+      action = 'repair';
+    } else if ((s.due || 0) > now) {
+      progress = writeSkill(progress, t.id, { ...s, due: now });
+      action = 'review';
+    } else action = 'already-due';
+    topics.push({ id: t.id, name, lost, parts: t.parts, repeated, action });
+  }
+  const order = { repair: 0, review: 1, 'already-due': 2, 'already-repair': 3, 'not-learned': 4 };
+  topics.sort((a, b) => order[a.action] - order[b.action] || b.lost - a.lost);
+  const summary = { at: now, paperId: String(input.paperId || ''), topics };
+  const kept = Object.entries(state.applied).sort((a, b) => (b[1].at || 0) - (a[1].at || 0)).slice(0, EXAM_EVIDENCE.keep - 1);
+  const applied = Object.fromEntries([...kept, [key, summary]]);
+  return { progress: { ...progress, examEvidence: { applied }, t: now }, summary, applied: true };
+}
+
 const Mastery = {
   DAY, INT, GOAL, DAILY, goalOf, setGoal, dayKey, FIRE, LESSON, CORE, SPACING, RATE, PLACEMENT, FLUENCY,
   asSkill, emptyProgress, skillOf, writeSkill,
@@ -1204,6 +1285,7 @@ const Mastery = {
   easeOf, clampEase, adjustEase, recentRate, rateBelow, pushRecent,
   startPlacement, nextPlacementTopic, applyPlacementAnswer, finalizePlacement, classifyPlacement, placementState, unit0Graph,
   isFluencyTopic, fluencyDueTopics, pickFluencySet,
+  EXAM_EVIDENCE, applyExamEvidence, examEvidenceFor,
 };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = Mastery;

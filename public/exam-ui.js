@@ -344,6 +344,23 @@
   }
 
   /* ---------- results ---------- */
+  const examKey = a => `${a.paperId}:${a.startedAt}`;
+  const EVIDENCE_TXT = {
+    repair: 'flagged for repair',
+    review: 'review brought forward to today',
+    'already-due': 'review already due',
+    'already-repair': 'already being repaired',
+    'not-learned': 'not learned yet; lessons will cover it',
+  };
+  function evidenceHTML(last) {
+    const sum = window.Mastery && Mastery.examEvidenceFor ? Mastery.examEvidenceFor(Store.data, examKey(last)) : null;
+    if (!sum || !sum.topics || !sum.topics.length) return '';
+    const items = sum.topics.map(t => `<li><b>${h(t.name)}</b> <span class="muted">· ${h(EVIDENCE_TXT[t.action] || t.action)} · lost ${t.lost} mark${t.lost === 1 ? '' : 's'} on ${t.parts} part${t.parts === 1 ? '' : 's'}${t.repeated ? ' · missed in an earlier exam too' : ''}</span></li>`).join('');
+    const scheduled = sum.topics.filter(t => t.action === 'repair' || t.action === 'review').length;
+    return `<section class="xevidence panel"><h2>What this exam changed</h2>
+      <p class="gnote">${scheduled ? `${scheduled} topic${scheduled === 1 ? ' was' : 's were'} scheduled for review because of auto-marked parts you answered and got wrong.` : 'No reviews were moved. These are the topics where you lost auto-marked marks.'} Blank parts and parts you compare with the memo yourself don't count. A topic is flagged for repair when you lose ${Mastery.EXAM_EVIDENCE.strongMarks}+ marks on it across ${Mastery.EXAM_EVIDENCE.strongParts}+ parts, or miss it again in another exam within ${Mastery.EXAM_EVIDENCE.repeatDays} days.</p>
+      <ul class="xev">${items}</ul></section>`;
+  }
   function resultsHTML(paper, last) {
     const resFull = last.summaryFull || E.results(paper, last.marked);
     const resTimed = last.markedTimed ? E.results(paper, last.markedTimed) : null;
@@ -376,6 +393,7 @@
       </div>
       <div class="xtopics panel"><h2>By topic</h2><ul class="xtl">${topicRows}</ul></div>
     </section>
+    ${evidenceHTML(last)}
     <div class="xres-head"><h2>By question</h2>${toolsHTML().replace('<p class="gnote">Open a question to see its parts. Marks are in the margin; flag anything you want to revisit.</p>', '<p class="gnote">Open a question to see each part’s mark and the memo answer.</p>')}</div>
     <div class="xacc" id="xAcc">${paper.groups.map(g => groupHTML(g, paper, last, 'results', marked)).join('')}</div>
     <div class="row xres-acts"><button class="btn primary" type="button" data-exam-act="retake">Retake this paper</button><button class="btn ghost" type="button" data-exam-nav="list">Back to Mock exams</button></div>`;
@@ -522,7 +540,13 @@
         extra = { markedTimed: timed.results, summaryTimed: E.results(paper, timed.results).total };
       }
       const done = E.finish(a, r.results, { earned: res.total.earned, auto: res.total.auto, review: res.total.review, marks: res.total.marks }, Date.now(), extra);
-      Store.data = E.recordFinished(Store.data, paper.id, done); Store.save(); Store.push();
+      Store.data = E.recordFinished(Store.data, paper.id, done);
+      // Wrong auto-marked parts schedule reviews in the learner's topics (once per attempt).
+      if (window.Mastery && Mastery.applyExamEvidence) {
+        const rows = (r.results || []).map(row => ({ ...row, answered: E.isAnswered((a.answers || {})[row.id]) }));
+        Store.data = Mastery.applyExamEvidence(Store.data, { key: examKey(done), paperId: paper.id, rows, now: Date.now() }, catView()).progress;
+      }
+      Store.save(); Store.push();
       S.attempt = null; S.open.clear();
       go({ name: 'exam', id: paper.id, phase: 'results' });
     } catch (e) {

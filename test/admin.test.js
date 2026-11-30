@@ -309,6 +309,32 @@ server.listen(0, async () => {
     assert.equal((await root('POST', `/api/admin/users/${bobId}/restore`)).status, 200);
     assert.equal((await anon('POST', '/api/auth/login', { email: 'bob@example.com', password: tempPassword })).status, 200);
   });
+  await t('skill review: non-admins are refused', async () => {
+    // bob was signed out by the earlier delete/restore, so sign in again as a student.
+    assert.equal((await bob('POST', '/api/auth/login', { email: 'bob@example.com', password: tempPassword })).status, 200);
+    assert.equal((await bob('GET', '/api/admin/skill-review')).status, 403);
+    assert.equal((await bob('PATCH', '/api/admin/skill-review/alg.factorise-trinomial', { status: 'approved' })).status, 403);
+    assert.equal((await client()('GET', '/api/admin/skill-review.md')).status, 401);
+  });
+  await t('skill review: list, approve, edit topic, reject, export', async () => {
+    const l = await root('GET', '/api/admin/skill-review');
+    assert.equal(l.status, 200); assert.equal(l.json.items.length, 136);
+    assert.ok(l.json.topics.some(x => x.id === 'quad-formula'));
+    assert.ok(l.json.items.every(x => x.status === 'proposed'));
+    const a = await root('PATCH', '/api/admin/skill-review/alg.factorise-trinomial', { status: 'approved' });
+    assert.equal(a.status, 200); assert.equal(a.json.item.status, 'approved');
+    const e = await root('PATCH', '/api/admin/skill-review/gen.rounding-precision', { topicId: 'quad-k', note: 'not just quad formula' });
+    assert.equal(e.json.item.topic.id, 'quad-k');
+    assert.equal(db.prepare("SELECT topic_id FROM bank_skill_map WHERE bank_code = 'gen.rounding-precision'").get().topic_id, 'quad-k');
+    assert.equal((await root('PATCH', '/api/admin/skill-review/gen.rounding-precision', { topicId: 'nope' })).status, 400);
+    assert.equal((await root('PATCH', '/api/admin/skill-review/no.such', { status: 'approved' })).status, 404);
+    const md = await root('GET', '/api/admin/skill-review.md');
+    assert.equal(md.status, 200); assert.match(md.text, /# NSC skill review/); assert.match(md.text, /1 approved/);
+    const js = await root('GET', '/api/admin/skill-review.json');
+    assert.ok(js.json.decisions.some(d => d.id === 'gen.rounding-precision' && d.topicId === 'quad-k'));
+    const audit = await root('GET', '/api/admin/audit?limit=200');
+    assert.ok(audit.json.items.some(x => x.action === 'skill.review'));
+  });
   await t('audit records admin changes', async () => {
     const r = await root('GET', '/api/admin/audit?limit=200');
     assert.equal(r.status, 200);

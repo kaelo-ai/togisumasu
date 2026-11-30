@@ -99,6 +99,8 @@ function init(db) {
   keys.init(db);
   const memoDir = require('node:path').join(__dirname, 'data', 'nsc', 'memos');
   if (require('node:fs').existsSync(memoDir)) keys.importMemos(db, memoDir);
+  // Topic changes made in Admin → Skill review win over the built-in SKILL_TOPIC map.
+  require('./skills-review').applyOverrides(db);
   syncCore(db);
 }
 
