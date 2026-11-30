@@ -388,6 +388,20 @@ function generate(db, skillId, exclude = new Set(), kp) {
     exclude.add(fp);
     const row = insert(db, skillId, question);
     if (row) return row;
+    // The prompt is already in the bank. Seeded rows were stored before key points
+    // existed (kp is NULL), so a key point whose generator has only a few prompts can
+    // collide with every one of them. Reuse the stored row and tag its key point, so
+    // the kp-filtered pool is never left empty by a fingerprint clash.
+    if (wantKp != null) {
+      const existing = db.prepare("SELECT * FROM questions WHERE skill_id = ? AND fingerprint = ? AND status = 'active'").get(skillId, fp);
+      if (existing && (existing.kp == null || Number(existing.kp) === wantKp)) {
+        if (existing.kp == null) {
+          db.prepare('UPDATE questions SET kp = ? WHERE id = ? AND kp IS NULL').run(wantKp, existing.id);
+          existing.kp = wantKp;
+        }
+        return rowToQuestion(existing);
+      }
+    }
   }
   return null;
 }
@@ -420,9 +434,15 @@ function next(db, skillId, exclude = [], opts = {}) {
   if (!row) {
     const generated = generate(db, skillId, new Set(seen), wantKp);
     if (generated) return generated;
-    if (wantKp == null) {
-      row = db.prepare("SELECT * FROM questions WHERE skill_id = ? AND status = 'active' ORDER BY RANDOM() LIMIT 1").get(skillId);
+    // Out of unseen questions: repeating one beats a dead end mid-session.
+    row = db.prepare(`SELECT * FROM questions WHERE skill_id = ? AND status = 'active'${kpClause} ORDER BY RANDOM() LIMIT 1`).get(skillId, ...kpArgs);
+    if (!row && wantKp != null) {
+      // Nothing at all for this key point: fall back to the topic's other questions.
+      console.warn(`[questions] no questions for ${skillId} kp ${wantKp}; serving another question from the topic`);
+      row = db.prepare(`SELECT * FROM questions WHERE skill_id = ? AND status = 'active'${seen.length ? ` AND fingerprint NOT IN (${seen.map(() => '?').join(',')})` : ''} ORDER BY RANDOM() LIMIT 1`).get(skillId, ...seen)
+        || db.prepare("SELECT * FROM questions WHERE skill_id = ? AND status = 'active' ORDER BY RANDOM() LIMIT 1").get(skillId);
     }
+    if (!row) console.warn(`[questions] empty pool for ${skillId}${wantKp == null ? '' : ' kp ' + wantKp}`);
   }
   return row ? rowToQuestion(row) : null;
 }
