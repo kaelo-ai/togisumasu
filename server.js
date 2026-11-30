@@ -15,6 +15,7 @@ const skillsReview = require('./skills-review.js');
 const aiLog = require('./ai-log.js');
 const catalog = require('./catalog.js');
 const quizEngine = require('./quiz.js');
+const examStyle = require('./exam-style.js');
 const keys = require('./keys.js');
 const email = require('./email.js');
 
@@ -827,6 +828,26 @@ async function api(req, res, url) {
   if (route === 'POST /api/quiz/mark') {
     const body = await readJson(req);
     return send(res, 200, keys.markNode(db, String((body && body.nodeId) || ''), body && body.answer));
+  }
+  // Exam-style step: optional scaffolded practice per topic. Never serves Nov 2022+ papers.
+  if (route === 'GET /api/exam-style') {
+    const topic = String(url.searchParams.get('topic') || '');
+    if (!/^[\w.-]{1,80}$/.test(topic)) return send(res, 400, { error: 'Choose a topic.' });
+    return send(res, 200, { topic, items: examStyle.list(db, topic) });
+  }
+  if (route === 'GET /api/exam-style/item') {
+    const topic = String(url.searchParams.get('topic') || '');
+    const item = examStyle.serve(db, String(url.searchParams.get('id') || ''), quizEngine.promptHtml, topic);
+    if (!item) return send(res, 404, { error: 'That exam-style question was not found.' });
+    return send(res, 200, { item });
+  }
+  if (route === 'POST /api/exam-style/check') {
+    const body = await readJson(req);
+    let result;
+    try { result = examStyle.check(db, String((body && body.id) || ''), body && body.answer, keys.markNode); }
+    catch (err) { return send(res, err.status || 400, { error: err.message }); }
+    if (!result) return send(res, 404, { error: 'That exam-style question was not found.' });
+    return send(res, 200, result);
   }
   if (route === 'GET /api/exams') return send(res, 200, { exams: quizEngine.listExams(db) });
   const examRoute = url.pathname.match(/^\/api\/exams\/(\d{4}-nov-p[12])(\/mark)?$/);
