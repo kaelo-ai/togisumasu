@@ -283,3 +283,9 @@ body.exam-focus .wrap{padding-bottom:96px}
   .xt-n{grid-area:n}.xt-v{grid-area:v}.xt-bar{grid-area:bar}.xt-r{grid-area:r}
   .xp-flag{width:40px;height:40px}
 }
+
+/* What the exam changed: topics scheduled for review because of wrong auto-marked parts */
+.xevidence{margin:18px 0}
+.xevidence h2{font-size:1rem;margin:0 0 6px}
+.xev{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px;font-size:.9rem}
+.xev .muted{color:var(--muted)}

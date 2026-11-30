@@ -354,6 +354,8 @@ function markExam(db, paperId, answers) {
       checkable: !!marked.checkable,
       answer: marked.answer || null,
       memoNotes: question.memoNotes,
+      // Course topics this part counts for (via its skills), for exam -> mastery evidence.
+      topics: nsc.topicsForNode(db, question.id),
     };
   });
 }

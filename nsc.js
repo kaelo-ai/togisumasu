@@ -112,10 +112,19 @@ function recordPaper(db, row) {
   );
 }
 
+// Skills Kaelo rejected in Admin → Skill review stop mapping paper parts to topics,
+// so they no longer gate quizzes or feed exam evidence. Missing table: nothing rejected.
+function rejectedSkills(db) {
+  try { return new Set(db.prepare("SELECT skill_id FROM skill_reviews WHERE status = 'rejected'").all().map(r => r.skill_id)); }
+  catch { return new Set(); }
+}
+
 function topicsForCodes(db, codes) {
   const out = [];
   const lookup = db.prepare('SELECT topic_id FROM bank_skill_map WHERE bank_code = ?');
+  const rejected = rejectedSkills(db);
   for (const code of codes) {
+    if (rejected.has(code)) continue;
     const row = lookup.get(code);
     if (row && !out.includes(row.topic_id)) out.push(row.topic_id);
   }
@@ -264,7 +273,7 @@ function importAll(db, dir = path.join(BANK, 'papers')) {
 
 module.exports = {
   EXAM_FROM_YEAR, BANK, poolForYear, initSchema, recordPaper, importAll, importFile,
-  practiceLeaves, examPapers, topicsForNode, topicsForCodes, offSyllabusNodeIds, outOfSyllabusSkillSet,
+  practiceLeaves, examPapers, topicsForNode, topicsForCodes, rejectedSkills, offSyllabusNodeIds, outOfSyllabusSkillSet,
 };
 
 if (require.main === module) {
