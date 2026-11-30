@@ -190,7 +190,7 @@ const state = {
   questions: { items: [], total: 0, limit: 50, offset: 0, skill: '', status: 'all', source: 'all', q: '' },
   audit: [], editor: null,
   review: { items: [], topics: [], q: '', status: 'proposed', flagged: false, editing: null },
-  aiex: { items: [], total: 0, limit: 25, offset: 0, f: {}, facets: { courses: [], units: [], topics: [], versions: [] }, summary: null, byTopic: false, open: null, detail: {} },
+  aiex: { items: [], total: 0, limit: 25, offset: 0, f: {}, facets: { courses: [], units: [], topics: [], versions: [] }, summary: null, byTopic: false, exportIds: false, open: null, detail: {} },
 };
 
 const bp = p => (window.BASE_PATH || '') + p;
@@ -961,8 +961,9 @@ function renderAiExplanations() {
       <div class="stat"><span>Used rate</span><b>${axPct(T.usedRate)}</b></div>
       <div class="row" style="margin-left:auto">
         <button class="btn ghost sm" type="button" data-act="ax-bytopic">${A.byTopic ? 'Hide' : 'Show'} per-topic counts</button>
-        <a class="btn ghost sm" href="${bp('/api/admin/ai-explanations/export?' + axQuery({ format: 'csv' }))}" download>Export CSV</a>
-        <a class="btn ghost sm" href="${bp('/api/admin/ai-explanations/export?' + axQuery({ format: 'json' }))}" download>Export JSON</a>
+        <label class="srcheck" style="font-size:.8rem;color:var(--muted);font-weight:600" title="Exports use the learner ID only unless this is ticked"><input type="checkbox" id="axIds"${A.exportIds ? ' checked' : ''}> Include names and emails</label>
+        <a class="btn ghost sm" href="${bp('/api/admin/ai-explanations/export?' + axQuery({ format: 'csv', ...(A.exportIds ? { identities: 1 } : {}) }))}" download>Export CSV</a>
+        <a class="btn ghost sm" href="${bp('/api/admin/ai-explanations/export?' + axQuery({ format: 'json', ...(A.exportIds ? { identities: 1 } : {}) }))}" download>Export JSON</a>
       </div>
     </div>
     ${A.byTopic ? `<div class="tablewrap" style="margin-bottom:14px"><table><thead><tr><th>Topic</th><th>Explains</th><th>Errors</th><th>Offered</th><th>Used rate</th><th class="axhide">Ratings (✓ / ✗ / ?)</th><th class="axhide">Avg ms</th></tr></thead><tbody>
@@ -980,6 +981,7 @@ function renderAiExplanations() {
     A.f = {}; for (const k of AX_FILTERS) { const v = String(fd.get(k) || '').trim(); if (v) A.f[k] = v; }
     A.offset = 0; A.open = null; loadAiExplanations();
   };
+  $('#axIds').onchange = e => { A.exportIds = e.target.checked; renderAiExplanations(); };
   previewMathTries = 0;
   document.querySelectorAll('.axtable .axmath').forEach(el => typesetPreview(el));
 }

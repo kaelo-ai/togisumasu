@@ -193,23 +193,32 @@ function get(db, id) {
   return r ? shape(r, true) : null;
 }
 
+// Exports leave out learners' names and emails by default and carry only the learner ID
+// (the account's numeric id). An admin can ask for identities with ?identities=1.
+const wantsIdentities = input => ['1', 'true', 'yes'].includes(String(input.identities || '').toLowerCase());
+
 function exportRows(db, input = {}, max = 5000) {
   const f = filters(input);
+  const withIds = wantsIdentities(input);
   return db.prepare(`SELECT ${LIST_COLS}, e.response_text, e.context_text FROM ai_explanations e ${joinsOk(db)} ${f.clause}
-    ORDER BY e.created_at DESC, e.id DESC LIMIT ?`).all(...f.params, max).map(r => shape(r, true));
+    ORDER BY e.created_at DESC, e.id DESC LIMIT ?`).all(...f.params, max).map(r => {
+    const { user, ...rest } = shape(r, true);
+    return withIds ? { learnerId: user.id, learnerName: user.name, learnerEmail: user.email, ...rest } : { learnerId: user.id, ...rest };
+  });
 }
 
-const CSV_COLS = ['id', 'createdAt', 'userId', 'userName', 'courseId', 'unitId', 'topicId', 'topicName', 'questionId', 'nodeId',
+const CSV_COLS = ['id', 'createdAt', 'learnerId', 'courseId', 'unitId', 'topicId', 'topicName', 'questionId', 'nodeId',
   'question', 'correctAnswer', 'studentAnswer', 'gaveUp', 'explainUsed', 'promptVersion', 'promptHash', 'provider', 'model', 'latencyMs',
   'inputTokens', 'outputTokens', 'status', 'error', 'rating', 'ratingNote', 'response', 'context'];
-function csv(rows) {
+function csv(rows, { identities = false } = {}) {
+  const cols = identities ? [...CSV_COLS.slice(0, 3), 'learnerName', 'learnerEmail', ...CSV_COLS.slice(3)] : CSV_COLS;
   const cell = v => {
     let s = v == null ? '' : String(v);
     if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; // keep spreadsheet formulas inert
     return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   };
-  const flat = r => ({ ...r, createdAt: new Date(r.createdAt).toISOString(), userId: r.user.id, userName: r.user.name });
-  return [CSV_COLS.join(','), ...rows.map(r => { const x = flat(r); return CSV_COLS.map(c => cell(x[c])).join(','); })].join('\r\n') + '\r\n';
+  const flat = r => ({ ...r, createdAt: new Date(r.createdAt).toISOString() });
+  return [cols.join(','), ...rows.map(r => { const x = flat(r); return cols.map(c => cell(x[c])).join(','); })].join('\r\n') + '\r\n';
 }
 
 // Per-topic counts: explains, errors, error rate, ratings, and the used rate
@@ -269,4 +278,4 @@ function rate(db, id, { rating, note }, adminId) {
   return info.changes ? get(db, id) : null;
 }
 
-module.exports = { schema, record, recordOffer, list, facets, get, exportRows, csv, aggregate, rate, redact, filters, RATINGS, LIMITS, sastDay };
+module.exports = { wantsIdentities, schema, record, recordOffer, list, facets, get, exportRows, csv, aggregate, rate, redact, filters, RATINGS, LIMITS, sastDay };

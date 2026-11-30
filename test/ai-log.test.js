@@ -164,14 +164,32 @@ fake.listen(0, async () => {
       const c = await root('GET', '/api/admin/ai-explanations/export?format=csv');
       assert.equal(c.status, 200); assert.match(c.headers.get('content-type'), /text\/csv/); assert.match(c.headers.get('content-disposition'), /ai-explanations-.*\.csv/);
       const lines = c.text.trim().split('\r\n');
-      assert.match(lines[0], /^id,createdAt,userId,userName,courseId/);
+      assert.match(lines[0], /^id,createdAt,learnerId,courseId/);
       assert.ok(c.text.includes('"You dropped the $x$.'), 'multi-line reply is quoted');
       const j = await root('GET', '/api/admin/ai-explanations/export?format=json&status=error');
       assert.equal(j.json.count, 1); assert.equal(j.json.items[0].status, 'error'); assert.ok('context' in j.json.items[0]);
       assert.ok(!c.text.includes(KEY) && !j.text.includes(KEY));
     });
+    await t('exports leave out names and emails by default (learner ID only), and include them on request', async () => {
+      const c = await root('GET', '/api/admin/ai-explanations/export?format=csv');
+      assert.ok(!/Ana Dlamini|ana@example\.com|Ben|ben@example\.com/.test(c.text), 'no names or emails in the default CSV');
+      assert.ok(!/learnerName|learnerEmail/.test(c.text.split('\r\n')[0]));
+      assert.ok(c.text.split('\r\n').slice(1).some(l => l.split(',')[2] === String(anaId)), 'learner ID present');
+      const j = await root('GET', '/api/admin/ai-explanations/export?format=json');
+      assert.equal(j.json.identities, false);
+      assert.ok(!/Ana Dlamini|ana@example\.com|ben@example\.com/.test(j.text));
+      assert.ok(j.json.items.every(x => Number.isInteger(x.learnerId) && !('user' in x) && !('learnerName' in x) && !('learnerEmail' in x)));
+      const ci = await root('GET', '/api/admin/ai-explanations/export?format=csv&identities=1');
+      assert.match(ci.text.split('\r\n')[0], /^id,createdAt,learnerId,learnerName,learnerEmail,courseId/);
+      assert.ok(ci.text.includes('Ana Dlamini') && ci.text.includes('ana@example.com'));
+      const ji = await root('GET', '/api/admin/ai-explanations/export?format=json&identities=1');
+      assert.equal(ji.json.identities, true); assert.ok(ji.json.items.some(x => x.learnerEmail === 'ana@example.com'));
+      const a = db.prepare("SELECT detail FROM admin_audit WHERE action = 'ai.export' ORDER BY id DESC LIMIT 2").all().map(r => JSON.parse(r.detail).identities);
+      assert.deepEqual(a, [true, true]);
+      assert.equal(JSON.parse(db.prepare("SELECT detail FROM admin_audit WHERE action = 'ai.export' ORDER BY id DESC LIMIT 1 OFFSET 2").get().detail).identities, false);
+    });
     await t('csv keeps spreadsheet formulas inert and escapes quotes', async () => {
-      const out = aiLog.csv([{ id: 1, createdAt: 0, user: { id: 2, name: '=HYPERLINK("x")' }, question: 'a "b", c' }]);
+      const out = aiLog.csv([{ id: 1, createdAt: 0, learnerId: 2, learnerName: '=HYPERLINK("x")', question: 'a "b", c' }], { identities: true });
       assert.ok(out.includes(`"'=HYPERLINK(""x"")"`)); assert.ok(out.includes('"a ""b"", c"'));
     });
     await t('redact removes the configured key and key-like tokens', async () => {

@@ -428,13 +428,14 @@ async function adminApi(req, res, url, admin) {
   if (route === 'GET /api/admin/ai-explanations/export') {
     const params = Object.fromEntries(url.searchParams);
     const rows = aiLog.exportRows(db, params);
-    audit(admin, 'ai.export', 'ai_explanations', null, { rows: rows.length, format: params.format === 'csv' ? 'csv' : 'json' });
+    const identities = aiLog.wantsIdentities(params);
+    audit(admin, 'ai.export', 'ai_explanations', null, { rows: rows.length, format: params.format === 'csv' ? 'csv' : 'json', identities });
     const stamp = new Date().toISOString().slice(0, 10);
     if (params.format === 'csv') {
       res.writeHead(200, { ...SECURITY_HEADERS, 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': `attachment; filename="ai-explanations-${stamp}.csv"`, 'Cache-Control': 'no-store' });
-      return res.end(aiLog.csv(rows));
+      return res.end(aiLog.csv(rows, { identities }));
     }
-    return send(res, 200, { exportedAt: Date.now(), count: rows.length, items: rows }, { 'Content-Disposition': `attachment; filename="ai-explanations-${stamp}.json"` });
+    return send(res, 200, { exportedAt: Date.now(), count: rows.length, identities, items: rows }, { 'Content-Disposition': `attachment; filename="ai-explanations-${stamp}.json"` });
   }
   const aiExplMatch = url.pathname.match(/^\/api\/admin\/ai-explanations\/(\d{1,12})$/);
   if (aiExplMatch && req.method === 'GET') {
