@@ -593,6 +593,7 @@ window.MathJax={tex:{inlineMath:[['$','$'],['\\(','\\)']]},svg:{fontCache:'globa
 <script src="/kp-lessons-gr12.js"></script>
 <script src="/kp-lessons.js"></script>
 <script src="/mastery.js"></script>
+<script src="/session-plan.js"></script>
 <script src="/pace.js"></script>
 <script src="/review-history.js"></script>
 <script src="/shelf-layout.js"></script>
@@ -1048,19 +1049,15 @@ async function placementStep(){
 
 function startSession(){const due=dueList().map(s=>s.id).slice(0,8);sess={n:0,right:0,mastered:[],reviewed:0,flagged:[],repaired:[],reviews:due,cur:null,curN:0,tried:[],lastKind:null,sinceMix:0,lastMix:null,repTries:{},fluency:null,fluencyDone:false,
   max:Math.max(12,Math.min(24,due.length+repairList().length*2+8))};setQHistScope('session:'+Date.now());go({name:'session'})}
-function mixPool(){const noQ=sess.noQ||[];return masteredIds().filter(id=>id!==sess.cur&&!isDue(id)&&!noQ.includes(id))}
+function mixPool(){const noQ=sess.noQ||[];return masteredIds().filter(id=>id!==sess.cur&&!isDue(id)&&!noQ.includes(id)&&SessionPlan.roomFor(sess,id))}
 function pickMix(){const P=mixPool();const not=P.filter(p=>p!==sess.lastMix);const base=not.length?not:P;const pre=sess.cur?SKM[sess.cur].pre.filter(p=>base.includes(p)):[];
   const c=pre.length&&Math.random()<.6?pick(pre):pick(base);sess.lastMix=c;return c}
-function nextItem(){const noQ=sess.noQ||[],ok=id=>!noQ.includes(id);const sh=shoreQueue().filter(s=>ok(s.id));
-  if(sh.length){const s=sh[0];return {id:s.id,kind:'shore',from:s.from,first:true,reason:s.reason}}
-  const rep=repairList().filter(r=>ok(r.id));
-  if(rep.length){const id=rep[0].id;sess.repTries[id]=(sess.repTries[id]||0)+1;return sess.repTries[id]<=6?{id,kind:'repair',first:sess.repTries[id]===1}:{stop:id}}
-  if(quizDue()&&!sess.skipQuiz)return {quiz:true};
-  if(sess.fluency)sess.fluency=sess.fluency.filter(ok);
-  if(sess.fluency&&sess.fluency.length)return {id:sess.fluency.shift(),kind:'fluency'};
-  if(sess.n>=sess.max)return null;
+function nextItem(){const noQ=sess.noQ||[],ok=id=>!noQ.includes(id);
+  return SessionPlan.next(sess,{shore:shoreQueue(),repairs:repairList(),quizDue:quizDue(),ok,rest:()=>restItem(ok)})}
+/* New learning, due reviews and mixed review. The hard cap and per-topic review cap are in session-plan.js. */
+function restItem(ok){const noQ=sess.noQ||[];
   if(!sess.cur||!ok(sess.cur)||st(sess.cur).lv>0||sess.curN>=8){const r=recommended([...sess.tried,...noQ]);sess.cur=r?r.id:null;sess.curN=0;sess.sinceMix=0;if(r)sess.tried.push(r.id)}
-  const revs=sess.reviews.filter(id=>isDue(id)&&ok(id));let kind;
+  const revs=sess.reviews.filter(id=>isDue(id)&&ok(id)&&SessionPlan.roomFor(sess,id));let kind;
   if(!sess.cur)kind=revs.length?'review':mixPool().length?'mixed':null;
   else if(sess.lastKind==='new'&&revs.length)kind='review';
   else if(sess.lastKind==='new'&&sess.sinceMix>=2&&mixPool().length)kind='mixed';
@@ -1068,7 +1065,7 @@ function nextItem(){const noQ=sess.noQ||[],ok=id=>!noQ.includes(id);const sh=sho
   if(!kind)return null;sess.lastKind=kind==='example'?'new':kind;
   if(kind==='review'){const id=revs[0];sess.reviews=sess.reviews.filter(x=>x!==id);return {id,kind}}
   if(kind==='mixed'){sess.sinceMix=0;
-    if(!sess.fluencyDone){const set=Mastery.pickFluencySet(Store.data,catView(),Date.now());
+    if(!sess.fluencyDone){const set=Mastery.pickFluencySet(Store.data,catView(),Date.now()).filter(id=>ok(id)&&SessionPlan.roomFor(sess,id));
       if(set.length){sess.fluencyDone=true;sess.fluency=set.slice();Store.data={...Store.data,fluencyLast:set[0]};Store.save();return {id:sess.fluency.shift(),kind:'fluency'}}}
     return {id:pickMix(),kind}}
   sess.sinceMix++;sess.curN++;
@@ -1078,12 +1075,12 @@ const KIND={new:['New',''],review:['Review','rev'],mixed:['Mixed review','mix'],
 let sessBusy=false;
 async function sessionStep(){if(sessBusy)return;qReviewI=-1;sessBusy=true;try{const host=$('#sessHost');const it=nextItem();
   if(it&&it.quiz){const now=Date.now();Store.data=Mastery.noteQuizDue(Store.data,now,true,courseId());Store.save();const must=Mastery.mustTakeQuiz(Store.data,now,true,courseId());const left=Math.max(0,Mastery.DAILY.quiz.maxDefers-((courseQuiz().defers)||0));const skip=must?'':`<button class="btn" type="button" id="skipQuiz">Not now, keep going</button>`;const note=must?`You've put this quiz off as often as the course allows. New work on this route waits until you take it.`:`You can put this off ${left} more time${left===1?'':'s'}, or for up to ${Mastery.DAILY.quiz.deferDays} days from when it first came due. Until you take it, only topics that build on your newly mastered ones wait. Other routes stay open.`;host.innerHTML=`<section class="summary panel"><div class="eyebrow">Quiz time</div><h1>Show what you've kept</h1><p>You've mastered new topics since your last quiz. This one mixes ${Math.min(8,Math.max(5,masteredIds().length))} fresh questions from across everything you've mastered, in random order. No hints; solutions come at the end.</p><p>Any topic you miss goes into repair. You'll answer a few questions on it before anything that builds on it opens.</p><div class="row" style="margin-top:14px"><button class="btn primary" type="button" data-act="quiz">Start the quiz</button>${skip}</div>${xsNudge()}<p style="margin:10px 0 0;font-size:.86rem;color:var(--muted)">${note}</p></section>`;if($('#skipQuiz'))$('#skipQuiz').onclick=()=>{const out=Mastery.deferQuiz(Store.data,Date.now(),courseId());Store.data=out.progress;Store.save();if(out.ok){sess.skipQuiz=true;sessionStep()}};return}
-  if(!it||it.stop){const stuck=it&&it.stop;host.innerHTML=`<section class="summary panel"><div class="eyebrow">Session complete</div><h1>${sess.right} of ${sess.n} correct</h1>
+  if(!it||it.stop){const stuck=it&&it.stop;const left=!stuck?SessionPlan.leftover(sess,{repairs:repairList(),shore:shoreQueue(),quizDue:quizDue()&&!sess.skipQuiz}):'';host.innerHTML=`<section class="summary panel"><div class="eyebrow">Session complete</div><h1>${sess.right} of ${sess.n} correct</h1>
     <ul>${sess.reviewed?`<li>${sess.reviewed} review${sess.reviewed===1?'':'s'} passed</li>`:''}${sess.repaired.map(id=>`<li>Repaired: ${esc(SKM[id].name)}</li>`).join('')}${sess.flagged.map(id=>`<li>Needs repair: ${esc(SKM[id].name)}</li>`).join('')}${sess.mastered.map(id=>`<li>Mastered: ${esc(SKM[id].name)}</li>`).join('')}${!sess.reviewed&&!sess.mastered.length&&!sess.repaired.length?'<li>No new topics mastered yet. Keep going; you need 3 in a row.</li>':''}</ul>
-    ${stuck?`<div class="lock repair"><b>${esc(SKM[stuck].name)}</b> still needs repair. Reread the notes, then come back to it.<div class="row" style="margin-top:10px"><a class="btn" href="${SKM[stuck].paul}" target="_blank" rel="noopener">Paul's notes</a><button class="btn" type="button" data-skill="${stuck}">Open the topic</button></div></div>`:''}
+    ${left?`<p class="sess-left" style="margin:12px 0 0">${esc(left)}</p>`:''}${stuck?`<div class="lock repair"><b>${esc(SKM[stuck].name)}</b> still needs repair. Reread the notes, then come back to it.<div class="row" style="margin-top:10px"><a class="btn" href="${SKM[stuck].paul}" target="_blank" rel="noopener">Paul's notes</a><button class="btn" type="button" data-skill="${stuck}">Open the topic</button></div></div>`:''}
     <div class="row" style="margin-top:16px"><button class="btn primary" type="button" data-act="session">Another session</button><button class="btn" type="button" data-act="home">Course map</button></div></section>`;typeset(host);return}
   const s=SKM[it.id],[lab,cls]=KIND[it.kind];
-  host.innerHTML=`<div class="sbar"><button class="btn ghost sm" type="button" data-act="home">End session</button><button class="btn ghost sm" type="button" id="qPrev" hidden title="Previous question (←)" aria-keyshortcuts="ArrowLeft">← Previous</button><div class="meter"><i style="width:${Math.min(100,sess.n/sess.max*100)}%"></i></div><span class="tnum" style="font-size:.85rem;color:var(--muted)">${sess.n+1} / ${Math.max(sess.max,sess.n+1)}</span></div><div id="qReview" hidden></div><div class="boot">Loading question…</div><div id="sq"></div>`;syncPrevBtn();
+  host.innerHTML=`<div class="sbar"><button class="btn ghost sm" type="button" data-act="home">End session</button><button class="btn ghost sm" type="button" id="qPrev" hidden title="Previous question (←)" aria-keyshortcuts="ArrowLeft">← Previous</button><div class="meter"><i style="width:${Math.min(100,sess.n/sess.max*100)}%"></i></div><span class="tnum" style="font-size:.85rem;color:var(--muted)">${SessionPlan.counter(sess)}</span></div><div id="qReview" hidden></div><div class="boot">Loading question…</div><div id="sq"></div>`;syncPrevBtn();
   let q;try{q=await fresh(it.id)}catch(e){
     /* a topic with no question must not end the session: skip it for this session and move to the next due item */
     sess.noQ=[...(sess.noQ||[]),it.id];sess.skips=(sess.skips||0)+1;console.warn('[session] no question for',it.id,'('+it.kind+'), skipping:',e&&e.message);

@@ -92,8 +92,15 @@ t('a session skips a topic that has no question instead of stopping', () => {
   assert.match(step, /console\.warn\('\[session\] no question for'/);
   assert.match(step, /setTimeout\(sessionStep,0\)/);
   const pick = html.slice(html.indexOf('function nextItem'), html.indexOf('const KIND='));
-  for (const part of ['shoreQueue().filter(s=>ok(s.id))', 'repairList().filter(r=>ok(r.id))', 'isDue(id)&&ok(id)', 'recommended([...sess.tried,...noQ])'])
+  for (const part of ['shore:shoreQueue()', 'repairs:repairList()', ',ok,', 'isDue(id)&&ok(id)', 'recommended([...sess.tried,...noQ])'])
     assert.ok(pick.includes(part), 'nextItem skips no-question topics: ' + part);
+  // Shore-ups, repairs and fluency go through session-plan.js, which drops topics ok() rejects.
+  const plan = require('../public/session-plan.js');
+  const ok = id => id !== 'empty';
+  const sess = { n: 0, max: 12, repTries: {}, fluency: ['empty', 'f'] };
+  assert.equal(plan.next(sess, { shore: [{ id: 'empty' }, { id: 's' }], repairs: [], ok }).id, 's');
+  assert.equal(plan.next(sess, { shore: [], repairs: [{ id: 'empty' }, { id: 'r' }], ok }).id, 'r');
+  assert.equal(plan.next(sess, { shore: [], repairs: [], ok }).id, 'f');
 });
 
 let failed = 0;
