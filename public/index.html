@@ -1042,18 +1042,19 @@ async function placementStep(){
 
 function startSession(){const due=dueList().map(s=>s.id).slice(0,8);sess={n:0,right:0,mastered:[],reviewed:0,flagged:[],repaired:[],reviews:due,cur:null,curN:0,tried:[],lastKind:null,sinceMix:0,lastMix:null,repTries:{},fluency:null,fluencyDone:false,
   max:Math.max(12,Math.min(24,due.length+repairList().length*2+8))};setQHistScope('session:'+Date.now());go({name:'session'})}
-function mixPool(){return masteredIds().filter(id=>id!==sess.cur&&!isDue(id))}
+function mixPool(){const noQ=sess.noQ||[];return masteredIds().filter(id=>id!==sess.cur&&!isDue(id)&&!noQ.includes(id))}
 function pickMix(){const P=mixPool();const not=P.filter(p=>p!==sess.lastMix);const base=not.length?not:P;const pre=sess.cur?SKM[sess.cur].pre.filter(p=>base.includes(p)):[];
   const c=pre.length&&Math.random()<.6?pick(pre):pick(base);sess.lastMix=c;return c}
-function nextItem(){const sh=shoreQueue();
+function nextItem(){const noQ=sess.noQ||[],ok=id=>!noQ.includes(id);const sh=shoreQueue().filter(s=>ok(s.id));
   if(sh.length){const s=sh[0];return {id:s.id,kind:'shore',from:s.from,first:true,reason:s.reason}}
-  const rep=repairList();
+  const rep=repairList().filter(r=>ok(r.id));
   if(rep.length){const id=rep[0].id;sess.repTries[id]=(sess.repTries[id]||0)+1;return sess.repTries[id]<=6?{id,kind:'repair',first:sess.repTries[id]===1}:{stop:id}}
   if(quizDue()&&!sess.skipQuiz)return {quiz:true};
+  if(sess.fluency)sess.fluency=sess.fluency.filter(ok);
   if(sess.fluency&&sess.fluency.length)return {id:sess.fluency.shift(),kind:'fluency'};
   if(sess.n>=sess.max)return null;
-  if(!sess.cur||st(sess.cur).lv>0||sess.curN>=8){const r=recommended(sess.tried);sess.cur=r?r.id:null;sess.curN=0;sess.sinceMix=0;if(r)sess.tried.push(r.id)}
-  const revs=sess.reviews.filter(isDue);let kind;
+  if(!sess.cur||!ok(sess.cur)||st(sess.cur).lv>0||sess.curN>=8){const r=recommended([...sess.tried,...noQ]);sess.cur=r?r.id:null;sess.curN=0;sess.sinceMix=0;if(r)sess.tried.push(r.id)}
+  const revs=sess.reviews.filter(id=>isDue(id)&&ok(id));let kind;
   if(!sess.cur)kind=revs.length?'review':mixPool().length?'mixed':null;
   else if(sess.lastKind==='new'&&revs.length)kind='review';
   else if(sess.lastKind==='new'&&sess.sinceMix>=2&&mixPool().length)kind='mixed';
@@ -1077,7 +1078,11 @@ async function sessionStep(){if(sessBusy)return;qReviewI=-1;sessBusy=true;try{co
     <div class="row" style="margin-top:16px"><button class="btn primary" type="button" data-act="session">Another session</button><button class="btn" type="button" data-act="home">Course map</button></div></section>`;typeset(host);return}
   const s=SKM[it.id],[lab,cls]=KIND[it.kind];
   host.innerHTML=`<div class="sbar"><button class="btn ghost sm" type="button" data-act="home">End session</button><button class="btn ghost sm" type="button" id="qPrev" hidden title="Previous question (←)" aria-keyshortcuts="ArrowLeft">← Previous</button><div class="meter"><i style="width:${Math.min(100,sess.n/sess.max*100)}%"></i></div><span class="tnum" style="font-size:.85rem;color:var(--muted)">${sess.n+1} / ${Math.max(sess.max,sess.n+1)}</span></div><div id="qReview" hidden></div><div class="boot">Loading question…</div><div id="sq"></div>`;syncPrevBtn();
-  let q;try{q=await fresh(it.id)}catch(e){host.innerHTML=`<p class="warn">Could not load a question. ${esc(e.message)}</p>`;return}
+  let q;try{q=await fresh(it.id)}catch(e){
+    /* a topic with no question must not end the session: skip it for this session and move to the next due item */
+    sess.noQ=[...(sess.noQ||[]),it.id];sess.skips=(sess.skips||0)+1;console.warn('[session] no question for',it.id,'('+it.kind+'), skipping:',e&&e.message);
+    if(sess.skips<=10&&e&&e.status&&e.status!==401&&e.status<500){setTimeout(sessionStep,0);return}
+    host.innerHTML=`<p class="warn">Could not load a question. ${esc(e.message)}</p><div class="row"><button class="btn" type="button" data-act="home">Course map</button></div>`;return}
   if(!host.isConnected)return;const loading=host.querySelector('.boot');if(loading)loading.remove();
   const noteBox=(title,extra)=>`<details class="newtopic${it.kind==='repair'?' rep':''}" open><summary>${title}</summary>${extra||''}<div class="notes">${s.notes}</div>${s.paul?`<p style="margin:6px 0 0;font-size:.88rem"><a href="${s.paul}" target="_blank" rel="noopener">Full notes on Paul's Online Notes</a></p>`:''}</details>`;
   if(it.kind==='example'){
