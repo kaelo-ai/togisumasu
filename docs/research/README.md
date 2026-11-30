@@ -10,6 +10,7 @@ This folder holds the research behind Togisumasu ("Togi") and the PhD it feeds i
 | [references.bib](references.bib) | BibTeX for every item in the reading list | Importing into Zotero (*File → Import*), or citing in LaTeX or Word via Zotero |
 | [phd-kg-aware-ai-explanations.md](phd-kg-aware-ai-explanations.md) | The PhD idea: research question, study designs, measures and interventions | Shaping a proposal, or deciding what Togi should log |
 | [tutor-prompt-research.md](tutor-prompt-research.md) | The literature synthesis behind the current "Explain my mistake" prompt | Changing the tutor prompt |
+| [skills-misconceptions-exam-evidence.md](skills-misconceptions-exam-evidence.md) | Skill review, NSC examiner misconceptions and exam evidence in Togi (from PR #35) | Working on the skill graph, tutor misconceptions or exam-driven reviews |
 
 **How to work with it:**
 1. Read the *Start here* list in order and keep notes in Zotero.
