@@ -88,6 +88,13 @@ async function complete(cfg, system, userText, options = {}) {
       ? (json?.content || []).filter(b => b.type === 'text').map(b => b.text).join('')
       : json?.choices?.[0]?.message?.content;
     if (!out || !String(out).trim()) throw new Error(`${cfg.provider} returned an empty reply`);
+    // Optional token counts for the admin log; providers name them differently.
+    if (options.usage && json && json.usage) {
+      const u = json.usage;
+      const num = v => Number.isFinite(Number(v)) ? Number(v) : null;
+      options.usage.input = num(u.input_tokens ?? u.prompt_tokens);
+      options.usage.output = num(u.output_tokens ?? u.completion_tokens);
+    }
     return String(out).trim();
   } catch (e) {
     if (e.name === 'AbortError') throw new Error(`${cfg.provider} did not answer within ${cfg.timeoutMs / 1000}s`);
@@ -126,6 +133,12 @@ Style
 - When the course is CAPS, use South African Grade 12 and NSC exam terms and conventions (for example "gradient", "turning point", "surd", "the memo", and in geometry a statement with its standard reason such as "∠s on a str line").
 - Write maths in LaTeX between single dollar signs, like $x^2-4$. No display maths, no markdown headings, no bold, no tables.
 - Short lines in plain language. The student is reading on a phone.`;
+
+// Logged with every explanation so the PhD A/B can tell prompt variants apart.
+// Bump the version when TUTOR_SYSTEM or the context format changes; the hash catches
+// edits that forgot to bump it.
+const TUTOR_PROMPT_VERSION = 'tutor-v2-context';
+const TUTOR_PROMPT_HASH = require('node:crypto').createHash('sha256').update(TUTOR_SYSTEM).digest('hex').slice(0, 12);
 
 const clip = (s, n) => String(s == null ? '' : s).slice(0, n);
 const stripHtml = s => clip(s, 4000).replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/\s+/g, ' ').trim();
@@ -187,7 +200,7 @@ function tutorMessage({ topic, prompt, answer, given, steps }, ctx) {
   ].filter(Boolean).join('\n\n');
 }
 
-module.exports = { loadConfig, complete, kindForBase, tutorMessage, contextLines, TUTOR_SYSTEM, PROVIDERS };
+module.exports = { loadConfig, complete, kindForBase, tutorMessage, contextLines, TUTOR_SYSTEM, TUTOR_PROMPT_VERSION, TUTOR_PROMPT_HASH, PROVIDERS };
 
 /* ---------------- `node ai.js check` ---------------- */
 if (require.main === module) {
