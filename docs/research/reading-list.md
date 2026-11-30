@@ -305,9 +305,9 @@ Suggested path: start with 1 for the design vision, then read 2-3 for the promis
 - **Reddy, V., et al. (HSRC) (2021). *TIMSS 2019: Highlights of South African Grade 9 Results in Mathematics and Science*. Human Sciences Research Council / DBE.**  
   report · [www.timss-sa.org/publication/timss-2019-highlights-of-south-african-grade-9-results-in-mathematics-and-science](https://www.timss-sa.org/publication/timss-2019-highlights-of-south-african-grade-9-results-in-mathematics-and-science) · open access  
   International benchmark data for SA maths. Grade 9 scored 389 in maths in 2019.
-- **Department of Basic Education / HSRC (authors to verify) (2024). *TIMSS 2023: Highlights Report South Africa*. DBE / IEA national report.**  
-  report · [www.iea.nl/publications/study-reports/national-reports-iea-studies/timss-2023-highlights-report-south-africa](https://www.iea.nl/publications/study-reports/national-reports-iea-studies/timss-2023-highlights-report-south-africa) · open access  
-  Latest TIMSS results: Grade 9 maths 397, with a large gap between Quintile 1 and Quintile 5 schools. Check the exact author list on the PDF before citing.
+- **Department of Basic Education (2024). *South African 2023 Trends in International Mathematics and Science Study (TIMSS) Highlights Report (Grades 5 and 9)*. DBE, Pretoria. Contributing authors: Kanjee, A., Chetty, M., Shozi, N., Ahmed, A., & Correa, F..**  
+  report · [www.education.gov.za/Portals/0/Documents/Reports/2024/TIMSS%202024.pdf](https://www.education.gov.za/Portals/0/Documents/Reports/2024/TIMSS%202024.pdf) · open access  
+  The latest TIMSS results: Grade 9 maths 397 (up from 389 in 2019), with a large gap between Quintile 1 and Quintile 5 schools. The current benchmark for SA maths.
 
 ### STEM in African contexts and multilingual learning
 
@@ -412,7 +412,7 @@ Kaelo suggested this site. Reviewed 30 Nov 2026.
 
 - **Verified:** all DOIs resolve and match Crossref metadata, all arXiv ids match the arXiv API, and all web links returned HTTP 200 on 30 Nov 2026.
 - **Not included:** Bloom's original *Learning for Mastery* (1968, UCLA *Evaluation Comment*), Koedinger et al. 1997 (*IJAIED*) and diSessa's knowledge-in-pieces papers. They're important, but I couldn't confirm a stable link for each. Find them through Google Scholar when you reach those themes.
-- **To verify before citing:** the author list for the *TIMSS 2023 Highlights Report South Africa*, and the year and edition of *The Math Academy Way*, a working draft that keeps changing (cite the version date you read).
+- **To verify before citing:** the year and edition of *The Math Academy Way*, a working draft that keeps changing (cite the version date you read).
 - **Preprints:** Henkel et al. 2024, Levonian et al. 2023, MathTutorBench, the LearnLM reports and Tutor CoPilot were arXiv preprints when checked. Look for a peer-reviewed version before citing them in the thesis.
 - **Working papers:** the Khanmigo (NBER) and Nigeria (World Bank) studies are working papers, not yet peer reviewed.
 
