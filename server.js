@@ -12,6 +12,7 @@ const ai = require('./ai.js');
 const bank = require('./questions.js');
 const tutorContext = require('./tutor-context.js');
 const skillsReview = require('./skills-review.js');
+const aiLog = require('./ai-log.js');
 const catalog = require('./catalog.js');
 const quizEngine = require('./quiz.js');
 const keys = require('./keys.js');
@@ -120,6 +121,7 @@ for (const [name, declaration] of [
   }
 }
 bank.init(db);
+aiLog.schema(db);
 bank.seed(db, Number(process.env.QUESTION_SEED_PER_SKILL || 8));
 const q = {
   userByEmail: db.prepare('SELECT * FROM users WHERE email = ?'),
@@ -413,6 +415,37 @@ async function adminApi(req, res, url, admin) {
     const body = await readJson(req);
     const item = skillsReview.update(db, skillReviewMatch[1], body || {}, admin.id);
     audit(admin, 'skill.review', 'skill', item.id, { status: item.status, topicId: item.topicOverride || undefined, name: item.name !== item.bankName ? item.name : undefined });
+    return send(res, 200, { item });
+  }
+
+  // AI explanations log ("Explain my mistake"): review, rate and export.
+  if (route === 'GET /api/admin/ai-explanations') {
+    return send(res, 200, aiLog.list(db, Object.fromEntries(url.searchParams)));
+  }
+  if (route === 'GET /api/admin/ai-explanations/summary') {
+    return send(res, 200, aiLog.aggregate(db, Object.fromEntries(url.searchParams)));
+  }
+  if (route === 'GET /api/admin/ai-explanations/export') {
+    const params = Object.fromEntries(url.searchParams);
+    const rows = aiLog.exportRows(db, params);
+    audit(admin, 'ai.export', 'ai_explanations', null, { rows: rows.length, format: params.format === 'csv' ? 'csv' : 'json' });
+    const stamp = new Date().toISOString().slice(0, 10);
+    if (params.format === 'csv') {
+      res.writeHead(200, { ...SECURITY_HEADERS, 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': `attachment; filename="ai-explanations-${stamp}.csv"`, 'Cache-Control': 'no-store' });
+      return res.end(aiLog.csv(rows));
+    }
+    return send(res, 200, { exportedAt: Date.now(), count: rows.length, items: rows }, { 'Content-Disposition': `attachment; filename="ai-explanations-${stamp}.json"` });
+  }
+  const aiExplMatch = url.pathname.match(/^\/api\/admin\/ai-explanations\/(\d{1,12})$/);
+  if (aiExplMatch && req.method === 'GET') {
+    const item = aiLog.get(db, aiExplMatch[1]);
+    return item ? send(res, 200, { item }) : send(res, 404, { error: 'Explanation not found.' });
+  }
+  if (aiExplMatch && req.method === 'PATCH') {
+    const body = await readJson(req);
+    const item = aiLog.rate(db, aiExplMatch[1], body || {}, admin.id);
+    if (!item) return send(res, 404, { error: 'Explanation not found.' });
+    audit(admin, 'ai.rate', 'ai_explanation', item.id, { rating: item.rating });
     return send(res, 200, { item });
   }
 
@@ -883,14 +916,40 @@ async function api(req, res, url) {
     const used = (q.aiUsage.get(user.id, day) || { count: 0 }).count;
     if (used >= AI.dailyLimit) return send(res, 429, { error: `You've used today's ${AI.dailyLimit} AI explanations. They reset at midnight UTC.` });
     if (rateLimited('ai:' + user.id, 6, 60 * 1000)) return send(res, 429, { error: 'Slow down a little: try again in a minute.' });
+    const userText = ai.tutorMessage(body, tutorContextFor(user.id, body));
+    const usage = {}, t0 = Date.now();
+    // Admin log (ai_explanations). A logging failure must never change the learner's response.
+    const logExplain = (status, response, error) => {
+      try {
+        aiLog.record(db, {
+          userId: user.id, createdAt: t0, courseId: body.courseId, topicId: body.topicId, questionId: body.questionId, nodeId: body.nodeId,
+          question: body.prompt, correctAnswer: body.answer, studentAnswer: body.given, gaveUp: !String(body.given || '').trim(),
+          promptVersion: ai.TUTOR_PROMPT_VERSION, promptHash: ai.TUTOR_PROMPT_HASH, provider: AI.provider, model: AI.model,
+          latencyMs: Date.now() - t0, inputTokens: usage.input, outputTokens: usage.output,
+          status, response, error, context: userText, secrets: [AI.apiKey],
+        });
+      } catch (err) { console.error('[ai-log]', err.message); }
+    };
     try {
-      const text = await ai.complete(AI, ai.TUTOR_SYSTEM, ai.tutorMessage(body, tutorContextFor(user.id, body)));
+      const text = await ai.complete(AI, ai.TUTOR_SYSTEM, userText, { usage });
       q.aiBump.run(user.id, day);
+      logExplain('ok', text, null);
       return send(res, 200, { text, remaining: Math.max(0, AI.dailyLimit - used - 1) });
     } catch (e) {
-      console.error('[ai]', e.message);
+      console.error('[ai]', aiLog.redact(e.message, [AI.apiKey]));
+      logExplain('error', '', e.message);
       return send(res, 502, { error: 'The AI tutor could not answer right now. The worked solution above still applies.' });
     }
+  }
+  // The learner was shown "Explain my mistake" (a wrong answer while the tutor is on).
+  // Counted per day and topic so admin can see how often the button is used.
+  if (route === 'POST /api/ai/offer') {
+    if (!AI.enabled) return send(res, 404, { error: 'The AI tutor is not set up on this server.' });
+    const body = await readJson(req);
+    if (!rateLimited('aioffer:' + user.id, 120, 60 * 1000)) {
+      try { aiLog.recordOffer(db, user.id, body || {}); } catch (err) { console.error('[ai-log]', err.message); }
+    }
+    return send(res, 200, { ok: true });
   }
 
   if (route === 'GET /api/progress') {
