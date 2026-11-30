@@ -1,0 +1,2511 @@
+{
+ "about": "Original Togisumasu exam-style items for topics with fewer than 3 scaffoldable pre-2022 NSC parts. Written for Togisumasu; no text or problems copied.",
+ "source": {
+  "kind": "original",
+  "licence": "Togisumasu original"
+ },
+ "items": [
+  {
+   "id": "xr-simplify-roots",
+   "topic": "exp-rat",
+   "title": "Rational exponents of prime powers",
+   "marks": 4,
+   "prompt": "Simplify without a calculator: $\\dfrac{8^{\\frac{2}{3}} \\times 4^{-\\frac{1}{2}}}{16^{\\frac{1}{4}}}$",
+   "steps": [
+    {
+     "s": "$8^{\\frac{2}{3}} = (2^3)^{\\frac{2}{3}} = 4$",
+     "r": "write as a power of a prime, then multiply exponents",
+     "h": "8 = 2³."
+    },
+    {
+     "s": "$4^{-\\frac{1}{2}} = \\frac{1}{2}$",
+     "r": "a negative exponent means the reciprocal",
+     "h": "$4^{\\frac12} = 2$."
+    },
+    {
+     "s": "$16^{\\frac{1}{4}} = 2$",
+     "r": "the fourth root of 16",
+     "h": "2 × 2 × 2 × 2 = 16."
+    },
+    {
+     "s": "$\\frac{4 \\times \\frac{1}{2}}{2} = 1$",
+     "r": "final answer",
+     "h": "Multiply the top, then divide."
+    }
+   ],
+   "answer": {
+    "type": "num",
+    "val": 1,
+    "ans": "1",
+    "tol": 0.001
+   },
+   "source": {
+    "modelledOn": "Problem type chosen from the CAPS Gr 10-12 syllabus; worked-solution layout in the style of Paul's Online Notes (style only). Numbers and wording are our own."
+   }
+  },
+  {
+   "id": "xr-solve-power",
+   "topic": "exp-rat",
+   "title": "Solve with a fractional exponent",
+   "marks": 3,
+   "prompt": "Solve for x: $x^{\\frac{3}{2}} = 27$",
+   "steps": [
+    {
+     "s": "$\\left(x^{\\frac{3}{2}}\\right)^{\\frac{2}{3}} = 27^{\\frac{2}{3}}$",
+     "r": "raise both sides to the reciprocal exponent",
+     "h": "$\\frac32 \\times \\frac23 = 1$."
+    },
+    {
+     "s": "$x = (3^3)^{\\frac{2}{3}}$",
+     "r": "write 27 as a power of 3",
+     "h": "27 = 3³."
+    },
+    {
+     "s": "$x = 3^2 = 9$",
+     "r": "final answer",
+     "h": "Multiply the exponents."
+    }
+   ],
+   "answer": {
+    "type": "num",
+    "val": 9,
+    "ans": "9",
+    "tol": 0.001
+   },
+   "source": {
+    "modelledOn": "Problem type chosen from the CAPS Gr 10-12 syllabus; worked-solution layout in the style of Paul's Online Notes (style only). Numbers and wording are our own."
+   }
+  },
+  {
+   "id": "xr-same-base",
+   "topic": "exp-rat",
+   "title": "Same base, then cancel",
+   "marks": 4,
+   "prompt": "Simplify: $\\dfrac{9^{x+1} \\times 3^{-x}}{27^{\\frac{x}{3}}}$",
+   "steps": [
+    {
+     "s": "$9^{x+1} = 3^{2x+2}$ and $27^{\\frac{x}{3}} = 3^{x}$",
+     "r": "write both sides with the same base",
+     "h": "9 = 3² and 27 = 3³."
+    },
+    {
+     "s": "$\\frac{3^{2x+2} \\times 3^{-x}}{3^{x}}$",
+     "r": "substitute",
+     "h": "Every factor is now a power of 3."
+    },
+    {
+     "s": "$3^{2x+2-x-x} = 3^{2}$",
+     "r": "add exponents when multiplying, subtract when dividing",
+     "h": "2x + 2 − x − x = 2."
+    },
+    {
+     "s": "$= 9$",
+     "r": "final answer",
+     "h": "3² = 9."
+    }
+   ],
+   "answer": {
+    "type": "num",
+    "val": 9,
+    "ans": "9",
+    "tol": 0.001
+   },
+   "source": {
+    "modelledOn": "Problem type chosen from the CAPS Gr 10-12 syllabus; worked-solution layout in the style of Paul's Online Notes (style only). Numbers and wording are our own."
+   }
+  },
+  {
+   "id": "rd-like-surds",
+   "topic": "radicals",
+   "title": "Adding surds",
+   "marks": 3,
+   "prompt": "Simplify: $\\sqrt{50} + \\sqrt{18} - \\sqrt{8}$",
+   "steps": [
+    {
+     "s": "$\\sqrt{50} = 5\\sqrt{2}$",
+     "r": "take out the largest square factor",
+     "h": "50 = 25 × 2."
+    },
+    {
+     "s": "$\\sqrt{18} = 3\\sqrt{2}$ and $\\sqrt{8} = 2\\sqrt{2}$",
+     "r": "take out the largest square factor",
+     "h": "18 = 9 × 2 and 8 = 4 × 2."
+    },
+    {
+     "s": "$5\\sqrt{2} + 3\\sqrt{2} - 2\\sqrt{2} = 6\\sqrt{2}$",
+     "r": "final answer",
+     "h": "Like surds add like like terms."
+    }
+   ],
+   "answer": {
+    "type": "num",
+    "val": 8.485281374238571,
+    "ans": "6\\sqrt{2}",
+    "tol": 0.001
+   },
+   "source": {
+    "modelledOn": "Problem type chosen from the CAPS Gr 10-12 syllabus; worked-solution layout in the style of Paul's Online Notes (style only). Numbers and wording are our own."
+   }
+  },
+  {
+   "id": "rd-rationalise",
+   "topic": "radicals",
+   "title": "Rationalise the denominator",
+   "marks": 3,
+   "prompt": "Write $\\dfrac{6}{\\sqrt{3}}$ with a rational denominator.",
+   "steps": [
+    {
+     "s": "$\\frac{6}{\\sqrt{3}} \\times \\frac{\\sqrt{3}}{\\sqrt{3}}$",
+     "r": "multiply by 1 in a useful form",
+     "h": "Multiply top and bottom by √3."
+    },
+    {
+     "s": "$= \\frac{6\\sqrt{3}}{3}$",
+     "r": "$\\sqrt{3} \\times \\sqrt{3} = 3$",
+     "h": "The denominator is now rational."
+    },
+    {
+     "s": "$= 2\\sqrt{3}$",
+     "r": "final answer",
+     "h": "6 ÷ 3 = 2."
+    }
+   ],
+   "answer": {
+    "type": "num",
+    "val": 3.4641016151377544,
+    "ans": "2\\sqrt{3}",
+    "tol": 0.001
+   },
+   "source": {
+    "modelledOn": "Problem type chosen from the CAPS Gr 10-12 syllabus; worked-solution layout in the style of Paul's Online Notes (style only). Numbers and wording are our own."
+   }
+  },
+  {
+   "id": "rd-difference-squares",
+   "topic": "radicals",
+   "title": "A difference of squares with surds",
+   "marks": 3,
+   "prompt": "Simplify: $(\\sqrt{5} + \\sqrt{2})(\\sqrt{5} - \\sqrt{2})$",
+   "steps": [
+    {
+     "s": "$(a+b)(a-b) = a^2 - b^2$",
+     "r": "difference of two squares",
+     "h": "Spot the pattern before expanding."
+    },
+    {
+     "s": "$= (\\sqrt{5})^2 - (\\sqrt{2})^2$",
+     "r": "substitute a = √5, b = √2",
+     "h": "Square each surd."
+    },
+    {
+     "s": "$= 5 - 2 = 3$",
+     "r": "final answer",
+     "h": "The surds disappear."
+    }
+   ],
+   "answer": {
+    "type": "num",
+    "val": 3,
+    "ans": "3",
+    "tol": 0.001
+   },
+   "source": {
+    "modelledOn": "Problem type chosen from the CAPS Gr 10-12 syllabus; worked-solution layout in the style of Paul's Online Notes (style only). Numbers and wording are our own."
+   }
+  },
+  {
+   "id": "pm-binomial-trinomial",
+   "topic": "poly-mult",
+   "title": "Binomial times trinomial",
+   "marks": 3,
+   "prompt": "Expand and simplify: $(2x - 3)(x^2 + x - 4)$",
+   "steps": [
+    {
+     "s": "$2x(x^2 + x - 4) = 2x^3 + 2x^2 - 8x$",
+     "r": "multiply every term by 2x",
+     "h": "Distribute the first term."
+    },
+    {
+     "s": "$-3(x^2 + x - 4) = -3x^2 - 3x + 12$",
+     "r": "multiply every term by −3",
+     "h": "Watch the signs."
+    },
+    {
+     "s": "$2x^3 - x^2 - 11x + 12$",
+     "r": "collect like terms",
+     "h": "2x² − 3x² and −8x − 3x."
+    }
+   ],
+   "answer": {
+    "type": "expr",
+    "ans": "2x^3-x^2-11x+12",
+    "var": "x"
+   },
+   "source": {
+    "modelledOn": "Problem type chosen from the CAPS Gr 10-12 syllabus; worked-solution layout in the style of Paul's Online Notes (style only). Numbers and wording are our own."
+   }
+  },
+  {
+   "id": "pm-cube",
+   "topic": "poly-mult",
+   "title": "A binomial cubed",
+   "marks": 3,
+   "prompt": "Expand: $(x + 2)^3$",
+   "steps": [
+    {
+     "s": "$(x+2)^2 = x^2 + 4x + 4$",
+     "r": "square first",
+     "h": "Square of a binomial."
+    },
+    {
+     "s": "$(x^2 + 4x + 4)(x + 2)$",
+     "r": "write the cube as square × binomial",
+     "h": "One more factor of (x + 2)."
+    },
+    {
+     "s": "$x^3 + 6x^2 + 12x + 8$",
+     "r": "expand and collect like terms",
+     "h": "2x² + 4x² and 8x + 4x."
+    }
+   ],
+   "answer": {
+    "type": "expr",
+    "ans": "x^3+6x^2+12x+8",
+    "var": "x"
+   },
+   "source": {
+    "modelledOn": "Problem type chosen from the CAPS Gr 10-12 syllabus; worked-solution layout in the style of Paul's Online Notes (style only). Numbers and wording are our own."
+   }
+  },
+  {
+   "id": "pm-difference-cubes",
+   "topic": "poly-mult",
+   "title": "A product that collapses",
+   "marks": 3,
+   "prompt": "Expand and simplify: $(x - 2)(x^2 + 2x + 4)$",
+   "steps": [
+    {
+     "s": "$x(x^2 + 2x + 4) = x^3 + 2x^2 + 4x$",
+     "r": "multiply every term by x",
+     "h": "Distribute the first term."
+    },
+    {
+     "s": "$-2(x^2 + 2x + 4) = -2x^2 - 4x - 8$",
+     "r": "multiply every term by −2",
+     "h": "Watch the signs."
+    },
+    {
+     "s": "$x^3 - 8$",
+     "r": "collect like terms",
+     "h": "The middle terms cancel: a difference of cubes."
+    }
+   ],
+   "answer": {
+    "type": "expr",
+    "ans": "x^3-8",
+    "var": "x"
+   },
+   "source": {
+    "modelledOn": "Problem type chosen from the CAPS Gr 10-12 syllabus; worked-solution layout in the style of Paul's Online Notes (style only). Numbers and wording are our own."
+   }
+  },
+  {
+   "id": "lt-velocity",
+   "topic": "literal",
+   "title": "Change the subject, then substitute",
+   "marks": 3,
+   "prompt": "Make t the subject of $v = u + at$. Then find t when v = 30, u = 6 and a = 4.",
+   "steps": [
+    {
+     "s": "$v - u = at$",
+     "r": "subtract u from both sides",
+     "h": "Get the term with t alone."
+    },
+    {
+     "s": "$t = \\frac{v - u}{a}$",
+     "r": "divide both sides by a",
+     "h": "t is now the subject."
+    },
+    {
+     "s": "$t = \\frac{30 - 6}{4} = 6$",
+     "r": "final answer",
+     "h": "Substitute the values."
+    }
+   ],
+   "answer": {
+    "type": "num",
+    "val": 6,
+    "ans": "6",
+    "tol": 0.001
+   },
+   "source": {
+    "modelledOn": "Problem type chosen from the CAPS Gr 10-12 syllabus; worked-solution layout in the style of Paul's Online Notes (style only). Numbers and wording are our own."
+   }
+  },
+  {
+   "id": "lt-trapezium",
+   "topic": "literal",
+   "title": "The trapezium area formula",
+   "marks": 3,
+   "prompt": "Make h the subject of $A = \\frac{1}{2}(a + b)h$. Then find h when A = 36, a = 5 and b = 7.",
+   "steps": [
+    {
+     "s": "$2A = (a + b)h$",
+     "r": "multiply both sides by 2",
+     "h": "Clear the fraction."
+    },
+    {
+     "s": "$h = \\frac{2A}{a + b}$",
+     "r": "divide both sides by (a + b)",
+     "h": "Treat a + b as one bracket."
+    },
+    {
+     "s": "$h = \\frac{72}{12} = 6$",
+     "r": "final answer",
+     "h": "Substitute the values."
+    }
+   ],
+   "answer": {
+    "type": "num",
+    "val": 6,
+    "ans": "6",
+    "tol": 0.001
+   },
+   "source": {
+    "modelledOn": "Problem type chosen from the CAPS Gr 10-12 syllabus; worked-solution layout in the style of Paul's Online Notes (style only). Numbers and wording are our own."
+   }
+  },
+  {
+   "id": "lt-temperature",
+   "topic": "literal",
+   "title": "Fahrenheit to Celsius",
+   "marks": 3,
+   "prompt": "Make C the subject of $F = \\frac{9}{5}C + 32$. Then find C when F = 212.",
+   "steps": [
+    {
+     "s": "$F - 32 = \\frac{9}{5}C$",
+     "r": "subtract 32 from both sides",
+     "h": "Undo the addition first."
+    },
+    {
+     "s": "$C = \\frac{5}{9}(F - 32)$",
+     "r": "multiply both sides by 5/9",
+     "h": "Undo the multiplication."
+    },
+    {
+     "s": "$C = \\frac{5}{9} \\times 180 = 100$",
+     "r": "final answer",
+     "h": "212 − 32 = 180."
+    }
+   ],
+   "answer": {
+    "type": "num",
+    "val": 100,
+    "ans": "100",
+    "tol": 0.001
+   },
+   "source": {
+    "modelledOn": "Problem type chosen from the CAPS Gr 10-12 syllabus; worked-solution layout in the style of Paul's Online Notes (style only). Numbers and wording are our own."
+   }
+  },
+  {
+   "id": "li-flip",
+   "topic": "linear-ineq",
+   "title": "Dividing by a negative",
+   "marks": 3,
+   "prompt": "Solve $3 - 2x \\geq 11$. What is the largest value x can take?",
+   "steps": [
+    {
+     "s": "$-2x \\geq 8$",
+     "r": "subtract 3 from both sides",
+     "h": "Get the x-term alone."
+    },
+    {
+     "s": "$x \\leq -4$",
+     "r": "divide by −2 and reverse the inequality sign",
+     "h": "Dividing by a negative flips the sign."
+    },
+    {
+     "s": "Largest x = −4",
+     "r": "final answer",
+     "h": "≤ includes −4 itself."
+    }
+   ],
+   "answer": {
+    "type": "num",
+    "val": -4,
+    "ans": "-4",
+    "tol": 0.001
+   },
+   "source": {
+    "modelledOn": "Problem type chosen from the CAPS Gr 10-12 syllabus; worked-solution layout in the style of Paul's Online Notes (style only). Numbers and wording are our own."
+   }
+  },
+  {
+   "id": "li-double",
+   "topic": "linear-ineq",
+   "title": "A double inequality",
+   "marks": 3,
+   "prompt": "How many integers satisfy $-3 < 2x + 1 \\leq 9$?",
+   "steps": [
+    {
+     "s": "$-4 < 2x \\leq 8$",
+     "r": "subtract 1 from all three parts",
+     "h": "Do the same thing to every part."
+    },
+    {
+     "s": "$-2 < x \\leq 4$",
+     "r": "divide all three parts by 2",
+     "h": "2 is positive, so no sign changes."
+    },
+    {
+     "s": "x ∈ {−1; 0; 1; 2; 3; 4}, which is 6 integers",
+     "r": "final answer",
+     "h": "−2 is not included, 4 is."
+    }
+   ],
+   "answer": {
+    "type": "num",
+    "val": 6,
+    "ans": "6",
+    "tol": 0.001
+   },
+   "source": {
+    "modelledOn": "Problem type chosen from the CAPS Gr 10-12 syllabus; worked-solution layout in the style of Paul's Online Notes (style only). Numbers and wording are our own."
+   }
+  },
+  {
+   "id": "li-fractions",
+   "topic": "linear-ineq",
+   "title": "An inequality with fractions",
+   "marks": 3,
+   "prompt": "Solve $\\frac{x}{3} - 1 > \\frac{x}{2}$. What is the largest integer x?",
+   "steps": [
+    {
+     "s": "$2x - 6 > 3x$",
+     "r": "multiply every term by 6 (the LCD)",
+     "h": "6 is positive, so the sign stays."
+    },
+    {
+     "s": "$-6 > x$",
+     "r": "subtract 2x from both sides",
+     "h": "Collect the x-terms on one side."
+    },
+    {
+     "s": "x < −6, so the largest integer is −7",
+     "r": "final answer",
+     "h": "−6 itself is not allowed."
+    }
+   ],
+   "answer": {
+    "type": "num",
+    "val": -7,
+    "ans": "-7",
+    "tol": 0.001
+   },
+   "source": {
+    "modelledOn": "Problem type chosen from the CAPS Gr 10-12 syllabus; worked-solution layout in the style of Paul's Online Notes (style only). Numbers and wording are our own."
+   }
+  },
+  {
+   "id": "sl-general-term",
+   "topic": "seq-linear",
+   "title": "The general term",
+   "marks": 3,
+   "prompt": "Consider 7; 11; 15; ... Determine $T_{50}$.",
+   "steps": [
+    {
+     "s": "d = 4",
+     "r": "common difference",
+     "h": "11 − 7 = 4."
+    },
+    {
+     "s": "$T_n = 4n + 3$",
+     "r": "$T_n = dn + (T_1 - d)$",
+     "h": "7 − 4 = 3."
+    },
+    {
+     "s": "$T_{50} = 4(50) + 3 = 203$",
+     "r": "final answer",
+     "h": "Substitute n = 50."
+    }
+   ],
+   "answer": {
+    "type": "num",
+    "val": 203,
+    "ans": "203",
+    "tol": 0.001
+   },
+   "source": {
+    "modelledOn": "Problem type chosen from the CAPS Gr 10-12 syllabus; worked-solution layout in the style of Paul's Online Notes (style only). Numbers and wording are our own."
+   }
+  },
+  {
+   "id": "sl-which-term",
+   "topic": "seq-linear",
+   "title": "Which term?",
+   "marks": 3,
+   "prompt": "Which term of 5; 2; −1; ... is equal to −49?",
+   "steps": [
+    {
+     "s": "d = −3",
+     "r": "common difference",
+     "h": "2 − 5 = −3."
+    },
+    {
+     "s": "$T_n = -3n + 8$",
+     "r": "$T_n = dn + (T_1 - d)$",
+     "h": "5 − (−3) = 8."
+    },
+    {
+     "s": "$-3n + 8 = -49$, so n = 19",
+     "r": "final answer",
+     "h": "−3n = −57."
+    }
+   ],
+   "answer": {
+    "type": "num",
+    "val": 19,
+    "ans": "19",
+    "tol": 0.001
+   },
+   "source": {
+    "modelledOn": "Problem type chosen from the CAPS Gr 10-12 syllabus; worked-solution layout in the style of Paul's Online Notes (style only). Numbers and wording are our own."
+   }
+  },
+  {
+   "id": "sl-matchsticks",
+   "topic": "seq-linear",
+   "title": "A matchstick pattern",
+   "marks": 3,
+   "prompt": "A row of 1 square uses 4 matches, 2 squares use 7, 3 squares use 10. How many squares can be made with exactly 100 matches?",
+   "steps": [
+    {
+     "s": "d = 3",
+     "r": "common difference",
+     "h": "Each new square needs 3 more matches."
+    },
+    {
+     "s": "$T_n = 3n + 1$",
+     "r": "$T_n = dn + (T_1 - d)$",
+     "h": "4 − 3 = 1."
+    },
+    {
+     "s": "$3n + 1 = 100$, so n = 33",
+     "r": "final answer",
+     "h": "3n = 99."
+    }
+   ],
+   "answer": {
+    "type": "num",
+    "val": 33,
+    "ans": "33",
+    "tol": 0.001
+   },
+   "source": {
+    "modelledOn": "Problem type chosen from the CAPS Gr 10-12 syllabus; worked-solution layout in the style of Paul's Online Notes (style only). Numbers and wording are our own."
+   }
+  },
+  {
+   "id": "cs-solve",
+   "topic": "complete-square",
+   "title": "Solve by completing the square",
+   "marks": 4,
+   "prompt": "Solve $x^2 - 6x - 7 = 0$ by completing the square.",
+   "steps": [
+    {
+     "s": "$x^2 - 6x + 9 = 7 + 9$",
+     "r": "add (half the coefficient of x)² to both sides",
+     "h": "Half of −6 is −3, and (−3)² = 9."
+    },
+    {
+     "s": "$(x - 3)^2 = 16$",
+     "r": "factorise the perfect square",
+     "h": "x² − 6x + 9 = (x − 3)²."
+    },
+    {
+     "s": "$x - 3 = \\pm 4$",
+     "r": "take the square root of both sides",
+     "h": "Remember ±."
+    },
+    {
+     "s": "x = 7 or x = −1",
+     "r": "final answer",
+     "h": "3 + 4 and 3 − 4."
+    }
+   ],
+   "answer": {
+    "type": "set",
+    "vals": [
+     -1,
+     7
+    ],
+    "ans": "x = 7 or x = −1"
+   },
+   "source": {
+    "modelledOn": "Problem type chosen from the CAPS Gr 10-12 syllabus; worked-solution layout in the style of Paul's Online Notes (style only). Numbers and wording are our own."
+   }
+  },
+  {
+   "id": "cs-form",
+   "topic": "complete-square",
+   "title": "Write in turning-point form",
+   "marks": 3,
+   "prompt": "Write $x^2 + 8x + 3$ in the form $(x + p)^2 + q$. Give q.",
+   "steps": [
+    {
+     "s": "$x^2 + 8x + 16 - 16 + 3$",
+     "r": "add and subtract (half of 8)²",
+     "h": "Half of 8 is 4, and 4² = 16."
+    },
+    {
+     "s": "$(x + 4)^2 - 13$",
+     "r": "factorise the perfect square, then simplify",
+     "h": "−16 + 3 = −13."
+    },
+    {
+     "s": "q = −13",
+     "r": "final answer",
+     "h": "Read q off the form."
+    }
+   ],
+   "answer": {
+    "type": "num",
+    "val": -13,
+    "ans": "-13",
+    "tol": 0.001
+   },
+   "source": {
+    "modelledOn": "Problem type chosen from the CAPS Gr 10-12 syllabus; worked-solution layout in the style of Paul's Online Notes (style only). Numbers and wording are our own."
+   }
+  },
+  {
+   "id": "cs-minimum",
+   "topic": "complete-square",
+   "title": "A minimum value",
+   "marks": 4,
+   "prompt": "Find the minimum value of $2x^2 - 12x + 7$.",
+   "steps": [
+    {
+     "s": "$2(x^2 - 6x) + 7$",
+     "r": "take out the leading coefficient",
+     "h": "Factor 2 out of the x-terms only."
+    },
+    {
+     "s": "$2[(x - 3)^2 - 9] + 7$",
+     "r": "complete the square inside the bracket",
+     "h": "(x − 3)² = x² − 6x + 9."
+    },
+    {
+     "s": "$2(x - 3)^2 - 11$",
+     "r": "simplify",
+     "h": "2 × (−9) + 7 = −11."
+    },
+    {
+     "s": "The minimum value is −11 (at x = 3)",
+     "r": "final answer",
+     "h": "A square is never negative."
+    }
+   ],
+   "answer": {
+    "type": "num",
+    "val": -11,
+    "ans": "-11",
+    "tol": 0.001
+   },
+   "source": {
+    "modelledOn": "Problem type chosen from the CAPS Gr 10-12 syllabus; worked-solution layout in the style of Paul's Online Notes (style only). Numbers and wording are our own."
+   }
+  },
+  {
+   "id": "rm-remainder",
+   "topic": "remainder",
+   "title": "The remainder theorem",
+   "marks": 3,
+   "prompt": "Find the remainder when $x^3 - 2x^2 + 4x - 5$ is divided by $x - 2$.",
+   "steps": [
+    {
+     "s": "Remainder = f(2)",
+     "r": "remainder theorem",
+     "h": "Dividing by x − a leaves remainder f(a)."
+    },
+    {
+     "s": "f(2) = 8 − 8 + 8 − 5",
+     "r": "substitute x = 2",
+     "h": "Work out each term."
+    },
+    {
+     "s": "= 3",
+     "r": "final answer",
+     "h": "Add."
+    }
+   ],
+   "answer": {
+    "type": "num",
+    "val": 3,
+    "ans": "3",
+    "tol": 0.001
+   },
+   "source": {
+    "modelledOn": "Problem type chosen from the CAPS Gr 10-12 syllabus; worked-solution layout in the style of Paul's Online Notes (style only). Numbers and wording are our own."
+   }
+  },
+  {
+   "id": "rm-find-k",
+   "topic": "remainder",
+   "title": "Find k from a factor",
+   "marks": 3,
+   "prompt": "x + 1 is a factor of $2x^3 + kx^2 - 5x - 2$. Find k.",
+   "steps": [
+    {
+     "s": "f(−1) = 0",
+     "r": "factor theorem",
+     "h": "x + 1 is a factor exactly when f(−1) = 0."
+    },
+    {
+     "s": "−2 + k + 5 − 2 = 0",
+     "r": "substitute x = −1",
+     "h": "(−1)³ = −1 and (−1)² = 1."
+    },
+    {
+     "s": "k = −1",
+     "r": "final answer",
+     "h": "k + 1 = 0."
+    }
+   ],
+   "answer": {
+    "type": "num",
+    "val": -1,
+    "ans": "-1",
+    "tol": 0.001
+   },
+   "source": {
+    "modelledOn": "Problem type chosen from the CAPS Gr 10-12 syllabus; worked-solution layout in the style of Paul's Online Notes (style only). Numbers and wording are our own."
+   }
+  },
+  {
+   "id": "rm-factorise-cubic",
+   "topic": "remainder",
+   "title": "Factorise a cubic fully",
+   "marks": 4,
+   "prompt": "Solve $x^3 - 7x + 6 = 0$.",
+   "steps": [
+    {
+     "s": "f(1) = 1 − 7 + 6 = 0, so x − 1 is a factor",
+     "r": "factor theorem",
+     "h": "Try small factors of 6 first."
+    },
+    {
+     "s": "$x^3 - 7x + 6 = (x - 1)(x^2 + x - 6)$",
+     "r": "divide (synthetic division)",
+     "h": "Bring down 1, then multiply and add."
+    },
+    {
+     "s": "$(x - 1)(x + 3)(x - 2) = 0$",
+     "r": "factorise the trinomial",
+     "h": "Two numbers that multiply to −6 and add to 1."
+    },
+    {
+     "s": "x = 1, x = −3 or x = 2",
+     "r": "final answer",
+     "h": "Set each factor to zero."
+    }
+   ],
+   "answer": {
+    "type": "set",
+    "vals": [
+     -3,
+     1,
+     2
+    ],
+    "ans": "x = −3; 1; 2"
+   },
+   "source": {
+    "modelledOn": "Problem type chosen from the CAPS Gr 10-12 syllabus; worked-solution layout in the style of Paul's Online Notes (style only). Numbers and wording are our own."
+   }
+  },
+  {
+   "id": "sp-arithmetic",
+   "topic": "seq-sum-proof",
+   "title": "Prove the arithmetic sum, then use it",
+   "marks": 4,
+   "prompt": "Prove that $S_n = \\frac{n}{2}[2a + (n-1)d]$. Then find the sum of the first 20 terms of 3; 7; 11; ...",
+   "steps": [
+    {
+     "s": "$S_n = a + (a + d) + \\dots + [a + (n-1)d]$",
+     "r": "write the sum forwards",
+     "h": "List the terms from the first."
+    },
+    {
+     "s": "$S_n = [a + (n-1)d] + \\dots + (a + d) + a$",
+     "r": "write the sum backwards",
+     "h": "Same terms, reverse order."
+    },
+    {
+     "s": "$2S_n = n[2a + (n-1)d]$",
+     "r": "add the two lines",
+     "h": "Every pair adds to 2a + (n − 1)d, and there are n pairs."
+    },
+    {
+     "s": "$S_{20} = \\frac{20}{2}[6 + 19(4)] = 820$",
+     "r": "final answer",
+     "h": "a = 3, d = 4, n = 20."
+    }
+   ],
+   "answer": {
+    "type": "num",
+    "val": 820,
+    "ans": "820",
+    "tol": 0.001
+   },
+   "source": {
+    "modelledOn": "Problem type chosen from the CAPS Gr 10-12 syllabus; worked-solution layout in the style of Paul's Online Notes (style only). Numbers and wording are our own."
+   }
+  },
+  {
+   "id": "sp-geometric",
+   "topic": "seq-sum-proof",
+   "title": "Prove the geometric sum, then use it",
+   "marks": 4,
+   "prompt": "Prove that $S_n = \\frac{a(r^n - 1)}{r - 1}$. Then find the sum of the first 6 terms of 2; 6; 18; ...",
+   "steps": [
+    {
+     "s": "$S_n = a + ar + ar^2 + \\dots + ar^{n-1}$",
+     "r": "write the sum",
+     "h": "Each term is r times the one before."
+    },
+    {
+     "s": "$rS_n = ar + ar^2 + \\dots + ar^{n}$",
+     "r": "multiply both sides by r",
+     "h": "Shift every term one place."
+    },
+    {
+     "s": "$rS_n - S_n = ar^n - a$, so $S_n = \\frac{a(r^n - 1)}{r - 1}$",
+     "r": "subtract and factorise",
+     "h": "All the middle terms cancel."
+    },
+    {
+     "s": "$S_6 = \\frac{2(3^6 - 1)}{3 - 1} = 728$",
+     "r": "final answer",
+     "h": "a = 2, r = 3."
+    }
+   ],
+   "answer": {
+    "type": "num",
+    "val": 728,
+    "ans": "728",
+    "tol": 0.001
+   },
+   "source": {
+    "modelledOn": "Problem type chosen from the CAPS Gr 10-12 syllabus; worked-solution layout in the style of Paul's Online Notes (style only). Numbers and wording are our own."
+   }
+  },
+  {
+   "id": "sp-infinity",
+   "topic": "seq-sum-proof",
+   "title": "The sum to infinity",
+   "marks": 4,
+   "prompt": "Explain why $S_\\infty = \\frac{a}{1 - r}$ when −1 < r < 1, and find the sum to infinity of 12; 6; 3; ...",
+   "steps": [
+    {
+     "s": "$S_n = \\frac{a(1 - r^n)}{1 - r}$",
+     "r": "geometric sum formula",
+     "h": "Start from the finite sum."
+    },
+    {
+     "s": "$r^n \\to 0$ as $n \\to \\infty$",
+     "r": "−1 < r < 1",
+     "h": "Multiplying by a fraction over and over gets closer to 0."
+    },
+    {
+     "s": "$S_\\infty = \\frac{a}{1 - r}$",
+     "r": "take the limit",
+     "h": "The $r^n$ term disappears."
+    },
+    {
+     "s": "$S_\\infty = \\frac{12}{1 - \\frac{1}{2}} = 24$",
+     "r": "final answer",
+     "h": "a = 12, r = ½."
+    }
+   ],
+   "answer": {
+    "type": "num",
+    "val": 24,
+    "ans": "24",
+    "tol": 0.001
+   },
+   "source": {
+    "modelledOn": "Problem type chosen from the CAPS Gr 10-12 syllabus; worked-solution layout in the style of Paul's Online Notes (style only). Numbers and wording are our own."
+   }
+  },
+  {
+   "id": "sm-two-terms",
+   "topic": "seq-mixed",
+   "title": "From two terms to a sum",
+   "marks": 3,
+   "prompt": "In an arithmetic sequence, $T_2 = 7$ and $T_5 = 16$. Calculate $S_{10}$.",
+   "steps": [
+    {
+     "s": "3d = 16 − 7, so d = 3",
+     "r": "subtract the two terms",
+     "h": "From T₂ to T₅ is 3 steps of d."
+    },
+    {
+     "s": "a = 7 − 3 = 4",
+     "r": "$T_2 = a + d$",
+     "h": "Step back one term."
+    },
+    {
+     "s": "$S_{10} = \\frac{10}{2}[2(4) + 9(3)] = 175$",
+     "r": "final answer",
+     "h": "Use $S_n = \\frac{n}{2}[2a + (n-1)d]$."
+    }
+   ],
+   "answer": {
+    "type": "num",
+    "val": 175,
+    "ans": "175",
+    "tol": 0.001
+   },
+   "source": {
+    "modelledOn": "Problem type chosen from the CAPS Gr 10-12 syllabus; worked-solution layout in the style of Paul's Online Notes (style only). Numbers and wording are our own."
+   }
+  },
+  {
+   "id": "sm-quadratic",
+   "topic": "seq-mixed",
+   "title": "A quadratic pattern",
+   "marks": 4,
+   "prompt": "Consider 3; 8; 15; 24; ... Determine $T_{20}$.",
+   "steps": [
+    {
+     "s": "First differences 5; 7; 9; second difference 2",
+     "r": "find the differences",
+     "h": "The second difference is constant, so the pattern is quadratic."
+    },
+    {
+     "s": "2a = 2, so a = 1; 3a + b = 5, so b = 2; a + b + c = 3, so c = 0",
+     "r": "solve for a, b and c",
+     "h": "Use $T_n = an^2 + bn + c$."
+    },
+    {
+     "s": "$T_n = n^2 + 2n$",
+     "r": "write the general term",
+     "h": "Check: T₁ = 3."
+    },
+    {
+     "s": "$T_{20} = 400 + 40 = 440$",
+     "r": "final answer",
+     "h": "Substitute n = 20."
+    }
+   ],
+   "answer": {
+    "type": "num",
+    "val": 440,
+    "ans": "440",
+    "tol": 0.001
+   },
+   "source": {
+    "modelledOn": "Problem type chosen from the CAPS Gr 10-12 syllabus; worked-solution layout in the style of Paul's Online Notes (style only). Numbers and wording are our own."
+   }
+  },
+  {
+   "id": "sm-geometric",
+   "topic": "seq-mixed",
+   "title": "Geometric terms to a sum",
+   "marks": 3,
+   "prompt": "In a geometric sequence, $T_3 = 12$ and $T_6 = 96$. Calculate $S_8$.",
+   "steps": [
+    {
+     "s": "$r^3 = \\frac{96}{12} = 8$, so r = 2",
+     "r": "divide the two terms",
+     "h": "From T₃ to T₆ is 3 factors of r."
+    },
+    {
+     "s": "$ar^2 = 12$, so a = 3",
+     "r": "$T_3 = ar^2$",
+     "h": "12 ÷ 4 = 3."
+    },
+    {
+     "s": "$S_8 = \\frac{3(2^8 - 1)}{2 - 1} = 765$",
+     "r": "final answer",
+     "h": "Use $S_n = \\frac{a(r^n - 1)}{r - 1}$."
+    }
+   ],
+   "answer": {
+    "type": "num",
+    "val": 765,
+    "ans": "765",
+    "tol": 0.001
+   },
+   "source": {
+    "modelledOn": "Problem type chosen from the CAPS Gr 10-12 syllabus; worked-solution layout in the style of Paul's Online Notes (style only). Numbers and wording are our own."
+   }
+  },
+  {
+   "id": "lg-inverse",
+   "topic": "log-graph",
+   "title": "The inverse of an exponential graph",
+   "marks": 3,
+   "prompt": "f(x) = $3^x$. Write down $f^{-1}(x)$ and calculate $f^{-1}(81)$.",
+   "steps": [
+    {
+     "s": "$x = 3^y$",
+     "r": "swap x and y",
+     "h": "The inverse undoes f."
+    },
+    {
+     "s": "$f^{-1}(x) = \\log_3 x$",
+     "r": "write y in log form",
+     "h": "$x = b^y \\iff y = \\log_b x$."
+    },
+    {
+     "s": "$f^{-1}(81) = \\log_3 81 = 4$",
+     "r": "final answer",
+     "h": "3⁴ = 81."
+    }
+   ],
+   "answer": {
+    "type": "num",
+    "val": 4,
+    "ans": "4",
+    "tol": 0.001
+   },
+   "source": {
+    "modelledOn": "Problem type chosen from the CAPS Gr 10-12 syllabus; worked-solution layout in the style of Paul's Online Notes (style only). Numbers and wording are our own."
+   }
+  },
+  {
+   "id": "lg-half-base",
+   "topic": "log-graph",
+   "title": "A decreasing log graph",
+   "marks": 3,
+   "prompt": "g(x) = $\\log_{\\frac{1}{2}} x$. Calculate g(8).",
+   "steps": [
+    {
+     "s": "$\\left(\\frac{1}{2}\\right)^y = 8$",
+     "r": "write in exponential form",
+     "h": "g(8) = y means (½)^y = 8."
+    },
+    {
+     "s": "$2^{-y} = 2^3$",
+     "r": "write both sides with base 2",
+     "h": "½ = 2⁻¹ and 8 = 2³."
+    },
+    {
+     "s": "y = −3",
+     "r": "final answer",
+     "h": "−y = 3."
+    }
+   ],
+   "answer": {
+    "type": "num",
+    "val": -3,
+    "ans": "-3",
+    "tol": 0.001
+   },
+   "source": {
+    "modelledOn": "Problem type chosen from the CAPS Gr 10-12 syllabus; worked-solution layout in the style of Paul's Online Notes (style only). Numbers and wording are our own."
+   }
+  },
+  {
+   "id": "lg-inequality",
+   "topic": "log-graph",
+   "title": "Reading a log graph",
+   "marks": 3,
+   "prompt": "h(x) = $\\log_2 x$. For which values of x is h(x) ≤ 3? Give the largest x.",
+   "steps": [
+    {
+     "s": "$\\log_2 x \\leq 3$",
+     "r": "set up the inequality",
+     "h": "Read the graph below the line y = 3."
+    },
+    {
+     "s": "$0 < x \\leq 2^3$",
+     "r": "the graph increases, and x > 0",
+     "h": "A log only takes positive inputs."
+    },
+    {
+     "s": "Largest x = 8",
+     "r": "final answer",
+     "h": "2³ = 8."
+    }
+   ],
+   "answer": {
+    "type": "num",
+    "val": 8,
+    "ans": "8",
+    "tol": 0.001
+   },
+   "source": {
+    "modelledOn": "Problem type chosen from the CAPS Gr 10-12 syllabus; worked-solution layout in the style of Paul's Online Notes (style only). Numbers and wording are our own."
+   }
+  },
+  {
+   "id": "ag-quadratic",
+   "topic": "avg-gradient",
+   "title": "Average gradient of a parabola",
+   "marks": 3,
+   "prompt": "f(x) = $x^2 - 3x$. Calculate the average gradient between x = 1 and x = 4.",
+   "steps": [
+    {
+     "s": "f(4) = 16 − 12 = 4 and f(1) = 1 − 3 = −2",
+     "r": "substitute both x-values",
+     "h": "Find the two y-values first."
+    },
+    {
+     "s": "Average gradient = $\\frac{f(4) - f(1)}{4 - 1}$",
+     "r": "average gradient formula",
+     "h": "Change in y over change in x."
+    },
+    {
+     "s": "$= \\frac{4 - (-2)}{3} = 2$",
+     "r": "final answer",
+     "h": "Watch the double negative."
+    }
+   ],
+   "answer": {
+    "type": "num",
+    "val": 2,
+    "ans": "2",
+    "tol": 0.001
+   },
+   "source": {
+    "modelledOn": "Problem type chosen from the CAPS Gr 10-12 syllabus; worked-solution layout in the style of Paul's Online Notes (style only). Numbers and wording are our own."
+   }
+  },
+  {
+   "id": "ag-cubic",
+   "topic": "avg-gradient",
+   "title": "Average gradient of a cubic",
+   "marks": 3,
+   "prompt": "g(x) = $2x^3$. Calculate the average gradient between x = −1 and x = 2.",
+   "steps": [
+    {
+     "s": "g(2) = 16 and g(−1) = −2",
+     "r": "substitute both x-values",
+     "h": "(−1)³ = −1."
+    },
+    {
+     "s": "Average gradient = $\\frac{g(2) - g(-1)}{2 - (-1)}$",
+     "r": "average gradient formula",
+     "h": "Change in y over change in x."
+    },
+    {
+     "s": "$= \\frac{18}{3} = 6$",
+     "r": "final answer",
+     "h": "16 − (−2) = 18."
+    }
+   ],
+   "answer": {
+    "type": "num",
+    "val": 6,
+    "ans": "6",
+    "tol": 0.001
+   },
+   "source": {
+    "modelledOn": "Problem type chosen from the CAPS Gr 10-12 syllabus; worked-solution layout in the style of Paul's Online Notes (style only). Numbers and wording are our own."
+   }
+  },
+  {
+   "id": "ag-hyperbola",
+   "topic": "avg-gradient",
+   "title": "Average gradient of a hyperbola",
+   "marks": 3,
+   "prompt": "h(x) = $\\frac{6}{x}$. Calculate the average gradient between x = 1 and x = 3.",
+   "steps": [
+    {
+     "s": "h(3) = 2 and h(1) = 6",
+     "r": "substitute both x-values",
+     "h": "6 ÷ 3 and 6 ÷ 1."
+    },
+    {
+     "s": "Average gradient = $\\frac{h(3) - h(1)}{3 - 1}$",
+     "r": "average gradient formula",
+     "h": "Change in y over change in x."
+    },
+    {
+     "s": "$= \\frac{-4}{2} = -2$",
+     "r": "final answer",
+     "h": "The graph falls, so the gradient is negative."
+    }
+   ],
+   "answer": {
+    "type": "num",
+    "val": -2,
+    "ans": "-2",
+    "tol": 0.001
+   },
+   "source": {
+    "modelledOn": "Problem type chosen from the CAPS Gr 10-12 syllabus; worked-solution layout in the style of Paul's Online Notes (style only). Numbers and wording are our own."
+   }
+  },
+  {
+   "id": "cr-perfect-positive",
+   "topic": "correlation",
+   "title": "A perfect linear pattern",
+   "marks": 3,
+   "prompt": "The points (1; 3), (2; 5), (3; 7) and (4; 9) are plotted. What is the correlation coefficient r?",
+   "steps": [
+    {
+     "s": "Each y-value is 2 more than the last",
+     "r": "check the pattern",
+     "h": "Look at the change in y as x goes up by 1."
+    },
+    {
+     "s": "Every point lies on y = 2x + 1",
+     "r": "find the line",
+     "h": "Check: 2(1) + 1 = 3."
+    },
+    {
+     "s": "r = 1",
+     "r": "final answer",
+     "h": "All points on a line that goes up: perfect positive correlation."
+    }
+   ],
+   "answer": {
+    "type": "num",
+    "val": 1,
+    "ans": "1",
+    "tol": 0.001
+   },
+   "source": {
+    "modelledOn": "Problem type chosen from the CAPS Gr 10-12 syllabus; worked-solution layout in the style of Paul's Online Notes (style only). Numbers and wording are our own."
+   }
+  },
+  {
+   "id": "cr-perfect-negative",
+   "topic": "correlation",
+   "title": "A falling linear pattern",
+   "marks": 3,
+   "prompt": "The points (1; 10), (2; 8), (3; 6) and (4; 4) are plotted. What is the correlation coefficient r?",
+   "steps": [
+    {
+     "s": "Each y-value is 2 less than the last",
+     "r": "check the pattern",
+     "h": "Look at the change in y as x goes up by 1."
+    },
+    {
+     "s": "Every point lies on y = −2x + 12",
+     "r": "find the line",
+     "h": "Check: −2(1) + 12 = 10."
+    },
+    {
+     "s": "r = −1",
+     "r": "final answer",
+     "h": "All points on a line that goes down: perfect negative correlation."
+    }
+   ],
+   "answer": {
+    "type": "num",
+    "val": -1,
+    "ans": "-1",
+    "tol": 0.001
+   },
+   "source": {
+    "modelledOn": "Problem type chosen from the CAPS Gr 10-12 syllabus; worked-solution layout in the style of Paul's Online Notes (style only). Numbers and wording are our own."
+   }
+  },
+  {
+   "id": "cr-stronger",
+   "topic": "correlation",
+   "title": "Which correlation is stronger?",
+   "marks": 3,
+   "prompt": "Data set A has r = 0.87 and data set B has r = −0.95. Give the r-value of the data set with the stronger correlation.",
+   "steps": [
+    {
+     "s": "Strength depends on |r|",
+     "r": "the size of r, not its sign",
+     "h": "The sign only gives the direction."
+    },
+    {
+     "s": "|0.87| = 0.87 and |−0.95| = 0.95",
+     "r": "compare the sizes",
+     "h": "Closer to 1 is stronger."
+    },
+    {
+     "s": "r = −0.95",
+     "r": "final answer",
+     "h": "A strong negative correlation."
+    }
+   ],
+   "answer": {
+    "type": "num",
+    "val": -0.95,
+    "ans": "-0,95",
+    "tol": 0.001
+   },
+   "source": {
+    "modelledOn": "Problem type chosen from the CAPS Gr 10-12 syllabus; worked-solution layout in the style of Paul's Online Notes (style only). Numbers and wording are our own."
+   }
+  },
+  {
+   "id": "gi-sin-cos",
+   "topic": "graph-intersections",
+   "title": "Where sine meets cosine",
+   "marks": 3,
+   "prompt": "For x ∈ [0°; 360°], find the x-values where f(x) = sin x and g(x) = cos x intersect.",
+   "steps": [
+    {
+     "s": "sin x = cos x",
+     "r": "set the functions equal",
+     "h": "The graphs meet where the y-values are equal."
+    },
+    {
+     "s": "tan x = 1",
+     "r": "divide both sides by cos x",
+     "h": "cos x ≠ 0 at these points."
+    },
+    {
+     "s": "x = 45° or x = 225°",
+     "r": "final answer",
+     "h": "Reference angle 45°; tan is positive in quadrants 1 and 3."
+    }
+   ],
+   "answer": {
+    "type": "set",
+    "vals": [
+     45,
+     225
+    ],
+    "ans": "45°; 225°"
+   },
+   "source": {
+    "modelledOn": "Problem type chosen from the CAPS Gr 10-12 syllabus; worked-solution layout in the style of Paul's Online Notes (style only). Numbers and wording are our own."
+   }
+  },
+  {
+   "id": "gi-sin-line",
+   "topic": "graph-intersections",
+   "title": "A sine graph and a horizontal line",
+   "marks": 3,
+   "prompt": "For x ∈ [0°; 360°], find where f(x) = 2 sin x meets the line y = 1.",
+   "steps": [
+    {
+     "s": "2 sin x = 1",
+     "r": "set the functions equal",
+     "h": "Equal y-values."
+    },
+    {
+     "s": "sin x = ½",
+     "r": "divide both sides by 2",
+     "h": "Isolate sin x."
+    },
+    {
+     "s": "x = 30° or x = 150°",
+     "r": "final answer",
+     "h": "Sine is positive in quadrants 1 and 2."
+    }
+   ],
+   "answer": {
+    "type": "set",
+    "vals": [
+     30,
+     150
+    ],
+    "ans": "30°; 150°"
+   },
+   "source": {
+    "modelledOn": "Problem type chosen from the CAPS Gr 10-12 syllabus; worked-solution layout in the style of Paul's Online Notes (style only). Numbers and wording are our own."
+   }
+  },
+  {
+   "id": "gi-double-angle",
+   "topic": "graph-intersections",
+   "title": "A double angle meets a single angle",
+   "marks": 4,
+   "prompt": "For x ∈ [0°; 360°], solve cos 2x = cos x to find where the graphs meet.",
+   "steps": [
+    {
+     "s": "$2\\cos^2 x - 1 = \\cos x$",
+     "r": "double-angle identity",
+     "h": "cos 2x = 2cos²x − 1."
+    },
+    {
+     "s": "$(2\\cos x + 1)(\\cos x - 1) = 0$",
+     "r": "factorise the quadratic in cos x",
+     "h": "2cos²x − cos x − 1."
+    },
+    {
+     "s": "cos x = −½ or cos x = 1",
+     "r": "solve each factor",
+     "h": "Two simple trig equations."
+    },
+    {
+     "s": "x = 0°; 120°; 240°; 360°",
+     "r": "final answer",
+     "h": "cos x = 1 at 0° and 360°."
+    }
+   ],
+   "answer": {
+    "type": "set",
+    "vals": [
+     0,
+     120,
+     240,
+     360
+    ],
+    "ans": "0°; 120°; 240°; 360°"
+   },
+   "source": {
+    "modelledOn": "Problem type chosen from the CAPS Gr 10-12 syllabus; worked-solution layout in the style of Paul's Online Notes (style only). Numbers and wording are our own."
+   }
+  },
+  {
+   "id": "ar-right-angle",
+   "topic": "ageo-riders",
+   "title": "Prove a right angle, then find the area",
+   "marks": 4,
+   "prompt": "A(1; 2), B(5; 4) and C(3; 8). Show that $A\\hat{B}C = 90^{\\circ}$ and calculate the area of △ABC.",
+   "steps": [
+    {
+     "s": "$m_{AB} = \\frac{4 - 2}{5 - 1} = \\frac{1}{2}$",
+     "r": "gradient formula",
+     "h": "Change in y over change in x."
+    },
+    {
+     "s": "$m_{BC} = \\frac{8 - 4}{3 - 5} = -2$",
+     "r": "gradient formula",
+     "h": "Same formula for BC."
+    },
+    {
+     "s": "$m_{AB} \\times m_{BC} = -1$, so AB ⊥ BC",
+     "r": "perpendicular gradients multiply to −1",
+     "h": "½ × (−2) = −1."
+    },
+    {
+     "s": "AB = BC = $\\sqrt{20}$, so area = ½ × 20 = 10",
+     "r": "final answer",
+     "h": "Area = ½ × base × height using the two perpendicular sides."
+    }
+   ],
+   "answer": {
+    "type": "num",
+    "val": 10,
+    "ans": "10",
+    "tol": 0.001
+   },
+   "source": {
+    "modelledOn": "Problem type chosen from the CAPS Gr 10-12 syllabus; worked-solution layout in the style of Paul's Online Notes (style only). Numbers and wording are our own.",
+    "figure": {
+     "axes": true,
+     "caption": "Points A, B and C on a Cartesian plane",
+     "points": {
+      "O": [
+       0,
+       0
+      ],
+      "A": [
+       1,
+       2
+      ],
+      "B": [
+       5,
+       4
+      ],
+      "C": [
+       3,
+       8
+      ]
+     },
+     "labels": {
+      "O": "sw",
+      "A": "w",
+      "B": "e",
+      "C": "n"
+     },
+     "segs": [
+      [
+       "A",
+       "B"
+      ],
+      [
+       "B",
+       "C"
+      ],
+      [
+       "C",
+       "A"
+      ]
+     ],
+     "right": [
+      {
+       "v": "B",
+       "a": "A",
+       "b": "C"
+      }
+     ]
+    }
+   },
+   "figure": {
+    "axes": true,
+    "caption": "Points A, B and C on a Cartesian plane",
+    "points": {
+     "O": [
+      0,
+      0
+     ],
+     "A": [
+      1,
+      2
+     ],
+     "B": [
+      5,
+      4
+     ],
+     "C": [
+      3,
+      8
+     ]
+    },
+    "labels": {
+     "O": "sw",
+     "A": "w",
+     "B": "e",
+     "C": "n"
+    },
+    "segs": [
+     [
+      "A",
+      "B"
+     ],
+     [
+      "B",
+      "C"
+     ],
+     [
+      "C",
+      "A"
+     ]
+    ],
+    "right": [
+     {
+      "v": "B",
+      "a": "A",
+      "b": "C"
+     }
+    ]
+   }
+  },
+  {
+   "id": "ar-parallel-line",
+   "topic": "ageo-riders",
+   "title": "A parallel line through a midpoint",
+   "marks": 4,
+   "prompt": "P(−2; 1), Q(4; 3) and R(6; −3). M is the midpoint of PR. Find the y-intercept of the line through M parallel to PQ.",
+   "steps": [
+    {
+     "s": "M = $\\left(\\frac{-2 + 6}{2}; \\frac{1 - 3}{2}\\right) = (2; -1)$",
+     "r": "midpoint formula",
+     "h": "Average the coordinates."
+    },
+    {
+     "s": "$m_{PQ} = \\frac{3 - 1}{4 + 2} = \\frac{1}{3}$",
+     "r": "gradient formula",
+     "h": "Parallel lines have equal gradients."
+    },
+    {
+     "s": "$y + 1 = \\frac{1}{3}(x - 2)$",
+     "r": "point-gradient form",
+     "h": "Use M and the gradient."
+    },
+    {
+     "s": "$y = \\frac{1}{3}x - \\frac{5}{3}$, so the y-intercept is $-\\frac{5}{3}$",
+     "r": "final answer",
+     "h": "−2/3 − 1 = −5/3."
+    }
+   ],
+   "answer": {
+    "type": "num",
+    "val": -1.6666666666666667,
+    "ans": "-\\frac{5}{3}",
+    "tol": 0.002
+   },
+   "source": {
+    "modelledOn": "Problem type chosen from the CAPS Gr 10-12 syllabus; worked-solution layout in the style of Paul's Online Notes (style only). Numbers and wording are our own.",
+    "figure": {
+     "axes": true,
+     "caption": "Points P, Q, R and midpoint M",
+     "points": {
+      "O": [
+       0,
+       0
+      ],
+      "P": [
+       -2,
+       1
+      ],
+      "Q": [
+       4,
+       3
+      ],
+      "R": [
+       6,
+       -3
+      ],
+      "M": [
+       2,
+       -1
+      ]
+     },
+     "labels": {
+      "O": "sw",
+      "P": "w",
+      "Q": "n",
+      "R": "e",
+      "M": "s"
+     },
+     "segs": [
+      [
+       "P",
+       "Q"
+      ],
+      [
+       "P",
+       "R"
+      ]
+     ],
+     "dashed": [
+      [
+       "M",
+       [
+        5,
+        0
+       ]
+      ]
+     ]
+    }
+   },
+   "figure": {
+    "axes": true,
+    "caption": "Points P, Q, R and midpoint M",
+    "points": {
+     "O": [
+      0,
+      0
+     ],
+     "P": [
+      -2,
+      1
+     ],
+     "Q": [
+      4,
+      3
+     ],
+     "R": [
+      6,
+      -3
+     ],
+     "M": [
+      2,
+      -1
+     ]
+    },
+    "labels": {
+     "O": "sw",
+     "P": "w",
+     "Q": "n",
+     "R": "e",
+     "M": "s"
+    },
+    "segs": [
+     [
+      "P",
+      "Q"
+     ],
+     [
+      "P",
+      "R"
+     ]
+    ],
+    "dashed": [
+     [
+      "M",
+      [
+       5,
+       0
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "id": "ar-parallelogram",
+   "topic": "ageo-riders",
+   "title": "The fourth vertex of a parallelogram",
+   "marks": 4,
+   "prompt": "ABCD is a parallelogram with A(−1; 2), B(3; 4) and C(4; 1). Find the y-coordinate of D.",
+   "steps": [
+    {
+     "s": "The diagonals of a parallelogram bisect each other",
+     "r": "diagonals of ∥m bisect each other",
+     "h": "So AC and BD have the same midpoint."
+    },
+    {
+     "s": "Midpoint of AC = (1.5; 1.5)",
+     "r": "midpoint formula",
+     "h": "Average the coordinates of A and C."
+    },
+    {
+     "s": "$\\frac{3 + x_D}{2} = 1.5$ and $\\frac{4 + y_D}{2} = 1.5$",
+     "r": "midpoint of BD = midpoint of AC",
+     "h": "Set up an equation for each coordinate."
+    },
+    {
+     "s": "D(0; −1), so the y-coordinate is −1",
+     "r": "final answer",
+     "h": "Solve both equations."
+    }
+   ],
+   "answer": {
+    "type": "num",
+    "val": -1,
+    "ans": "-1",
+    "tol": 0.001
+   },
+   "source": {
+    "modelledOn": "Problem type chosen from the CAPS Gr 10-12 syllabus; worked-solution layout in the style of Paul's Online Notes (style only). Numbers and wording are our own.",
+    "figure": {
+     "axes": true,
+     "caption": "Parallelogram ABCD on a Cartesian plane",
+     "points": {
+      "O": [
+       0,
+       0
+      ],
+      "A": [
+       -1,
+       2
+      ],
+      "B": [
+       3,
+       4
+      ],
+      "C": [
+       4,
+       1
+      ],
+      "D": [
+       0,
+       -1
+      ]
+     },
+     "labels": {
+      "O": "sw",
+      "A": "w",
+      "B": "n",
+      "C": "e",
+      "D": "s"
+     },
+     "segs": [
+      [
+       "A",
+       "B"
+      ],
+      [
+       "B",
+       "C"
+      ],
+      [
+       "C",
+       "D"
+      ],
+      [
+       "D",
+       "A"
+      ]
+     ],
+     "dashed": [
+      [
+       "A",
+       "C"
+      ],
+      [
+       "B",
+       "D"
+      ]
+     ]
+    }
+   },
+   "figure": {
+    "axes": true,
+    "caption": "Parallelogram ABCD on a Cartesian plane",
+    "points": {
+     "O": [
+      0,
+      0
+     ],
+     "A": [
+      -1,
+      2
+     ],
+     "B": [
+      3,
+      4
+     ],
+     "C": [
+      4,
+      1
+     ],
+     "D": [
+      0,
+      -1
+     ]
+    },
+    "labels": {
+     "O": "sw",
+     "A": "w",
+     "B": "n",
+     "C": "e",
+     "D": "s"
+    },
+    "segs": [
+     [
+      "A",
+      "B"
+     ],
+     [
+      "B",
+      "C"
+     ],
+     [
+      "C",
+      "D"
+     ],
+     [
+      "D",
+      "A"
+     ]
+    ],
+    "dashed": [
+     [
+      "A",
+      "C"
+     ],
+     [
+      "B",
+      "D"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "t2-elevation",
+   "topic": "trig-2d",
+   "title": "Angle of elevation",
+   "marks": 3,
+   "prompt": "From point A on level ground, the angle of elevation to the top T of a tower is 35°. A is 50 m from the foot B of the tower. Calculate the height of the tower, to two decimal places.",
+   "steps": [
+    {
+     "s": "$\\tan 35^{\\circ} = \\frac{TB}{AB}$",
+     "r": "tan = opposite ÷ adjacent",
+     "h": "TB is opposite the 35° angle."
+    },
+    {
+     "s": "TB = 50 tan 35°",
+     "r": "multiply both sides by AB",
+     "h": "AB = 50."
+    },
+    {
+     "s": "TB ≈ 35.01 m",
+     "r": "final answer",
+     "h": "Use a calculator in degree mode."
+    }
+   ],
+   "answer": {
+    "type": "num",
+    "val": 35.01037691048548,
+    "ans": "35,01",
+    "tol": 0.01
+   },
+   "source": {
+    "modelledOn": "Problem type chosen from the CAPS Gr 10-12 syllabus; worked-solution layout in the style of Paul's Online Notes (style only). Numbers and wording are our own.",
+    "figure": {
+     "caption": "Tower TB with A on level ground",
+     "points": {
+      "A": [
+       0,
+       0
+      ],
+      "B": [
+       7,
+       0
+      ],
+      "T": [
+       7,
+       4.9
+      ]
+     },
+     "labels": {
+      "A": "sw",
+      "B": "se",
+      "T": "n"
+     },
+     "segs": [
+      [
+       "A",
+       "B"
+      ],
+      [
+       "B",
+       "T"
+      ],
+      [
+       "T",
+       "A"
+      ]
+     ],
+     "right": [
+      {
+       "v": "B",
+       "a": "A",
+       "b": "T"
+      }
+     ],
+     "angles": [
+      {
+       "v": "A",
+       "a": "B",
+       "b": "T",
+       "label": "35°",
+       "r": 1.3
+      }
+     ]
+    }
+   },
+   "figure": {
+    "caption": "Tower TB with A on level ground",
+    "points": {
+     "A": [
+      0,
+      0
+     ],
+     "B": [
+      7,
+      0
+     ],
+     "T": [
+      7,
+      4.9
+     ]
+    },
+    "labels": {
+     "A": "sw",
+     "B": "se",
+     "T": "n"
+    },
+    "segs": [
+     [
+      "A",
+      "B"
+     ],
+     [
+      "B",
+      "T"
+     ],
+     [
+      "T",
+      "A"
+     ]
+    ],
+    "right": [
+     {
+      "v": "B",
+      "a": "A",
+      "b": "T"
+     }
+    ],
+    "angles": [
+     {
+      "v": "A",
+      "a": "B",
+      "b": "T",
+      "label": "35°",
+      "r": 1.3
+     }
+    ]
+   }
+  },
+  {
+   "id": "t2-two-triangles",
+   "topic": "trig-2d",
+   "title": "Two right-angled triangles",
+   "marks": 4,
+   "prompt": "In △ABC, AD ⊥ BC with D on BC. $\\hat{B} = 40^{\\circ}$, AB = 12 and DC = 5. Calculate AC, to two decimal places.",
+   "steps": [
+    {
+     "s": "AD = 12 sin 40°",
+     "r": "sin = opposite ÷ hypotenuse in △ABD",
+     "h": "AD is opposite the 40° angle."
+    },
+    {
+     "s": "AD ≈ 7.713",
+     "r": "calculate",
+     "h": "Keep the full value in your calculator."
+    },
+    {
+     "s": "AC² = AD² + DC²",
+     "r": "Pythagoras in △ADC",
+     "h": "The right angle is at D."
+    },
+    {
+     "s": "AC ≈ 9.19",
+     "r": "final answer",
+     "h": "√(7.713² + 25)."
+    }
+   ],
+   "answer": {
+    "type": "num",
+    "val": 9.192242991130131,
+    "ans": "9,19",
+    "tol": 0.01
+   },
+   "source": {
+    "modelledOn": "Problem type chosen from the CAPS Gr 10-12 syllabus; worked-solution layout in the style of Paul's Online Notes (style only). Numbers and wording are our own.",
+    "figure": {
+     "caption": "Triangle ABC with altitude AD",
+     "points": {
+      "A": [
+       5,
+       6
+      ],
+      "B": [
+       0,
+       0
+      ],
+      "C": [
+       9,
+       0
+      ],
+      "D": [
+       5,
+       0
+      ]
+     },
+     "labels": {
+      "A": "n",
+      "B": "sw",
+      "C": "se",
+      "D": "s"
+     },
+     "segs": [
+      [
+       "A",
+       "B"
+      ],
+      [
+       "B",
+       "C"
+      ],
+      [
+       "C",
+       "A"
+      ],
+      [
+       "A",
+       "D"
+      ]
+     ],
+     "right": [
+      {
+       "v": "D",
+       "a": "C",
+       "b": "A"
+      }
+     ],
+     "angles": [
+      {
+       "v": "B",
+       "a": "C",
+       "b": "A",
+       "label": "40°",
+       "r": 1.2
+      }
+     ]
+    }
+   },
+   "figure": {
+    "caption": "Triangle ABC with altitude AD",
+    "points": {
+     "A": [
+      5,
+      6
+     ],
+     "B": [
+      0,
+      0
+     ],
+     "C": [
+      9,
+      0
+     ],
+     "D": [
+      5,
+      0
+     ]
+    },
+    "labels": {
+     "A": "n",
+     "B": "sw",
+     "C": "se",
+     "D": "s"
+    },
+    "segs": [
+     [
+      "A",
+      "B"
+     ],
+     [
+      "B",
+      "C"
+     ],
+     [
+      "C",
+      "A"
+     ],
+     [
+      "A",
+      "D"
+     ]
+    ],
+    "right": [
+     {
+      "v": "D",
+      "a": "C",
+      "b": "A"
+     }
+    ],
+    "angles": [
+     {
+      "v": "B",
+      "a": "C",
+      "b": "A",
+      "label": "40°",
+      "r": 1.2
+     }
+    ]
+   }
+  },
+  {
+   "id": "t2-sine-area",
+   "topic": "trig-2d",
+   "title": "Sine rule, then the area rule",
+   "marks": 4,
+   "prompt": "In △PQR, $\\hat{P} = 50^{\\circ}$, $\\hat{Q} = 60^{\\circ}$ and QR = 10. Calculate the area of △PQR, to two decimal places.",
+   "steps": [
+    {
+     "s": "$\\hat{R} = 180^{\\circ} - 50^{\\circ} - 60^{\\circ} = 70^{\\circ}$",
+     "r": "sum of ∠s in Δ",
+     "h": "You need the angle between two known sides later."
+    },
+    {
+     "s": "$\\frac{PR}{\\sin 60^{\\circ}} = \\frac{10}{\\sin 50^{\\circ}}$, so PR ≈ 11.305",
+     "r": "sine rule",
+     "h": "QR is opposite P; PR is opposite Q."
+    },
+    {
+     "s": "Area = ½ × QR × PR × sin R",
+     "r": "area rule",
+     "h": "Two sides and the angle between them."
+    },
+    {
+     "s": "Area ≈ ½ × 10 × 11.305 × sin 70° ≈ 53.12",
+     "r": "final answer",
+     "h": "Use the unrounded PR."
+    }
+   ],
+   "answer": {
+    "type": "num",
+    "val": 53.11687126375895,
+    "ans": "53,12",
+    "tol": 0.01
+   },
+   "source": {
+    "modelledOn": "Problem type chosen from the CAPS Gr 10-12 syllabus; worked-solution layout in the style of Paul's Online Notes (style only). Numbers and wording are our own."
+   }
+  },
+  {
+   "id": "le-fractions",
+   "topic": "linear-eq",
+   "title": "An equation with fractions",
+   "marks": 3,
+   "prompt": "Solve for x: $\\frac{x + 1}{3} - \\frac{x - 2}{4} = 2$",
+   "steps": [
+    {
+     "s": "$4(x + 1) - 3(x - 2) = 24$",
+     "r": "multiply every term by 12 (the LCD)",
+     "h": "Clear the fractions first."
+    },
+    {
+     "s": "$4x + 4 - 3x + 6 = 24$",
+     "r": "expand the brackets",
+     "h": "−3 × −2 = +6."
+    },
+    {
+     "s": "x = 14",
+     "r": "final answer",
+     "h": "x + 10 = 24."
+    }
+   ],
+   "answer": {
+    "type": "num",
+    "val": 14,
+    "ans": "14",
+    "tol": 0.001
+   },
+   "source": {
+    "modelledOn": "Problem type chosen from the CAPS Gr 10-12 syllabus; worked-solution layout in the style of Paul's Online Notes (style only). Numbers and wording are our own."
+   }
+  },
+  {
+   "id": "sy-substitution",
+   "topic": "systems",
+   "title": "Two equations, two unknowns",
+   "marks": 4,
+   "prompt": "Solve: 2x + 3y = 12 and x − y = 1. Give x.",
+   "steps": [
+    {
+     "s": "x = y + 1",
+     "r": "make x the subject of the simpler equation",
+     "h": "Use the equation with no coefficients."
+    },
+    {
+     "s": "2(y + 1) + 3y = 12",
+     "r": "substitute into the other equation",
+     "h": "Now there is one unknown."
+    },
+    {
+     "s": "5y = 10, so y = 2",
+     "r": "solve for y",
+     "h": "2y + 2 + 3y = 12."
+    },
+    {
+     "s": "x = 3",
+     "r": "final answer",
+     "h": "x = 2 + 1."
+    }
+   ],
+   "answer": {
+    "type": "num",
+    "val": 3,
+    "ans": "3",
+    "tol": 0.001
+   },
+   "source": {
+    "modelledOn": "Problem type chosen from the CAPS Gr 10-12 syllabus; worked-solution layout in the style of Paul's Online Notes (style only). Numbers and wording are our own."
+   }
+  },
+  {
+   "id": "ne-effective",
+   "topic": "nominal-effective",
+   "title": "Nominal to effective",
+   "marks": 3,
+   "prompt": "An interest rate of 12% p.a. is compounded monthly. Calculate the effective annual rate, as a percentage to two decimal places.",
+   "steps": [
+    {
+     "s": "$1 + i_{eff} = \\left(1 + \\frac{0.12}{12}\\right)^{12}$",
+     "r": "effective rate formula",
+     "h": "Grow R1 for a year both ways."
+    },
+    {
+     "s": "$1 + i_{eff} = 1.01^{12} \\approx 1.126825$",
+     "r": "calculate",
+     "h": "0.12 ÷ 12 = 0.01 per month."
+    },
+    {
+     "s": "$i_{eff} \\approx 12.68\\%$",
+     "r": "final answer",
+     "h": "Subtract 1 and write as a percentage."
+    }
+   ],
+   "answer": {
+    "type": "num",
+    "val": 12.682503013196978,
+    "ans": "12,68",
+    "tol": 0.01
+   },
+   "source": {
+    "modelledOn": "Problem type chosen from the CAPS Gr 10-12 syllabus; worked-solution layout in the style of Paul's Online Notes (style only). Numbers and wording are our own."
+   }
+  },
+  {
+   "id": "ne-nominal",
+   "topic": "nominal-effective",
+   "title": "Effective to nominal",
+   "marks": 3,
+   "prompt": "The effective annual rate is 10%. Calculate the equivalent nominal rate compounded quarterly, as a percentage to two decimal places.",
+   "steps": [
+    {
+     "s": "$\\left(1 + \\frac{i}{4}\\right)^4 = 1.1$",
+     "r": "equate the growth over a year",
+     "h": "Nominal compounded quarterly on the left."
+    },
+    {
+     "s": "$1 + \\frac{i}{4} = 1.1^{\\frac{1}{4}}$",
+     "r": "take the fourth root",
+     "h": "$1.1^{0.25} \\approx 1.024114$."
+    },
+    {
+     "s": "$i = 4(1.1^{\\frac{1}{4}} - 1) \\approx 9.65\\%$",
+     "r": "final answer",
+     "h": "Multiply by 4, then write as a percentage."
+    }
+   ],
+   "answer": {
+    "type": "num",
+    "val": 9.645475633778045,
+    "ans": "9,65",
+    "tol": 0.01
+   },
+   "source": {
+    "modelledOn": "Problem type chosen from the CAPS Gr 10-12 syllabus; worked-solution layout in the style of Paul's Online Notes (style only). Numbers and wording are our own."
+   }
+  },
+  {
+   "id": "le-brackets",
+   "topic": "linear-eq",
+   "title": "Brackets on one side",
+   "marks": 3,
+   "prompt": "Solve for x: $3(x - 2) - 2(x + 1) = 5$",
+   "steps": [
+    {
+     "s": "$3x - 6 - 2x - 2 = 5$",
+     "r": "expand the brackets",
+     "h": "−2 × +1 = −2."
+    },
+    {
+     "s": "$x - 8 = 5$",
+     "r": "collect like terms",
+     "h": "3x − 2x and −6 − 2."
+    },
+    {
+     "s": "x = 13",
+     "r": "final answer",
+     "h": "Add 8 to both sides."
+    }
+   ],
+   "answer": {
+    "type": "num",
+    "val": 13,
+    "ans": "13",
+    "tol": 0.001
+   },
+   "source": {
+    "modelledOn": "Problem type chosen from the CAPS Gr 10-12 syllabus; worked-solution layout in the style of Paul's Online Notes (style only). Numbers and wording are our own."
+   }
+  },
+  {
+   "id": "sy-elimination",
+   "topic": "systems",
+   "title": "Elimination",
+   "marks": 3,
+   "prompt": "Solve: 3x − 2y = 4 and x + 2y = 12. Give y.",
+   "steps": [
+    {
+     "s": "4x = 16",
+     "r": "add the equations to eliminate y",
+     "h": "−2y + 2y = 0."
+    },
+    {
+     "s": "x = 4",
+     "r": "divide both sides by 4",
+     "h": "Now substitute back."
+    },
+    {
+     "s": "4 + 2y = 12, so y = 4",
+     "r": "final answer",
+     "h": "Use the simpler equation."
+    }
+   ],
+   "answer": {
+    "type": "num",
+    "val": 4,
+    "ans": "4",
+    "tol": 0.001
+   },
+   "source": {
+    "modelledOn": "Problem type chosen from the CAPS Gr 10-12 syllabus; worked-solution layout in the style of Paul's Online Notes (style only). Numbers and wording are our own."
+   }
+  },
+  {
+   "id": "sn-line-circle",
+   "topic": "simultaneous-nonlinear",
+   "title": "A line and a circle",
+   "marks": 4,
+   "prompt": "Solve simultaneously: y = x + 1 and $x^2 + y^2 = 13$. Give both x-values.",
+   "steps": [
+    {
+     "s": "$x^2 + (x + 1)^2 = 13$",
+     "r": "substitute the linear equation into the quadratic",
+     "h": "Replace y everywhere."
+    },
+    {
+     "s": "$2x^2 + 2x - 12 = 0$, so $x^2 + x - 6 = 0$",
+     "r": "expand and write in standard form",
+     "h": "(x + 1)² = x² + 2x + 1."
+    },
+    {
+     "s": "$(x + 3)(x - 2) = 0$",
+     "r": "factorise",
+     "h": "Two numbers that multiply to −6 and add to 1."
+    },
+    {
+     "s": "x = −3 or x = 2 (then y = −2 or y = 3)",
+     "r": "final answer",
+     "h": "Find each y from y = x + 1."
+    }
+   ],
+   "answer": {
+    "type": "set",
+    "vals": [
+     -3,
+     2
+    ],
+    "ans": "x = −3; 2"
+   },
+   "source": {
+    "modelledOn": "Problem type chosen from the CAPS Gr 10-12 syllabus; worked-solution layout in the style of Paul's Online Notes (style only). Numbers and wording are our own."
+   }
+  },
+  {
+   "id": "sn-line-parabola",
+   "topic": "simultaneous-nonlinear",
+   "title": "A line and a parabola",
+   "marks": 4,
+   "prompt": "Solve simultaneously: y = 2x − 3 and $y = x^2 - 4x + 5$. Give both x-values.",
+   "steps": [
+    {
+     "s": "$x^2 - 4x + 5 = 2x - 3$",
+     "r": "set the two expressions for y equal",
+     "h": "Both equal y."
+    },
+    {
+     "s": "$x^2 - 6x + 8 = 0$",
+     "r": "write in standard form",
+     "h": "Move everything to one side."
+    },
+    {
+     "s": "$(x - 2)(x - 4) = 0$",
+     "r": "factorise",
+     "h": "Two numbers that multiply to 8 and add to −6."
+    },
+    {
+     "s": "x = 2 or x = 4 (then y = 1 or y = 5)",
+     "r": "final answer",
+     "h": "Find each y from the line."
+    }
+   ],
+   "answer": {
+    "type": "set",
+    "vals": [
+     2,
+     4
+    ],
+    "ans": "x = 2; 4"
+   },
+   "source": {
+    "modelledOn": "Problem type chosen from the CAPS Gr 10-12 syllabus; worked-solution layout in the style of Paul's Online Notes (style only). Numbers and wording are our own."
+   }
+  }
+ ]
+}

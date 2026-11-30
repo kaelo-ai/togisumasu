@@ -1,0 +1,2487 @@
+{
+ "about": "Original Togisumasu exam-style geometry items with our own diagrams. Written for Togisumasu; no text, problems or art copied from any book or app.",
+ "source": {
+  "kind": "original",
+  "licence": "Togisumasu original"
+ },
+ "items": [
+  {
+   "id": "rev-midpoints-perimeter",
+   "topic": "euc-revision",
+   "title": "Midpoints of two sides",
+   "marks": 4,
+   "prompt": "In $\\triangle ABC$, D is the midpoint of AB and E is the midpoint of AC. AB = 10, AC = 12 and BC = 14. Calculate the perimeter of $\\triangle ADE$.",
+   "figure": {
+    "caption": "Triangle ABC with D the midpoint of AB and E the midpoint of AC, DE drawn",
+    "points": {
+     "A": [
+      2.5,
+      5
+     ],
+     "B": [
+      0,
+      0
+     ],
+     "C": [
+      7,
+      0
+     ],
+     "D": [
+      1.25,
+      2.5
+     ],
+     "E": [
+      4.75,
+      2.5
+     ]
+    },
+    "labels": {
+     "A": "n",
+     "B": "sw",
+     "C": "se",
+     "D": "w",
+     "E": "e"
+    },
+    "segs": [
+     [
+      "A",
+      "B"
+     ],
+     [
+      "B",
+      "C"
+     ],
+     [
+      "C",
+      "A"
+     ],
+     [
+      "D",
+      "E"
+     ]
+    ],
+    "equal": [
+     [
+      [
+       "A",
+       "D"
+      ],
+      1
+     ],
+     [
+      [
+       "D",
+       "B"
+      ],
+      1
+     ],
+     [
+      [
+       "A",
+       "E"
+      ],
+      2
+     ],
+     [
+      [
+       "E",
+       "C"
+      ],
+      2
+     ]
+    ]
+   },
+   "steps": [
+    {
+     "s": "AD = 5 and AE = 6",
+     "r": "D and E are midpoints (given)",
+     "h": "A midpoint cuts a side into two equal halves.",
+     "ds": [
+      "AD = 10 and AE = 12",
+      "AD = 5 and AE = 7"
+     ]
+    },
+    {
+     "s": "DE ∥ BC and DE = ½BC",
+     "r": "midpt theorem",
+     "h": "The line joining the midpoints of two sides of a triangle is parallel to the third side and half as long.",
+     "ds": [
+      "DE = BC",
+      "DE ⊥ BC"
+     ]
+    },
+    {
+     "s": "DE = ½ × 14 = 7",
+     "r": "substitute BC = 14",
+     "h": "Use the length you were given for BC."
+    },
+    {
+     "s": "Perimeter of △ADE = 5 + 6 + 7 = 18",
+     "r": "final answer",
+     "h": "Add the three sides of the small triangle."
+    }
+   ],
+   "answer": {
+    "type": "num",
+    "val": 18,
+    "ans": "18",
+    "tol": 0.001
+   },
+   "source": {
+    "modelledOn": "CK-12 Geometry (CC BY-NC-SA 3.0): two-column statement/reason proof structure only; no text or problems copied"
+   }
+  },
+  {
+   "id": "rev-isosceles-parallel",
+   "topic": "euc-revision",
+   "title": "Isosceles triangle cut by a parallel line",
+   "marks": 5,
+   "prompt": "In $\\triangle PQR$, PQ = PR and $\\hat{P} = 40^{\\circ}$. S lies on PQ and T lies on PR so that ST ∥ QR. Calculate $Q\\hat{S}T$.",
+   "figure": {
+    "caption": "Isosceles triangle PQR with ST parallel to QR",
+    "points": {
+     "P": [
+      3,
+      8.24
+     ],
+     "Q": [
+      0,
+      0
+     ],
+     "R": [
+      6,
+      0
+     ],
+     "S": [
+      1.8,
+      4.944
+     ],
+     "T": [
+      4.2,
+      4.944
+     ]
+    },
+    "labels": {
+     "P": "n",
+     "Q": "sw",
+     "R": "se",
+     "S": "w",
+     "T": "e"
+    },
+    "segs": [
+     [
+      "P",
+      "Q"
+     ],
+     [
+      "Q",
+      "R"
+     ],
+     [
+      "R",
+      "P"
+     ],
+     [
+      "S",
+      "T"
+     ]
+    ],
+    "equal": [
+     [
+      [
+       "P",
+       "Q"
+      ],
+      1
+     ],
+     [
+      [
+       "P",
+       "R"
+      ],
+      1
+     ]
+    ],
+    "parallel": [
+     [
+      [
+       "S",
+       "T"
+      ],
+      1
+     ],
+     [
+      [
+       "Q",
+       "R"
+      ],
+      1
+     ]
+    ],
+    "angles": [
+     {
+      "v": "P",
+      "a": "Q",
+      "b": "R",
+      "label": "40°",
+      "r": 1.1
+     }
+    ]
+   },
+   "steps": [
+    {
+     "s": "$\\hat{Q} = \\hat{R}$",
+     "r": "∠s opp equal sides",
+     "h": "PQ = PR, so look at the angles opposite those sides.",
+     "ds": [
+      "$\\hat{Q} = \\hat{P}$",
+      "$\\hat{Q} = 2\\hat{R}$"
+     ]
+    },
+    {
+     "s": "$\\hat{Q} = \\frac{180^{\\circ} - 40^{\\circ}}{2} = 70^{\\circ}$",
+     "r": "sum of ∠s in Δ",
+     "h": "The three angles add up to 180°, and two of them are equal.",
+     "ds": [
+      "$\\hat{Q} = 180^{\\circ} - 40^{\\circ} = 140^{\\circ}$",
+      "$\\hat{Q} = 40^{\\circ}$"
+     ]
+    },
+    {
+     "s": "$P\\hat{S}T = 70^{\\circ}$",
+     "r": "corresp ∠s; ST ∥ QR",
+     "h": "ST ∥ QR and PQ cuts both lines. Which angle at S matches $\\hat{Q}$?",
+     "dr": [
+      "alt ∠s; ST ∥ QR",
+      "co-int ∠s; ST ∥ QR"
+     ]
+    },
+    {
+     "s": "$Q\\hat{S}T = 180^{\\circ} - 70^{\\circ} = 110^{\\circ}$",
+     "r": "∠s on a str line",
+     "h": "PSQ is a straight line."
+    }
+   ],
+   "answer": {
+    "type": "num",
+    "val": 110,
+    "ans": "110°",
+    "tol": 0.01
+   },
+   "source": {
+    "modelledOn": "Pre-2022 NSC Paper 2 Euclidean riders: problem types only; numbers, wording and diagram are our own"
+   }
+  },
+  {
+   "id": "rev-congruent-bisect",
+   "topic": "euc-revision",
+   "title": "Lines that bisect each other",
+   "marks": 5,
+   "prompt": "AB and CD cross at O so that AO = OB and CO = OD. AC and BD are drawn. $C\\hat{A}O = 35^{\\circ}$. Prove that $\\triangle AOC \\equiv \\triangle BOD$, and then find $D\\hat{B}O$.",
+   "figure": {
+    "caption": "Segments AB and CD bisect each other at O; AC and BD drawn",
+    "points": {
+     "A": [
+      0,
+      4
+     ],
+     "B": [
+      6,
+      0
+     ],
+     "C": [
+      0.5,
+      0
+     ],
+     "D": [
+      5.5,
+      4
+     ],
+     "O": [
+      3,
+      2
+     ]
+    },
+    "labels": {
+     "A": "nw",
+     "B": "se",
+     "C": "sw",
+     "D": "ne",
+     "O": "n"
+    },
+    "segs": [
+     [
+      "A",
+      "B"
+     ],
+     [
+      "C",
+      "D"
+     ],
+     [
+      "A",
+      "C"
+     ],
+     [
+      "B",
+      "D"
+     ]
+    ],
+    "equal": [
+     [
+      [
+       "A",
+       "O"
+      ],
+      1
+     ],
+     [
+      [
+       "O",
+       "B"
+      ],
+      1
+     ],
+     [
+      [
+       "C",
+       "O"
+      ],
+      2
+     ],
+     [
+      [
+       "O",
+       "D"
+      ],
+      2
+     ]
+    ],
+    "angles": [
+     {
+      "v": "A",
+      "a": "C",
+      "b": "O",
+      "label": "35°",
+      "r": 0.8
+     }
+    ]
+   },
+   "steps": [
+    {
+     "s": "AO = OB",
+     "r": "given",
+     "h": "Start with the sides you were told are equal."
+    },
+    {
+     "s": "$A\\hat{O}C = B\\hat{O}D$",
+     "r": "vert opp ∠s",
+     "h": "Two straight lines cross at O.",
+     "dr": [
+      "∠s on a str line",
+      "corresp ∠s; lines ∥"
+     ]
+    },
+    {
+     "s": "CO = OD",
+     "r": "given",
+     "h": "The second pair of equal sides."
+    },
+    {
+     "s": "$\\triangle AOC \\equiv \\triangle BOD$",
+     "r": "SAS",
+     "h": "Side, included angle, side.",
+     "dr": [
+      "RHS",
+      "AAS"
+     ]
+    },
+    {
+     "s": "$D\\hat{B}O = C\\hat{A}O = 35^{\\circ}$",
+     "r": "≡ Δs",
+     "h": "Matching angles of congruent triangles are equal."
+    }
+   ],
+   "answer": {
+    "type": "num",
+    "val": 35,
+    "ans": "35°",
+    "tol": 0.01
+   },
+   "source": {
+    "modelledOn": "CK-12 Geometry (CC BY-NC-SA 3.0): two-column statement/reason proof structure only; no text or problems copied"
+   }
+  },
+  {
+   "id": "rev-line-through-midpoint",
+   "topic": "euc-revision",
+   "title": "A line through a midpoint, parallel to a side",
+   "marks": 4,
+   "prompt": "In $\\triangle ABC$, M is the midpoint of AB. The line through M parallel to BC meets AC at N. BC = 12 and AC = 18. Calculate MN.",
+   "figure": {
+    "caption": "Triangle ABC with M the midpoint of AB and MN parallel to BC",
+    "points": {
+     "A": [
+      5,
+      6
+     ],
+     "B": [
+      0,
+      0
+     ],
+     "C": [
+      8,
+      0
+     ],
+     "M": [
+      2.5,
+      3
+     ],
+     "N": [
+      6.5,
+      3
+     ]
+    },
+    "labels": {
+     "A": "n",
+     "B": "sw",
+     "C": "se",
+     "M": "w",
+     "N": "e"
+    },
+    "segs": [
+     [
+      "A",
+      "B"
+     ],
+     [
+      "B",
+      "C"
+     ],
+     [
+      "C",
+      "A"
+     ],
+     [
+      "M",
+      "N"
+     ]
+    ],
+    "equal": [
+     [
+      [
+       "A",
+       "M"
+      ],
+      1
+     ],
+     [
+      [
+       "M",
+       "B"
+      ],
+      1
+     ]
+    ],
+    "parallel": [
+     [
+      [
+       "M",
+       "N"
+      ],
+      1
+     ],
+     [
+      [
+       "B",
+       "C"
+      ],
+      1
+     ]
+    ]
+   },
+   "steps": [
+    {
+     "s": "MN ∥ BC",
+     "r": "given",
+     "h": "Start with what the question tells you about MN."
+    },
+    {
+     "s": "AN = NC = 9",
+     "r": "line through midpt ∥ to 2nd side",
+     "h": "A line through the midpoint of one side, parallel to a second side, bisects the third side.",
+     "dr": [
+      "midpt theorem",
+      "prop theorem; name ∥ lines"
+     ]
+    },
+    {
+     "s": "MN = ½BC",
+     "r": "midpt theorem",
+     "h": "Now M and N are both midpoints."
+    },
+    {
+     "s": "MN = ½ × 12 = 6",
+     "r": "final answer",
+     "h": "Substitute BC = 12."
+    }
+   ],
+   "answer": {
+    "type": "num",
+    "val": 6,
+    "ans": "6",
+    "tol": 0.001
+   },
+   "source": {
+    "modelledOn": "DBE Mind the Gap Gr 12 Mathematics (CC BY-NC-SA 3.0): problem types chosen with it; no text or problems copied"
+   }
+  },
+  {
+   "id": "rev-zigzag-angles",
+   "topic": "euc-revision",
+   "title": "An angle between two parallel lines",
+   "marks": 5,
+   "prompt": "AB ∥ DE and C lies between them. $B\\hat{A}C = 50^{\\circ}$ and $C\\hat{D}E = 30^{\\circ}$. Calculate $A\\hat{C}D$. (Hint: draw a line through C parallel to AB.)",
+   "figure": {
+    "caption": "Parallel lines AB and DE with C between them; construction line CF through C",
+    "points": {
+     "A": [
+      0,
+      5
+     ],
+     "B": [
+      7,
+      5
+     ],
+     "C": [
+      4.2,
+      2.5
+     ],
+     "D": [
+      0,
+      0
+     ],
+     "E": [
+      7,
+      0
+     ],
+     "F": [
+      7.4,
+      2.5
+     ]
+    },
+    "labels": {
+     "A": "nw",
+     "B": "ne",
+     "C": "w",
+     "D": "sw",
+     "E": "se",
+     "F": "e"
+    },
+    "segs": [
+     [
+      "A",
+      "B"
+     ],
+     [
+      "D",
+      "E"
+     ],
+     [
+      "A",
+      "C"
+     ],
+     [
+      "C",
+      "D"
+     ]
+    ],
+    "dashed": [
+     [
+      "C",
+      "F"
+     ]
+    ],
+    "parallel": [
+     [
+      [
+       "A",
+       "B"
+      ],
+      1
+     ],
+     [
+      [
+       "D",
+       "E"
+      ],
+      1
+     ]
+    ],
+    "angles": [
+     {
+      "v": "A",
+      "a": "B",
+      "b": "C",
+      "label": "50°",
+      "r": 0.9
+     },
+     {
+      "v": "D",
+      "a": "C",
+      "b": "E",
+      "label": "30°",
+      "r": 0.9
+     }
+    ]
+   },
+   "steps": [
+    {
+     "s": "Draw CF ∥ AB through C",
+     "r": "construction",
+     "h": "Splitting the angle at C into two parts lets you use parallel lines twice."
+    },
+    {
+     "s": "$A\\hat{C}F = 50^{\\circ}$",
+     "r": "alt ∠s; AB ∥ CF",
+     "h": "AC cuts the parallel lines AB and CF.",
+     "dr": [
+      "corresp ∠s; AB ∥ CF",
+      "co-int ∠s; AB ∥ CF"
+     ]
+    },
+    {
+     "s": "CF ∥ DE",
+     "r": "both ∥ AB",
+     "h": "Two lines parallel to the same line are parallel to each other."
+    },
+    {
+     "s": "$F\\hat{C}D = 30^{\\circ}$",
+     "r": "alt ∠s; CF ∥ DE",
+     "h": "CD cuts the parallel lines CF and DE."
+    },
+    {
+     "s": "$A\\hat{C}D = 50^{\\circ} + 30^{\\circ} = 80^{\\circ}$",
+     "r": "final answer",
+     "h": "Add the two parts of the angle at C."
+    }
+   ],
+   "answer": {
+    "type": "num",
+    "val": 80,
+    "ans": "80°",
+    "tol": 0.01
+   },
+   "source": {
+    "modelledOn": "CK-12 Geometry (CC BY-NC-SA 3.0): two-column statement/reason proof structure only; no text or problems copied"
+   }
+  },
+  {
+   "id": "prop-two-parallels",
+   "topic": "euc-proportion",
+   "title": "Two parallel lines in one triangle",
+   "marks": 5,
+   "prompt": "In $\\triangle ABC$, D is on AB and E is on AC with DE ∥ BC. F is on BC with EF ∥ AB. AD = 6, DB = 4, AE = 9 and BC = 20. Calculate EC, then BF.",
+   "figure": {
+    "caption": "Triangle ABC with DE parallel to BC and EF parallel to AB",
+    "points": {
+     "A": [
+      4,
+      7
+     ],
+     "B": [
+      0,
+      0
+     ],
+     "C": [
+      10,
+      0
+     ],
+     "D": [
+      1.6,
+      2.8
+     ],
+     "E": [
+      7.6,
+      2.8
+     ],
+     "F": [
+      6,
+      0
+     ]
+    },
+    "labels": {
+     "A": "n",
+     "B": "sw",
+     "C": "se",
+     "D": "w",
+     "E": "e",
+     "F": "s"
+    },
+    "segs": [
+     [
+      "A",
+      "B"
+     ],
+     [
+      "B",
+      "C"
+     ],
+     [
+      "C",
+      "A"
+     ],
+     [
+      "D",
+      "E"
+     ],
+     [
+      "E",
+      "F"
+     ]
+    ],
+    "parallel": [
+     [
+      [
+       "D",
+       "E"
+      ],
+      1
+     ],
+     [
+      [
+       "B",
+       "C"
+      ],
+      1
+     ],
+     [
+      [
+       "E",
+       "F"
+      ],
+      2
+     ],
+     [
+      [
+       "A",
+       "B"
+      ],
+      2
+     ]
+    ]
+   },
+   "steps": [
+    {
+     "s": "$\\frac{AD}{DB} = \\frac{AE}{EC}$",
+     "r": "line ∥ one side of Δ; DE ∥ BC",
+     "h": "A line parallel to one side of a triangle divides the other two sides in the same ratio.",
+     "ds": [
+      "$\\frac{AD}{AB} = \\frac{EC}{AC}$",
+      "$\\frac{AD}{DB} = \\frac{EC}{AE}$"
+     ]
+    },
+    {
+     "s": "$\\frac{6}{4} = \\frac{9}{EC}$, so EC = 6",
+     "r": "substitute and solve",
+     "h": "Cross-multiply: 6 × EC = 4 × 9."
+    },
+    {
+     "s": "$\\frac{BF}{FC} = \\frac{AE}{EC}$",
+     "r": "line ∥ one side of Δ; EF ∥ AB",
+     "h": "Now use the second parallel line, EF ∥ AB, in the same triangle."
+    },
+    {
+     "s": "$\\frac{BF}{FC} = \\frac{9}{6} = \\frac{3}{2}$",
+     "r": "simplify",
+     "h": "Use AE = 9 and EC = 6."
+    },
+    {
+     "s": "BF = $\\frac{3}{5}$ × 20 = 12",
+     "r": "final answer",
+     "h": "BF is 3 parts out of 3 + 2 = 5 parts of BC."
+    }
+   ],
+   "answer": {
+    "type": "num",
+    "val": 12,
+    "ans": "12",
+    "tol": 0.001
+   },
+   "source": {
+    "modelledOn": "Pre-2022 NSC Paper 2 Euclidean riders: problem types only; numbers, wording and diagram are our own"
+   }
+  },
+  {
+   "id": "prop-ratio-chain",
+   "topic": "euc-proportion",
+   "title": "A chain of ratios",
+   "marks": 5,
+   "prompt": "In $\\triangle ABC$, DE ∥ BC with D on AB and E on AC. F is on AD and G is on AE with FG ∥ DE. AF : FD = 2 : 3 and AD : DB = 5 : 3. Calculate $\\frac{AG}{GC}$.",
+   "figure": {
+    "caption": "Triangle ABC with FG parallel to DE parallel to BC",
+    "points": {
+     "A": [
+      4,
+      8
+     ],
+     "B": [
+      0,
+      0
+     ],
+     "C": [
+      10,
+      0
+     ],
+     "D": [
+      1.5,
+      3
+     ],
+     "E": [
+      7.75,
+      3
+     ],
+     "F": [
+      3,
+      6
+     ],
+     "G": [
+      5.5,
+      6
+     ]
+    },
+    "labels": {
+     "A": "n",
+     "B": "sw",
+     "C": "se",
+     "D": "w",
+     "E": "e",
+     "F": "w",
+     "G": "e"
+    },
+    "segs": [
+     [
+      "A",
+      "B"
+     ],
+     [
+      "B",
+      "C"
+     ],
+     [
+      "C",
+      "A"
+     ],
+     [
+      "D",
+      "E"
+     ],
+     [
+      "F",
+      "G"
+     ]
+    ],
+    "parallel": [
+     [
+      [
+       "F",
+       "G"
+      ],
+      1
+     ],
+     [
+      [
+       "D",
+       "E"
+      ],
+      1
+     ],
+     [
+      [
+       "B",
+       "C"
+      ],
+      1
+     ]
+    ]
+   },
+   "steps": [
+    {
+     "s": "$\\frac{AG}{GE} = \\frac{AF}{FD} = \\frac{2}{3}$",
+     "r": "line ∥ one side of Δ; FG ∥ DE",
+     "h": "Work in △ADE first: FG ∥ DE."
+    },
+    {
+     "s": "Let AG = 2k and GE = 3k, so AE = 5k",
+     "r": "write in one unit",
+     "h": "Give the parts a common unit k so you can join the ratios."
+    },
+    {
+     "s": "$\\frac{AE}{EC} = \\frac{AD}{DB} = \\frac{5}{3}$",
+     "r": "line ∥ one side of Δ; DE ∥ BC",
+     "h": "Now work in △ABC: DE ∥ BC."
+    },
+    {
+     "s": "EC = 3k",
+     "r": "AE = 5k",
+     "h": "5 parts of AE are 5k, so 3 parts are 3k."
+    },
+    {
+     "s": "$\\frac{AG}{GC} = \\frac{2k}{3k + 3k} = \\frac{1}{3}$",
+     "r": "final answer",
+     "h": "GC = GE + EC."
+    }
+   ],
+   "answer": {
+    "type": "num",
+    "val": 0.3333333333333333,
+    "ans": "\\frac{1}{3}",
+    "tol": 0.002
+   },
+   "source": {
+    "modelledOn": "DBE Mind the Gap Gr 12 Mathematics (CC BY-NC-SA 3.0): problem types chosen with it; no text or problems copied"
+   }
+  },
+  {
+   "id": "prop-trapezium",
+   "topic": "euc-proportion",
+   "title": "A trapezium and its diagonal",
+   "marks": 5,
+   "prompt": "ABCD is a trapezium with AB ∥ DC. E is on AD and F is on BC so that EF ∥ AB. EF cuts the diagonal AC at G. AE : ED = 2 : 1. Calculate $\\frac{CF}{FB}$.",
+   "figure": {
+    "caption": "Trapezium ABCD with EF parallel to AB, cutting diagonal AC at G",
+    "points": {
+     "A": [
+      0,
+      0
+     ],
+     "B": [
+      9,
+      0
+     ],
+     "C": [
+      6,
+      4.5
+     ],
+     "D": [
+      1.5,
+      4.5
+     ],
+     "E": [
+      1,
+      3
+     ],
+     "F": [
+      7,
+      3
+     ],
+     "G": [
+      4,
+      3
+     ]
+    },
+    "labels": {
+     "A": "sw",
+     "B": "se",
+     "C": "ne",
+     "D": "nw",
+     "E": "w",
+     "F": "e",
+     "G": "n"
+    },
+    "segs": [
+     [
+      "A",
+      "B"
+     ],
+     [
+      "B",
+      "C"
+     ],
+     [
+      "C",
+      "D"
+     ],
+     [
+      "D",
+      "A"
+     ],
+     [
+      "A",
+      "C"
+     ],
+     [
+      "E",
+      "F"
+     ]
+    ],
+    "parallel": [
+     [
+      [
+       "D",
+       "C"
+      ],
+      1
+     ],
+     [
+      [
+       "E",
+       "F"
+      ],
+      1
+     ],
+     [
+      [
+       "A",
+       "B"
+      ],
+      1
+     ]
+    ]
+   },
+   "steps": [
+    {
+     "s": "In △ADC: EG ∥ DC",
+     "r": "EF ∥ DC (given)",
+     "h": "Use the diagonal to split the trapezium into two triangles."
+    },
+    {
+     "s": "$\\frac{AG}{GC} = \\frac{AE}{ED} = \\frac{2}{1}$",
+     "r": "line ∥ one side of Δ",
+     "h": "In △ADC the parallel line EG cuts AD and AC in the same ratio."
+    },
+    {
+     "s": "In △ABC: GF ∥ AB",
+     "r": "EF ∥ AB (given)",
+     "h": "Now look at the other triangle."
+    },
+    {
+     "s": "$\\frac{CF}{FB} = \\frac{CG}{GA} = \\frac{1}{2}$",
+     "r": "line ∥ one side of Δ",
+     "h": "Careful with the order: CF goes with CG."
+    }
+   ],
+   "answer": {
+    "type": "num",
+    "val": 0.5,
+    "ans": "\\frac{1}{2}",
+    "tol": 0.002
+   },
+   "source": {
+    "modelledOn": "Pre-2022 NSC Paper 2 Euclidean riders: problem types only; numbers, wording and diagram are our own"
+   }
+  },
+  {
+   "id": "prop-solve-x",
+   "topic": "euc-proportion",
+   "title": "Solve for x with a parallel line",
+   "marks": 4,
+   "prompt": "In $\\triangle PQR$, S is on PQ and T is on PR with ST ∥ QR. PS = x, SQ = x + 3, PT = 4 and TR = 7. Calculate x.",
+   "figure": {
+    "caption": "Triangle PQR with ST parallel to QR",
+    "points": {
+     "P": [
+      3,
+      7
+     ],
+     "Q": [
+      0,
+      0
+     ],
+     "R": [
+      9,
+      0
+     ],
+     "S": [
+      1.909,
+      4.455
+     ],
+     "T": [
+      5.182,
+      4.455
+     ]
+    },
+    "labels": {
+     "P": "n",
+     "Q": "sw",
+     "R": "se",
+     "S": "w",
+     "T": "e"
+    },
+    "segs": [
+     [
+      "P",
+      "Q"
+     ],
+     [
+      "Q",
+      "R"
+     ],
+     [
+      "R",
+      "P"
+     ],
+     [
+      "S",
+      "T"
+     ]
+    ],
+    "parallel": [
+     [
+      [
+       "S",
+       "T"
+      ],
+      1
+     ],
+     [
+      [
+       "Q",
+       "R"
+      ],
+      1
+     ]
+    ],
+    "texts": [
+     {
+      "at": [
+       1.2,
+       5.9
+      ],
+      "t": "x"
+     },
+     {
+      "at": [
+       0.4,
+       2.4
+      ],
+      "t": "x + 3"
+     },
+     {
+      "at": [
+       4.9,
+       6.1
+      ],
+      "t": "4"
+     },
+     {
+      "at": [
+       7.6,
+       2.6
+      ],
+      "t": "7"
+     }
+    ]
+   },
+   "steps": [
+    {
+     "s": "$\\frac{PS}{SQ} = \\frac{PT}{TR}$",
+     "r": "line ∥ one side of Δ; ST ∥ QR",
+     "h": "Pair each part of PQ with the matching part of PR."
+    },
+    {
+     "s": "$\\frac{x}{x + 3} = \\frac{4}{7}$",
+     "r": "substitute",
+     "h": "Put in the lengths you were given."
+    },
+    {
+     "s": "7x = 4x + 12",
+     "r": "cross-multiply",
+     "h": "7 × x = 4 × (x + 3)."
+    },
+    {
+     "s": "x = 4",
+     "r": "final answer",
+     "h": "3x = 12."
+    }
+   ],
+   "answer": {
+    "type": "num",
+    "val": 4,
+    "ans": "4",
+    "tol": 0.001
+   },
+   "source": {
+    "modelledOn": "DBE Mind the Gap Gr 12 Mathematics (CC BY-NC-SA 3.0): problem types chosen with it; no text or problems copied"
+   }
+  },
+  {
+   "id": "prop-area-ratio",
+   "topic": "euc-proportion",
+   "title": "Areas of triangles with the same height",
+   "marks": 4,
+   "prompt": "In $\\triangle ABC$, D is on AB with AD : DB = 3 : 2, and CD is drawn. The area of $\\triangle ABC$ is 40 square units. Calculate the area of $\\triangle ADC$.",
+   "figure": {
+    "caption": "Triangle ABC with D on AB and CD drawn",
+    "points": {
+     "A": [
+      0,
+      0
+     ],
+     "B": [
+      10,
+      0
+     ],
+     "C": [
+      3,
+      6
+     ],
+     "D": [
+      6,
+      0
+     ]
+    },
+    "labels": {
+     "A": "sw",
+     "B": "se",
+     "C": "n",
+     "D": "s"
+    },
+    "segs": [
+     [
+      "A",
+      "B"
+     ],
+     [
+      "B",
+      "C"
+     ],
+     [
+      "C",
+      "A"
+     ],
+     [
+      "C",
+      "D"
+     ]
+    ]
+   },
+   "steps": [
+    {
+     "s": "△ADC and △DBC have the same height from C",
+     "r": "same vertex C; bases on one line AB",
+     "h": "Draw the height from C to AB. Both triangles share it."
+    },
+    {
+     "s": "$\\frac{\\text{area }\\triangle ADC}{\\text{area }\\triangle DBC} = \\frac{AD}{DB}$",
+     "r": "equal heights",
+     "h": "With equal heights, area is proportional to base."
+    },
+    {
+     "s": "$\\frac{AD}{DB} = \\frac{3}{2}$",
+     "r": "given",
+     "h": "Use the ratio you were given."
+    },
+    {
+     "s": "Area △ADC = $\\frac{3}{5}$ × 40 = 24",
+     "r": "final answer",
+     "h": "△ADC has 3 of the 5 equal parts of the whole area."
+    }
+   ],
+   "answer": {
+    "type": "num",
+    "val": 24,
+    "ans": "24",
+    "tol": 0.001
+   },
+   "source": {
+    "modelledOn": "DBE Mind the Gap Gr 12 Mathematics (CC BY-NC-SA 3.0): problem types chosen with it; no text or problems copied"
+   }
+  },
+  {
+   "id": "sim-parallel-side",
+   "topic": "euc-similar",
+   "title": "Similar triangles from a parallel line",
+   "marks": 5,
+   "prompt": "In $\\triangle ABC$, DE ∥ BC with D on AB and E on AC. AD = 4, AB = 10 and BC = 15. Prove that $\\triangle ADE \\,|||\\, \\triangle ABC$ and calculate DE.",
+   "figure": {
+    "caption": "Triangle ABC with DE parallel to BC",
+    "points": {
+     "A": [
+      3,
+      7
+     ],
+     "B": [
+      0,
+      0
+     ],
+     "C": [
+      9,
+      0
+     ],
+     "D": [
+      1.8,
+      4.2
+     ],
+     "E": [
+      5.4,
+      4.2
+     ]
+    },
+    "labels": {
+     "A": "n",
+     "B": "sw",
+     "C": "se",
+     "D": "w",
+     "E": "e"
+    },
+    "segs": [
+     [
+      "A",
+      "B"
+     ],
+     [
+      "B",
+      "C"
+     ],
+     [
+      "C",
+      "A"
+     ],
+     [
+      "D",
+      "E"
+     ]
+    ],
+    "parallel": [
+     [
+      [
+       "D",
+       "E"
+      ],
+      1
+     ],
+     [
+      [
+       "B",
+       "C"
+      ],
+      1
+     ]
+    ]
+   },
+   "steps": [
+    {
+     "s": "$\\hat{A}$ is common",
+     "r": "common ∠",
+     "h": "Both triangles share the angle at A."
+    },
+    {
+     "s": "$A\\hat{D}E = A\\hat{B}C$",
+     "r": "corresp ∠s; DE ∥ BC",
+     "h": "AB cuts the parallel lines DE and BC.",
+     "dr": [
+      "alt ∠s; DE ∥ BC",
+      "∠s opp equal sides"
+     ]
+    },
+    {
+     "s": "$\\triangle ADE \\,|||\\, \\triangle ABC$",
+     "r": "∠, ∠, ∠",
+     "h": "Two pairs of equal angles force the third pair.",
+     "dr": [
+      "SAS",
+      "sides of Δ in prop"
+     ]
+    },
+    {
+     "s": "$\\frac{DE}{BC} = \\frac{AD}{AB}$",
+     "r": "|||Δs",
+     "h": "Match the sides in the same order as the letters.",
+     "ds": [
+      "$\\frac{DE}{BC} = \\frac{AD}{DB}$",
+      "$\\frac{DE}{AB} = \\frac{AD}{BC}$"
+     ]
+    },
+    {
+     "s": "DE = $\\frac{4}{10}$ × 15 = 6",
+     "r": "final answer",
+     "h": "Substitute and multiply."
+    }
+   ],
+   "answer": {
+    "type": "num",
+    "val": 6,
+    "ans": "6",
+    "tol": 0.001
+   },
+   "source": {
+    "modelledOn": "CK-12 Geometry (CC BY-NC-SA 3.0): two-column statement/reason proof structure only; no text or problems copied"
+   }
+  },
+  {
+   "id": "sim-altitude",
+   "topic": "euc-similar",
+   "title": "The altitude in a right-angled triangle",
+   "marks": 5,
+   "prompt": "In $\\triangle ABC$, $B\\hat{A}C = 90^{\\circ}$ and AD ⊥ BC with D on BC. BD = 4 and DC = 9. Calculate AD.",
+   "figure": {
+    "caption": "Right-angled triangle ABC with altitude AD to the hypotenuse",
+    "points": {
+     "A": [
+      4,
+      6
+     ],
+     "B": [
+      0,
+      0
+     ],
+     "C": [
+      13,
+      0
+     ],
+     "D": [
+      4,
+      0
+     ]
+    },
+    "labels": {
+     "A": "n",
+     "B": "sw",
+     "C": "se",
+     "D": "s"
+    },
+    "segs": [
+     [
+      "A",
+      "B"
+     ],
+     [
+      "B",
+      "C"
+     ],
+     [
+      "C",
+      "A"
+     ],
+     [
+      "A",
+      "D"
+     ]
+    ],
+    "right": [
+     {
+      "v": "D",
+      "a": "C",
+      "b": "A"
+     },
+     {
+      "v": "A",
+      "a": "B",
+      "b": "C"
+     }
+    ]
+   },
+   "steps": [
+    {
+     "s": "$B\\hat{D}A = A\\hat{D}C = 90^{\\circ}$",
+     "r": "AD ⊥ BC",
+     "h": "Start with the right angles at D."
+    },
+    {
+     "s": "$\\hat{B} = D\\hat{A}C$",
+     "r": "both = 90° − $\\hat{C}$; sum of ∠s in Δ",
+     "h": "In △ABC, $\\hat{B} = 90^{\\circ} - \\hat{C}$. In △ADC, $D\\hat{A}C = 90^{\\circ} - \\hat{C}$."
+    },
+    {
+     "s": "$\\triangle BDA \\,|||\\, \\triangle ADC$",
+     "r": "∠, ∠, ∠",
+     "h": "Write the letters so that equal angles line up."
+    },
+    {
+     "s": "$\\frac{BD}{AD} = \\frac{AD}{DC}$",
+     "r": "|||Δs",
+     "h": "AD belongs to both triangles."
+    },
+    {
+     "s": "AD² = 4 × 9 = 36, so AD = 6",
+     "r": "final answer",
+     "h": "Cross-multiply."
+    }
+   ],
+   "answer": {
+    "type": "num",
+    "val": 6,
+    "ans": "6",
+    "tol": 0.001
+   },
+   "source": {
+    "modelledOn": "Pre-2022 NSC Paper 2 Euclidean riders: problem types only; numbers, wording and diagram are our own"
+   }
+  },
+  {
+   "id": "sim-sas-cross",
+   "topic": "euc-similar",
+   "title": "Two crossing lines (SAS similarity)",
+   "marks": 5,
+   "prompt": "AE and BD cross at C. AC = 6, CE = 9, BC = 4, CD = 6 and AB = 5. Prove that $\\triangle ABC \\,|||\\, \\triangle EDC$ and calculate DE.",
+   "figure": {
+    "caption": "Segments AE and BD crossing at C; AB and DE drawn",
+    "points": {
+     "A": [
+      0.2,
+      6.6
+     ],
+     "B": [
+      2.6,
+      -0.2
+     ],
+     "C": [
+      5,
+      3
+     ],
+     "D": [
+      8.6,
+      7.8
+     ],
+     "E": [
+      12.2,
+      -2.4
+     ]
+    },
+    "labels": {
+     "A": "nw",
+     "B": "sw",
+     "C": "n",
+     "D": "ne",
+     "E": "se"
+    },
+    "segs": [
+     [
+      "A",
+      "E"
+     ],
+     [
+      "B",
+      "D"
+     ],
+     [
+      "A",
+      "B"
+     ],
+     [
+      "D",
+      "E"
+     ]
+    ]
+   },
+   "steps": [
+    {
+     "s": "$\\frac{AC}{EC} = \\frac{6}{9} = \\frac{2}{3}$",
+     "r": "given lengths",
+     "h": "Compare the sides on line AE first."
+    },
+    {
+     "s": "$\\frac{BC}{DC} = \\frac{4}{6} = \\frac{2}{3}$",
+     "r": "given lengths",
+     "h": "Now the sides on line BD."
+    },
+    {
+     "s": "$A\\hat{C}B = E\\hat{C}D$",
+     "r": "vert opp ∠s",
+     "h": "The angle between the two pairs of sides."
+    },
+    {
+     "s": "$\\triangle ABC \\,|||\\, \\triangle EDC$",
+     "r": "sides of Δ in prop; included ∠s equal",
+     "h": "Two sides in the same ratio and the angle between them equal.",
+     "dr": [
+      "∠, ∠, ∠",
+      "SSS"
+     ]
+    },
+    {
+     "s": "DE = 5 × $\\frac{3}{2}$ = 7.5",
+     "r": "final answer",
+     "h": "The big triangle is 3/2 times the small one."
+    }
+   ],
+   "answer": {
+    "type": "num",
+    "val": 7.5,
+    "ans": "7,5",
+    "tol": 0.001
+   },
+   "source": {
+    "modelledOn": "CK-12 Geometry (CC BY-NC-SA 3.0): two-column statement/reason proof structure only; no text or problems copied"
+   }
+  },
+  {
+   "id": "sim-right-projection",
+   "topic": "euc-similar",
+   "title": "A side from its projection",
+   "marks": 5,
+   "prompt": "In $\\triangle PQR$, $P\\hat{Q}R = 90^{\\circ}$ and QS ⊥ PR with S on PR. PS = 3.2 and PR = 5. Calculate PQ.",
+   "figure": {
+    "caption": "Right-angled triangle PQR with QS perpendicular to PR",
+    "points": {
+     "P": [
+      0,
+      0
+     ],
+     "Q": [
+      3.2,
+      2.4
+     ],
+     "R": [
+      5,
+      0
+     ],
+     "S": [
+      3.2,
+      0
+     ]
+    },
+    "labels": {
+     "P": "sw",
+     "Q": "n",
+     "R": "se",
+     "S": "s"
+    },
+    "segs": [
+     [
+      "P",
+      "Q"
+     ],
+     [
+      "Q",
+      "R"
+     ],
+     [
+      "R",
+      "P"
+     ],
+     [
+      "Q",
+      "S"
+     ]
+    ],
+    "right": [
+     {
+      "v": "S",
+      "a": "R",
+      "b": "Q"
+     },
+     {
+      "v": "Q",
+      "a": "P",
+      "b": "R"
+     }
+    ]
+   },
+   "steps": [
+    {
+     "s": "$\\hat{P}$ is common",
+     "r": "common ∠",
+     "h": "Which angle do △PSQ and △PQR share?"
+    },
+    {
+     "s": "$P\\hat{S}Q = P\\hat{Q}R = 90^{\\circ}$",
+     "r": "QS ⊥ PR; given",
+     "h": "Both triangles have a right angle."
+    },
+    {
+     "s": "$\\triangle PSQ \\,|||\\, \\triangle PQR$",
+     "r": "∠, ∠, ∠",
+     "h": "Line up P with P and the right angles together."
+    },
+    {
+     "s": "$\\frac{PQ}{PR} = \\frac{PS}{PQ}$",
+     "r": "|||Δs",
+     "h": "PQ appears in both triangles."
+    },
+    {
+     "s": "PQ² = 3.2 × 5 = 16, so PQ = 4",
+     "r": "final answer",
+     "h": "Cross-multiply."
+    }
+   ],
+   "answer": {
+    "type": "num",
+    "val": 4,
+    "ans": "4",
+    "tol": 0.001
+   },
+   "source": {
+    "modelledOn": "DBE Mind the Gap Gr 12 Mathematics (CC BY-NC-SA 3.0): problem types chosen with it; no text or problems copied"
+   }
+  },
+  {
+   "id": "sim-bowtie",
+   "topic": "euc-similar",
+   "title": "Parallel lines and a bow tie",
+   "marks": 5,
+   "prompt": "AB ∥ DE. AE and BD cross at C. AB = 8, DE = 12 and AC = 5. Calculate CE.",
+   "figure": {
+    "caption": "Parallel segments AB and DE joined by AE and BD crossing at C",
+    "points": {
+     "A": [
+      0,
+      5
+     ],
+     "B": [
+      4,
+      5
+     ],
+     "C": [
+      3,
+      3
+     ],
+     "D": [
+      1.5,
+      0
+     ],
+     "E": [
+      7.5,
+      0
+     ]
+    },
+    "labels": {
+     "A": "nw",
+     "B": "ne",
+     "C": "e",
+     "D": "sw",
+     "E": "se"
+    },
+    "segs": [
+     [
+      "A",
+      "B"
+     ],
+     [
+      "D",
+      "E"
+     ],
+     [
+      "A",
+      "E"
+     ],
+     [
+      "B",
+      "D"
+     ]
+    ],
+    "parallel": [
+     [
+      [
+       "A",
+       "B"
+      ],
+      1
+     ],
+     [
+      [
+       "D",
+       "E"
+      ],
+      1
+     ]
+    ]
+   },
+   "steps": [
+    {
+     "s": "$B\\hat{A}C = D\\hat{E}C$",
+     "r": "alt ∠s; AB ∥ DE",
+     "h": "AE cuts the two parallel lines.",
+     "dr": [
+      "corresp ∠s; AB ∥ DE",
+      "co-int ∠s; AB ∥ DE"
+     ]
+    },
+    {
+     "s": "$A\\hat{C}B = E\\hat{C}D$",
+     "r": "vert opp ∠s",
+     "h": "The angles where the lines cross."
+    },
+    {
+     "s": "$\\triangle ABC \\,|||\\, \\triangle EDC$",
+     "r": "∠, ∠, ∠",
+     "h": "A matches E, B matches D, C matches C."
+    },
+    {
+     "s": "$\\frac{CE}{AC} = \\frac{DE}{AB}$",
+     "r": "|||Δs",
+     "h": "Pair CE with AC because E matches A."
+    },
+    {
+     "s": "CE = 5 × $\\frac{12}{8}$ = 7.5",
+     "r": "final answer",
+     "h": "Substitute."
+    }
+   ],
+   "answer": {
+    "type": "num",
+    "val": 7.5,
+    "ans": "7,5",
+    "tol": 0.001
+   },
+   "source": {
+    "modelledOn": "Pre-2022 NSC Paper 2 Euclidean riders: problem types only; numbers, wording and diagram are our own"
+   }
+  },
+  {
+   "id": "simr-chords",
+   "topic": "euc-similar-riders",
+   "title": "Two chords that cross",
+   "marks": 5,
+   "prompt": "Chords AB and CD of a circle cross at E. AC and DB are drawn. AE = 6, EB = 4 and CE = 3. Prove that $\\triangle AEC \\,|||\\, \\triangle DEB$ and calculate ED.",
+   "figure": {
+    "caption": "Circle with chords AB and CD crossing at E; AC and DB drawn",
+    "points": {
+     "A": [
+      -4.698,
+      1.71
+     ],
+     "B": [
+      4.532,
+      -2.113
+     ],
+     "C": [
+      -0.436,
+      4.981
+     ],
+     "D": [
+      -1.71,
+      -4.698
+     ],
+     "E": [
+      -1.065,
+      0.205
+     ]
+    },
+    "labels": {
+     "A": "w",
+     "B": "e",
+     "C": "n",
+     "D": "s",
+     "E": "ne"
+    },
+    "circles": [
+     {
+      "c": [
+       0,
+       0
+      ],
+      "r": 5
+     }
+    ],
+    "segs": [
+     [
+      "A",
+      "B"
+     ],
+     [
+      "C",
+      "D"
+     ],
+     [
+      "A",
+      "C"
+     ],
+     [
+      "D",
+      "B"
+     ]
+    ]
+   },
+   "steps": [
+    {
+     "s": "$C\\hat{A}B = C\\hat{D}B$",
+     "r": "∠s in the same seg",
+     "h": "Both angles stand on the arc CB.",
+     "dr": [
+      "opp ∠s of cyclic quad",
+      "tan-chord theorem"
+     ]
+    },
+    {
+     "s": "$A\\hat{E}C = D\\hat{E}B$",
+     "r": "vert opp ∠s",
+     "h": "The chords cross at E."
+    },
+    {
+     "s": "$\\triangle AEC \\,|||\\, \\triangle DEB$",
+     "r": "∠, ∠, ∠",
+     "h": "A matches D, E matches E, C matches B."
+    },
+    {
+     "s": "$\\frac{AE}{DE} = \\frac{CE}{BE}$",
+     "r": "|||Δs",
+     "h": "Pair the sides in matching order."
+    },
+    {
+     "s": "DE = $\\frac{6 \\times 4}{3}$ = 8",
+     "r": "final answer",
+     "h": "Cross-multiply."
+    }
+   ],
+   "answer": {
+    "type": "num",
+    "val": 8,
+    "ans": "8",
+    "tol": 0.001
+   },
+   "source": {
+    "modelledOn": "Pre-2022 NSC Paper 2 Euclidean riders: problem types only; numbers, wording and diagram are our own"
+   }
+  },
+  {
+   "id": "simr-tangent-secant",
+   "topic": "euc-similar-riders",
+   "title": "A tangent and a secant",
+   "marks": 5,
+   "prompt": "PT is a tangent to the circle at T. PAB is a straight line that cuts the circle at A and B. TA and TB are drawn. PA = 4 and AB = 5. Prove that $\\triangle PTA \\,|||\\, \\triangle PBT$ and calculate PT.",
+   "figure": {
+    "caption": "Circle with tangent PT and secant PAB from an outside point P",
+    "points": {
+     "P": [
+      6.946,
+      0
+     ],
+     "T": [
+      1.764,
+      -3.023
+     ],
+     "A": [
+      3.203,
+      1.411
+     ],
+     "B": [
+      -1.476,
+      3.174
+     ]
+    },
+    "labels": {
+     "P": "e",
+     "T": "s",
+     "A": "n",
+     "B": "nw"
+    },
+    "circles": [
+     {
+      "c": [
+       0,
+       0
+      ],
+      "r": 3.5
+     }
+    ],
+    "segs": [
+     [
+      "P",
+      "T"
+     ],
+     [
+      "P",
+      "B"
+     ],
+     [
+      "T",
+      "A"
+     ],
+     [
+      "T",
+      "B"
+     ]
+    ]
+   },
+   "steps": [
+    {
+     "s": "$P\\hat{T}A = T\\hat{B}P$",
+     "r": "tan-chord theorem",
+     "h": "The angle between the tangent PT and the chord TA.",
+     "dr": [
+      "∠s in the same seg",
+      "tan ⊥ radius"
+     ]
+    },
+    {
+     "s": "$\\hat{P}$ is common",
+     "r": "common ∠",
+     "h": "Both triangles have the angle at P."
+    },
+    {
+     "s": "$\\triangle PTA \\,|||\\, \\triangle PBT$",
+     "r": "∠, ∠, ∠",
+     "h": "P matches P, T matches B, A matches T."
+    },
+    {
+     "s": "$\\frac{PT}{PB} = \\frac{PA}{PT}$",
+     "r": "|||Δs",
+     "h": "PB = PA + AB = 9."
+    },
+    {
+     "s": "PT² = 4 × 9 = 36, so PT = 6",
+     "r": "final answer",
+     "h": "Cross-multiply."
+    }
+   ],
+   "answer": {
+    "type": "num",
+    "val": 6,
+    "ans": "6",
+    "tol": 0.001
+   },
+   "source": {
+    "modelledOn": "Pre-2022 NSC Paper 2 Euclidean riders: problem types only; numbers, wording and diagram are our own"
+   }
+  },
+  {
+   "id": "simr-cyclic-diagonals",
+   "topic": "euc-similar-riders",
+   "title": "Diagonals of a cyclic quadrilateral",
+   "marks": 5,
+   "prompt": "ABCD is a cyclic quadrilateral. The diagonals AC and BD meet at E. AE = 3, BE = 4, CE = 6 and DC = 9. Calculate DE and then AB.",
+   "figure": {
+    "caption": "Cyclic quadrilateral ABCD with diagonals meeting at E",
+    "points": {
+     "A": [
+      -4.33,
+      2.5
+     ],
+     "B": [
+      3.83,
+      3.214
+     ],
+     "C": [
+      4.33,
+      -2.5
+     ],
+     "D": [
+      -4.096,
+      -2.868
+     ],
+     "E": [
+      -0.205,
+      0.118
+     ]
+    },
+    "labels": {
+     "A": "nw",
+     "B": "ne",
+     "C": "se",
+     "D": "sw",
+     "E": "n"
+    },
+    "circles": [
+     {
+      "c": [
+       0,
+       0
+      ],
+      "r": 5
+     }
+    ],
+    "segs": [
+     [
+      "A",
+      "B"
+     ],
+     [
+      "B",
+      "C"
+     ],
+     [
+      "C",
+      "D"
+     ],
+     [
+      "D",
+      "A"
+     ],
+     [
+      "A",
+      "C"
+     ],
+     [
+      "B",
+      "D"
+     ]
+    ]
+   },
+   "steps": [
+    {
+     "s": "$B\\hat{A}C = B\\hat{D}C$",
+     "r": "∠s in the same seg",
+     "h": "Both angles stand on the chord BC."
+    },
+    {
+     "s": "$A\\hat{E}B = D\\hat{E}C$",
+     "r": "vert opp ∠s",
+     "h": "The diagonals cross at E."
+    },
+    {
+     "s": "$\\triangle ABE \\,|||\\, \\triangle DCE$",
+     "r": "∠, ∠, ∠",
+     "h": "A matches D, B matches C, E matches E."
+    },
+    {
+     "s": "$\\frac{AE}{DE} = \\frac{BE}{CE}$, so DE = $\\frac{3 \\times 6}{4}$ = 4.5",
+     "r": "|||Δs",
+     "h": "Pair AE with DE and BE with CE."
+    },
+    {
+     "s": "$\\frac{AB}{DC} = \\frac{BE}{CE} = \\frac{2}{3}$, so AB = 6",
+     "r": "final answer",
+     "h": "AB = 9 × 2/3."
+    }
+   ],
+   "answer": {
+    "type": "num",
+    "val": 6,
+    "ans": "6",
+    "tol": 0.001
+   },
+   "source": {
+    "modelledOn": "DBE Mind the Gap Gr 12 Mathematics (CC BY-NC-SA 3.0): problem types chosen with it; no text or problems copied"
+   }
+  },
+  {
+   "id": "mix-cyclic-trapezium",
+   "topic": "euc-mixed",
+   "title": "A cyclic quadrilateral with a pair of parallel sides",
+   "marks": 3,
+   "prompt": "ABCD is a cyclic quadrilateral with AB ∥ DC. $A\\hat{B}C = 70^{\\circ}$. Calculate $D\\hat{A}B$.",
+   "figure": {
+    "caption": "Cyclic quadrilateral ABCD with AB parallel to DC",
+    "points": {
+     "A": [
+      -3.759,
+      -1.368
+     ],
+     "B": [
+      3.759,
+      -1.368
+     ],
+     "C": [
+      2.571,
+      3.064
+     ],
+     "D": [
+      -2.571,
+      3.064
+     ]
+    },
+    "labels": {
+     "A": "sw",
+     "B": "se",
+     "C": "ne",
+     "D": "nw"
+    },
+    "circles": [
+     {
+      "c": [
+       0,
+       0
+      ],
+      "r": 4
+     }
+    ],
+    "segs": [
+     [
+      "A",
+      "B"
+     ],
+     [
+      "B",
+      "C"
+     ],
+     [
+      "C",
+      "D"
+     ],
+     [
+      "D",
+      "A"
+     ]
+    ],
+    "parallel": [
+     [
+      [
+       "A",
+       "B"
+      ],
+      1
+     ],
+     [
+      [
+       "D",
+       "C"
+      ],
+      1
+     ]
+    ],
+    "angles": [
+     {
+      "v": "B",
+      "a": "C",
+      "b": "A",
+      "label": "70°",
+      "r": 0.8
+     }
+    ]
+   },
+   "steps": [
+    {
+     "s": "$A\\hat{D}C = 180^{\\circ} - 70^{\\circ} = 110^{\\circ}$",
+     "r": "opp ∠s of cyclic quad",
+     "h": "$\\hat{B}$ and $\\hat{D}$ are opposite angles of the cyclic quad.",
+     "dr": [
+      "ext ∠ of cyclic quad",
+      "co-int ∠s; AB ∥ DC"
+     ]
+    },
+    {
+     "s": "$D\\hat{A}B + A\\hat{D}C = 180^{\\circ}$",
+     "r": "co-int ∠s; AB ∥ DC",
+     "h": "AD cuts the parallel lines AB and DC."
+    },
+    {
+     "s": "$D\\hat{A}B = 70^{\\circ}$",
+     "r": "final answer",
+     "h": "180° − 110°."
+    }
+   ],
+   "answer": {
+    "type": "num",
+    "val": 70,
+    "ans": "70°",
+    "tol": 0.01
+   },
+   "source": {
+    "modelledOn": "Pre-2022 NSC Paper 2 Euclidean riders: problem types only; numbers, wording and diagram are our own"
+   }
+  },
+  {
+   "id": "mix-centre-tangent",
+   "topic": "euc-mixed",
+   "title": "Centre angle, radii and a tangent",
+   "marks": 4,
+   "prompt": "O is the centre of the circle. AB is a chord with $A\\hat{O}B = 100^{\\circ}$. AT is a tangent to the circle at A. Calculate $T\\hat{A}B$.",
+   "figure": {
+    "caption": "Circle centre O, chord AB, tangent AT at A",
+    "points": {
+     "O": [
+      0,
+      0
+     ],
+     "A": [
+      0,
+      -4
+     ],
+     "B": [
+      3.939,
+      0.695
+     ],
+     "C": [
+      -3.759,
+      -1.368
+     ],
+     "T": [
+      4,
+      -4
+     ]
+    },
+    "labels": {
+     "O": "n",
+     "A": "s",
+     "B": "e",
+     "C": "w",
+     "T": "e"
+    },
+    "circles": [
+     {
+      "c": [
+       0,
+       0
+      ],
+      "r": 4
+     }
+    ],
+    "segs": [
+     [
+      "O",
+      "A"
+     ],
+     [
+      "O",
+      "B"
+     ],
+     [
+      "A",
+      "B"
+     ],
+     [
+      "A",
+      "T"
+     ],
+     [
+      "A",
+      "C"
+     ],
+     [
+      "C",
+      "B"
+     ]
+    ],
+    "angles": [
+     {
+      "v": "O",
+      "a": "A",
+      "b": "B",
+      "label": "100°",
+      "r": 0.8
+     }
+    ]
+   },
+   "steps": [
+    {
+     "s": "OA = OB",
+     "r": "radii",
+     "h": "Both are radii of the same circle."
+    },
+    {
+     "s": "$O\\hat{A}B = \\frac{180^{\\circ} - 100^{\\circ}}{2} = 40^{\\circ}$",
+     "r": "∠s opp equal sides; sum of ∠s in Δ",
+     "h": "△OAB is isosceles."
+    },
+    {
+     "s": "$O\\hat{A}T = 90^{\\circ}$",
+     "r": "tan ⊥ radius",
+     "h": "A tangent meets the radius at a right angle.",
+     "dr": [
+      "tan-chord theorem",
+      "∠ in semi-circle"
+     ]
+    },
+    {
+     "s": "$T\\hat{A}B = 90^{\\circ} - 40^{\\circ} = 50^{\\circ}$",
+     "r": "final answer",
+     "h": "Check: the tan-chord theorem gives $A\\hat{C}B = 50^{\\circ}$ too."
+    }
+   ],
+   "answer": {
+    "type": "num",
+    "val": 50,
+    "ans": "50°",
+    "tol": 0.01
+   },
+   "source": {
+    "modelledOn": "DBE Mind the Gap Gr 12 Mathematics (CC BY-NC-SA 3.0): problem types chosen with it; no text or problems copied"
+   }
+  },
+  {
+   "id": "mix-diameter-midpoint",
+   "topic": "euc-mixed",
+   "title": "A diameter and a midpoint",
+   "marks": 4,
+   "prompt": "AB is a diameter of the circle with centre O. C is on the circle, and D is the midpoint of AC. AB = 10 and BC = 6. Calculate OD.",
+   "figure": {
+    "caption": "Circle with diameter AB, C on the circle and D the midpoint of AC",
+    "points": {
+     "O": [
+      0,
+      0
+     ],
+     "A": [
+      -5,
+      0
+     ],
+     "B": [
+      5,
+      0
+     ],
+     "C": [
+      1.4,
+      4.8
+     ],
+     "D": [
+      -1.8,
+      2.4
+     ]
+    },
+    "labels": {
+     "O": "s",
+     "A": "w",
+     "B": "e",
+     "C": "n",
+     "D": "nw"
+    },
+    "circles": [
+     {
+      "c": [
+       0,
+       0
+      ],
+      "r": 5
+     }
+    ],
+    "segs": [
+     [
+      "A",
+      "B"
+     ],
+     [
+      "A",
+      "C"
+     ],
+     [
+      "C",
+      "B"
+     ],
+     [
+      "O",
+      "D"
+     ]
+    ],
+    "equal": [
+     [
+      [
+       "A",
+       "D"
+      ],
+      1
+     ],
+     [
+      [
+       "D",
+       "C"
+      ],
+      1
+     ]
+    ]
+   },
+   "steps": [
+    {
+     "s": "$A\\hat{C}B = 90^{\\circ}$",
+     "r": "∠ in semi-circle",
+     "h": "AB is a diameter."
+    },
+    {
+     "s": "AC = $\\sqrt{10^2 - 6^2}$ = 8",
+     "r": "Pythagoras",
+     "h": "△ACB has a right angle at C."
+    },
+    {
+     "s": "O and D are the midpoints of AB and AC",
+     "r": "O is the centre; given",
+     "h": "The centre is the midpoint of a diameter."
+    },
+    {
+     "s": "OD = ½BC = 3",
+     "r": "midpt theorem",
+     "h": "The segment joining two midpoints is half the third side."
+    }
+   ],
+   "answer": {
+    "type": "num",
+    "val": 3,
+    "ans": "3",
+    "tol": 0.001
+   },
+   "source": {
+    "modelledOn": "CK-12 Geometry (CC BY-NC-SA 3.0): two-column statement/reason proof structure only; no text or problems copied"
+   }
+  }
+ ]
+}

@@ -3,6 +3,8 @@
 data/*
 !data/nsc/
 !data/nsc/**
+!data/exam-style/
+!data/exam-style/**
 backups/
 node_modules/
 *.sqlite
