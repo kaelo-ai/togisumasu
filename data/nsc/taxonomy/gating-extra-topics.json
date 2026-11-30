@@ -1,0 +1,8 @@
+{
+  "about": "Extra course topics a past-paper part needs before it may appear in a quiz, on top of the topics its skill tags map to. Use this when the Dipalo memo's method needs a topic the tags miss. The quiz requires ALL of them (and their prerequisites) to be mastered.",
+  "leaves": {
+    "2015-nov-p1-1.1.3": { "topics": ["exp-rat"], "why": "Memo raises both sides to the power -3/5: rational exponents." },
+    "2018-nov-p1-1.3": { "topics": ["exp-rat", "radicals"], "why": "Memo rewrites 3^{9x}=64 as 3^{3x}=4 and takes the square root of 5^{sqrt p}: rational exponents and surds." },
+    "2019-nov-p2-8.1.3": { "topics": ["euc-cyclic"], "why": "Memo's main method is the exterior angle of a cyclic quadrilateral." }
+  }
+}

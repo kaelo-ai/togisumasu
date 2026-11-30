@@ -1105,7 +1105,7 @@ async function sessionStep(){if(sessBusy)return;qReviewI=-1;sessBusy=true;try{co
 /* ---------- quiz: one gated past-paper question, plus generated questions. Never 2022+. ---------- */
 let quizBusy=false;
 async function startQuiz(){if(quizBusy)return;if(repairList().length){go({name:'skill',id:repairList()[0].id,tab:'practice'});return}
-  quizBusy=true;try{const r=await API.req('POST','/api/quiz',{mastered:masteredIds(),courseId:COURSE});
+  quizBusy=true;try{const ids=masteredIds(),sk=(Store.data&&Store.data.skills)||{};const levels=Object.fromEntries(ids.map(id=>[id,(sk[id]&&sk[id].lv)||0]));const r=await API.req('POST','/api/quiz',{mastered:ids,levels,courseId:COURSE});
     quiz=r.ok?{items:r.items,i:0,done:false}:{blocked:r.reason,items:[],i:0,done:false};go({name:'quiz'})}
   catch(e){quiz={blocked:e.message,items:[],i:0,done:false};go({name:'quiz'})}
   finally{quizBusy=false}}
@@ -1131,10 +1131,10 @@ function quizStep(){const host=$('#quizHost');if(!quiz){go({name:'home'});return
   mountQuestion($('#qq'),it.question,{test:true,meta:()=>`<span class="tag qz">Quiz</span><span>Topic hidden. Choosing the method is part of the test.</span>`,
     answered:(ok,given)=>{it.ok=ok;it.given=given;record(it.topicId,ok,'quiz')},next:()=>{quiz.i++;quizStep();window.scrollTo(0,0)}})}
 function quizResults(host){const scored=quiz.items.filter(x=>x.kind!=='paper');const papers=quiz.items.filter(x=>x.kind==='paper');
-  if(!quiz.done){quiz.done=true;const q=courseQuiz();q.last=Date.now();q.recent=[];const sc=scored.filter(x=>x.ok).length;q.hist.push({t:Date.now(),score:sc,n:scored.length,papers:papers.length});if(q.hist.length>60)q.hist.shift();Store.data=Mastery.writeQuizState(Store.data,courseId(),q);Store.data=Mastery.clearQuizDefer(Store.data,courseId());Store.save()}
+  if(!quiz.done){quiz.done=true;const q=courseQuiz();q.last=Date.now();q.recent=[];const sc=scored.filter(x=>x.ok).length;q.hist.push({t:Date.now(),score:sc,n:scored.length,papers:papers.length,pp:papers.map(x=>({id:x.id,ok:x.ok==null?null:!!x.ok}))});if(q.hist.length>60)q.hist.shift();Store.data=Mastery.writeQuizState(Store.data,courseId(),q);Store.data=Mastery.clearQuizDefer(Store.data,courseId());Store.save()}
   const sc=scored.filter(x=>x.ok).length+papers.filter(x=>x.ok).length,n=scored.length+papers.filter(x=>x.ok!=null).length,bad=[...new Set(scored.filter(x=>!x.ok).map(x=>x.topicId))];
   host.innerHTML=`<section class="summary"><div class="panel"><div class="eyebrow">Quiz results</div><h1 class="tnum">${sc} / ${n}</h1>
-   <p>${papers.length} past-paper question${papers.length===1?'':'s'} from before 2022.</p>
+   <p>${papers.length?`${papers.length} past-paper question${papers.length===1?'':'s'} from before 2022.`:'No past-paper question this time. They join once every topic a question needs is mastered and has passed a review.'}</p>
    ${bad.length?`<div class="lock repair"><b>Needs repair:</b> ${bad.map(id=>esc(SKM[id]?SKM[id].name:id)).join(', ')}.</div>`:'<p>The generated questions were all correct.</p>'}
    <div class="row" style="margin-top:14px"><button class="btn primary" type="button" data-act="session">${bad.length?'Start repairs':'Continue learning'}</button><button class="btn" type="button" data-act="home">Course map</button></div></div>
    <ol class="qres">${quiz.items.map((x,i)=>{const paper=x.kind==='paper';const name=paper?(x.paperId+' Q'+x.number):(SKM[x.topicId]?SKM[x.topicId].name:x.topicId);

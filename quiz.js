@@ -1,7 +1,8 @@
 // Quiz assembly and exam papers.
-// A quiz always includes one NSC leaf from the practice view, and only when
-// every topic that leaf maps to (and those topics' in-course prerequisites)
-// is in the mastered set. The practice view is the only read path, so a
+// A quiz includes one NSC leaf from the practice view when one is ready: every
+// topic that leaf needs (its tags, memo extras, its shared diagram's topics, and
+// their in-course prerequisites) is in the mastered set. With none ready, the quiz
+// runs on generated questions alone. The practice view is the only read path, so a
 // 2022+ paper cannot be selected. Exams are the exam view, full papers.
 'use strict';
 const core = require('./public/core.js');
@@ -79,10 +80,76 @@ function courseMaps(db, courseId) {
   };
 }
 
+// Extra topics per leaf where the memo's method needs more than its skill tags say.
+let EXTRA = null;
+function extraTopics(leafId) {
+  if (!EXTRA) {
+    try {
+      const file = require('node:path').join(__dirname, 'data', 'nsc', 'taxonomy', 'gating-extra-topics.json');
+      EXTRA = JSON.parse(require('node:fs').readFileSync(file, 'utf8')).leaves || {};
+    } catch (err) { EXTRA = {}; }
+  }
+  return (EXTRA[leafId] && EXTRA[leafId].topics) || [];
+}
+
+// A leaf that hangs off a shared diagram or table ("In the diagram, PQRS is a cyclic
+// quad...") needs that whole setup, so it needs every topic its sibling parts use.
+// Returns the highest ancestor carrying a figure or table, or null for stand-alone parts
+// like the items under "Solve for x:".
+function contextRoot(db, nodeId) {
+  const get = db.prepare('SELECT id, parent_id, figure_ids, table_json FROM nsc_nodes WHERE id = ?');
+  let row = get.get(nodeId);
+  let root = null;
+  const seen = new Set();
+  while (row && row.parent_id && !seen.has(row.parent_id)) {
+    seen.add(row.parent_id);
+    row = get.get(row.parent_id);
+    if (row && ((row.figure_ids && row.figure_ids !== '[]') || row.table_json)) root = row.id;
+  }
+  return root;
+}
+
+function contextTopics(db, rootId, cache) {
+  if (!rootId) return [];
+  if (cache && cache.has(rootId)) return cache.get(rootId);
+  const kids = db.prepare('SELECT id, is_leaf, COALESCE(on_syllabus, 1) AS on_syllabus FROM nsc_nodes WHERE parent_id = ?');
+  const out = new Set();
+  const stack = [rootId];
+  while (stack.length) {
+    for (const kid of kids.all(stack.pop())) {
+      if (!kid.is_leaf) { stack.push(kid.id); continue; }
+      if (kid.on_syllabus === 0) continue;
+      for (const id of nsc.topicsForNode(db, kid.id)) out.add(id);
+    }
+  }
+  const list = [...out];
+  if (cache) cache.set(rootId, list);
+  return list;
+}
+
+// Every course topic a paper part needs: its own tags, the memo extras, and the shared
+// diagram's topics. eligibleLeaves adds in-course prerequisites on top.
+function requiredTopics(db, nodeId, members, cache) {
+  const keep = id => !members || members.has(id);
+  const own = nsc.topicsForNode(db, nodeId).filter(keep);
+  const extra = extraTopics(nodeId).filter(keep);
+  const context = contextTopics(db, contextRoot(db, nodeId), cache).filter(keep);
+  const all = [...new Set([...own, ...extra, ...context])];
+  return { own, extra, context, all };
+}
+
+// A topic must be at this spaced-repetition level (mastered, then passed at least one
+// review) before raw past-paper parts on it enter quizzes. Only applied when the
+// client sends levels, so older clients keep the mastered-only rule.
+const PAPER_MIN_LEVEL = 2;
+
 // Leaves the learner may be quizzed on. Reads nsc_practice_leaves only.
-function eligibleLeaves(db, mastered, courseId) {
+// A leaf is open only when ALL topics it needs (own tags, memo extras, shared-diagram
+// topics) and their in-course prerequisites are mastered.
+function eligibleLeaves(db, mastered, courseId, opts = {}) {
   const { members, preOf } = courseMaps(db, courseId);
   const have = new Set((Array.isArray(mastered) ? mastered : []).map(String).filter(id => members.has(id)));
+  const levels = opts && opts.levels && typeof opts.levels === 'object' ? opts.levels : null;
   const rows = db.prepare(`
     SELECT n.*, p.year, p.pool, p.paper AS paper_no
     FROM nsc_practice_leaves n
@@ -93,18 +160,21 @@ function eligibleLeaves(db, mastered, courseId) {
       AND COALESCE(json_extract(k.answer_json, '$.type'), '') != 'memo'
     ORDER BY n.id
   `).all();
+  const cache = new Map();
   const out = [];
   for (const row of rows) {
     if (row.pool !== 'practice' || row.year >= nsc.EXAM_FROM_YEAR) continue;
     if (row.on_syllabus === 0) continue;
-    const topics = nsc.topicsForNode(db, row.id).filter(id => members.has(id));
-    if (!topics.length) continue;
-    const needed = neededTopics(topics, preOf);
+    const need = requiredTopics(db, row.id, members, cache);
+    if (!need.own.length) continue;
+    const needed = neededTopics(need.all, preOf);
     let ready = true;
     for (const id of needed) if (!have.has(id)) { ready = false; break; }
     if (!ready) continue;
+    if (levels && [...need.own, ...need.extra].some(id => !(Number(levels[id]) >= PAPER_MIN_LEVEL))) continue;
+    const topics = need.own;
     const kind = (db.prepare('SELECT json_extract(answer_json, \'$.type\') AS kind FROM nsc_answer_keys WHERE node_id = ?').get(row.id) || {}).kind || null;
-    out.push({ id: row.id, paperId: row.paper_id, year: row.year, number: row.number, marks: row.marks, topics, answerType: row.answer_type, form: kind });
+    out.push({ id: row.id, paperId: row.paper_id, year: row.year, number: row.number, marks: row.marks, topics, needs: need.all, answerType: row.answer_type, form: kind });
   }
   return out;
 }
@@ -135,13 +205,17 @@ function paperItem(db, leaf) {
 
 function assembleQuiz(db, input = {}) {
   const courseId = input.courseId || 'gr12-caps';
-  const eligible = eligibleLeaves(db, input.mastered, courseId);
-  if (!eligible.length) return { ok: false, reason: 'no-eligible-past-paper', items: [] };
-  const index = Number.isInteger(input.choice) ? Math.abs(input.choice) % eligible.length : Math.floor(Math.random() * eligible.length);
-  const paper = paperItem(db, eligible[index]);
+  const eligible = eligibleLeaves(db, input.mastered, courseId, { levels: input.levels });
   const mastered = [...new Set((input.mastered || []).map(String))];
+  const items = [];
+  if (eligible.length) {
+    const index = Number.isInteger(input.choice) ? Math.abs(input.choice) % eligible.length : Math.floor(Math.random() * eligible.length);
+    items.push(paperItem(db, eligible[index]));
+  }
+  // No past-paper part is ready yet: the quiz still runs on generated questions, so a
+  // due quiz never blocks the learner.
+  if (!items.length && !mastered.length) return { ok: false, reason: 'no-eligible-past-paper', items: [] };
   const target = Math.min(8, Math.max(5, mastered.length || 1));
-  const items = [paper];
   const seen = new Map();
   let guard = 0;
   while (items.length < target && mastered.length && guard < target * 12) {
@@ -160,7 +234,7 @@ function assembleQuiz(db, input = {}) {
       [items[i], items[j]] = [items[j], items[i]];
     }
   }
-  return { ok: true, courseId, items };
+  return { ok: true, courseId, items, paper: eligible.length > 0, reason: eligible.length ? null : 'no-eligible-past-paper' };
 }
 
 // CAPS topic names for exam headings, from the NSC taxonomy (M1 to M13).
@@ -360,4 +434,4 @@ function markExam(db, paperId, answers) {
   });
 }
 
-module.exports = { eligibleLeaves, assembleQuiz, listExams, examPaper, markExam, promptHtml, paperTitle, topicNames };
+module.exports = { eligibleLeaves, requiredTopics, contextRoot, PAPER_MIN_LEVEL, assembleQuiz, listExams, examPaper, markExam, promptHtml, paperTitle, topicNames };

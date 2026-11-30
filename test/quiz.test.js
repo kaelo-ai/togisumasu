@@ -36,8 +36,87 @@ t('a past-paper question is locked until its topics and prerequisites are master
   const open = quiz.eligibleLeaves(db, ['quad-factor', 'factoring', 'poly-mult'], 'gr12-caps');
   assert.ok(open.some(leaf => leaf.id === '2016-nov-p1-1.1.1'));
   const none = quiz.assembleQuiz(db, { mastered: ['quad-factor'], courseId: 'gr12-caps', shuffle: false });
-  assert.equal(none.ok, false);
+  assert.equal(none.ok, true, 'the quiz still runs on generated questions');
+  assert.equal(none.paper, false);
   assert.equal(none.reason, 'no-eligible-past-paper');
+  assert.ok(!none.items.some(item => item.kind === 'paper'));
+  assert.ok(none.items.length >= 1);
+  const empty = quiz.assembleQuiz(db, { mastered: [], courseId: 'gr12-caps' });
+  assert.equal(empty.ok, false);
+});
+
+const preOf = new Map(catalog.learner(db, 'gr12-caps').topics.map(topic => [topic.id, topic.pre]));
+function closure(ids) {
+  const need = new Set(ids);
+  const stack = [...need];
+  while (stack.length) for (const p of preOf.get(stack.pop()) || []) if (!need.has(p)) { need.add(p); stack.push(p); }
+  return [...need];
+}
+const open = (mastered, opts) => new Set(quiz.eligibleLeaves(db, mastered, 'gr12-caps', opts).map(leaf => leaf.id));
+
+t('a part on a shared diagram waits for every topic its sibling parts use', () => {
+  // 2016 P2 9.1.2 asks only for a parallel-lines reason, but the diagram is a tangent
+  // and cyclic-quad rider; its siblings use the tan-chord theorem and cyclic quads.
+  const id = '2016-nov-p2-9.1.2';
+  const need = quiz.requiredTopics(db, id);
+  assert.deepEqual(need.own, ['euc-revision']);
+  assert.ok(need.context.includes('euc-tan-chord') && need.context.includes('euc-cyclic'), need.context.join(','));
+  assert.ok(!open(closure(['euc-revision'])).has(id));
+  assert.ok(!open(closure(['euc-revision', 'euc-tan-chord'])).has(id), 'one diagram topic is not enough');
+  assert.ok(open(closure(need.all)).has(id));
+});
+
+t('a proportionality diagram part waits for proportionality and similar triangles', () => {
+  const id = '2016-nov-p2-10.2.1';
+  assert.ok(!open(closure(['euc-revision'])).has(id));
+  assert.ok(open(closure(['euc-revision', 'euc-proportion', 'euc-similar'])).has(id));
+});
+
+t('memo extras: a part needs the topic its memo method uses even when the tags miss it', () => {
+  assert.ok(quiz.requiredTopics(db, '2019-nov-p2-8.1.3').all.includes('euc-cyclic'));
+  assert.ok(!open(closure(['exp-int'])).has('2015-nov-p1-1.1.3'), 'x^(-5/3) needs rational exponents');
+  assert.ok(open(closure(['exp-int', 'exp-rat'])).has('2015-nov-p1-1.1.3'));
+  assert.ok(!open(closure(['exp-int', 'exp-rat'])).has('2018-nov-p1-1.3'), 'sqrt(5^sqrt p) needs surds');
+});
+
+t('stand-alone parts under "Solve for x:" do not inherit their siblings\' topics', () => {
+  assert.equal(quiz.contextRoot(db, '2014-nov-p1-1.1.3'), null);
+  assert.ok(open(closure(['exp-int'])).has('2014-nov-p1-1.1.3'));
+});
+
+t('Kaelo\'s progress: no Euclidean rider parts open on triangles revision alone', () => {
+  const mastered = ['exp-int', 'exp-rat', 'euc-revision', 'radicals'];
+  const ids = [...open(mastered)];
+  for (const id of ['2016-nov-p2-9.1.2', '2016-nov-p2-10.2.1', '2018-nov-p2-8.2.1', '2019-nov-p2-8.1.3', '2015-nov-p2-3.3']) {
+    assert.ok(!ids.includes(id), id + ' should wait');
+  }
+  for (const id of ids) {
+    const need = closure(quiz.requiredTopics(db, id).all);
+    assert.ok(need.every(topic => mastered.includes(topic)), id + ' needs ' + need.join(','));
+  }
+});
+
+t('with levels, a raw paper part waits until its topics have passed a review', () => {
+  const mastered = closure(['exp-int']);
+  const levels = Object.fromEntries(mastered.map(id => [id, 1]));
+  assert.ok(open(mastered).has('2014-nov-p1-1.1.3'));
+  assert.ok(!open(mastered, { levels }).has('2014-nov-p1-1.1.3'));
+  levels['exp-int'] = quiz.PAPER_MIN_LEVEL;
+  assert.ok(open(mastered, { levels }).has('2014-nov-p1-1.1.3'));
+  const built = quiz.assembleQuiz(db, { mastered, levels: Object.fromEntries(mastered.map(id => [id, 1])), courseId: 'gr12-caps' });
+  assert.equal(built.ok, true);
+  assert.equal(built.paper, false);
+});
+
+t('every quiz-eligible part has all its needed topics mastered (whole bank)', () => {
+  const sample = [['exp-int', 'exp-rat', 'radicals'], ['euc-revision', 'euc-proportion'], capsIds.slice(0, 20)];
+  for (const mastered of sample) {
+    const have = new Set(mastered);
+    for (const leaf of quiz.eligibleLeaves(db, mastered, 'gr12-caps')) {
+      const missing = closure(quiz.requiredTopics(db, leaf.id).all).filter(id => !have.has(id) && preOf.has(id));
+      assert.deepEqual(missing, [], leaf.id);
+    }
+  }
 });
 
 t('a question tagged with two topics waits for both', () => {
