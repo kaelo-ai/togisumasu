@@ -345,11 +345,10 @@
     const pill = st === 'current' ? '<span class="bk-pill now">Studying now</span>' : st === 'enrolled' ? '<span class="bk-pill on">Enrolled</span>' : st === 'soon' ? '<span class="bk-pill">Coming soon</span>' : '<span class="bk-pill">Open for enrolment</span>';
     const toc = bk.live && LIB.toc && LIB.toc[bk.id];
     const count = bk.live ? (toc ? `${toc.units.length} units · ${toc.topicCount} topics` : '') : `${bk.toc.length} planned topics`;
-    const src = bk.live ? '' : `<p class="bk-src">Draws on <b>${bk.sources.map(s => h(CourseCatalog.SOURCES[s].name)).join('</b>, <b>')}</b></p>`;
     const blurb = bk.blurb || (toc && toc.description) || '';
     return `<div class="bk-meta"><div class="eyebrow">${h(shelf.name)} · ${h(CourseCatalog.SUBJECTS[bk.subject])}</div>
       <h2 ${'id="bkTitle" tabindex="-1"'}>${h(bk.title)}</h2>${pill}${blurb ? `<p>${h(blurb.length > 220 ? blurb.slice(0, 217) + '…' : blurb)}</p>` : ''}
-      ${count ? `<p class="bk-src">${h(count)}</p>` : ''}${src}${etaHTML(bk)}</div>`;
+      ${count ? `<p class="bk-src">${h(count)}</p>` : ''}${etaHTML(bk)}</div>`;
   }
   function actionsHTML(bk, justEnrolled) {
     const st = state(bk), others = enrolledIds().filter(x => x !== bk.id).length;
