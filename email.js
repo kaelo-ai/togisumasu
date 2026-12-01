@@ -290,8 +290,19 @@ function sendWelcome({ to, name, url, idempotencyKey }) {
   });
 }
 
+// Resend's shared test sender (onboarding@resend.dev) only delivers to the Resend account
+// owner, so with it a verification link never reaches anyone else. Dev mode (no API key)
+// logs the link and tests install their own sender, so both count as reachable.
+function canReachAnyone() {
+  if (customSender) return true;
+  const cfg = config();
+  if (!cfg.apiKey) return true;
+  return !/@resend\.dev\s*>?\s*$/i.test(cfg.from);
+}
+
 module.exports = {
   DEFAULT_FROM,
+  canReachAnyone,
   config,
   render,
   setSender,
