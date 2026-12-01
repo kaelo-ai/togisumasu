@@ -365,7 +365,7 @@ $$\\frac{DE}{AB}=\\frac{EF}{BC}=\\frac{DF}{AC}.$$</p>
           rows: [['B\\hat AD=40^\\circ+35^\\circ=75^\\circ', ''], ['B\\hat CD=180^\\circ-75^\\circ=105^\\circ', 'opp ∠s of cyclic quad']], answer: '$B\\hat CD=105^\\circ$' },
         { level: 'Proving it is cyclic', fig: () => FIG.cyclic(112, { noCircle: true, arcs: [['DAB', '112°'], ['BCD', '68°']] }),
           q: 'In quadrilateral $ABCD$, $\\hat A=112^\\circ$ and $\\hat C=68^\\circ$. Prove that $ABCD$ is cyclic.',
-          rows: [['\\hat A+\\hat C=112^\\circ+68^\\circ=180^\\circ', ''], ['ABCD\\text{ is cyclic}', 'opp ∠s of quad suppl']], answer: '$ABCD$ is a cyclic quadrilateral',
+          rows: [['\\hat A+\\hat C=112^\\circ+68^\\circ=180^\\circ', ''], ['ABCD\\text{ is cyclic}', 'opp ∠s of quad suppl']], answer: '$ABCD$ is cyclic',
           note: 'You may not use “opp ∠s of cyclic quad” here: that assumes what you are proving.' },
         { level: 'Outside angle', fig: () => FIG.cyclic(90, { ab: 90, bc: 58, extB: true, arcs: [['CBE', '74°', { r: 20 }], ['ADC', '?']] }),
           q: '$ABCD$ is cyclic and $AB$ is extended to $E$. $C\\hat BE=74^\\circ$. Find $A\\hat DC$.',

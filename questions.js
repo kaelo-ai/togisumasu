@@ -264,6 +264,8 @@ const GEN_REVISIONS = {
   'euc-revision': 'euc0-v2',
   'euc-chords': 'gr12geo-v1', 'euc-cyclic': 'gr12geo-v1', 'euc-tan-chord': 'gr12geo-v1',
   'euc-similar': 'gr12geo-v1', 'euc-circle-riders': 'gr12geo-v1', 'euc-mixed': 'gr12geo-v1',
+  // TOG-33: the converse item restated its goal; the similar-triangle proof asked for the wrong length.
+  'euc-proportion': 'prop-v2', 'euc-similar-riders': 'simrid-v2',
 };
 
 function retireStaleGenerated(db) {
