@@ -404,7 +404,11 @@
       const D = { x: A.x + (B.x - A.x) * k, y: A.y + (B.y - A.y) * k }, E = { x: A.x + (C.x - A.x) * k, y: A.y + (C.y - A.y) * k };
       const P = { A, B, C, D, E };
       const text = (o.lens || []).map(([s, t]) => segLab(P[s[0]], P[s[1]], t, GF.centroid(A, B, C)));
-      return scene({ P, segs: ['AB', 'AC', 'BC', 'DE'], arrows: [['DE', 1], ['BC', 1]], arcs: o.arcs || [], text });
+      // parallel: false draws DE dashed with no arrows, for when DE ∥ BC is still to be shown.
+      // arrows: false draws DE solid but unmarked, for when it is not given as parallel.
+      const par = o.parallel !== false;
+      return scene({ P, segs: par ? ['AB', 'AC', 'BC', 'DE'] : ['AB', 'AC', 'BC'], dashed: par ? [] : ['DE'],
+        arrows: par && o.arrows !== false ? [['DE', 1], ['BC', 1]] : [], arcs: o.arcs || [], text });
     },
   });
 
@@ -1966,87 +1970,138 @@
     return q;
   }
 
+  // ---- Grade 12: the proportional-intercepts theorem and its converse ----
+  // Reason forms follow the Dipalo memos: "prop theorem; DE ∥ BC" for the
+  // theorem and "converse prop theorem" for its converse.
+  const PROP_REV = 'prop-v2';
+  const PROP_RECAP = [
+    ['The theorem (prop theorem; $DE\\parallel BC$)', 'If $DE\\parallel BC$, then $D$ and $E$ cut $AB$ and $AC$ in the same ratio: $\\dfrac{AD}{DB}=\\dfrac{AE}{EC}$.'],
+    ['Its converse (converse prop theorem)', 'Turned around: if $\\dfrac{AD}{DB}=\\dfrac{AE}{EC}$, then $DE\\parallel BC$. Use it to <b>prove</b> two lines are parallel by comparing lengths.'],
+  ];
+  const PROP_WARMUP = 'Take $AD=3$, $DB=6$, $AE=2$ and $EC=4$. Then $\\dfrac{AD}{DB}=\\dfrac36=\\dfrac12$ and $\\dfrac{AE}{EC}=\\dfrac24=\\dfrac12$. The ratios are equal, so $DE\\parallel BC$. Had $EC$ been $5$, the ratios would differ and $DE$ would not be parallel to $BC$.';
+  const PROP_WHY = 'Draw the line through $D$ parallel to $BC$. By the theorem it meets $AC$ at the one point that cuts $AC$ in the ratio $AD:DB$. $E$ cuts $AC$ in that same ratio, so $E$ is that point and $DE$ is the parallel line.';
+  // Lengths with AD:DB = AE:EC (or, when off is set, a near miss that is not).
+  function propLengths(off) {
+    for (;;) {
+      const p = R(1, 4), q = R(p + 1, 7), s = R(1, 3), t = R(1, 3);
+      if (s === t || gcd(p, q) !== 1) continue;
+      const L = { AD: p * s, DB: q * s, AE: p * t, EC: q * t };
+      if (off) L.EC += pick([-1, 1]);
+      if (L.EC < 1 || (L.AD === 3 && L.DB === 6 && L.AE === 2 && L.EC === 4)) continue;
+      if (off && L.AD * L.EC === L.DB * L.AE) continue;
+      return L;
+    }
+  }
+  function propFig(L, o = {}) {
+    const k = L.AD / (L.AD + L.DB);
+    return FIG.simNested(o.b || 62, o.c || 54, k, { parallel: !!o.parallel, lens: o.lens || [['AD', `${L.AD}`], ['DB', `${L.DB}`], ['AE', `${L.AE}`], ['EC', `${L.EC}`]], arcs: o.arcs });
+  }
+  const ratio = (a, b) => `\\dfrac{${a}}{${b}}${gcd(a, b) > 1 ? `=${frac(a, b).tex.replace('\\frac', '\\dfrac')}` : ''}`;
+  const withRecap = q => Object.assign(q, { recap: PROP_RECAP, genRev: PROP_REV });
+
   function genEucProportion(kp) {
     const k = wantKp(1, kp);
-    const AD = pick([3, 4, 5]), DB = pick([6, 8, 10]);
-    const AE = pick([2, 3, 4]);
-    if (AD === 0) return genEucProportion(kp);
-    const EC = frac(AE * DB, AD);
-    const fig = svg(260, 170,
-      L(40, 150, 220, 150) + L(40, 150, 130, 30) + L(220, 150, 130, 30) +
-      L(85, 90, 175, 90) +
-      N(40, 160, 'B', 0) + N(220, 160, 'C', 0) + N(130, 22, 'A', 0) + N(75, 88, 'D') + N(185, 88, 'E'),
-      '$DE\\parallel BC$');
     if (k === 0) {
-      return { type: 'num', exact: true, val: EC.v, ans: EC.txt, ansTex: EC.tex,
+      const AD = pick([3, 4, 5]), DB = pick([6, 8, 10]), AE = pick([2, 3, 4]);
+      const EC = frac(AE * DB, AD);
+      const fig = propFig({ AD, DB, AE, EC: EC.v }, { parallel: true, lens: [['AD', `${AD}`], ['DB', `${DB}`], ['AE', `${AE}`], ['EC', '?']] });
+      return withRecap({ type: 'num', exact: true, val: EC.v, ans: EC.txt, ansTex: EC.tex,
         prompt: fig + `In $\\triangle ABC$, $DE\\parallel BC$ with $D$ on $AB$ and $E$ on $AC$. $AD=${AD}$, $DB=${DB}$ and $AE=${AE}$. Find $EC$.`,
         hint: 'A line parallel to one side of a triangle divides the other two sides in the same ratio.',
-        steps: [`$\\dfrac{AD}{DB}=\\dfrac{AE}{EC}$ ($DE\\parallel BC$, proportional intercepts).`, `$\\dfrac{${AD}}{${DB}}=\\dfrac{${AE}}{EC}$, so $EC=${EC.tex}$.`] };
+        steps: [`$\\dfrac{AE}{EC}=\\dfrac{AD}{DB}$ (prop theorem; $DE\\parallel BC$).`, `$\\dfrac{${AE}}{EC}=\\dfrac{${AD}}{${DB}}$, so $EC=\\dfrac{${AE}\\times${DB}}{${AD}}=${EC.tex}$.`] });
     }
-    return { type: 'geom',
-      statements: statements([
-        ['s1', 'D is on AB and E is on AC'],
-        ['s2', 'AD/DB = AE/EC'],
-        ['s3', 'DE ∥ BC'],
-        ['s4', 'DE = ½ BC'],
-      ]),
-      reasons: reasons([
-        ['r1', 'given'],
-        ['r2', 'given'],
-        ['r3', 'converse of proportional intercepts'],
-        ['r4', 'midpoint theorem'],
-      ]),
-      chain: [{ statement: 's1', reason: 'r1' }, { statement: 's2', reason: 'r2' }, { statement: 's3', reason: 'r3' }],
-      prompt: fig + `In $\\triangle ABC$, $D$ is on $AB$ and $E$ is on $AC$ with $\\dfrac{AD}{DB}=\\dfrac{AE}{EC}$. Prove that $DE\\parallel BC$.`,
-      hint: 'The converse of the proportional-intercepts theorem: if the sides are divided in the same ratio, then $DE\\parallel BC$.',
-      steps: [
-        '$D$ is on $AB$ and $E$ is on $AC$ (given).',
-        '$\\dfrac{AD}{DB}=\\dfrac{AE}{EC}$ (given).',
-        '$DE\\parallel BC$ (converse of proportional intercepts).',
-      ],
-      ans: 'DE // BC', ansTex: 'DE\\parallel BC' };
+    const v = R(0, 2), b = R(52, 74), c = R(48, 70);
+    if (v === 0) {
+      // Prove the lines parallel from the lengths, then use them.
+      const L = propLengths(false);
+      return withRecap({ type: 'geom',
+        statements: statements([
+          ['s1', `AD/DB = ${frac(L.AD, L.DB).txt}`], ['s2', `AE/EC = ${frac(L.AE, L.EC).txt}`], ['s3', 'DE ∥ BC'], ['s4', `∠ADE = ${b}°`], ['s9', 'DE = ½ BC'],
+        ]),
+        reasons: reasons([['r1', 'given lengths'], ['r2', 'converse prop theorem'], ['r3', 'corresp ∠s; DE ∥ BC'], ['r9', 'prop theorem; DE ∥ BC']]),
+        chain: [{ statement: 's1', reason: 'r1' }, { statement: 's2', reason: 'r1' }, { statement: 's3', reason: 'r2' }, { statement: 's4', reason: 'r3' }],
+        prompt: propFig(L, { b, c, arcs: [['ABC', `${b}°`], ['ADE', '?', { r: 14 }]] }) +
+          `In $\\triangle ABC$, $D$ is on $AB$ and $E$ is on $AC$. $AD=${L.AD}$, $DB=${L.DB}$, $AE=${L.AE}$, $EC=${L.EC}$ and $A\\hat BC=${deg(b)}$. Prove that $DE\\parallel BC$, and then that $A\\hat DE=${deg(b)}$. Add each statement with its reason, in order.`,
+        hint: 'Work out both ratios from the lengths. Equal ratios give $DE\\parallel BC$ (converse prop theorem). Then the parallel lines give corresponding angles.',
+        steps: [
+          `$\\dfrac{AD}{DB}=${ratio(L.AD, L.DB)}$ (given lengths).`,
+          `$\\dfrac{AE}{EC}=${ratio(L.AE, L.EC)}$ (given lengths).`,
+          '$DE\\parallel BC$ (converse prop theorem).',
+          `$A\\hat DE=A\\hat BC=${deg(b)}$ (corresp ∠s; $DE\\parallel BC$).`,
+        ],
+        ans: `${b} degrees`, ansTex: deg(b),
+        warmup: PROP_WARMUP, why: PROP_WHY });
+    }
+    if (v === 1) {
+      // Same idea, asked as a number: the angle at E.
+      const L = propLengths(false);
+      return withRecap(Object.assign(angNum(c, propFig(L, { b, c, arcs: [['ACB', `${c}°`], ['AED', '?', { r: 14 }]] }) +
+        `In $\\triangle ABC$, $D$ is on $AB$ and $E$ is on $AC$. $AD=${L.AD}$, $DB=${L.DB}$, $AE=${L.AE}$, $EC=${L.EC}$ and $A\\hat CB=${deg(c)}$. Find $A\\hat ED$.`,
+      'Compare $\\dfrac{AD}{DB}$ with $\\dfrac{AE}{EC}$ first. If they are equal, $DE\\parallel BC$, and then look for corresponding angles.',
+      [`$\\dfrac{AD}{DB}=${ratio(L.AD, L.DB)}$ and $\\dfrac{AE}{EC}=${ratio(L.AE, L.EC)}$.`, '$DE\\parallel BC$ (converse prop theorem).', `$A\\hat ED=A\\hat CB=${deg(c)}$ (corresp ∠s; $DE\\parallel BC$).`]),
+      { warmup: PROP_WARMUP, why: PROP_WHY }));
+    }
+    // Is it parallel? Equal ratios say yes; unequal ratios say no.
+    const yes = Math.random() < 0.5, L = propLengths(!yes);
+    const right = yes ? 'Yes: the ratios are equal' : 'No: the ratios are not equal';
+    const opts = shuffle([right, yes ? 'No: the ratios are not equal' : 'Yes: the ratios are equal', 'Yes: $AD$ is shorter than $DB$', 'You cannot tell without an angle']).map(t => ({ tex: t, ok: t === right }));
+    return withRecap({ type: 'mc', options: opts,
+      prompt: propFig(L, { b, c }) + `In $\\triangle ABC$, $D$ is on $AB$ and $E$ is on $AC$. $AD=${L.AD}$, $DB=${L.DB}$, $AE=${L.AE}$ and $EC=${L.EC}$. Is $DE\\parallel BC$?`,
+      hint: 'Work out $\\dfrac{AD}{DB}$ and $\\dfrac{AE}{EC}$ and compare them.',
+      steps: [`$\\dfrac{AD}{DB}=${ratio(L.AD, L.DB)}$ and $\\dfrac{AE}{EC}=${ratio(L.AE, L.EC)}$.`,
+        yes ? 'The ratios are equal, so $DE\\parallel BC$ (converse prop theorem).' : 'The ratios are not equal, so $DE$ is not parallel to $BC$.'],
+      ans: right, ansTex: `\\text{${right.replace(/\$/g, '')}}`, warmup: PROP_WARMUP });
   }
 
   function riderPrompt(title, fig, body) {
     return fig + body;
   }
 
+  // ---- Grade 12: similar triangles cut off by a parallel line ----
+  const SIMRID_REV = 'simrid-v2';
+  const SIM_RECAP = [
+    ['Equal angles (∠∠∠)', 'If the three angles of one triangle equal the three angles of another, the triangles are similar.'],
+    ['Similar triangles (|||△s)', 'In similar triangles the corresponding angles are equal and the corresponding sides are in the same ratio.'],
+  ];
   function genEucSimilarRiders(kp) {
     const k = wantKp(1, kp);
-    const p = pick([4, 6, 8]), q = 2 * p, r = pick([3, 5, 6]);
-    const unk = 2 * r;
-    const fig = svg(260, 170,
-      L(40, 150, 220, 150) + L(40, 150, 130, 30) + L(220, 150, 130, 30) + L(85, 90, 175, 90) +
-      N(40, 160, 'B', 0) + N(220, 160, 'C', 0) + N(130, 22, 'A', 0) + N(75, 88, 'D') + N(185, 88, 'E'),
-      '$DE\\parallel BC$');
+    const m = pick([2, 3]), p = R(2, 7), r = R(2, 8), b = R(52, 74), c = R(48, 70);
     if (k === 0) {
-      return { type: 'num', val: unk, ans: String(unk), ansTex: String(unk),
-        prompt: fig + `$DE\\parallel BC$, $AD=${p}$, $AB=${q}$ and $DE=${r}$. Find $BC$.`,
-        hint: '$\\triangle ADE\\sim\\triangle ABC$ (corresponding angles, $DE\\parallel BC$). Sides are in the ratio $AD/AB$.',
-        steps: [`Scale factor $\\dfrac{AB}{AD}=\\dfrac{${q}}{${p}}=${q / p}$.`, `$BC=${q / p}\\times${r}=${unk}$.`] };
+      const AB = m * p, BC = m * r;
+      return { type: 'num', val: BC, ans: String(BC), ansTex: String(BC), recap: SIM_RECAP, genRev: SIMRID_REV,
+        prompt: FIG.simNested(b, c, 1 / m, { lens: [['AD', `${p}`], ['DB', `${AB - p}`], ['DE', `${r}`], ['BC', '?']] }) +
+          `In $\\triangle ABC$, $D$ is on $AB$ and $E$ is on $AC$ with $DE\\parallel BC$. $AD=${p}$, $DB=${AB - p}$ and $DE=${r}$. Find $BC$.`,
+        hint: 'The parallel line gives two pairs of corresponding angles, so $\\triangle ADE\\,|||\\,\\triangle ABC$. Then compare matching sides.',
+        steps: [
+          '$A\\hat DE=A\\hat BC$ and $A\\hat ED=A\\hat CB$ (corresp ∠s; $DE\\parallel BC$).',
+          '$\\triangle ADE\\,|||\\,\\triangle ABC$ (∠∠∠).',
+          `$\\dfrac{BC}{DE}=\\dfrac{AB}{AD}=\\dfrac{${AB}}{${p}}=${m}$ (|||△s).`,
+          `$BC=${m}\\times${r}=${BC}$.`,
+        ] };
     }
-    return { type: 'geom',
+    const BC = m * r;
+    return { type: 'geom', recap: SIM_RECAP, genRev: SIMRID_REV,
       statements: statements([
-        ['s1', '△ADE ~ △ABC'],
-        ['s2', 'AD/AB = 1/2'],
-        ['s3', `DE = ${p}`],
-        ['s4', 'DE ∥ BC'],
+        ['s1', '△ADE ||| △ABC'],
+        ['s2', `AD/AB = 1/${m}`],
+        ['s3', `DE = ${r}`],
+        ['s4', 'DE = ½ BC'],
       ]),
       reasons: reasons([
         ['r1', 'given'],
-        ['r2', 'given'],
-        ['r3', 'corresponding sides of similar △s'],
-        ['r4', 'midpoint theorem'],
+        ['r3', '|||△s'],
+        ['r4', 'midpt theorem'],
       ]),
-      chain: [{ statement: 's1', reason: 'r1' }, { statement: 's2', reason: 'r2' }, { statement: 's3', reason: 'r3' }],
-      prompt: fig + `$\\triangle ADE\\sim\\triangle ABC$ with $\\dfrac{AD}{AB}=\\dfrac{1}{2}$ and $BC=${unk}$. Prove that $DE=${p}$.`,
-      hint: 'Corresponding sides of similar triangles are in the same ratio.',
+      chain: [{ statement: 's1', reason: 'r1' }, { statement: 's2', reason: 'r1' }, { statement: 's3', reason: 'r3' }],
+      prompt: FIG.simNested(b, c, 1 / m, { arrows: false, lens: [['BC', `${BC}`]] }) +
+        `$D$ is on $AB$ and $E$ is on $AC$. $\\triangle ADE\\,|||\\,\\triangle ABC$ with $\\dfrac{AD}{AB}=\\dfrac{1}{${m}}$ and $BC=${BC}$. Prove that $DE=${r}$. Add each statement with its reason, in order.`,
+      hint: 'Corresponding sides of similar triangles are in the same ratio, so $\\dfrac{DE}{BC}=\\dfrac{AD}{AB}$.',
       steps: [
-        '$\\triangle ADE\\sim\\triangle ABC$ (given).',
-        '$\\dfrac{AD}{AB}=\\dfrac{1}{2}$ (given).',
-        `$DE=\\frac12\\times${unk}=${p}$ (corresponding sides of similar $\\triangle$s).`,
+        '$\\triangle ADE\\,|||\\,\\triangle ABC$ (given).',
+        `$\\dfrac{AD}{AB}=\\dfrac{1}{${m}}$ (given).`,
+        `$\\dfrac{DE}{BC}=\\dfrac{AD}{AB}$, so $DE=\\dfrac{1}{${m}}\\times${BC}=${r}$ (|||△s).`,
       ],
-      ans: String(p), ansTex: String(p) };
+      ans: String(r), ansTex: String(r) };
   }
 
   // ---- Grade 12 Euclidean geometry: circles and similar triangles ----
@@ -2380,10 +2435,11 @@
     const [nu, de] = pick([[3, 2], [2, 1], [5, 4], [4, 3], [5, 2]]);
     const u = R(1, 3), w = R(3, 8), h1 = de * u, s1 = nu * u, h2 = de * w, s2 = nu * w;
     const fig = FIG.shadow(h1, s1, h2, s2);
-    return tag(lenNum(h2, fig +
+    // Metres, not the centimetres lenNum assumes.
+    return tag(Object.assign(lenNum(h2, fig +
       `A pole $AB$ of height ${h1} m casts a shadow $BC$ of ${s1} m. At the same moment a tree $DE$ casts a shadow $EF$ of ${s2} m. Find the height of the tree (in metres).`,
       'Both triangles have a right angle and the same angle of the sun, so they are similar.',
-      ['△ABC ||| △DEF (∠∠∠).', `$\\dfrac{DE}{AB}=\\dfrac{EF}{BC}$ (|||△s).`, `$DE=${h1}\\times\\dfrac{${s2}}{${s1}}=${h2}$ m.`]));
+      ['△ABC ||| △DEF (∠∠∠).', `$\\dfrac{DE}{AB}=\\dfrac{EF}{BC}$ (|||△s).`, `$DE=${h1}\\times\\dfrac{${s2}}{${s1}}=${h2}$ m.`]), { ansTex: `${h2}\\text{ m}` }));
   }
 
   function genEucCircleRiders(kp) {

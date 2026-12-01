@@ -31,9 +31,14 @@ function storeAsLegacy(db, skillId, question) {
 t('kp 1 of Proportionality loads when its only prompt was seeded without a kp', () => {
   const db = freshDb();
   db.prepare("DELETE FROM questions WHERE skill_id = 'euc-proportion'").run();
-  const only = core.SKM['euc-proportion'].gen(1);
+  // kp 1 now varies its numbers (TOG-33), so pin the generator to one prompt to
+  // keep the single-prompt case this test is about.
+  const skill = core.SKM['euc-proportion'], gen = skill.gen;
+  const only = gen(1);
+  skill.gen = k => (k === 1 ? structuredClone(only) : gen(k));
   storeAsLegacy(db, 'euc-proportion', only);
-  const q = bank.next(db, 'euc-proportion', [], { kp: 1 });
+  let q;
+  try { q = bank.next(db, 'euc-proportion', [], { kp: 1 }); } finally { skill.gen = gen; }
   assert.ok(q, 'expected a question, got none');
   assert.equal(q.fingerprint, bank.fingerprint(only.prompt));
   const row = db.prepare("SELECT kp FROM questions WHERE skill_id = 'euc-proportion' AND fingerprint = ?").get(q.fingerprint);

@@ -381,6 +381,19 @@ details.help ul{margin:6px 0 0;padding-left:18px}
 .kppart-d .kpl{margin-top:8px}
 @media (max-width:560px){.rsn dl div{grid-template-columns:1fr;gap:0}.srt td:last-child{white-space:normal}}
 .example-card h3{margin:4px 0 10px}
+.wexk2{font-size:.76rem;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:4px}
+.wexrecap{margin:4px 0 12px}
+.wexrg{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:8px}
+.wexri{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--surface)}
+.wexri>b{display:block;font-size:.9rem}
+.wexri p{margin:4px 0 0;font-size:.92rem}
+.wexwarm{margin:0 0 12px;padding:8px 10px;border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:0 8px 8px 0;font-size:.95rem}
+.wexq{margin:6px 0 10px}
+.wexso{margin:8px 0 0}
+.wexwhy{margin:10px 0 0;padding:8px 10px;border:1px dashed var(--line);border-radius:8px;font-size:.92rem}
+.example-card .qfig,.wex .qfig{margin:8px 0 10px}
+.example-card .qfig svg,.wex .qfig svg{max-width:100%;height:auto}
+@media (max-width:560px){.srt thead{display:none}.srt,.srt tbody,.srt tr,.srt td{display:block;width:100%}.srt tr{border-bottom:1px solid var(--line);padding:4px 0}.srt td{border:0;padding:2px 4px}.srt td[data-h="Reason"]{color:var(--muted);font-size:.88rem}.srt td[data-h="Reason"]::before{content:"Reason: "}}
 .sk .mt.repair{color:var(--bad);background:var(--bad-soft);padding:2px 8px;border-radius:99px;font-weight:600}
 .sk.is-locked .nm{color:var(--muted)}
 .dot.repair{background:var(--bad)}
@@ -593,6 +606,7 @@ window.MathJax={tex:{inlineMath:[['$','$'],['\\(','\\)']]},svg:{fontCache:'globa
 <script src="/geo-anim.js"></script>
 <script src="/kp-lessons-gr12.js"></script>
 <script src="/kp-lessons.js"></script>
+<script src="/worked-example.js"></script>
 <script src="/mastery.js"></script>
 <script src="/session-plan.js"></script>
 <script src="/pace.js"></script>
@@ -831,8 +845,8 @@ function rtip(r){const base=String(r).split(';')[0].trim(),m=reasonGloss().get(b
   return `<button type="button" class="rtip" aria-expanded="false" title="${esc(m)}">${esc(r)}</button><span class="rdef" hidden>${esc(m)}</span>`}
 function tipStep(x){return String(x).replace(/\(([^()$<>]+)\)(\.?)$/,(all,r,dot)=>reasonGloss().has(r.split(';')[0].trim())?`(${rtip(r)})${dot}`:all)}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.rtip');if(!b)return;const d=b.nextElementSibling;if(!d||!d.classList.contains('rdef'))return;const open=d.hidden;d.hidden=!open;b.setAttribute('aria-expanded',String(open))});
-function srTable(rows){return `<div class="srwrap"><table class="srt"><thead><tr><th scope="col">Statement</th><th scope="col">Reason</th></tr></thead><tbody>${rows.map(([a,b])=>`<tr><td>$${a}$</td><td>${b?rtip(b):'<span class="srnone">algebra, no reason needed</span>'}</td></tr>`).join('')}</tbody></table></div>`}
-function wexHTML(e,i,n,hide,label){return `<section class="wex kblk${hide?' is-hidden':''}"${hide?' hidden':''} data-next="${esc(label)}" aria-label="Worked example ${i+1} of ${n}"><div class="wexhead"><span class="wexk">Worked example ${i+1} of ${n}</span><span class="wexlv">${esc(e.level)}</span></div>${e.fig()}<p class="wexq">${e.q}</p>${srTable(e.rows)}<p class="ansline"><b>Answer:</b> ${e.answer}</p>${e.note?`<p class="wexnote">${e.note}</p>`:''}</section>`}
+function srTable(rows){return WorkedExample.srTable(rows.map(([a,b])=>[`$${a}$`,b]),rtip)}
+function wexHTML(e,i,n,hide,label){return WorkedExample.lessonBlock(e,i,n,{hide,label,esc,rtip,tipStep})}
 function stepIntroHTML(S,k,m,hide){const label=m>1?`Step ${k+1} of ${m}: ${S.title}`:S.title;return `<section class="kstep kblk${hide?' is-hidden':''}"${hide?' hidden':''} data-next="${esc(label)}">${m>1?`<div class="kstepk">Step ${k+1} of ${m}</div><h4 class="ksteph">${esc(S.title)}</h4>`:''}
   ${S.words&&S.words.length?`<div class="kwords"><h4>Key words</h4><dl>${S.words.map(([w,d])=>`<div><dt><mark>${esc(w)}</mark></dt><dd>${d}</dd></div>`).join('')}</dl></div>`:''}
   <div class="notes kplx">${S.explain}</div>${S.fig()}${S.figNote?`<p class="fignote"><span aria-hidden="true">↑ </span>${S.figNote}</p>`:''}${S.anims&&window.GeoAnim?`<div class="ganims">${S.anims.map(id=>GeoAnim.slot(id)).join('')}</div>`:''}
@@ -855,7 +869,9 @@ function bindKpLesson(root){const btn=root&&root.querySelector('[data-kpl-next]'
     next.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})}}
 function kpPartsHTML(s){if(!Mastery.isStaged(s)||!kpLesson(s.id,0))return '';const kps=s.kps||[];const cur=Mastery.currentKp(Store.data,s.id,catView());
   return `<div class="kpparts"><h2>The lessons, part by part</h2>${kps.map((k,i)=>{const L=kpLesson(s.id,k.position!=null?k.position:i);if(!L)return '';return `<details class="kppart-d"${cur&&cur.position===k.position?' open':''}><summary><span class="kpn">Part ${i+1} of ${kps.length}</span> ${esc(k.name||L.title)}</summary>${kpLessonHTML(L,'',{stepped:false})}</details>`}).join('')}</div>`}
-function exampleCard(q,title,part,actionId,actionLabel){return `<article class="qcard washi-paper example-card"><div class="eyebrow">${part||'Worked example'}</div><h3>${title||'Worked example'}</h3><div class="prompt">${q.prompt}</div><div class="feedback"><div class="ansline"><b>Answer:</b> ${ansDisplay(q)}</div>${stepList(q.steps)}</div>${actionId?`<div class="row" style="margin-top:12px"><button class="btn primary" type="button" id="${actionId}">${actionLabel||'Try one like this'}</button></div>`:''}</article>`}
+// The theorems a generated geometry example leans on, recapped above it (at most three).
+function recapFor(reasons){const g=reasonGloss(),seen=new Set(),out=[];for(const r of reasons){const b=String(r).split(';')[0].trim();if(seen.has(b)||!g.has(b))continue;seen.add(b);out.push([esc(b),esc(g.get(b))])}return out.slice(0,3)}
+function exampleCard(q,title,part,actionId,actionLabel){const geo=/^euc-/.test(q.skillId||(view&&view.id)||'');return WorkedExample.card(q,{title,part,actionId,actionLabel,proof:geo&&WorkedExample.proofShaped(q.steps),rtip,tipStep,ansDisplay,recapFor:geo?recapFor:null})}
 async function mountExample(){const s=SKM[view.id],host=$('#exHost');if(!host)return;
   host.innerHTML='<div class="boot">Loading example…</div>';
   let q;try{q=await exampleQuestion(s.id)}catch(e){host.innerHTML=`<p class="warn">Could not load an example. ${esc(e.message)}</p>`;return}
