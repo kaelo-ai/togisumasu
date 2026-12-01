@@ -232,7 +232,7 @@
           ['OX', 'MIT', 'HV']),
         b('research-project', 'Research Project', 'science',
           ['Choosing a question', 'Reading the literature', 'Methods', 'Writing up', 'Presenting'],
-          ['OX', 'MIT', 'WITS', 'UNISA'], { blurb: 'Dissertation or thesis: compulsory in Oxford’s fourth year, MIT physics and South African Honours.' }),
+          ['OX', 'MIT', 'WITS', 'UNISA'], { blurb: 'A supervised dissertation or thesis: the final-year research project in most honours and fourth-year programmes.' }),
       ],
     },
   ];
