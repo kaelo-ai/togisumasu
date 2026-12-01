@@ -27,6 +27,15 @@ const SESSION_DAYS = Number(process.env.SESSION_DAYS || 30);
 const COOKIE_SECURE = (process.env.COOKIE_SECURE || 'auto').toLowerCase();
 const TRUST_PROXY = /^(1|true|yes)$/i.test(process.env.TRUST_PROXY || '');
 const ALLOW_REGISTRATION = !/^(0|false|no)$/i.test(process.env.ALLOW_REGISTRATION || 'true');
+// Email verification is required only when a verification email can actually reach people.
+// REQUIRE_EMAIL_VERIFICATION=true|false overrides; unset means: required unless the sender
+// is Resend's test address, which only delivers to the account owner (see email.canReachAnyone).
+function verificationRequired() {
+  const v = String(process.env.REQUIRE_EMAIL_VERIFICATION || '').trim().toLowerCase();
+  if (/^(1|true|yes)$/.test(v)) return true;
+  if (/^(0|false|no)$/.test(v)) return false;
+  return email.canReachAnyone();
+}
 const ADMIN_EMAILS = String(process.env.ADMIN_EMAIL || '')
   .split(',').map(e => e.trim().toLowerCase()).filter(Boolean);
 const BASE_PATH = normalizeBasePath(process.env.BASE_PATH || '');
@@ -715,7 +724,7 @@ async function api(req, res, url) {
 
   if (route === 'GET /api/health') return send(res, 200, { ok: true });
 
-  if (route === 'GET /api/auth/config') return send(res, 200, { registration: ALLOW_REGISTRATION, ai: AI.enabled });
+  if (route === 'GET /api/auth/config') return send(res, 200, { registration: ALLOW_REGISTRATION, ai: AI.enabled, verifyEmail: verificationRequired() });
 
   if (route === 'POST /api/auth/register') {
     if (!ALLOW_REGISTRATION) return send(res, 403, { error: 'Registration is closed on this server.' });
@@ -724,11 +733,17 @@ async function api(req, res, url) {
     const e = String(email || '').trim().toLowerCase(), n = String(name || '').trim(), p = String(password || '');
     if (!EMAIL_RE.test(e) || e.length > 254) return send(res, 400, { error: 'Enter a valid email address.' });
     if (!n || n.length > 60) return send(res, 400, { error: 'Enter your name (up to 60 characters).' });
-    if (p.length < 8 || p.length > 200) return send(res, 400, { error: 'Use a password of at least 8 characters.' });
+    if (p.length < 8) return send(res, 400, { error: 'Use a password of at least 8 characters.' });
+    if (p.length > 200) return send(res, 400, { error: 'Use a password of at most 200 characters.' });
     if (q.userByEmail.get(e)) return send(res, 409, { error: 'An account with that email already exists. Sign in instead.' });
     const role = ADMIN_EMAILS.includes(e) ? 'admin' : 'student';
     const info = q.insertUser.run(e, n, hashPassword(p), role, Date.now());
     const created = q.userById.get(Number(info.lastInsertRowid));
+    if (!verificationRequired()) {
+      // No email that can reach them: sign them in now instead of waiting on a link that never arrives.
+      const token = createSession(created.id);
+      return send(res, 201, { ok: true, needsVerification: false, user: publicUser(created) }, { 'Set-Cookie': sessionCookie(req, token, SESSION_DAYS * 86400) });
+    }
     fireAndForget('verification email', deliverVerification(created));
     return send(res, 201, { ok: true, needsVerification: true, email: created.email });
   }
@@ -742,7 +757,7 @@ async function api(req, res, url) {
     const ok = verifyPassword(p, row ? row.pass_hash : DUMMY_HASH) && !!row;
     if (!ok) return send(res, 401, { error: 'Email or password is incorrect.' });
     if (row.status !== 'active') return send(res, 403, { error: 'This account is disabled. Ask an administrator to restore it.' });
-    if (row.email_verified_at == null) return send(res, 403, { error: 'Check your email for a verification link before signing in.', needsVerification: true });
+    if (row.email_verified_at == null && verificationRequired()) return send(res, 403, { error: 'Check your email for a verification link before signing in.', needsVerification: true });
     const token = createSession(row.id);
     return send(res, 200, { user: publicUser(row) }, { 'Set-Cookie': sessionCookie(req, token, SESSION_DAYS * 86400) });
   }

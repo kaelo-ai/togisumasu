@@ -37,6 +37,7 @@ npm run admin -- promote you@example.com   # make an existing account an admin
 | `DATA_DIR` | `./data` (`/data` in Docker) | Where `togisumasu.sqlite` lives. |
 | `QUESTION_SEED_PER_SKILL` | `8` | Questions pre-generated per topic on first start. More are added on demand. |
 | `ALLOW_REGISTRATION` | `true` | Set to `false` once your account(s) exist. |
+| `REQUIRE_EMAIL_VERIFICATION` | auto | New accounts must click an emailed link before signing in. Auto means required only when email can reach people: not with Resend's test sender `onboarding@resend.dev`, which only delivers to the Resend account owner. Set `true` or `false` to force it. |
 | `ADMIN_EMAIL` | (empty) | Comma-separated email(s) that become admin on registration or startup. Leave empty and use `node admin.js promote` instead. |
 | `APP_BASE_URL` | `http://localhost:$PORT` | Public origin used in verification and password-reset links. |
 | `BASE_PATH` | (empty) | Optional URL prefix if the app is served under a subpath, for example `/apps/samasu`. |

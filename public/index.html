@@ -1525,7 +1525,7 @@ document.addEventListener('submit',async e=>{
   err.textContent='';btn.disabled=true;btn.textContent=mode==='register'?'Creating account…':'Signing in…';
   try{
     const r=await API.req('POST','/api/auth/'+mode,body);
-    if(mode==='register'){go({name:'auth',mode:'check-email',email:body.email});return}
+    if(mode==='register'&&!(r&&r.user)){go({name:'auth',mode:'check-email',email:body.email});return}
     USER=r.user;await loadCatalog();await Store.load();sess=null;quiz=null;go({name:'home'})
   }
   catch(x){err.textContent=x.message;btn.disabled=false;btn.textContent=mode==='register'?'Create account':'Sign in'}});
