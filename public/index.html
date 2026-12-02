@@ -338,6 +338,17 @@ details.help ul{margin:6px 0 0;padding-left:18px}
 .ga-bar{display:flex;align-items:center;gap:6px}
 .ga-bar .ga-play{min-width:74px}.ga-bar .ga-prev,.ga-bar .ga-next{min-width:36px;padding:0 8px;font-size:1.1rem}
 .ga-scrub{flex:1;min-width:60px;accent-color:var(--paper-ink,var(--ink));height:28px}
+/* interactive scenes: draggable points (geo-anim-gr12.js) */
+.ga-live .ga-svg{max-height:300px}
+.ga-h{cursor:grab;touch-action:none;outline:none}.ga-h.is-drag{cursor:grabbing}
+.ga-hhit{fill:transparent}.ga-hcore{fill:var(--ga2)}
+.ga-hring{fill:var(--ga2);fill-opacity:.14;stroke:var(--ga2);stroke-width:1.5;transform-box:fill-box;transform-origin:center;animation:ga-pulse 1.8s ease-in-out infinite}
+.ga-live.is-touched .ga-hring,.ga-h.is-drag .ga-hring{animation:none}
+.ga-h:hover .ga-hring,.ga-h.is-drag .ga-hring{fill-opacity:.24}
+.ga-h:focus-visible .ga-hring{stroke-width:2.6;stroke:var(--paper-ink,var(--ink));animation:none}
+@keyframes ga-pulse{0%,100%{transform:scale(1);stroke-opacity:.9}50%{transform:scale(1.28);stroke-opacity:.35}}
+@media (prefers-reduced-motion:reduce){.ga-hring{animation:none}}
+.ga-circ{fill:none}.ga-ln.ga-chord{stroke-width:2}.ga-flap{stroke:none}.ga-len{font-variant-numeric:tabular-nums}
 @media (max-width:420px){.ganim{padding:8px}.ga-cap{font-size:.84rem}}
 /* topic notes split into short screens */
 .nscreens .nscreen[hidden]{display:none}
@@ -604,6 +615,7 @@ window.MathJax={tex:{inlineMath:[['$','$'],['\\(','\\)']]},svg:{fontCache:'globa
 <script src="/core.js"></script>
 <script src="/caps-gen.js"></script>
 <script src="/geo-anim.js"></script>
+<script src="/geo-anim-gr12.js"></script>
 <script src="/kp-lessons-gr12.js"></script>
 <script src="/kp-lessons.js"></script>
 <script src="/worked-example.js"></script>

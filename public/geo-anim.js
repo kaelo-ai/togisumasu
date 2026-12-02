@@ -5,7 +5,11 @@
    measured anticlockwise from the positive x-axis with y pointing up; arcs,
    tick marks, parallel arrows and right-angle squares drawn the same way.
    The controller (play/replay, step, scrub, auto-play once when scrolled into
-   view, reduced motion = final frame) only runs where there is a document. */
+   view, reduced motion = final frame) only runs where there is a document.
+   Interactive scenes add a model: state(t, model), plus handles(state) for the
+   draggable points and move(id, point, model, state) / nudge(id, deg, model,
+   state) that return the next model. Handles are real focusable sliders that
+   survive repaints, so mouse, touch and the arrow keys all work. */
 (function (root) {
   'use strict';
 
@@ -752,15 +756,18 @@
   };
 
   // ---------- markup ----------
+  const modelOf = sc => (sc.model ? sc.model() : undefined);
+  // Interactive scenes are a group, not an image, so their handles stay reachable.
   function svgOf(sc, t) {
-    return `<svg class="ga-svg" xmlns="http://www.w3.org/2000/svg" viewBox="${sc.view}" role="img" aria-label="${sc.alt.replace(/"/g, '')}">${sc.draw(sc.state(t))}</svg>`;
+    const role = sc.handles ? 'group' : 'img';
+    return `<svg class="ga-svg" xmlns="http://www.w3.org/2000/svg" viewBox="${sc.view}" role="${role}" aria-label="${sc.alt.replace(/"/g, '')}">${sc.draw(sc.state(t, modelOf(sc)))}</svg>`;
   }
   // Placeholder with the final frame, so the figure reads correctly before (or without) scripting.
   function slot(id) {
     const sc = SCENES[id];
     if (!sc) return '';
     const last = sc.steps[sc.steps.length - 1].text;
-    return `<figure class="ganim" data-geo-anim="${id}" aria-label="Animation: ${sc.title}">${svgOf(sc, 1)}` +
+    return `<figure class="ganim${sc.handles ? ' ga-live' : ''}" data-geo-anim="${id}" aria-label="Animation: ${sc.title}">${svgOf(sc, 1)}` +
       `<figcaption class="ga-cap">${last}</figcaption>` +
       `<div class="ga-bar"><button class="btn sm ga-play" type="button">Play</button>` +
       `<button class="btn ghost sm ga-prev" type="button" aria-label="Previous step">‹</button>` +
@@ -778,9 +785,70 @@
     const play = el.querySelector('.ga-play'), prev = el.querySelector('.ga-prev'), next = el.querySelector('.ga-next'), scrub = el.querySelector('.ga-scrub');
     const reduced = () => root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let t = reduced() ? 1 : 0, playing = false, stopAt = 1, last = 0, shownStep = -1, autoplayed = false;
+    let model = modelOf(sc), state = null, body = svg, hs = null;
+    const hEls = {};
     cap.setAttribute('aria-live', 'polite');
+    if (sc.handles) {
+      const NS = 'http://www.w3.org/2000/svg';
+      svg.innerHTML = '';
+      body = root.document.createElementNS(NS, 'g'); body.setAttribute('class', 'ga-body');
+      hs = root.document.createElementNS(NS, 'g'); hs.setAttribute('class', 'ga-hs');
+      svg.appendChild(body); svg.appendChild(hs);
+    }
+    // Client (mouse/touch) coordinates to the scene's viewBox coordinates.
+    function toScene(e) {
+      const m = svg.getScreenCTM();
+      if (!m) return null;
+      const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+      const q = pt.matrixTransform(m.inverse());
+      return { x: q.x, y: q.y };
+    }
+    function handleEl(h) {
+      const NS = 'http://www.w3.org/2000/svg', g = root.document.createElementNS(NS, 'g');
+      g.setAttribute('class', 'ga-h'); g.setAttribute('role', 'slider'); g.setAttribute('tabindex', '0');
+      g.setAttribute('aria-label', h.label); g.setAttribute('aria-valuemin', '0'); g.setAttribute('aria-valuemax', '360');
+      g.innerHTML = '<circle class="ga-hhit" r="20"/><circle class="ga-hring" r="11"/><circle class="ga-hcore" r="4.2"/>';
+      g.addEventListener('pointerdown', e => {
+        e.preventDefault(); playing = false;
+        try { g.setPointerCapture(e.pointerId); } catch (err) { /* old browsers */ }
+        g.classList.add('is-drag'); el.classList.add('is-touched'); g.focus({ preventScroll: true });
+      });
+      g.addEventListener('pointermove', e => {
+        if (!g.classList.contains('is-drag')) return;
+        const p = toScene(e);
+        if (p) { model = sc.move(h.id, p, model, state); paint(); }
+      });
+      // touch-action is ignored on SVG children, so stop the page scrolling under a drag here.
+      const still = e => { if (e.cancelable) e.preventDefault(); };
+      g.addEventListener('touchstart', still, { passive: false }); g.addEventListener('touchmove', still, { passive: false });
+      const end = () => g.classList.remove('is-drag');
+      g.addEventListener('pointerup', end); g.addEventListener('pointercancel', end); g.addEventListener('lostpointercapture', end);
+      g.addEventListener('keydown', e => {
+        const big = e.shiftKey || e.key === 'PageUp' || e.key === 'PageDown' ? 10 : 2;
+        const dir = { ArrowRight: 1, ArrowUp: 1, PageUp: 1, ArrowLeft: -1, ArrowDown: -1, PageDown: -1 }[e.key];
+        if (!dir) return;
+        e.preventDefault(); playing = false; el.classList.add('is-touched');
+        model = sc.nudge(h.id, dir * big, model, state); paint();
+      });
+      hs.appendChild(g);
+      return g;
+    }
+    function paintHandles() {
+      for (const h of sc.handles(state)) {
+        const g = hEls[h.id] || (hEls[h.id] = handleEl(h));
+        const on = !!h.on;
+        g.style.display = on ? '' : 'none';
+        g.setAttribute('tabindex', on ? '0' : '-1');
+        g.setAttribute('aria-hidden', on ? 'false' : 'true');
+        g.setAttribute('transform', `translate(${f(h.x)} ${f(h.y)})`);
+        g.setAttribute('aria-valuenow', String(Math.round(h.value)));
+        g.setAttribute('aria-valuetext', h.text);
+      }
+    }
     function paint() {
-      svg.innerHTML = sc.draw(sc.state(t));
+      state = sc.state(t, model);
+      body.innerHTML = sc.draw(state);
+      if (hs) paintHandles();
       scrub.value = String(Math.round(t * 1000));
       const i = stepAt(sc.steps, t);
       if (i !== shownStep) { shownStep = i; cap.textContent = sc.steps[i].text; }
@@ -801,7 +869,7 @@
     }
     play.onclick = () => {
       if (playing) { playing = false; paint(); return; }
-      if (t >= 1) t = 0;
+      if (t >= 1) { t = 0; model = modelOf(sc); el.classList.remove('is-touched'); }
       run(1);
     };
     next.onclick = () => { playing = false; run(nextStop(sc.steps, t)); };
@@ -832,7 +900,9 @@
     if (root.document.body) start(); else root.document.addEventListener('DOMContentLoaded', start);
   }
 
-  const GeoAnim = { SCENES, slot, mount, mountAll, svgOf, clamp, lerp, ease, phase, sample, stepAt, nextStop, prevStop, polar, angleOf, rotate, apex, between, mid, labelR, place, meet, dist, dist3, fold3, projectFold, quadFacts, ssaFrame, isoFrame, BOW, PARA, KITE };
+  // SVG pieces for scenes that live in other files (geo-anim-gr12.js).
+  const svgKit = { f, seg, dot, txt, name, wedge, ticks, arrow, square, readout, poly };
+  const GeoAnim = { SCENES, svgKit, slot, mount, mountAll, svgOf, clamp, lerp, ease, phase, sample, stepAt, nextStop, prevStop, polar, angleOf, rotate, apex, between, mid, labelR, place, meet, dist, dist3, fold3, projectFold, quadFacts, ssaFrame, isoFrame, BOW, PARA, KITE };
   if (typeof module !== 'undefined' && module.exports) module.exports = GeoAnim;
   root.GeoAnim = GeoAnim;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

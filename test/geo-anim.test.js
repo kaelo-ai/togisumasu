@@ -371,6 +371,122 @@ t('the geometry intro is two short screens with plain-text degrees, and the old 
   assert.ok(topic.oldNotes.some(n => n.includes('Grade 12 geometry in Paper 2 is about circles')), 'seed() replaces the previous intro');
 });
 
+// ---------- Grade 12: the perpendicular from the centre bisects a chord ----------
+const C12 = require('../public/geo-anim-gr12.js');
+const CP = G.SCENES['chord-perp'];
+// The learner's chords: every A, B pair the drag rules allow, in 7° steps.
+function chords() {
+  const out = [];
+  for (let a1 = 0; a1 < 360; a1 += 7) for (let g = C12.MIN_GAP; g <= 360 - C12.MIN_GAP; g += 7) out.push({ a1, a2: (a1 + g) % 360 });
+  return out;
+}
+function theorem(s, where) {
+  const R = C12.R, { O } = C12;
+  assert.ok(near(s.am, s.mb, 1e-6), `AM = MB ${where}`);
+  assert.ok(near(s.right, 90, 1e-6), `∠OMB = 90° ${where}`);
+  assert.ok(near(s.om * s.om + s.am * s.am, R * R, 1e-6), `OM² + AM² = r² ${where}`);
+  const cross = (s.B.x - s.A.x) * (s.M.y - s.A.y) - (s.B.y - s.A.y) * (s.M.x - s.A.x);
+  assert.ok(Math.abs(cross) < 1e-6, `M lies on AB ${where}`);
+  assert.ok(near(G.dist(O, s.A), R) && near(G.dist(O, s.B), R), `A and B on the circle ${where}`);
+}
+function cpLayout(s, where) {
+  const [vx, vy, vw, vh] = CP.view.split(/\s+/).map(Number), readY = 228;
+  const pts = Object.entries(CP.labels(s));
+  for (const [k, p] of pts) {
+    assert.ok(p.x > vx + 8 && p.x < vx + vw - 8 && p.y > vy + 6 && p.y < vy + vh - 6, `${k} in view ${where}: ${p.x.toFixed(1)},${p.y.toFixed(1)}`);
+    assert.ok(p.y < readY - 13, `${k} clear of the readout ${where}`);
+  }
+  for (let i = 0; i < pts.length; i++) for (let j = i + 1; j < pts.length; j++) {
+    const d = Math.hypot(pts[i][1].x - pts[j][1].x, pts[i][1].y - pts[j][1].y);
+    assert.ok(d > 12, `${pts[i][0]} and ${pts[j][0]} overlap ${where} (${d.toFixed(1)})`);
+  }
+  if (s.live) for (const k of ['A', 'B']) assert.ok(G.dist(CP.labels(s)[k], s[k]) >= 18, `${k}'s name clears its drag handle ${where}`);
+  const [rv] = CP.say(s).split('\n');
+  assert.ok([...rv].length <= 38, `readout fits the frame ${where}: ${rv}`);
+}
+
+t('chord-perp: the Grade 12 chord lesson carries the animation', () => {
+  const lesson = KpLessons.get('euc-chords', 0);
+  assert.deepEqual(lesson.steps.map(s => s.anims), [['chord-perp']]);
+  assert.ok(CP && CP.handles && CP.move && CP.nudge, 'interactive scene');
+  assert.match(G.slot('chord-perp'), /class="ganim ga-live"/);
+  assert.match(G.slot('chord-perp'), /role="group"/, 'interactive scenes are a group so their handles are reachable');
+  assert.match(G.slot('vert-opp'), /role="img"/, 'plain scenes stay images');
+});
+
+t('chord-perp: six beats in order, ending on the 3-4-5 chord of the static figure', () => {
+  assert.equal(CP.steps.length, 6);
+  assert.deepEqual(CP.steps.map(s => s.t), [0, C12.T.chord, C12.T.perp, C12.T.rhs, C12.T.live, C12.T.pyth]);
+  const s = CP.state(1, CP.model());
+  assert.ok(near(C12.len(s.om), 3) && near(C12.len(s.am), 4), 'OM = 3, AM = 4, r = 5');
+  assert.equal(CP.say(s), 'OM² + AM² = 3.0² + 4.0² = 5²');
+  assert.equal(CP.say(CP.state(0, CP.model())), 'Centre O, radius r = 5');
+});
+
+t('chord-perp: at every frame M is the foot of the perpendicular and halves AB', () => {
+  for (const x of frames(240)) {
+    const s = CP.state(x, CP.model());
+    theorem(s, `at t=${x}`);
+    cpLayout(s, `at t=${x}`);
+    assert.ok(!/NaN|undefined|Infinity/.test(CP.draw(s)), `finite SVG at t=${x}`);
+  }
+  const moved = new Set(frames(240).map(x => Math.round(CP.state(x, CP.model()).a1)));
+  assert.ok(moved.size > 20, 'the chord moves by itself in the "your turn" beat');
+});
+
+t('chord-perp: for every chord the learner can drag to, the theorem holds and labels stay clear', () => {
+  for (const m of chords()) for (const x of [C12.T.live + 0.02, 1]) {
+    const s = CP.state(x, m), where = `for A=${m.a1}°, B=${m.a2}° at t=${x}`;
+    theorem(s, where);
+    cpLayout(s, where);
+    assert.ok(!/NaN|undefined|Infinity/.test(CP.draw(s)), where);
+  }
+});
+
+t('chord-perp: dragging keeps A and B apart, never lets one jump past the other, and snaps to nice chords', () => {
+  const g = C12.gapOf;
+  // Dragging A right up to B stops at the minimum gap on the side it came from.
+  let m = C12.place('A', 300, 200, 310);
+  assert.ok(near(g(m.a1, m.a2), C12.MIN_GAP) && m.a2 === 310);
+  m = C12.place('A', 320, 200, 310);
+  assert.ok(near(g(m.a1, m.a2), C12.MIN_GAP), 'still the near side after crossing B');
+  m = C12.place('B', 205, 200, 310);
+  assert.ok(near(g(m.a1, m.a2), C12.MIN_GAP) && m.a1 === 200);
+  // Near the 3-4-5 chord the gap snaps exactly, so the readout shows 3.0 and 4.0.
+  m = C12.place('B', C12.A0 + 2 * 53.13 + 1, C12.A0, 330);
+  const s = CP.state(1, m);
+  assert.ok(near(C12.len(s.om), 3, 1e-9) && near(C12.len(s.am), 4, 1e-9));
+  // Near a diameter it snaps to the diameter: M is O, and the readout says so.
+  m = C12.place('B', 10 + 179, 10, 150);
+  const d = CP.state(1, m);
+  assert.ok(d.diameter && near(g(m.a1, m.a2), 180));
+  assert.match(CP.say(d), /diameter/);
+  theorem(d, 'for a diameter');
+});
+
+t('chord-perp: handles appear for the "your turn" beat and drive the model', () => {
+  const before = CP.handles(CP.state(C12.T.live - 0.01, CP.model()));
+  assert.deepEqual(before.map(h => [h.id, h.on]), [['A', false], ['B', false]]);
+  const s = CP.state(C12.T.live + 0.01, CP.model()), hs = CP.handles(s);
+  assert.ok(hs.every(h => h.on && /Drag, or use the arrow keys/.test(h.label) && /AM = .*MB = /.test(h.text)));
+  assert.ok(near(hs[0].x, s.A.x) && near(hs[1].y, s.B.y), 'handles sit on A and B');
+  // Dragging A towards a point moves A onto the circle in that direction; B stays put.
+  const { O } = C12, target = G.polar(O, 40, 200);
+  const m1 = CP.move('A', target, CP.model(), s);
+  assert.ok(near(m1.a1, 200, 1e-6) && near(m1.a2, s.a2), 'A follows the pointer, B stays');
+  const s1 = CP.state(1, m1);
+  assert.ok(s1.user && near(s1.a1, 200, 1e-6), 'the learner\'s chord holds through the Pythagoras beat');
+  // Arrow keys nudge by the given number of degrees.
+  const m2 = CP.nudge('B', -10, m1, s1);
+  assert.ok(near(m2.a2, (s1.a2 - 10 + 360) % 360, 1e-6) && near(m2.a1, 200, 1e-6));
+});
+
+t('chord-perp: the Pythagoras readout says ≈ when the rounded lengths do not square to exactly 25', () => {
+  const s = CP.state(1, { a1: 240, a2: 300 });
+  assert.match(CP.say(s), /^OM² \+ AM² = 4\.3² \+ 2\.5² ≈ 5²$/);
+  assert.match(CP.say(CP.state(0.7, { a1: 240, a2: 300 })), /^∠OMB = 90° · AM = 2\.5 · MB = 2\.5$/);
+});
+
 const failed = results.filter(r => r[0] === 'FAIL');
 for (const r of results) console.log(r[0] === 'ok' ? '  ok  ' + r[1] : '  FAIL  ' + r[1] + ' — ' + r[2]);
 console.log(failed.length ? failed.length + ' failed' : results.length + ' passed');
