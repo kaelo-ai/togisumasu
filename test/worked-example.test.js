@@ -119,10 +119,10 @@ t('the similar-triangle proof asks for the length the ratio really gives', () =>
 
 t('the proportion topics retire their old cached items', () => {
   const questions = require('../questions.js');
-  assert.equal(questions.GEN_REVISIONS['euc-proportion'], 'prop-v2');
-  assert.equal(questions.GEN_REVISIONS['euc-similar-riders'], 'simrid-v2');
-  sample('euc-proportion', 1, 20, q => assert.equal(q.genRev, 'prop-v2'));
-  sample('euc-similar-riders', 0, 20, q => assert.equal(q.genRev, 'simrid-v2'));
+  assert.equal(questions.GEN_REVISIONS['euc-proportion'], 'prop-v3');
+  assert.equal(questions.GEN_REVISIONS['euc-similar-riders'], 'simrid-v3');
+  sample('euc-proportion', 1, 20, q => assert.equal(q.genRev, 'prop-v3'));
+  sample('euc-similar-riders', 0, 20, q => assert.equal(q.genRev, 'simrid-v3'));
 });
 
 for (const r of results) console.log(r[0] === 'ok' ? '  ok  ' + r[1] : '  FAIL  ' + r[1] + ' — ' + r[2]);
