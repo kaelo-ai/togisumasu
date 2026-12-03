@@ -58,6 +58,7 @@
 <p>Most questions then use <b>Pythagoras</b> in $\\triangle OMA$: radius, half the chord and the distance $OM$ make a right-angled triangle.</p>`,
       fig: () => FIG.chord({ oa: true, ob: true, ticks: true }),
       figNote: '$OM\\perp AB$ (square at $M$), so $AM=MB$ (one tick each).',
+      anims: ['chord-perp'],
       reasons: [R.perpChord, R.pyth, R.radii],
       examples: [
         { level: 'Start here', fig: () => FIG.chord({ oa: true, lens: [['OA', '10'], ['AB', '16'], ['OM', '?']] }),
