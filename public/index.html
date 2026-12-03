@@ -182,7 +182,18 @@ details.help ul{margin:6px 0 0;padding-left:18px}
 .verdict{font-family:var(--f-display);font-weight:700;font-size:1.25rem;display:flex;align-items:center;gap:10px}
 .verdict.ok{color:var(--good)}
 .verdict.no{color:var(--bad)}
-.verdict .xp{font:600 .8rem var(--f-body);color:var(--muted)}
+.verdict .xpchip{flex:none;font:600 .8rem var(--f-body);color:var(--accent);background:var(--mark-soft);padding:2px 8px;border-radius:999px}
+.verdict .xpchip.neg{color:var(--bad);background:transparent;border:1px solid var(--line)}
+.xpdone{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin:12px 0 0;padding:10px 14px;border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:0 10px 10px 0;background:var(--surface)}
+.xpdone b{font-weight:600}
+.xpdone .xpn{font:700 1.05rem var(--f-display);color:var(--accent)}
+.xpdone .xpwhy{flex-basis:100%;font-size:.86rem;color:var(--muted)}
+.xpdone.low{border-left-color:var(--bad)}.xpdone.low .xpn{color:var(--bad)}
+.caught{margin-top:16px}
+.caught ul{margin:10px 0 0;padding-left:20px;display:grid;gap:4px}
+.caught .caught-xp{margin:12px 0 0;font-variant-numeric:tabular-nums}
+.caught .caught-act{margin-top:16px}
+@media (max-width:640px){.caught .caught-act{flex-direction:column;align-items:stretch}.caught .caught-act .btn{width:100%;justify-content:center}}
 .warn{color:var(--bad);font-size:.9rem}
 .ansline{margin:8px 0}
 .steps{margin:8px 0 0;padding-left:22px;display:grid;gap:6px}
@@ -755,7 +766,28 @@ async function loadFresh(id){const S=Store.data.seen=Store.data.seen||{};const a
 const freshChains={};
 function fresh(id){const prev=freshChains[id]||Promise.resolve();const p=prev.catch(()=>{}).then(()=>loadFresh(id));freshChains[id]=p;return p}
 async function exampleQuestion(id){try{const q=await fetchQuestion(id,[]);cacheQuestion(id,q);return q}catch(e){if(!networkFailure(e))throw e;const c=cachedQuestions(id);if(c.length)return c[Math.floor(Math.random()*c.length)];if(SKM[id]&&typeof SKM[id].gen==='function')return SKM[id].gen();throw new Error('No example is available for this topic yet.')}}
-function record(id,ok,mode,extra){const out=Mastery.applyAnswer(Store.data,{id,ok,mode,now:Date.now(),ms:extra&&extra.ms,hint:!!(extra&&extra.hint)},catView());Store.data=out.progress;Store.save();renderStats();return out.event}
+function record(id,ok,mode,extra){const out=Mastery.applyAnswer(Store.data,{id,ok,mode,now:Date.now(),ms:extra&&extra.ms,hint:!!(extra&&extra.hint),idk:!!(extra&&extra.idk),marks:extra&&extra.marks},catView());Store.data=out.progress;Store.save();renderStats();return out.event}
+/* XP feedback: shown when a task completes (Mastery.taskXp) */
+const XPTASK={kp:'Part complete',topic:'Topic complete',repair:'Repair complete',review:'Review done',shore:'Shore-up done',mixed:'Mixed set done',fluency:'Fluency set done',quiz:'Quiz complete'};
+function xpWhy(a){if(a.low)return a.xp<0?'Several quick guesses in a row, so this one costs XP. Take your time; honest mistakes never cost anything.':'Mostly quick guesses, so no XP this time. Take your time; honest mistakes never cost anything.';
+  const parts=[`${a.base} base`];if(a.n>1)parts.push(`${a.ok} of ${a.n} right`);if(a.scale<1)parts.push(`${Math.round(a.scale*100)}% of base`);if(a.bonus)parts.push(`perfect run +${a.bonus}`);if(a.guesses)parts.push(`quick guess −${a.guesses}`);return parts.join(' · ')}
+function xpChip(a){return a?`<span class="xpchip${a.xp<0?' neg':''}">${a.xp>0?'+':''}${a.xp} XP</span>`:''}
+function xpLine(a){return a?`<div class="xpdone${a.low?' low':''}" role="status"><b>${XPTASK[a.kind]||'Task complete'}</b><span class="xpn">${a.xp>0?'+':''}${a.xp} XP</span><span class="xpwhy">${esc(xpWhy(a))}</span></div>`:''}
+/* "All caught up": due reviews are cleared, so stop serving and ask what next (TOG-38) */
+let revRun={reviewed:0,repaired:[],flagged:[],xp:0};
+function caughtUpHTML(o){const today=Store.data.log[dkey()]||0,g=goal(),keep=o.keepId||'keepPractising';
+  const li=[];if(o.reviewed)li.push(`${o.reviewed} review${o.reviewed===1?'':'s'} passed`);(o.repaired||[]).forEach(id=>SKM[id]&&li.push('Repaired: '+esc(SKM[id].name)));(o.flagged||[]).forEach(id=>SKM[id]&&li.push('Needs repair: '+esc(SKM[id].name)));(o.mastered||[]).forEach(id=>SKM[id]&&li.push('Mastered: '+esc(SKM[id].name)));
+  return `<section class="summary panel caught" aria-labelledby="caughtH"><div class="eyebrow">All caught up</div><h1 id="caughtH" tabindex="-1">${o.reviewed||(o.repaired||[]).length?'Your reviews are done':'Nothing is due for review'}</h1>
+   <p>${o.newWork?"That's everything that was due. You can move on to today's session for something new, or stop here.":"That's everything that was due, and nothing new is open right now. You can stop here."}</p>
+   ${li.length?`<ul>${li.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}<p class="caught-xp"><b>${o.xp>0?'+':''}${o.xp||0} XP</b> earned · today ${today} of ${g} XP${today>=g?' · daily goal reached':''}</p>
+   <div class="row caught-act">${o.newWork?`<button class="btn primary" type="button" data-act="session">Start today's session</button><button class="btn" type="button" data-act="home">Finish for today</button><button class="btn ghost" type="button" id="${keep}">Keep practising</button>`:`<button class="btn primary" type="button" data-act="home">Finish for today</button><button class="btn" type="button" id="${keep}">Keep practising</button>`}</div></section>`}
+function showReviewDone(host,id,ev){if(ev.k==='reviewed')revRun.reviewed++;else if(!revRun.repaired.includes(id))revRun.repaired.push(id);
+  const act=host.querySelector('#qAct');if(!act)return;const due=dueList(),rep=repairList(),left=due.length+rep.length;
+  if(left){act.innerHTML=`<button class="btn primary" type="button" data-act="reviews">${rep.length&&!due.length?'Next: repair':`Next review (${left} left)`}</button><button class="btn" type="button" data-act="home">Course map</button><button class="btn ghost" type="button" id="qKeep">Keep practising this topic</button>`;
+    const k=act.querySelector('#qKeep');if(k)k.onclick=()=>mountPractice();act.querySelector('[data-act="reviews"]').focus({preventScroll:true});return}
+  act.innerHTML='';host.insertAdjacentHTML('beforeend',caughtUpHTML({...revRun,newWork:!!recommended(),keepId:'qKeepTopic'}));revRun={reviewed:0,repaired:[],flagged:[],xp:0};
+  const k=host.querySelector('#qKeepTopic');if(k)k.onclick=()=>mountPractice();const h=host.querySelector('#caughtH');if(h)h.focus({preventScroll:true});
+  const live=host.querySelector('#qLive');if(live)live.textContent='All caught up. Your due reviews are done.'}
 function nextTask(skip=[]){return Mastery.pickNextTask(Store.data,catView(),Date.now(),{skip,courseId:courseId()})}
 function taskCta(task){if(!task)return 'Continue';if(task.kind==='quiz')return 'Next: Quiz';if(task.kind==='mixed')return 'Next: Mixed practice';if(task.kind==='repair')return 'Next: Repair '+task.name;if(task.kind==='shore')return 'Next: Shore up '+task.name;if(task.kind==='review')return 'Next: Review '+task.name;return 'Next: '+task.name}
 function openNextTask(task){if(!task||task.kind==='mixed'){startSession();return}if(task.kind==='quiz'){startQuiz();return}const begun=st(task.id).a>0;go({name:'skill',id:task.id,tab:(task.kind==='new'&&!begun)?'learn':'practice'})}
@@ -818,7 +850,7 @@ function homeHTML(){const due=dueList(),rec=recommended(),m=masteredCount(),rep=
   const courseSelect=`<button type="button" class="coursechip" data-act="courses" aria-label="Current course: ${esc(curName)}. Change course"><span class="sp" aria-hidden="true"></span>${esc(curName)}<span class="chg">Change</span></button>`;
   const filterSelect=homeMode==='list'?`<label class="mapfilter"><span class="sr-only">Filter course map</span><select id="mapFilter" class="mapselect">${MAP_FILTERS.map(([v,l])=>`<option value="${v}"${mapFilter===v?' selected':''}>${l}</option>`).join('')}</select></label>`:'';
   let h=`<section class="today"><div class="panel"><div class="eyebrow">Today</div><h1>${title}</h1><ul class="tasks">${tasks.join('')}</ul>
-   <div class="row"><button class="btn primary" type="button" data-act="session">Start today's session</button>${!rep.length&&masteredIds().length>=QUIZ_MIN?`<button class="btn" type="button" data-act="quiz">${qd?'Take the quiz':'Quiz me now'}</button>`:''}${COURSE==='gr12-caps'?`<button class="btn" type="button" data-act="exams">Mock exams</button>`:''}</div>${qd?xsNudge():''}${placementCta()}</div>
+   <div class="row"><button class="btn primary" type="button" data-act="session">Start today's session</button>${due.length?`<button class="btn" type="button" data-act="reviews">Just my reviews (${due.length})</button>`:''}${!rep.length&&masteredIds().length>=QUIZ_MIN?`<button class="btn" type="button" data-act="quiz">${qd?'Take the quiz':'Quiz me now'}</button>`:''}${COURSE==='gr12-caps'?`<button class="btn" type="button" data-act="exams">Mock exams</button>`:''}</div>${qd?xsNudge():''}${placementCta()}</div>
    <div class="panel"><div class="eyebrow">Course progress</div><div class="row" style="margin-top:10px;align-items:baseline"><span class="big tnum">${m}</span><span style="color:var(--muted)">of ${SK.length} topics mastered</span></div>
    <div class="meter"><i style="width:${m/totalTopics*100}%"></i></div>
    <div class="kv tnum"><span>Questions answered</span><span>${acc.answered}</span><span>Accuracy</span><span>${acc.answered?Math.round(acc.correct/acc.answered*100)+'%':'–'}</span><span>Last quiz</span><span>${lastQ?`${lastQ.score}/${lastQ.n}`:'–'}</span>${etaRows()}</div></div></section>
@@ -925,7 +957,8 @@ async function mountPractice(){const s=SKM[view.id];const a=access(s.id);if(!a.o
     return;
   }
   mountQuestion(host,q,{topicId:s.id,meta:()=>`<span class="tag${rep?' rep':''}">${rep?'Repair':'Practice'}</span>${staged?kpMeta(s.id):`<span>${rep?'Get 2 in a row to repair this topic':x.lv>0?(isDue(s.id)?'This counts as your review':'Extra practice'):'Get 3 in a row to master this topic'}</span>${x.lv>0&&!rep?'':`<span class="streakdots">${Array.from({length:need},(_,i)=>`<i class="${i<Math.min(need,x.s||0)?'on':''}"></i>`).join('')}</span>`}`}`,
-    mode:'practice',answered:(ok,extra)=>{const ev=record(s.id,ok,'practice',extra);$('#pill').innerHTML=pillOf(s.id);return ev},next:()=>mountPractice(),
+    mode:'practice',answered:(ok,extra)=>{const ev=record(s.id,ok,'practice',extra);if(ev&&ev.xp)revRun.xp+=ev.xp.xp;if(ev&&ev.k==='failedReview')revRun.flagged.push(s.id);$('#pill').innerHTML=pillOf(s.id);return ev},next:()=>mountPractice(),
+    onEvent:(ev,info)=>{if(ev.k==='reviewed'||ev.k==='repaired')showReviewDone(info.host,s.id,ev)},
     onMastered:(ev,info)=>showMasteryComplete(info.host,{id:s.id,name:s.name,session:false})})}
 
 function showMasteryComplete(host,info){
@@ -992,9 +1025,9 @@ function mountQuestion(host,q,ctx){let done=false,sel=null,lastIn=null,geomChain
     inputs().forEach((el,i)=>{el.readOnly=true;if(!gaveUp)el.classList.add(per?(per[i]?'ok':'no'):ok?'ok':'no')});
     host.querySelectorAll('.opt').forEach((b,i)=>{b.disabled=true;if(q.options[i].ok)b.classList.add('ok');else if(i===sel)b.classList.add('no')});
     const ev=ctx.answered(ok,extra);const evh=ev&&EVT[ev.k]?EVT[ev.k](ev):'';
-    const xp=ok?Mastery.xpFor(ctx.mode||'practice'):0;
+    const xpA=(ev&&ev.xp)||null;const xp=xpA?xpA.xp:0;
     const canSimilar=!ctx.test&&q.id&&view.name==='skill'&&view.tab==='practice';
-    fb.hidden=false;fb.innerHTML=`<div class="verdict ${ok?'ok':'no'}">${ok?'Correct':gaveUp?'Here is how it works':'Not quite'}${ok&&xp?`<span class="xp">+${xp}</span>`:''}</div>
+    fb.hidden=false;fb.innerHTML=`<div class="verdict ${ok?'ok':'no'}">${ok?'Correct':gaveUp?'Here is how it works':'Not quite'}${xpChip(xpA)}</div>${xpLine(xpA)}
       ${ok?'':`<div class="ansline"><b>Answer:</b> ${ansDisplay(q)}</div>`}<details open><summary>Worked solution</summary><ol class="steps">${q.steps.map(x=>`<li>${tipStep(x)}</li>`).join('')}</ol></details>${!ok&&AI_ON?`<div class="row" style="margin-top:10px"><button class="btn ghost sm" type="button" id="qAi">${gaveUp?'Explain it another way':'Explain my mistake'}</button></div><div id="qAiOut"></div>`:''}${!ok&&canSimilar?`<div class="row" style="margin-top:10px"><button class="btn sm" type="button" id="qSimilar">Try a similar question</button><span class="warn" id="qSimMsg" role="status"></span></div>`:''}${evh}`;
     const live=host.querySelector('#qLive');if(live)live.textContent=ok?'Correct. Review the worked solution before you go on.':gaveUp?'Solution shown. Review the worked solution.':'Not quite. Review the answer and worked solution.';
     rememberAnswered({prompt:q.prompt,ok,gaveUp,given:givenText(q,gaveUp?null:inp),answer:ansDisplay(q),steps:(q.steps||[]).map(tipStep),topicName:(SKM[q.skillId]||SKM[view.id]||{}).name||'',topicId:q.skillId||view.id||'',mode:ctx.mode||'',xp});
@@ -1004,7 +1037,7 @@ function mountQuestion(host,q,ctx){let done=false,sel=null,lastIn=null,geomChain
       aib.onclick=()=>askTutor(aib,fb.querySelector('#qAiOut'),{topic:ctx.meta(),topicId:aiTopic,courseId:aiCourse,questionId:q.id||undefined,prompt:q.prompt,answer:q.ansTex||ansDisplay(q),given:gaveUp?'':givenText(q,inp),steps:q.steps})}
     const sim=fb.querySelector('#qSimilar');
     if(sim)sim.onclick=async()=>{const msg=fb.querySelector('#qSimMsg');sim.disabled=true;sim.textContent='Finding a similar question…';if(live)live.textContent='Finding a similar question.';try{const nq=await similarBankQuestion(q);if(!host.isConnected)return;if(!nq){sim.disabled=false;sim.textContent='Try a similar question';if(msg)msg.textContent='No similar question is available yet.';if(live)live.textContent='No similar question is available yet.';return}mountQuestion(host,nq,ctx);host.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});if(live)live.textContent='A similar question is ready.'}catch(e){sim.disabled=false;sim.textContent='Try a similar question';if(msg)msg.textContent=e.message;if(live)live.textContent=e.message}};
-    host.querySelector('#qAct').innerHTML=`<button class="btn primary" type="button" id="qNext">${ctx.nextLabel||'Next question'}</button>`;const nextBtn=host.querySelector('#qNext');ReviewHistory.armNext(nextBtn,ctx.next,{ok});nextBtn.focus({preventScroll:true});if(ev&&ev.k==='mastered'&&ctx.onMastered)ctx.onMastered(ev,{xp,host,fb});typeset(fb);
+    host.querySelector('#qAct').innerHTML=`<button class="btn primary" type="button" id="qNext">${ctx.nextLabel||'Next question'}</button>`;const nextBtn=host.querySelector('#qNext');ReviewHistory.armNext(nextBtn,ctx.next,{ok});nextBtn.focus({preventScroll:true});if(ev&&ev.k==='mastered'&&ctx.onMastered)ctx.onMastered(ev,{xp,host,fb});if(ev&&ctx.onEvent)ctx.onEvent(ev,{xp,host,fb});typeset(fb);
     if(matchMedia('(max-width:640px)').matches)setTimeout(()=>fb.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'}),60)}
   if(q.type==='geom'){const draw=()=>{const list=$('#geomChain');if(!list)return;list.innerHTML=geomChain.map((step,i)=>{const st=q.statements.find(s=>s.id===step.statement),rs=q.reasons.find(s=>s.id===step.reason);return `<li>${esc(plainTex(st?st.text:step.statement))} <span style="color:var(--muted)">because</span> ${esc(plainTex(rs?rs.text:step.reason))} <button class="btn ghost sm" type="button" data-geom-up="${i}">Up</button> <button class="btn ghost sm" type="button" data-geom-down="${i}">Down</button> <button class="btn ghost sm" type="button" data-geom-del="${i}">Remove</button></li>`}).join('')||'<li class="gnote">No steps yet.</li>';
     list.querySelectorAll('[data-geom-del]').forEach(b=>b.onclick=()=>{geomChain.splice(+b.dataset.geomDel,1);draw()});
@@ -1090,18 +1123,19 @@ async function placementStep(){
     next:()=>{if(view._placeDone){view._placeDone=false;finishPlacement()}else{view.phase='q';placementStep();window.scrollTo(0,0)}}});
 }
 
-function startSession(){const due=dueList().map(s=>s.id).slice(0,8);sess={n:0,right:0,mastered:[],reviewed:0,flagged:[],repaired:[],reviews:due,cur:null,curN:0,tried:[],lastKind:null,sinceMix:0,lastMix:null,repTries:{},fluency:null,fluencyDone:false,
-  max:Math.max(12,Math.min(24,due.length+repairList().length*2+8))};setQHistScope('session:'+Date.now());go({name:'session'})}
+function startSession(mode){const review=mode==='review';const due=review?[]:dueList().map(s=>s.id).slice(0,8);const dueN=review?dueList().length:due.length;sess={mode:review?'review':null,xp:0,reviewsAtStart:dueN,keepGoing:false,n:0,right:0,mastered:[],reviewed:0,flagged:[],repaired:[],reviews:due,cur:null,curN:0,tried:[],lastKind:null,sinceMix:0,lastMix:null,repTries:{},fluency:null,fluencyDone:false,
+  max:review?Math.max(8,Math.min(30,dueN+repairList().length*2+4)):Math.max(12,Math.min(24,due.length+repairList().length*2+8))};setQHistScope('session:'+Date.now());go({name:'session'})}
 function mixPool(){const noQ=sess.noQ||[];return masteredIds().filter(id=>id!==sess.cur&&!isDue(id)&&!noQ.includes(id)&&SessionPlan.roomFor(sess,id))}
 function pickMix(){const P=mixPool();const not=P.filter(p=>p!==sess.lastMix);const base=not.length?not:P;const pre=sess.cur?SKM[sess.cur].pre.filter(p=>base.includes(p)):[];
   const c=pre.length&&Math.random()<.6?pick(pre):pick(base);sess.lastMix=c;return c}
 function nextItem(){const noQ=sess.noQ||[],ok=id=>!noQ.includes(id);
-  return SessionPlan.next(sess,{shore:shoreQueue(),repairs:repairList(),quizDue:quizDue(),ok,rest:()=>restItem(ok)})}
+  return SessionPlan.next(sess,{shore:shoreQueue(),repairs:repairList(),quizDue:sess.mode==='review'?false:quizDue(),ok,rest:()=>restItem(ok)})}
 /* New learning, due reviews and mixed review. The hard cap and per-topic review cap are in session-plan.js. */
 function restItem(ok){const noQ=sess.noQ||[];
+  if(sess.mode==='review')return SessionPlan.reviewItem(sess,dueList().map(s=>s.id),ok);
   if(!sess.cur||!ok(sess.cur)||st(sess.cur).lv>0||sess.curN>=8){const r=recommended([...sess.tried,...noQ]);sess.cur=r?r.id:null;sess.curN=0;sess.sinceMix=0;if(r)sess.tried.push(r.id)}
   const revs=sess.reviews.filter(id=>isDue(id)&&ok(id)&&SessionPlan.roomFor(sess,id));let kind;
-  if(!sess.cur)kind=revs.length?'review':mixPool().length?'mixed':null;
+  if(!sess.cur){const all=dueList().map(x=>x.id).filter(id=>ok(id)&&SessionPlan.roomFor(sess,id));kind=SessionPlan.afterReviews(sess,all.length,mixPool().length);if(kind==='caught')return {caughtUp:true};if(kind==='review'){sess.lastKind='review';sess.reviews=sess.reviews.filter(x=>x!==all[0]);return {id:all[0],kind}}}
   else if(sess.lastKind==='new'&&revs.length)kind='review';
   else if(sess.lastKind==='new'&&sess.sinceMix>=2&&mixPool().length)kind='mixed';
   else kind='new';
@@ -1118,10 +1152,13 @@ const KIND={new:['New',''],review:['Review','rev'],mixed:['Mixed review','mix'],
 let sessBusy=false;
 async function sessionStep(){if(sessBusy)return;qReviewI=-1;if(sess){sess.onKeyIdea=false;sess.keyIdeaReturn=null}sessBusy=true;try{const host=$('#sessHost');const it=nextItem();
   if(it&&it.quiz){const now=Date.now();Store.data=Mastery.noteQuizDue(Store.data,now,true,courseId());Store.save();const must=Mastery.mustTakeQuiz(Store.data,now,true,courseId());const left=Math.max(0,Mastery.DAILY.quiz.maxDefers-((courseQuiz().defers)||0));const skip=must?'':`<button class="btn" type="button" id="skipQuiz">Not now, keep going</button>`;const note=must?`You've put this quiz off as often as the course allows. New work on this route waits until you take it.`:`You can put this off ${left} more time${left===1?'':'s'}, or for up to ${Mastery.DAILY.quiz.deferDays} days from when it first came due. Until you take it, only topics that build on your newly mastered ones wait. Other routes stay open.`;host.innerHTML=`<section class="summary panel"><div class="eyebrow">Quiz time</div><h1>Show what you've kept</h1><p>You've mastered new topics since your last quiz. This one mixes ${Math.min(8,Math.max(5,masteredIds().length))} fresh questions from across everything you've mastered, in random order. No hints; solutions come at the end.</p><p>Any topic you miss goes into repair. You'll answer a few questions on it before anything that builds on it opens.</p><div class="row" style="margin-top:14px"><button class="btn primary" type="button" data-act="quiz">Start the quiz</button>${skip}</div>${xsNudge()}<p style="margin:10px 0 0;font-size:.86rem;color:var(--muted)">${note}</p></section>`;if($('#skipQuiz'))$('#skipQuiz').onclick=()=>{const out=Mastery.deferQuiz(Store.data,Date.now(),courseId());Store.data=out.progress;Store.save();if(out.ok){sess.skipQuiz=true;sessionStep()}};return}
-  if(!it||it.stop){const stuck=it&&it.stop;const left=!stuck?SessionPlan.leftover(sess,{repairs:repairList(),shore:shoreQueue(),quizDue:quizDue()&&!sess.skipQuiz}):'';host.innerHTML=`<section class="summary panel"><div class="eyebrow">Session complete</div><h1>${sess.right} of ${sess.n} correct</h1>
-    <ul>${sess.reviewed?`<li>${sess.reviewed} review${sess.reviewed===1?'':'s'} passed</li>`:''}${sess.repaired.map(id=>`<li>Repaired: ${esc(SKM[id].name)}</li>`).join('')}${sess.flagged.map(id=>`<li>Needs repair: ${esc(SKM[id].name)}</li>`).join('')}${sess.mastered.map(id=>`<li>Mastered: ${esc(SKM[id].name)}</li>`).join('')}${!sess.reviewed&&!sess.mastered.length&&!sess.repaired.length?'<li>No new topics mastered yet. Keep going; you need 3 in a row.</li>':''}</ul>
+  if(it&&it.caughtUp){const f=Mastery.flushSets(Store.data,Date.now());Store.data=f.progress;Store.save();renderStats();sess.xp+=f.xp;
+    host.innerHTML=caughtUpHTML({reviewed:sess.reviewed,repaired:sess.repaired,flagged:sess.flagged,mastered:sess.mastered,xp:sess.xp,newWork:!!recommended()});
+    const k=$('#keepPractising');if(k)k.onclick=()=>{sess.keepGoing=true;sess.mode=null;sess.reviews=sess.reviews||[];sessionStep();window.scrollTo(0,0)};const h=$('#caughtH');if(h)h.focus({preventScroll:true});window.scrollTo(0,0);return}
+  if(!it||it.stop){const fl=Mastery.flushSets(Store.data,Date.now());if(fl.awards.length){Store.data=fl.progress;Store.save();renderStats();sess.xp+=fl.xp}const goalMet=(Store.data.log[dkey()]||0)>=goal();const stuck=it&&it.stop;const left=!stuck?SessionPlan.leftover(sess,{repairs:repairList(),shore:shoreQueue(),quizDue:quizDue()&&!sess.skipQuiz}):'';host.innerHTML=`<section class="summary panel"><div class="eyebrow">Session complete</div><h1>${sess.right} of ${sess.n} correct</h1>
+    <ul>${sess.reviewed?`<li>${sess.reviewed} review${sess.reviewed===1?'':'s'} passed</li>`:''}${sess.repaired.map(id=>`<li>Repaired: ${esc(SKM[id].name)}</li>`).join('')}${sess.flagged.map(id=>`<li>Needs repair: ${esc(SKM[id].name)}</li>`).join('')}${sess.mastered.map(id=>`<li>Mastered: ${esc(SKM[id].name)}</li>`).join('')}${!sess.reviewed&&!sess.mastered.length&&!sess.repaired.length?'<li>No new topics mastered yet. Keep going; you need 3 in a row.</li>':''}<li>${sess.xp>0?'+':''}${sess.xp||0} XP earned${goalMet?' · daily goal reached':''}</li></ul>
     ${left?`<p class="sess-left" style="margin:12px 0 0">${esc(left)}</p>`:''}${stuck?`<div class="lock repair"><b>${esc(SKM[stuck].name)}</b> still needs repair. Reread the notes, then come back to it.<div class="row" style="margin-top:10px"><a class="btn" href="${SKM[stuck].paul}" target="_blank" rel="noopener">Paul's notes</a><button class="btn" type="button" data-skill="${stuck}">Open the topic</button></div></div>`:''}
-    <div class="row" style="margin-top:16px"><button class="btn primary" type="button" data-act="session">Another session</button><button class="btn" type="button" data-act="home">Course map</button></div></section>`;typeset(host);return}
+    <div class="row" style="margin-top:16px">${goalMet?'<button class="btn primary" type="button" data-act="home">Finish for today</button><button class="btn" type="button" data-act="session">Another session</button>':'<button class="btn primary" type="button" data-act="session">Another session</button><button class="btn" type="button" data-act="home">Course map</button>'}</div></section>`;typeset(host);return}
   const s=SKM[it.id],[lab,cls]=KIND[it.kind];
   host.innerHTML=`<div class="sbar"><button class="btn ghost sm" type="button" data-act="home">End session</button><button class="btn ghost sm" type="button" id="qPrev" hidden title="Previous question (←)" aria-keyshortcuts="ArrowLeft">← Previous</button><div class="meter"><i style="width:${Math.min(100,sess.n/sess.max*100)}%"></i></div><span class="tnum" style="font-size:.85rem;color:var(--muted)">${SessionPlan.counter(sess)}</span></div><div id="qReview" hidden></div><div id="sq"><div class="boot">Loading question…</div></div>`;syncPrevBtn();
   const noteBox=(title,extra)=>`<details class="newtopic${it.kind==='repair'?' rep':''}" open><summary>${title}</summary>${extra||''}<div class="notes">${s.notes}</div>${s.paul?`<p style="margin:6px 0 0;font-size:.88rem"><a href="${s.paul}" target="_blank" rel="noopener">Full notes on Paul's Online Notes</a></p>`:''}</details>`;
@@ -1145,7 +1182,7 @@ async function sessionStep(){if(sessBusy)return;qReviewI=-1;if(sess){sess.onKeyI
     const intro=shoreBanner+(it.kind==='repair'&&it.first?noteBox('Repair: a quick refresher','<p style="margin:8px 0 0">You missed this topic. Get 2 in a row to put it back on your schedule.</p>'):'');
     const staged=Mastery.isStaged(s)&&it.kind==='new';
     mountQuestion($('#sq'),q,{intro,topicId:s.id,mode:it.kind,timed:it.kind==='fluency'?Mastery.FLUENCY.targetMs:0,noHint:it.kind==='fluency',meta:()=>`<span class="tag ${cls}">${lab}</span><button class="btn ghost sm" type="button" data-skill="${s.id}" style="padding:0 6px;min-height:0">${esc(s.name)}</button>${it.kind==='fluency'?`<span class="target">Aim for ${Mastery.FLUENCY.targetMs/1000}s. No auto-submit.</span>`:''}${staged?kpMeta(s.id):''}`,
-      answered:(ok,extra)=>{sess.n++;if(ok)sess.right++;const ev=record(s.id,ok,it.kind,extra);if(ev){if(ev.k==='mastered')sess.mastered.push(s.id);if(ev.k==='reviewed')sess.reviewed++;if(ev.k==='failedReview')sess.flagged.push(s.id);if(ev.k==='repaired'){sess.repaired.push(s.id);sess.flagged=sess.flagged.filter(x=>x!==s.id)}if(ev.k==='shore'){sess.shoreWhy=ev.reason;sess.shoreFrom=s.id;sess.shoreRate=ev.rate}}return ev},
+      answered:(ok,extra)=>{sess.n++;if(ok)sess.right++;const ev=record(s.id,ok,it.kind,extra);if(ev&&ev.xp)sess.xp+=ev.xp.xp;if(ev){if(ev.k==='mastered')sess.mastered.push(s.id);if(ev.k==='reviewed')sess.reviewed++;if(ev.k==='failedReview')sess.flagged.push(s.id);if(ev.k==='repaired'){sess.repaired.push(s.id);sess.flagged=sess.flagged.filter(x=>x!==s.id)}if(ev.k==='shore'){sess.shoreWhy=ev.reason;sess.shoreFrom=s.id;sess.shoreRate=ev.rate}}return ev},
       next:()=>{sessionStep();window.scrollTo(0,0)},nextLabel:'Continue',
       onMastered:(ev,info)=>showMasteryComplete(info.host,{id:s.id,name:s.name,session:true})});
   };
@@ -1174,7 +1211,7 @@ async function sessionStep(){if(sessBusy)return;qReviewI=-1;if(sess){sess.onKeyI
 let quizBusy=false;
 async function startQuiz(){if(quizBusy)return;if(repairList().length){go({name:'skill',id:repairList()[0].id,tab:'practice'});return}
   quizBusy=true;try{const ids=masteredIds(),sk=(Store.data&&Store.data.skills)||{};const levels=Object.fromEntries(ids.map(id=>[id,(sk[id]&&sk[id].lv)||0]));const r=await API.req('POST','/api/quiz',{mastered:ids,levels,courseId:COURSE});
-    quiz=r.ok?{items:r.items,i:0,done:false}:{blocked:r.reason,items:[],i:0,done:false};go({name:'quiz'})}
+    Store.data=Mastery.resetTask(Store.data,'quiz');Store.save();quiz=r.ok?{items:r.items,i:0,done:false}:{blocked:r.reason,items:[],i:0,done:false};go({name:'quiz'})}
   catch(e){quiz={blocked:e.message,items:[],i:0,done:false};go({name:'quiz'})}
   finally{quizBusy=false}}
 function quizStep(){const host=$('#quizHost');if(!quiz){go({name:'home'});return}
@@ -1192,16 +1229,16 @@ function quizStep(){const host=$('#quizHost');if(!quiz){go({name:'home'});return
       list.querySelectorAll('[data-chain-del]').forEach(b=>b.onclick=()=>{chain.splice(+b.dataset.chainDel,1);drawChain()})};
     if(it.geom){drawChain();$('#paperAdd').onclick=()=>{if(chain.length<12){chain.push({statement:$('#paperStmt').value,reason:$('#paperReason').value});drawChain()}}}
     $('#paperSave').onclick=async()=>{if(it.geom&&!chain.length){chain.push({statement:$('#paperStmt').value,reason:$('#paperReason').value});drawChain();const n=$('#paperPending');if(n)n.hidden=false}const given=it.geom?chain.slice():$('#paperIn').value;const btn=$('#paperSave');btn.disabled=true;
-      try{const r=await API.req('POST','/api/quiz/mark',{nodeId:it.id,answer:given});it.ok=!!r.ok;it.given=it.geom?given.map(s=>{const st=it.geom.statements.find(x=>x.id===s.statement),rs=it.geom.reasons.find(x=>x.id===s.reason);return plainTex(st?st.text:'')+' ('+plainTex(rs?rs.text:'')+')'}).join('; '):given;it.answer=r.answer||null;it.solution=r.solution||null;it.pending=false;if(it.topics&&it.topics[0])record(it.topics[0],it.ok,'nsc')}
+      try{const r=await API.req('POST','/api/quiz/mark',{nodeId:it.id,answer:given});it.ok=!!r.ok;it.given=it.geom?given.map(s=>{const st=it.geom.statements.find(x=>x.id===s.statement),rs=it.geom.reasons.find(x=>x.id===s.reason);return plainTex(st?st.text:'')+' ('+plainTex(rs?rs.text:'')+')'}).join('; '):given;it.answer=r.answer||null;it.solution=r.solution||null;it.pending=false;if(it.topics&&it.topics[0])record(it.topics[0],it.ok,'nsc',{marks:it.marks})}
       catch(e){it.pending=true;it.given=given;it.ok=null}
       quiz.i++;quizStep();window.scrollTo(0,0)};
     return}
   mountQuestion($('#qq'),it.question,{test:true,meta:()=>`<span class="tag qz">Quiz</span><span>Topic hidden. Choosing the method is part of the test.</span>`,
-    answered:(ok,given)=>{it.ok=ok;it.given=given;record(it.topicId,ok,'quiz')},next:()=>{quiz.i++;quizStep();window.scrollTo(0,0)}})}
+    answered:(ok,given,extra)=>{it.ok=ok;it.given=given;record(it.topicId,ok,'quiz',extra)},next:()=>{quiz.i++;quizStep();window.scrollTo(0,0)}})}
 function quizResults(host){const scored=quiz.items.filter(x=>x.kind!=='paper');const papers=quiz.items.filter(x=>x.kind==='paper');
-  if(!quiz.done){quiz.done=true;const q=courseQuiz();q.last=Date.now();q.recent=[];const sc=scored.filter(x=>x.ok).length;q.hist.push({t:Date.now(),score:sc,n:scored.length,papers:papers.length,pp:papers.map(x=>({id:x.id,ok:x.ok==null?null:!!x.ok}))});if(q.hist.length>60)q.hist.shift();Store.data=Mastery.writeQuizState(Store.data,courseId(),q);Store.data=Mastery.clearQuizDefer(Store.data,courseId());Store.save()}
+  if(!quiz.done){quiz.done=true;const qx=Mastery.completeQuiz(Store.data,Date.now());Store.data=qx.progress;quiz.xp=qx.xp;renderStats();const q=courseQuiz();q.last=Date.now();q.recent=[];const sc=scored.filter(x=>x.ok).length;q.hist.push({t:Date.now(),score:sc,n:scored.length,papers:papers.length,pp:papers.map(x=>({id:x.id,ok:x.ok==null?null:!!x.ok}))});if(q.hist.length>60)q.hist.shift();Store.data=Mastery.writeQuizState(Store.data,courseId(),q);Store.data=Mastery.clearQuizDefer(Store.data,courseId());Store.save()}
   const sc=scored.filter(x=>x.ok).length+papers.filter(x=>x.ok).length,n=scored.length+papers.filter(x=>x.ok!=null).length,bad=[...new Set(scored.filter(x=>!x.ok).map(x=>x.topicId))];
-  host.innerHTML=`<section class="summary"><div class="panel"><div class="eyebrow">Quiz results</div><h1 class="tnum">${sc} / ${n}</h1>
+  host.innerHTML=`<section class="summary"><div class="panel"><div class="eyebrow">Quiz results</div><h1 class="tnum">${sc} / ${n}</h1>${xpLine(quiz.xp)}
    <p>${papers.length?`${papers.length} past-paper question${papers.length===1?'':'s'} from before 2022.`:'No past-paper question this time. They join once every topic a question needs is mastered and has passed two reviews.'}</p>
    ${bad.length?`<div class="lock repair"><b>Needs repair:</b> ${bad.map(id=>esc(SKM[id]?SKM[id].name:id)).join(', ')}.</div>`:'<p>The generated questions were all correct.</p>'}
    <div class="row" style="margin-top:14px"><button class="btn primary" type="button" data-act="session">${bad.length?'Start repairs':'Continue learning'}</button><button class="btn" type="button" data-act="home">Course map</button></div>${papers.some(x=>x.ok===false)?xsNudge():''}</div>
@@ -1288,7 +1325,7 @@ document.addEventListener('keydown',e=>{const n=e.target.closest&&e.target.close
 document.addEventListener('click',e=>{const x=e.target.closest('[data-xs]');if(x&&SKM[x.dataset.xs]){e.preventDefault();go({name:'skill',id:x.dataset.xs,tab:'exam'});return}const t=e.target.closest('[data-skill],[data-act],[data-tab]');if(!t)return;
   if(t.dataset.skill){e.preventDefault();const id=t.dataset.skill;go({name:'skill',id,tab:st(id).a>0?'practice':'learn'});return}
   if(t.dataset.tab){go({...view,tab:t.dataset.tab});return}
-  const a=t.dataset.act;if(a==='home')go({name:'home'});if(a==='session')startSession();if(a==='quiz')startQuiz();if(a==='exams')ExamUI.openList();if(a==='another')mountExample();if(a==='place')openPlacement();if(a==='place-start'||a==='place-retake')beginPlacement();if(a==='courses')go({name:'courses'})});
+  const a=t.dataset.act;if(a==='home')go({name:'home'});if(a==='session')startSession();if(a==='reviews')startSession('review');if(a==='quiz')startQuiz();if(a==='exams')ExamUI.openList();if(a==='another')mountExample();if(a==='place')openPlacement();if(a==='place-start'||a==='place-retake')beginPlacement();if(a==='courses')go({name:'courses'})});
 $('#homeBtn').onclick=()=>go({name:'home'});
 document.addEventListener('click',e=>{const u=e.target.closest('[data-unit-toggle]');if(!u)return;const id=u.dataset.unitToggle;if(collapsedUnits.has(id))collapsedUnits.delete(id);else collapsedUnits.add(id);saveMapPrefs();const y=window.scrollY;render();window.scrollTo(0,y)});
 document.addEventListener('change',e=>{if(e.target.id!=='mapFilter')return;mapFilter=e.target.value;saveMapPrefs();const y=window.scrollY;render();window.scrollTo(0,y)});
@@ -1446,7 +1483,7 @@ function landingHTML(){
             <div class="how-track">
             <article class="how-panel is-active" role="tabpanel" id="howPanel1" aria-labelledby="howTab1"><span class="how-k">01</span><h3>One idea at a time</h3><p>Topics are taught in short stages. Read the idea, follow a worked example, then try it yourself. An optional diagnostic lets you skip what you already know.</p></article>
             <article class="how-panel" role="tabpanel" id="howPanel2" aria-labelledby="howTab2" aria-hidden="true" inert><span class="how-k">02</span><h3>Strength flows through the map</h3><p>A correct answer also strengthens the earlier ideas it rests on. A miss flags the later topics that depend on it, so a gap does not stay hidden.</p></article>
-            <article class="how-panel" role="tabpanel" id="howPanel3" aria-labelledby="howTab3" aria-hidden="true" inert><span class="how-k">03</span><h3>Useful work, every day</h3><p>Each day has an XP goal (30 by default; pick 20, 30, 45 or 60 in Settings), with more credit for useful work: new ideas, repairs, reviews that are due, and exam questions. The path prefers the topics that carry the most marks in the exam.</p></article>
+            <article class="how-panel" role="tabpanel" id="howPanel3" aria-labelledby="howTab3" aria-hidden="true" inert><span class="how-k">03</span><h3>Useful work, every day</h3><p>Each day has an XP goal (30 by default; pick 20, 30, 45 or 60 in Settings). XP comes when you finish a task, a lesson part, a review, a repair or a quiz, and is worth about the minutes it should take: more for a clean run, nothing for quick guesses. The path prefers the topics that carry the most marks in the exam.</p></article>
             <article class="how-panel" role="tabpanel" id="howPanel4" aria-labelledby="howTab4" aria-hidden="true" inert><span class="how-k">04</span><h3>Reviews that adapt</h3><p>Ideas come back just as they start to fade. The gap grows when you answer surely and quickly, and shrinks when you hesitate, need a hint, or miss. Mixed review can include a short timed fluency round.</p></article>
             </div>
           </div>
