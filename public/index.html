@@ -440,6 +440,7 @@ details.help ul{margin:6px 0 0;padding-left:18px}
 .qrh .mk{font-weight:700;font-size:1.05rem;color:var(--good)}.qres>li.no .mk{color:var(--bad)}
 .qra{display:flex;flex-wrap:wrap;gap:6px 24px;margin-top:10px;font-size:.93rem}
 .qres details summary{cursor:pointer;font-weight:600;color:var(--accent);margin-top:8px;width:max-content}
+.qres .steps,.qres .mswork ul{overflow-wrap:anywhere}.qres .mswork ul{margin:6px 0 0;padding-left:20px}.qres .mswork details{margin-left:4px}.qres .mswork details summary{font-weight:500;font-size:.9rem}.qres .mswork .gnote{margin:8px 0 0}
 
 /* theme toggle, account, sign-in */
 .iconbtn{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
@@ -634,6 +635,7 @@ window.MathJax={tex:{inlineMath:[['$','$'],['\\(','\\)']]},svg:{fontCache:'globa
 <script src="/session-plan.js"></script>
 <script src="/pace.js"></script>
 <script src="/review-history.js"></script>
+<script src="/memo-solution.js"></script>
 <script src="/shelf-layout.js"></script>
 <script src="/course-catalog.js"></script>
 <script src="/courses.js"></script>
@@ -1190,7 +1192,7 @@ function quizStep(){const host=$('#quizHost');if(!quiz){go({name:'home'});return
       list.querySelectorAll('[data-chain-del]').forEach(b=>b.onclick=()=>{chain.splice(+b.dataset.chainDel,1);drawChain()})};
     if(it.geom){drawChain();$('#paperAdd').onclick=()=>{if(chain.length<12){chain.push({statement:$('#paperStmt').value,reason:$('#paperReason').value});drawChain()}}}
     $('#paperSave').onclick=async()=>{if(it.geom&&!chain.length){chain.push({statement:$('#paperStmt').value,reason:$('#paperReason').value});drawChain();const n=$('#paperPending');if(n)n.hidden=false}const given=it.geom?chain.slice():$('#paperIn').value;const btn=$('#paperSave');btn.disabled=true;
-      try{const r=await API.req('POST','/api/quiz/mark',{nodeId:it.id,answer:given});it.ok=!!r.ok;it.given=it.geom?given.map(s=>{const st=it.geom.statements.find(x=>x.id===s.statement),rs=it.geom.reasons.find(x=>x.id===s.reason);return plainTex(st?st.text:'')+' ('+plainTex(rs?rs.text:'')+')'}).join('; '):given;it.answer=r.answer||null;it.pending=false;if(it.topics&&it.topics[0])record(it.topics[0],it.ok,'nsc')}
+      try{const r=await API.req('POST','/api/quiz/mark',{nodeId:it.id,answer:given});it.ok=!!r.ok;it.given=it.geom?given.map(s=>{const st=it.geom.statements.find(x=>x.id===s.statement),rs=it.geom.reasons.find(x=>x.id===s.reason);return plainTex(st?st.text:'')+' ('+plainTex(rs?rs.text:'')+')'}).join('; '):given;it.answer=r.answer||null;it.solution=r.solution||null;it.pending=false;if(it.topics&&it.topics[0])record(it.topics[0],it.ok,'nsc')}
       catch(e){it.pending=true;it.given=given;it.ok=null}
       quiz.i++;quizStep();window.scrollTo(0,0)};
     return}
@@ -1206,7 +1208,7 @@ function quizResults(host){const scored=quiz.items.filter(x=>x.kind!=='paper');c
    <ol class="qres">${quiz.items.map((x,i)=>{const paper=x.kind==='paper';const name=paper?(x.paperId+' Q'+x.number):(SKM[x.topicId]?SKM[x.topicId].name:x.topicId);
      return `<li class="${paper&&x.ok==null?'':x.ok?'ok':'no'}"><div class="qrh"><span class="mk">${paper&&x.ok==null?'…':x.ok?'✓':'✗'}</span><span>Question ${i+1}</span><span style="margin-left:auto">${esc(name)}</span></div>
      <div class="prompt">${paper?x.prompt:x.question.prompt}</div><div class="qra"><span>Your answer: ${paper?(x.given?`<code>${esc(x.given)}</code>`:'<em>Not answered</em>'):(x.given||'<em>Not answered</em>')}</span>${paper?(x.answer?`<span>Official answer: ${x.answer}</span>`:''):`<span>Correct: ${ansDisplay(x.question)}</span>`}</div>
-     ${paper?'':`<details ${x.ok?'':'open'}><summary>Worked solution</summary><ol class="steps">${x.question.steps.map(t=>`<li>${t}</li>`).join('')}</ol></details>`}</li>`}).join('')}</ol></section>`;typeset(host)}
+     ${paper?MemoSolution.html(x.solution,!x.ok):`<details ${x.ok?'':'open'}><summary>Worked solution</summary><ol class="steps">${x.question.steps.map(t=>`<li>${t}</li>`).join('')}</ol></details>`}</li>`}).join('')}</ol></section>`;typeset(host)}
 
 function unitLabel(u){return /^c\d+$/.test(String(u))?String(u).slice(1):String(u)}
 /* ---------- exams: see exam.js (attempt state) and exam-ui.js (screens) ---------- */

@@ -180,6 +180,30 @@ function eligibleLeaves(db, mastered, courseId, opts = {}) {
   return out;
 }
 
+// The marking guideline's own working for a past-paper part, for quiz results. Only parts
+// that can be quizzed (pre-2022, practice pool); Nov 2022 and later never leave through here.
+function paperSolution(db, nodeId) {
+  const row = db.prepare(`
+    SELECT p.year, p.pool, k.provenance, k.answer_json
+    FROM nsc_nodes n
+    JOIN nsc_papers p ON p.id = n.paper_id
+    JOIN nsc_answer_keys k ON k.node_id = n.id
+    WHERE n.id = ?`).get(String(nodeId || ''));
+  if (!row || row.pool !== 'practice' || row.year >= nsc.EXAM_FROM_YEAR) return null;
+  if (row.provenance !== 'memo' && row.provenance !== 'llm_double') return null;
+  let spec;
+  try { spec = JSON.parse(row.answer_json); } catch { return null; }
+  const blocks = md => String(md || '').split(/\n\s*\n/).map(b => b.trim()).filter(Boolean);
+  const lines = typeof spec.working_md === 'string' ? blocks(spec.working_md)
+    : (Array.isArray(spec.steps) ? spec.steps.filter(x => typeof x === 'string' && x.trim()) : []);
+  if (!lines.length) return null;
+  const alternatives = (spec.alternatives || []).map(a => ({ label: a.label || 'OR', lines: blocks(a.working_md) })).filter(a => a.lines.length);
+  const marking = Array.isArray(spec.steps) ? spec.steps.filter(x => x && typeof x === 'object' && x.description)
+    .map(x => ({ marks: Number(x.marks) || 0, text: String(x.description) })) : [];
+  const notes = Array.isArray(spec.memo_notes) ? spec.memo_notes : [];
+  return { marks: spec.marks || null, lines, alternatives, marking, notes };
+}
+
 function paperItem(db, leaf) {
   let geom = null;
   if (leaf.form === 'geom') {
@@ -435,4 +459,4 @@ function markExam(db, paperId, answers) {
   });
 }
 
-module.exports = { eligibleLeaves, requiredTopics, contextRoot, PAPER_MIN_LEVEL, assembleQuiz, listExams, examPaper, markExam, promptHtml, paperTitle, topicNames };
+module.exports = { eligibleLeaves, requiredTopics, contextRoot, PAPER_MIN_LEVEL, assembleQuiz, paperSolution, listExams, examPaper, markExam, promptHtml, paperTitle, topicNames };
