@@ -487,6 +487,28 @@ t('chord-perp: the Pythagoras readout says ≈ when the rounded lengths do not s
   assert.match(CP.say(CP.state(0.7, { a1: 240, a2: 300 })), /^∠OMB = 90° · AM = 2\.5 · MB = 2\.5$/);
 });
 
+t('a lesson step with animations shows them instead of the static figure and its note', () => {
+  const chord = KpLessons.get('euc-chords', 0).steps[0];
+  const html = G.lessonFigure(chord);
+  assert.match(html, /^<div class="ganims">/);
+  assert.match(html, /data-geo-anim="chord-perp"/);
+  assert.ok(!html.includes('class="fignote"'), 'no note about the removed static figure');
+  assert.ok(!html.includes(chord.fig()), 'no static figure');
+  // Every Unit 0 step with animations loses its static figure too.
+  for (const pos of [0, 1, 2]) for (const S of KpLessons.get('euc-revision', pos).steps) {
+    if (!S.anims) continue;
+    const h = G.lessonFigure(S);
+    assert.ok(!h.includes('class="fignote"') && (!S.fig || !h.includes(S.fig())), `euc-revision part ${pos + 1}: ${S.title}`);
+    assert.equal((h.match(/data-geo-anim=/g) || []).length, S.anims.length);
+  }
+  // No animations: the static figure and its note stay.
+  const plain = { fig: () => '<svg id="static"></svg>', figNote: 'note' };
+  assert.equal(G.lessonFigure(plain), '<svg id="static"></svg><p class="fignote"><span aria-hidden="true">↑ </span>note</p>');
+  // A scene that is not loaded keeps the static figure (and the scenes that do exist).
+  const partial = G.lessonFigure({ ...plain, anims: ['chord-perp', 'not-a-scene'] });
+  assert.ok(partial.startsWith('<svg id="static"></svg>') && partial.includes('data-geo-anim="chord-perp"'));
+});
+
 const failed = results.filter(r => r[0] === 'FAIL');
 for (const r of results) console.log(r[0] === 'ok' ? '  ok  ' + r[1] : '  FAIL  ' + r[1] + ' — ' + r[2]);
 console.log(failed.length ? failed.length + ' failed' : results.length + ' passed');

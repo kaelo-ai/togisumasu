@@ -775,6 +775,19 @@
       `<input class="ga-scrub" type="range" min="0" max="1000" step="1" value="1000" aria-label="Scrub: ${sc.title}"></div></figure>`;
   }
 
+  // A lesson step's figure. When every animation it lists exists, the animations
+  // replace the static figure and its note (the note describes the static
+  // figure's labels, and each animation ends on the full figure anyway). Steps
+  // without animations, or naming a scene that is not loaded, keep the static
+  // figure, its note and whatever animations do exist.
+  function lessonFigure(S) {
+    const ids = (S && S.anims) || [], have = ids.filter(id => SCENES[id]);
+    const anims = have.length ? `<div class="ganims">${have.map(slot).join('')}</div>` : '';
+    if (ids.length && have.length === ids.length) return anims;
+    const note = S.figNote ? `<p class="fignote"><span aria-hidden="true">↑ </span>${S.figNote}</p>` : '';
+    return (S.fig ? S.fig() : '') + note + anims;
+  }
+
   // ---------- browser controller ----------
   function mount(el) {
     if (!el || el.dataset.gaOn) return;
@@ -902,7 +915,7 @@
 
   // SVG pieces for scenes that live in other files (geo-anim-gr12.js).
   const svgKit = { f, seg, dot, txt, name, wedge, ticks, arrow, square, readout, poly };
-  const GeoAnim = { SCENES, svgKit, slot, mount, mountAll, svgOf, clamp, lerp, ease, phase, sample, stepAt, nextStop, prevStop, polar, angleOf, rotate, apex, between, mid, labelR, place, meet, dist, dist3, fold3, projectFold, quadFacts, ssaFrame, isoFrame, BOW, PARA, KITE };
+  const GeoAnim = { SCENES, svgKit, slot, lessonFigure, mount, mountAll, svgOf, clamp, lerp, ease, phase, sample, stepAt, nextStop, prevStop, polar, angleOf, rotate, apex, between, mid, labelR, place, meet, dist, dist3, fold3, projectFold, quadFacts, ssaFrame, isoFrame, BOW, PARA, KITE };
   if (typeof module !== 'undefined' && module.exports) module.exports = GeoAnim;
   root.GeoAnim = GeoAnim;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

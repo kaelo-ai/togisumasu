@@ -861,7 +861,7 @@ function srTable(rows){return WorkedExample.srTable(rows.map(([a,b])=>[`$${a}$`,
 function wexHTML(e,i,n,hide,label){return WorkedExample.lessonBlock(e,i,n,{hide,label,esc,rtip,tipStep})}
 function stepIntroHTML(S,k,m,hide){const label=m>1?`Step ${k+1} of ${m}: ${S.title}`:S.title;return `<section class="kstep kblk${hide?' is-hidden':''}"${hide?' hidden':''} data-next="${esc(label)}">${m>1?`<div class="kstepk">Step ${k+1} of ${m}</div><h4 class="ksteph">${esc(S.title)}</h4>`:''}
   ${S.words&&S.words.length?`<div class="kwords"><h4>Key words</h4><dl>${S.words.map(([w,d])=>`<div><dt><mark>${esc(w)}</mark></dt><dd>${d}</dd></div>`).join('')}</dl></div>`:''}
-  <div class="notes kplx">${S.explain}</div>${S.fig()}${S.figNote?`<p class="fignote"><span aria-hidden="true">↑ </span>${S.figNote}</p>`:''}${S.anims&&window.GeoAnim?`<div class="ganims">${S.anims.map(id=>GeoAnim.slot(id)).join('')}</div>`:''}
+  <div class="notes kplx">${S.explain}</div>${window.GeoAnim?GeoAnim.lessonFigure(S):S.fig()+(S.figNote?`<p class="fignote"><span aria-hidden="true">↑ </span>${S.figNote}</p>`:'')}
   <div class="rsn"><h4>Reasons you will write</h4><dl>${S.reasons.map(([a,m])=>`<div><dt>${esc(a)}</dt><dd>${esc(m)}</dd></div>`).join('')}</dl></div>
   ${S.tip?`<aside class="ktip"><b>Remember</b> ${S.tip}</aside>`:''}</section>`}
 // A staged knowledge point: one or more small steps, each an explanation plus
