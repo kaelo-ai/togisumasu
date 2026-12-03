@@ -30,17 +30,40 @@ const DAILY = {
   // a learner can pick another preset in Settings (stored on the progress document as `goal`).
   goalXp: 30,
   goalPresets: [20, 30, 45, 60],
-  weights: {
-    new: 3,       // a new topic or knowledge-point item
-    example: 1,   // reading a worked example
-    repair: 3,
-    shore: 3,
-    quiz: 5,      // a quiz item, including a pre-2022 NSC question
-    nsc: 5,
-    review: 2,    // a scheduled due review
-    mixed: 1,     // easy mixed review of already-mastered work
-    fluency: 1,   // a short timed item inside mixed review
-    practice: 2,
+  // XP is earned per TASK, when the task is completed, not per correct answer (TOG-38).
+  // Design and sources: docs/research/xp-design.md. One config; nothing else hard-codes XP.
+  xp: {
+    // Expected focused minutes for a serious (but imperfect) learner: 1 XP is about 1 minute.
+    base: {
+      kp: 6,          // one knowledge point: its worked example, then practice until 2 in a row
+      topic: 7,       // a topic without knowledge points: notes, then 3 in a row
+      repair: 5,      // a refresher, then 2 in a row
+      review: 2,      // one due review question (with its worked solution)
+      shore: 2,       // one key-prerequisite review question
+      mixed: 1,       // per question in a mixed-review set
+      fluency: 0.4,   // per question in a timed fluency set (20 s target plus checking)
+      quiz: 2,        // per generated quiz question (no hints, method not given)
+      paperMark: 1.2, // per mark on a pre-2022 NSC question (150 marks in 3 hours)
+    },
+    // Mixed review and fluency are sets; a set completes after this many questions,
+    // or when the session ends (then it is paid pro rata).
+    setSize: { mixed: 4, fluency: 5 },
+    // Accuracy over the task's attempts -> share of the base. Honest struggle still earns a little,
+    // because a Togi task always runs until it is passed.
+    bands: [[0.8, 1], [0.6, 0.75], [0.4, 0.5], [0, 0.25]],
+    // Perfect, hint-free run of at least minPerfect questions: +20% of the base, at least 1 XP.
+    perfectBonus: 0.2,
+    minPerfect: 2,
+    // A wrong answer faster than this looks like a rapid guess (normative threshold, NT10 style:
+    // about 10% of a typical item time, capped at 10 s). "Show solution" / "I don't know" is
+    // honest and never counts as a guess.
+    guessMs: 5000,
+    fluencyGuessMs: 2000,
+    guessCost: 1,     // each guess takes 1 XP off the task
+    blownOff: 0.5,    // guesses on at least half the attempts: the task earns 0 XP
+    maxPenalty: 3,    // repeated blown-off tasks in a row: -1, -2, then at most -3 XP
+    maxOpen: 40,      // open task records kept on the progress document
+    staleSetMs: 6 * 3600 * 1000, // an open set left this long is closed before a new one starts
   },
   quiz: {
     maxDefers: 2,
@@ -540,17 +563,129 @@ function tagCore(topics, nscLeaves) {
   return scores;
 }
 
-function xpFor(mode) {
-  const w = DAILY.weights;
-  if (mode && w[mode] != null) return w[mode];
-  return w.practice;
+/* ---------- XP: per task, at completion (TOG-38) ----------
+   A task is a knowledge point, a topic, a repair, one review or shore-up question, a mixed or
+   fluency set, or a whole quiz. Its answers are tallied on progress.xpt[key] until it completes;
+   then taskXp() turns the tally into XP and addXp() adds it to today's log only. */
+const XP = DAILY.xp;
+const SINGLE_TASKS = ['review', 'shore'];
+const SET_TASKS = ['mixed', 'fluency'];
+
+function band(acc) {
+  for (const [min, scale] of XP.bands) if (acc >= min) return scale;
+  return 0;
 }
 
+// Which task an answer belongs to, from the skill as it was before the answer.
+function xpKind(mode, s, staged, now) {
+  if (mode === 'place' || mode === 'example') return null;
+  if (mode === 'quiz' || mode === 'nsc') return 'quiz';
+  if (mode === 'fluency' || mode === 'mixed') return mode;
+  if (mode === 'shore') return 'shore';
+  if (s.fix || mode === 'repair') return 'repair';
+  if (mode === 'review') return 'review';
+  if (s.lv === 0) return staged ? 'kp' : 'topic';
+  return s.due <= now ? 'review' : 'mixed';
+}
+function taskKey(kind, id, kp) {
+  if (kind === 'kp') return 'kp:' + id + ':' + (kp || 0);
+  if (kind === 'topic' || kind === 'repair') return kind + ':' + id;
+  if (SET_TASKS.includes(kind)) return 'set:' + kind;
+  return kind;
+}
+function isGuess(ok, input, kind) {
+  if (ok || !input || input.hint || input.idk) return false;
+  const ms = Number(input.ms);
+  if (!Number.isFinite(ms)) return false;
+  return ms < (kind === 'fluency' ? XP.fluencyGuessMs : XP.guessMs);
+}
+function itemBase(kind, input) {
+  if (kind === 'quiz') {
+    const marks = Number(input && input.marks);
+    return input && input.mode === 'nsc' && marks > 0 ? marks * XP.base.paperMark : XP.base.quiz;
+  }
+  return SET_TASKS.includes(kind) ? XP.base[kind] : 0;
+}
+
+// Pure: the XP for one finished task tally. lowStreak is how many tasks in a row before this one
+// were blown off. Returns the award and how it was worked out, for the feedback line.
+function taskXp(task, lowStreak) {
+  const n = task.n || 0, ok = task.ok || 0, guesses = task.guess || 0;
+  const base = SET_TASKS.includes(task.kind) || task.kind === 'quiz' ? (task.base || 0) : (XP.base[task.kind] || 0);
+  const acc = n ? ok / n : 0;
+  const scale = band(acc);
+  const perfect = n >= XP.minPerfect && ok === n && !task.hint && !guesses;
+  const bonus = perfect ? Math.max(1, Math.round(base * XP.perfectBonus)) : 0;
+  const low = n > 0 && guesses > 0 && guesses / n >= XP.blownOff;
+  const streak = low ? (lowStreak || 0) + 1 : 0;
+  let xp;
+  if (low) xp = streak >= 2 ? -Math.min(XP.maxPenalty, streak - 1) : 0;
+  else xp = Math.max(0, Math.round(base * scale) + bonus - guesses * XP.guessCost);
+  return { kind: task.kind, id: task.id || null, xp, base: Math.round(base * 10) / 10, n, ok, acc, scale, bonus, perfect, guesses, low, streak };
+}
+
+function tally(task, kind, id, ok, input, now) {
+  const t = task ? { ...task } : { kind, id, n: 0, ok: 0, hint: 0, guess: 0, base: 0, t0: now };
+  t.n += 1;
+  if (ok) t.ok += 1;
+  if (input && (input.hint || input.idk)) t.hint += 1;
+  if (isGuess(ok, input, kind)) t.guess += 1;
+  t.base = Math.round(((t.base || 0) + itemBase(kind, input)) * 100) / 100;
+  t.last = now;
+  return t;
+}
+function openTasks(progress) {
+  const x = progress && progress.xpt;
+  return x && typeof x === 'object' && !Array.isArray(x) ? x : {};
+}
+function withTasks(progress, tasks) {
+  const keys = Object.keys(tasks);
+  if (keys.length > XP.maxOpen) {
+    keys.sort((a, b) => (tasks[a].last || 0) - (tasks[b].last || 0));
+    for (const k of keys.slice(0, keys.length - XP.maxOpen)) delete tasks[k];
+  }
+  return { ...progress, xpt: tasks };
+}
+// Close one open task now: award it (today only) and forget the tally.
+function completeTask(progress, key, now) {
+  const tasks = { ...openTasks(progress) };
+  const task = tasks[key];
+  if (!task || !task.n) {
+    if (task) { delete tasks[key]; progress = withTasks(progress, tasks); }
+    return { progress, xp: null };
+  }
+  delete tasks[key];
+  const award = taskXp(task, progress.xpLow || 0);
+  let next = withTasks(progress, tasks);
+  next = { ...next, xpLow: award.streak };
+  next = addXp(next, award.xp, now);
+  return { progress: next, xp: award };
+}
+// Close any open mixed / fluency set (end of a session, or a stale set), paid for what was done.
+function flushSets(progress, now) {
+  const awards = [];
+  for (const kind of SET_TASKS) {
+    const out = completeTask(progress, taskKey(kind), now);
+    progress = out.progress;
+    if (out.xp) awards.push(out.xp);
+  }
+  return { progress, awards, xp: awards.reduce((n, a) => n + a.xp, 0) };
+}
+// Quiz XP is paid once, from the results page.
+function completeQuiz(progress, now) { return completeTask(progress, 'quiz', now); }
+function resetTask(progress, key) {
+  const tasks = { ...openTasks(progress) };
+  if (!(key in tasks)) return progress;
+  delete tasks[key];
+  return withTasks(progress, tasks);
+}
+
+// Today's log only; never below zero. Past days are never touched.
 function addXp(progress, amount, now) {
   if (!amount) return progress;
   const log = { ...(progress.log || {}) };
   const k = dayKey(now);
-  log[k] = (log[k] || 0) + amount;
+  log[k] = Math.max(0, (log[k] || 0) + amount);
   return { ...progress, log };
 }
 
@@ -800,12 +935,19 @@ function applyAnswer(progress, input, catalog) {
   const priorDue = s.lv > 0 && s.due <= now;
   const earlyCredit = s.lv > 0 && !priorDue && mode !== 'quiz';
 
+  const xk = xpKind(mode, s, staged, now);
+  const xkey = xk ? taskKey(xk, id, s.kp || 0) : null;
+  if (xk && SET_TASKS.includes(xk)) {
+    const open = openTasks(progress)[xkey];
+    if (open && now - (open.last || 0) > XP.staleSetMs) progress = completeTask(progress, xkey, now).progress;
+  }
+  if (xkey) progress = withTasks(progress, { ...openTasks(progress), [xkey]: tally(openTasks(progress)[xkey], xk, id, ok, { ...input, mode }, now) });
+
   s = { ...s, a: s.a + 1, last: now };
   s.rec = pushRecent(s, ok);
   const rateWasBelow = rateBelow({ rec: s.rec.slice(0, -1) });
   if (ok) {
     s.c = (s.c || 0) + 1;
-    progress = addXp(progress, xpFor(mode), now);
   }
   if (mode === 'quiz') s.lq = now;
   if (mode === 'fluency') s.fluencyAt = now;
@@ -939,13 +1081,29 @@ function applyAnswer(progress, input, catalog) {
   if (ev && fire.updates.length) ev = { ...ev, fire: fire.updates };
   else if (!ev && fire.updates.length) ev = { k: 'fire', fire: fire.updates };
 
-  return { progress, event: ev, fire: fire.updates };
+  // XP: close the task if this answer finished it.
+  let xp = null;
+  if (xkey) {
+    const done = SINGLE_TASKS.includes(xk)
+      || (xk === 'kp' && ev && (ev.k === 'kp-passed' || ev.k === 'mastered'))
+      || (xk === 'topic' && ev && ev.k === 'mastered')
+      || (xk === 'repair' && ev && ev.k === 'repaired')
+      || (SET_TASKS.includes(xk) && (openTasks(progress)[xkey] || {}).n >= XP.setSize[xk]);
+    if (done) {
+      const out = completeTask(progress, xkey, now);
+      progress = out.progress;
+      xp = out.xp;
+      if (xp) ev = ev ? { ...ev, xp } : { k: 'task', xp };
+    }
+  }
+
+  return { progress, event: ev, fire: fire.updates, xp };
 }
 
 function markExampleSeen(progress, id, now) {
   const s = skillOf(progress, id);
-  let next = writeSkill(progress, id, { ...s, ex: s.kp || 0 });
-  return addXp(next, xpFor('example'), now != null ? now : Date.now());
+  // Reading the worked example is part of the knowledge-point task; its XP comes when the part is passed.
+  return writeSkill(progress, id, { ...s, ex: s.kp || 0 });
 }
 
 function exampleDue(progress, id, catalog) {
@@ -1279,7 +1437,7 @@ const Mastery = {
   defaultEdges, edgeMap, weightsDown, weightsUp, applyFire,
   queueShore, clearShore, shoreTargets, makeDueForReview, globalShore,
   applyAnswer, markExampleSeen, exampleDue, currentKp,
-  tagCore, xpFor, addXp, canDeferQuiz, noteQuizDue, deferQuiz, clearQuizDefer, mustTakeQuiz, pickRecommended, pickNextTask, intervalMs,
+  tagCore, xpKind, taskKey, taskXp, completeTask, completeQuiz, flushSets, resetTask, addXp, canDeferQuiz, noteQuizDue, deferQuiz, clearQuizDefer, mustTakeQuiz, pickRecommended, pickNextTask, intervalMs,
   QUIZ_COURSE_DEFAULT, emptyQuiz, quizState, writeQuizState, markQuizRecent, quizIsDue,
   missingCoursePrereqs, isCourseMastered, courseMasteredIds, courseAnswerStats, holdingPrereqIds,
   easeOf, clampEase, adjustEase, recentRate, rateBelow, pushRecent,

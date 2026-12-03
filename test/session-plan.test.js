@@ -92,3 +92,44 @@ test('the summary says what carries over when the cap ended the session', () => 
   assert.equal(P.leftover(capped, { repairs: [], shore: [] }), '');
   assert.equal(P.leftover({ n: 5, max: 12 }, { repairs: [{ id: 'a' }] }), '', 'only when the cap ended it');
 });
+
+// ---------- TOG-38: stop when the due reviews are done ----------
+test('a review-only run serves each due review once, then stops with caughtUp (no endless loop)', () => {
+  const sess = { ...fresh(30), mode: 'review', reviewsAtStart: 3 };
+  let due = ['r1', 'r2', 'r3'];
+  const served = [];
+  let end = null;
+  for (let i = 0; i < 100; i++) {
+    const it = P.next(sess, { shore: [], repairs: [], quizDue: false, rest: () => P.reviewItem(sess, due) });
+    if (!it || it.stop || it.caughtUp) { end = it; break; }
+    served.push(it.id); sess.n++;
+    due = due.filter(id => id !== it.id);   // a passed review is no longer due
+  }
+  assert.deepEqual(served, ['r1', 'r2', 'r3']);
+  assert.deepEqual(end, { caughtUp: true });
+  assert.ok(sess.n < sess.max, 'stopped because reviews were done, not because of the cap');
+});
+
+test('a review-only run does repairs from a missed review before saying caught up', () => {
+  const sess = { ...fresh(30), mode: 'review', reviewsAtStart: 1 };
+  let repairs = [{ id: 'r1' }], tries = 0;
+  const kinds = [];
+  for (let i = 0; i < 20; i++) {
+    const it = P.next(sess, { shore: [], repairs, quizDue: false, rest: () => P.reviewItem(sess, []) });
+    if (!it || it.stop || it.caughtUp) { kinds.push(it && it.caughtUp ? 'caught' : 'end'); break; }
+    kinds.push(it.kind); sess.n++;
+    if (it.kind === 'repair' && ++tries === 2) repairs = [];
+  }
+  assert.deepEqual(kinds, ['repair', 'repair', 'caught']);
+});
+
+test('a normal session with nothing new stops after its reviews instead of padding with mixed review', () => {
+  assert.equal(P.afterReviews({ reviewsAtStart: 2 }, 1, 5), 'review');
+  assert.equal(P.afterReviews({ reviewsAtStart: 2 }, 0, 5), 'caught');
+  assert.equal(P.afterReviews({ reviewsAtStart: 2, keepGoing: true }, 0, 5), 'mixed', 'the learner chose to keep practising');
+  assert.equal(P.afterReviews({ reviewsAtStart: 0 }, 0, 5), 'mixed', 'a session that started with nothing due is a mixed session');
+  assert.equal(P.afterReviews({ reviewsAtStart: 0 }, 0, 0), null);
+  const sess = fresh(12);
+  assert.deepEqual(P.next(sess, { rest: () => ({ caughtUp: true }) }), { caughtUp: true }, 'next() passes the stop through');
+  assert.deepEqual(P.reviewItem(sess, ['x'], id => id !== 'x'), { caughtUp: true }, 'topics with no question are skipped');
+});

@@ -39,8 +39,23 @@
     if (sess.fluency) sess.fluency = sess.fluency.filter(id => ok(id) && roomFor(sess, id));
     if (sess.fluency && sess.fluency.length) return count(sess, { id: sess.fluency.shift(), kind: 'fluency' });
     const item = src.rest ? src.rest() : null;
+    if (item && item.caughtUp) return item;
     if (item && item.id && REVIEW_KINDS.includes(item.kind) && !roomFor(sess, item.id)) return null;
     return count(sess, item);
+  }
+
+  // A review-only run (TOG-38): serve due reviews until none is left, then stop with
+  // { caughtUp: true } so the page can ask what next. Repairs and shore-ups still come first in next().
+  function reviewItem(sess, due, ok) {
+    const ids = (due || []).filter(id => (ok ? ok(id) : true) && roomFor(sess, id));
+    return ids.length ? { id: ids[0], kind: 'review' } : { caughtUp: true };
+  }
+  // A normal session with no new learning open: once the reviews it started with are cleared, stop
+  // ('caught') instead of padding the session with mixed review, unless the learner chose to keep practising.
+  function afterReviews(sess, reviewsLeft, mixLeft) {
+    if (reviewsLeft) return 'review';
+    if (sess.reviewsAtStart && !sess.keepGoing) return 'caught';
+    return mixLeft ? 'mixed' : null;
   }
 
   // "3 / 12": never past the cap.
@@ -56,7 +71,7 @@
     return '';
   }
 
-  const SessionPlan = { PER_TOPIC, REVIEW_KINDS, full, used, roomFor, next, counter, leftover };
+  const SessionPlan = { PER_TOPIC, REVIEW_KINDS, full, used, roomFor, next, reviewItem, afterReviews, counter, leftover };
   if (typeof module !== 'undefined' && module.exports) module.exports = SessionPlan;
   root.SessionPlan = SessionPlan;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

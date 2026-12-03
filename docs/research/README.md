@@ -11,6 +11,7 @@ This folder holds the research behind Togisumasu ("Togi") and the PhD it feeds i
 | [phd-kg-aware-ai-explanations.md](phd-kg-aware-ai-explanations.md) | The PhD idea: research question, study designs, measures and interventions | Shaping a proposal, or deciding what Togi should log |
 | [tutor-prompt-research.md](tutor-prompt-research.md) | The literature synthesis behind the current "Explain my mistake" prompt | Changing the tutor prompt |
 | [skills-misconceptions-exam-evidence.md](skills-misconceptions-exam-evidence.md) | Skill review, NSC examiner misconceptions and exam evidence in Togi (from PR #35) | Working on the skill graph, tutor misconceptions or exam-driven reviews |
+| [xp-design.md](xp-design.md) | How the XP system works (TOG-38): per-task XP at completion, the XP table, scaling, perfect bonus, guess penalty, the "All caught up" review stop, and how XP relates to mastery, with references | Changing XP, daily goals, the pace estimate or session stopping rules |
 
 **How to work with it:**
 1. Read the *Start here* list in order and keep notes in Zotero.

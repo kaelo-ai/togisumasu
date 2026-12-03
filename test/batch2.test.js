@@ -71,9 +71,10 @@ t('spacing, rate, placement and fluency live in one config each, with documented
   assert.equal(FLUENCY.setSize, 5);
   assert.equal(FLUENCY.targetMs, 20000);
   assert.equal(FLUENCY.cooldownDays, 1);
-  assert.equal(DAILY.weights.fluency, 1);
-  assert.ok(DAILY.weights.fluency < DAILY.weights.review);
-  assert.ok(DAILY.weights.fluency <= DAILY.weights.mixed);
+  // TOG-38: a fluency set is one short task, worth less per question than mixed review.
+  assert.equal(DAILY.xp.setSize.fluency, FLUENCY.setSize);
+  assert.ok(DAILY.xp.base.fluency < DAILY.xp.base.mixed);
+  assert.ok(DAILY.xp.base.fluency * FLUENCY.setSize < DAILY.xp.base.review * 2);
 });
 
 t('intervalMs at default ease matches the fixed schedule, and is bounded when ease is extreme', () => {
@@ -373,14 +374,14 @@ t('fluency sets are only offered for mastered, not-due, cooled-down foundation s
   assert.ok(set.every(id => id === 'exp-int'));
 });
 
-t('a fluency item awards modest XP, stamps the cooldown, and does not change review ease when the topic is not due', () => {
+t('a fluency item joins the fluency set (XP when the set ends), stamps the cooldown, and does not change review ease when the topic is not due', () => {
   const now = 4_000_000_000_000;
   const p = start({ 'exp-int': mastered(2, now + 5 * DAY, { ease: 1.2 }) });
   const out = Mastery.applyAnswer(p, { id: 'exp-int', ok: true, mode: 'fluency', now, ms: 4_000 }, toy());
   assert.equal(out.progress.skills['exp-int'].fluencyAt, now);
   assert.equal(Mastery.skillOf(out.progress, 'exp-int').ease, 1.2);
-  const key = Object.keys(out.progress.log)[0];
-  assert.equal(out.progress.log[key], DAILY.weights.fluency);
+  assert.deepEqual(out.progress.log, {}, 'no XP until the set is finished');
+  assert.equal(out.progress.xpt['set:fluency'].n, 1);
   const cooled = Mastery.fluencyDueTopics(out.progress, toy(), now + 2 * 3600 * 1000);
   assert.ok(!cooled.includes('exp-int'));
   const later = Mastery.fluencyDueTopics(out.progress, toy(), now + FLUENCY.cooldownDays * DAY);
@@ -408,7 +409,7 @@ t('the CAPS catalog exports spacing, rate, placement and fluency config', () => 
   assert.equal(course.rate.window, 6);
   assert.equal(course.placement.unit, 'c0');
   assert.equal(course.fluency.setSize, 5);
-  assert.equal(course.daily.weights.fluency, 1);
+  assert.equal(course.daily.xp.setSize.fluency, 5);
   const unit0 = course.topics.filter(tp => tp.unit === 'c0');
   assert.ok(unit0.length >= 10, 'Unit 0 should have a foundation graph');
   const byId = new Map(course.topics.map(tp => [tp.id, tp]));

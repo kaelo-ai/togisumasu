@@ -124,32 +124,24 @@ t('geometry items use a statement-and-reason chain and draw a diagram in the pro
   }
 });
 
-t('daily XP weights useful work above easy mixed review, and GOAL is 30', () => {
+t('daily XP: per-task bases put useful work above easy mixed review, and GOAL is 30', () => {
   assert.equal(Mastery.GOAL, 30);
   assert.equal(Mastery.DAILY.goalXp, 30);
-  const w = Mastery.DAILY.weights;
-  assert.equal(w.new, 3);
-  assert.equal(w.example, 1);
-  assert.equal(w.repair, 3);
-  assert.equal(w.shore, 3);
-  assert.equal(w.quiz, 5);
-  assert.equal(w.nsc, 5);
-  assert.equal(w.review, 2);
-  assert.equal(w.mixed, 1);
-  assert.ok(w.quiz > w.new);
-  assert.ok(w.new > w.review);
-  assert.ok(w.review > w.mixed);
+  const b = Mastery.DAILY.xp.base;
+  assert.ok(b.kp > b.review && b.topic > b.review && b.repair > b.review);
+  assert.ok(b.review > b.mixed && b.mixed > b.fluency);
   const now = new Date(2026, 10, 27, 12).getTime();
   const day = '2026-11-27';
+  const cat = { topics: [{ id: 'a', pre: [], kps: [], fallback: true }] };
   let p = Mastery.emptyProgress();
-  p = Mastery.applyAnswer(p, { id: 'a', ok: true, mode: 'mixed', now }, { topics: [{ id: 'a', pre: [], kps: [], fallback: true }] }).progress;
-  assert.equal(p.log[day], w.mixed);
-  p = Mastery.applyAnswer(p, { id: 'a', ok: true, mode: 'new', now }, { topics: [{ id: 'a', pre: [], kps: [], fallback: true }] }).progress;
-  assert.equal(p.log[day], w.mixed + w.new);
+  p = Mastery.applyAnswer(p, { id: 'a', ok: true, mode: 'new', now, ms: 60000 }, cat).progress;
+  assert.equal(p.log[day], undefined, 'no XP per correct item any more');
   p = Mastery.markExampleSeen(p, 'a', now);
-  assert.equal(p.log[day], w.mixed + w.new + w.example);
-  p = Mastery.applyAnswer(p, { id: 'a', ok: false, mode: 'quiz', now }, { topics: [{ id: 'a', pre: [], kps: [], fallback: true }] }).progress;
-  assert.equal(p.log[day], w.mixed + w.new + w.example, 'a miss does not add XP');
+  assert.equal(p.log[day], undefined, 'reading the example is part of the task');
+  p = Mastery.applyAnswer(p, { id: 'a', ok: true, mode: 'new', now, ms: 60000 }, cat).progress;
+  const out = Mastery.applyAnswer(p, { id: 'a', ok: true, mode: 'new', now, ms: 60000 }, cat);
+  assert.equal(out.event.k, 'mastered');
+  assert.equal(out.progress.log[day], b.topic + Math.max(1, Math.round(b.topic * Mastery.DAILY.xp.perfectBonus)), 'topic XP plus the perfect bonus, once');
 });
 
 t('a path-blocking quiz can be deferred at most twice, or for two days', () => {
