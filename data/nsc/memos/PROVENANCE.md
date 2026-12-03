@@ -29,3 +29,8 @@ Where the printed memo has an error, Mohlodi transcribed it as printed and expla
 - Euclidean statement-and-reason chains
 
 Sketches, free-form proofs, written explanations and a few compound answers (a function with its domain, `log₂`) stay on the key with `checkable: false`. Exams show them with the memo answer and do not score them; quizzes never serve them.
+
+## Worked solutions in quiz results
+
+The `working_md` on each memo part (and the `working_md` of its alternative methods, plus the tick-by-tick step descriptions) is stored unchanged on the answer key. Quiz results show it as a "Worked solution" next to the official answer, for past-paper parts from before 2022 only (`quiz.paperSolution`, returned by `POST /api/quiz/mark`). Every quiz-eligible part has one, because every memo part has working. Nothing is generated or rewritten: the steps are the memo's own, so they cannot disagree with the official answer. Nov 2022 and later parts return no solution from that route.
+

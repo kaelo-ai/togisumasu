@@ -842,7 +842,9 @@ async function api(req, res, url) {
   }
   if (route === 'POST /api/quiz/mark') {
     const body = await readJson(req);
-    return send(res, 200, keys.markNode(db, String((body && body.nodeId) || ''), body && body.answer));
+    const nodeId = String((body && body.nodeId) || '');
+    const marked = keys.markNode(db, nodeId, body && body.answer);
+    return send(res, 200, { ...marked, solution: quizEngine.paperSolution(db, nodeId) });
   }
   // Exam-style step: optional scaffolded practice per topic. Never serves Nov 2022+ papers.
   if (route === 'GET /api/exam-style') {
