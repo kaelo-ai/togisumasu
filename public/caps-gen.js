@@ -83,23 +83,35 @@
       }
       return s;
     }
-    // Arc for the angle at v between rays v->p and v->q, with an optional label.
-    function arc(v, p, q, t, opts = {}) {
+    // The stroke of an angle arc at v between rays v->p and v->q, plus the
+    // numbers the label placer needs: the bisector direction `mid` and the
+    // radius of the outermost arc stroke `rOut`.
+    function arcParts(v, p, q, opts = {}) {
       const r = opts.r || 18, n = opts.n || 1;
       const a1 = ang(v, p);
       let d = ang(v, q) - a1;
       while (d <= -Math.PI) d += 2 * Math.PI;
       while (d > Math.PI) d -= 2 * Math.PI;
-      let s = '';
+      let stroke = '';
       for (let i = 0; i < n; i++) {
         const rr = r + i * 4;
         const s1 = { x: v.x + rr * Math.cos(a1), y: v.y - rr * Math.sin(a1) };
         const s2 = { x: v.x + rr * Math.cos(a1 + d), y: v.y - rr * Math.sin(a1 + d) };
-        s += `<path d="M${f1(s1.x)},${f1(s1.y)} A${rr},${rr} 0 0 ${d > 0 ? 0 : 1} ${f1(s2.x)},${f1(s2.y)}" fill="none" stroke="currentColor" stroke-width="1.2"/>`;
+        stroke += `<path d="M${f1(s1.x)},${f1(s1.y)} A${rr},${rr} 0 0 ${d > 0 ? 0 : 1} ${f1(s2.x)},${f1(s2.y)}" fill="none" stroke="currentColor" stroke-width="1.2"/>`;
       }
-      if (t) {
-        const mid = a1 + d / 2, lr = r + (n - 1) * 4 + (opts.lr || 13);
-        s += text(v.x + lr * Math.cos(mid), v.y - lr * Math.sin(mid), t, 12.5);
+      return { stroke, mid: a1 + d / 2, span: Math.abs(d), rOut: r + (n - 1) * 4 };
+    }
+    // Arc for the angle at v between rays v->p and v->q, with an optional label.
+    // opts.lr is how far the label sits beyond the outermost stroke; scene()
+    // passes opts.at, the spot it solved so the label clears the arc, the lines
+    // and the other labels.
+    function arc(v, p, q, t, opts = {}) {
+      const a = arcParts(v, p, q, opts);
+      let s = a.stroke;
+      if (t && opts.at) s += text(opts.at.x, opts.at.y, t, 12.5);
+      else if (t) {
+        const lr = a.rOut + (opts.lr || 13);
+        s += text(v.x + lr * Math.cos(a.mid), v.y - lr * Math.sin(a.mid), t, 12.5);
       }
       return s;
     }
@@ -118,25 +130,182 @@
       const x = base * tc / (tb + tc);
       return { x: B.x + x, y: B.y - x * tb };
     }
-    return { seg, dashed, dot, text, label, ticks, arrows, arc, right, polar, mid, centroid, apex, unit, sub, at };
+    return { seg, dashed, dot, text, label, ticks, arrows, arc, arcParts, right, polar, mid, centroid, apex, unit, sub, at };
   })();
 
 
+  // ---- Label layout ----
+  // Every label in a figure is placed by looking at what is already drawn:
+  // lines, arcs, circles, dots, tick marks and the other labels. A label is
+  // moved outwards (angle labels, along the bisector) or round the point (point
+  // labels) until its box no longer touches any of them.
+  const LAY = (() => {
+    const WIDTH = ch => /[0-9]/.test(ch) ? 0.56 : /[A-Z]/.test(ch) ? 0.68 : /[a-z]/.test(ch) ? 0.52 : ch === '°' ? 0.4 : ch === ' ' ? 0.28 : ch === '?' ? 0.5 : 0.6;
+    const plain = t => String(t == null ? '' : t).replace(/<[^>]*>/g, '').replace(/&[#\w]+;/g, '·');
+    // Box a text label occupies when centred on (x, y).
+    function textBox(x, y, t, size) {
+      const w = Math.max([...plain(t)].reduce((s, ch) => s + WIDTH(ch), 0) * size, 0.6 * size), h = 0.85 * size;
+      return { x0: x - w / 2, y0: y - h / 2, x1: x + w / 2, y1: y + h / 2 };
+    }
+    const grow = (b, d) => ({ x0: b.x0 - d, y0: b.y0 - d, x1: b.x1 + d, y1: b.y1 + d });
+    const boxesTouch = (a, b) => a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1;
+    // Does the segment p-q cross or lie inside the box?
+    function segTouchesBox(p, q, b) {
+      let t0 = 0, t1 = 1;
+      const dx = q.x - p.x, dy = q.y - p.y;
+      for (const [pp, qq] of [[-dx, p.x - b.x0], [dx, b.x1 - p.x], [-dy, p.y - b.y0], [dy, b.y1 - p.y]]) {
+        if (pp === 0) { if (qq < 0) return false; continue; }
+        const r = qq / pp;
+        if (pp < 0) { if (r > t1) return false; if (r > t0) t0 = r; }
+        else { if (r < t0) return false; if (r < t1) t1 = r; }
+      }
+      return true;
+    }
+    const num = (tag, k) => { const m = tag.match(new RegExp('\\b' + k + '="(-?[\\d.]+)"')); return m ? +m[1] : NaN; };
+    // Points along a circular arc of radius r through p1 and p2 (SVG flags: small arc, given sweep).
+    function arcPoints(p1, p2, r, sweep) {
+      const mx = (p1.x + p2.x) / 2, my = (p1.y + p2.y) / 2, cx = p2.x - p1.x, cy = p2.y - p1.y, c = Math.hypot(cx, cy) || 1;
+      const off = Math.sqrt(Math.max(r * r - c * c / 4, 0));
+      for (const sg of [1, -1]) {
+        const o = { x: mx - sg * off * cy / c, y: my + sg * off * cx / c };
+        const a1 = Math.atan2(p1.y - o.y, p1.x - o.x);
+        let d = Math.atan2(p2.y - o.y, p2.x - o.x) - a1;
+        while (d <= -Math.PI) d += 2 * Math.PI;
+        while (d > Math.PI) d -= 2 * Math.PI;
+        if ((sweep === 1) === (d > 0)) {
+          const n = Math.max(2, Math.ceil(Math.abs(d) * r / 3)), pts = [];
+          for (let i = 0; i <= n; i++) pts.push({ x: o.x + r * Math.cos(a1 + d * i / n), y: o.y + r * Math.sin(a1 + d * i / n) });
+          return pts;
+        }
+      }
+      return [p1, p2];
+    }
+    // Read the drawn marks out of SVG markup: line pieces, dots and text boxes.
+    function read(markup) {
+      const out = { segs: [], dots: [], texts: [] };
+      const chain = pts => { for (let i = 1; i < pts.length; i++) out.segs.push([pts[i - 1], pts[i]]); };
+      for (const m of markup.match(/<(?:line|polyline|path|circle)\b[^>]*>/g) || []) {
+        if (m.startsWith('<line')) out.segs.push([{ x: num(m, 'x1'), y: num(m, 'y1') }, { x: num(m, 'x2'), y: num(m, 'y2') }]);
+        else if (m.startsWith('<polyline')) chain((m.match(/points="([^"]*)"/) || [0, ''])[1].trim().split(/\s+/).map(q => { const [x, y] = q.split(',').map(Number); return { x, y }; }));
+        else if (m.startsWith('<path')) {
+          const d = (m.match(/\bd="([^"]*)"/) || [0, ''])[1].match(/M(-?[\d.]+),(-?[\d.]+) A([\d.]+),[\d.]+ 0 0 ([01]) (-?[\d.]+),(-?[\d.]+)/);
+          if (d) chain(arcPoints({ x: +d[1], y: +d[2] }, { x: +d[5], y: +d[6] }, +d[3], +d[4]));
+        } else if (/fill="none"/.test(m)) {
+          const cx = num(m, 'cx'), cy = num(m, 'cy'), r = num(m, 'r'), n = Math.max(12, Math.ceil(2 * Math.PI * r / 4)), pts = [];
+          for (let i = 0; i <= n; i++) pts.push({ x: cx + r * Math.cos(2 * Math.PI * i / n), y: cy + r * Math.sin(2 * Math.PI * i / n) });
+          chain(pts);
+        } else out.dots.push({ x: num(m, 'cx'), y: num(m, 'cy'), r: num(m, 'r') });
+      }
+      for (const m of markup.matchAll(/<text\b([^>]*)>([\s\S]*?)<\/text>/g)) {
+        out.texts.push(Object.assign(textBox(num(m[1], 'x'), num(m[1], 'y'), m[2], num(m[1], 'font-size') || 13), { t: plain(m[2]) }));
+      }
+      return out;
+    }
+    // What a label box (grown by `pad`) runs into: counts line pieces, dots and other labels.
+    function hits(box, world, pad) {
+      const b = grow(box, pad);
+      let n = 0;
+      for (const [p, q] of world.segs) if (segTouchesBox(p, q, b)) n++;
+      for (const d of world.dots) if (boxesTouch(b, { x0: d.x - d.r, y0: d.y - d.r, x1: d.x + d.r, y1: d.y + d.r })) n++;
+      for (const o of world.boxes) if (boxesTouch(b, o)) n += 2;
+      return n;
+    }
+    return { textBox, grow, boxesTouch, segTouchesBox, read, hits };
+  })();
+
+  // Where an angle label goes: on the bisector, just beyond the arc, then
+  // further out until it clears everything (a long label in a narrow angle
+  // needs more room than a short one). If the wedge is too narrow to hold it
+  // at any distance, it may lean a little to either side of the bisector.
+  // Returns the label centre; the figure then draws it there.
+  function placeAngleLabel(v, parts, t, off, world) {
+    const size = 12.5, pad = 2, half = parts.span / 2;
+    let best = null;
+    for (let lean = 0; lean <= 12; lean++) {
+      for (const sg of lean === 0 ? [1] : [1, -1]) {
+        const a = parts.mid + sg * lean * 5 * Math.PI / 180;
+        for (let step = 0; step <= 40; step++) {
+          const lr = parts.rOut + off + step * 2;
+          const x = v.x + lr * Math.cos(a), y = v.y - lr * Math.sin(a), box = LAY.textBox(x, y, t, size);
+          const n = LAY.hits(box, world, pad);
+          // Cost: touching anything is worst; then leaving the wedge; then distance.
+          const cost = n * 1000 + (lean * 5 * Math.PI / 180 > half - 0.05 ? 60 : 0) + lean * 2 + step * 2;
+          if (!best || cost < best.cost) best = { cost, x, y, box };
+          if (!n && lean === 0 && step === 0) { world.boxes.push(box); return best; }
+        }
+      }
+    }
+    world.boxes.push(best.box);
+    return best;
+  }
+
+  // A caller's own text (a side length, say) stays where it was put unless it
+  // touches something; then it moves the shortest way to a clear spot.
+  function placeText(x, y, t, world) {
+    const size = 12, pad = 1.5;
+    let best = null;
+    for (const d of [0, 3, 6, 9, 12, 15]) {
+      for (let k = 0; k < (d ? 16 : 1); k++) {
+        const bx = x + d * Math.cos(k * Math.PI / 8), by = y + d * Math.sin(k * Math.PI / 8), box = LAY.textBox(bx, by, t, size);
+        const cost = LAY.hits(box, world, pad) * 1000 + d;
+        if (!best || cost < best.cost) best = { cost, x: bx, y: by, box };
+      }
+      if (best.cost < 1000) break;
+    }
+    world.boxes.push(best.box);
+    return best;
+  }
+
+  // Where a point label goes: first the usual spot straight away from `ref`;
+  // if that touches a line, an arc or another label, the nearest free spot
+  // round the point (turning either way, then further out).
+  function placePointLabel(p, t, ref, world) {
+    const size = 15, pad = 2.5;
+    const u = GF.unit(GF.sub(p, ref)), base = Math.atan2(u.y, u.x);
+    let best = null;
+    for (const d of [13, 16, 19, 23, 28]) {
+      for (let k = 0; k <= 24; k++) {
+        for (const sg of k === 0 || k === 24 ? [1] : [1, -1]) {
+          const a = base + sg * k * Math.PI / 24;
+          const x = p.x + d * Math.cos(a), y = p.y + d * Math.sin(a);
+          const box = LAY.textBox(x, y, t, size), n = LAY.hits(box, world, pad);
+          const cost = n * 1000 + k * 4 + (d - 13) * 3;
+          if (!best || cost < best.cost) best = { cost, x, y, box };
+          if (!n && k === 0 && d === 13) { world.boxes.push(box); return { x, y }; }
+        }
+      }
+    }
+    world.boxes.push(best.box);
+    return best;
+  }
+
   // A labelled figure from named points. Segments, ticks and arrows name two
   // points ('AB'); arcs and right angles name three with the vertex in the
-  // middle ('ABD' is the angle at B). The view box fits the points.
+  // middle ('ABD' is the angle at B). The view box fits the points and labels.
   function scene(spec) {
     const P = spec.P, pt = k => P[k];
     const names = Object.keys(P).filter(k => !(spec.hide || []).includes(k));
     const all = Object.values(P);
     const cen = spec.centre || GF.centroid(...all);
-    let body = '';
+    let circ = '', body = '';
+    for (const [c, r] of spec.circles || []) circ += `<circle cx="${c.x}" cy="${c.y}" r="${r}" stroke="currentColor" stroke-width="1.5" fill="none"/>`;
     for (const s of spec.segs || []) body += GF.seg(pt(s[0]), pt(s[1]));
     for (const s of spec.dashed || []) body += GF.dashed(pt(s[0]), pt(s[1]));
     for (const [s, n] of spec.ticks || []) body += GF.ticks(pt(s[0]), pt(s[1]), n);
     for (const [s, n] of spec.arrows || []) body += GF.arrows(pt(s[0]), pt(s[1]), n);
-    for (const [s, t, o] of spec.arcs || []) body += GF.arc(pt(s[1]), pt(s[0]), pt(s[2]), t, o || {});
+    const arcs = (spec.arcs || []).map(([s, t, o]) => ({ v: pt(s[1]), p: pt(s[0]), q: pt(s[2]), t, o: o || {} }));
+    for (const a of arcs) { a.parts = GF.arcParts(a.v, a.p, a.q, a.o); body += a.parts.stroke; }
     for (const s of spec.rights || []) body += GF.right(pt(s[1]), pt(s[0]), pt(s[2]));
+    for (const k of names) body += GF.dot(P[k]);
+    // The figure so far is what labels must keep clear of.
+    const world = Object.assign(LAY.read(circ + body), { boxes: [] });
+    let labels = '';
+    for (const [x, y, t] of spec.text || []) { const at = placeText(x, y, t, world); labels += GF.text(at.x, at.y, t, 12); }
+    for (const a of arcs) {
+      let at = null;
+      if (a.t) at = placeAngleLabel(a.v, a.parts, a.t, a.o.lr || 13, world);
+      labels += GF.arc(a.v, a.p, a.q, a.t, Object.assign({}, a.o, { at }));
+    }
     for (const k of names) {
       let ref = (spec.away && spec.away[k]) || cen;
       // A point sitting on the reference (the centre O of a circle) is labelled away from the other points.
@@ -145,17 +314,17 @@
         ref = rest.length ? GF.centroid(...rest) : ref;
         if (Math.hypot(P[k].x - ref.x, P[k].y - ref.y) < 1) ref = { x: P[k].x + 0.6, y: P[k].y - 1 };
       }
-      body += GF.dot(P[k]) + GF.label(P[k], k, ref);
+      const at = placePointLabel(P[k], k, ref, world);
+      labels += GF.text(at.x, at.y, k, 15, ' font-style="italic"');
     }
-    for (const [x, y, t] of spec.text || []) body += GF.text(x, y, t, 12);
-    let circ = '';
-    for (const [c, r] of spec.circles || []) circ += `<circle cx="${c.x}" cy="${c.y}" r="${r}" stroke="currentColor" stroke-width="1.5" fill="none"/>`;
-    body = circ + body;
+    body = circ + body + labels;
     const vis = all.slice();
     for (const [c, r] of spec.circles || []) vis.push({ x: c.x - r, y: c.y - r }, { x: c.x + r, y: c.y + r });
     const xs = vis.map(p => p.x), ys = vis.map(p => p.y), pad = 26;
-    const x0 = Math.floor(Math.min(...xs) - pad), y0 = Math.floor(Math.min(...ys) - pad);
-    const w = Math.ceil(Math.max(...xs) + pad - x0), h = Math.ceil(Math.max(...ys) + pad - y0);
+    // Labels pushed out of the usual margin make the view box bigger rather than being clipped.
+    const lx = world.boxes.flatMap(b => [b.x0 - 3, b.x1 + 3]), ly = world.boxes.flatMap(b => [b.y0 - 3, b.y1 + 3]);
+    const x0 = Math.floor(Math.min(Math.min(...xs) - pad, ...lx)), y0 = Math.floor(Math.min(Math.min(...ys) - pad, ...ly));
+    const w = Math.ceil(Math.max(Math.max(...xs) + pad, ...lx) - x0), h = Math.ceil(Math.max(Math.max(...ys) + pad, ...ly) - y0);
     const cap = spec.caption ? `<figcaption>${spec.caption}</figcaption>` : '';
     const aria = spec.caption ? ` aria-label="${String(spec.caption).replace(/[$"\\]/g, '')}"` : '';
     return `<figure class="qfig"><svg xmlns="http://www.w3.org/2000/svg" viewBox="${x0} ${y0} ${w} ${h}" width="${Math.min(w, 360)}" role="img"${aria}>${body}</svg>${cap}</figure>`;
@@ -1966,14 +2135,14 @@
   function genEucRevision(kp) {
     const k = wantKp(EUC0.length - 1, kp);
     const q = pick(EUC0[k])();
-    q.genRev = 'euc0-v2';
+    q.genRev = 'euc0-v3';
     return q;
   }
 
   // ---- Grade 12: the proportional-intercepts theorem and its converse ----
   // Reason forms follow the Dipalo memos: "prop theorem; DE ∥ BC" for the
   // theorem and "converse prop theorem" for its converse.
-  const PROP_REV = 'prop-v2';
+  const PROP_REV = 'prop-v3';
   const PROP_RECAP = [
     ['The theorem (prop theorem; $DE\\parallel BC$)', 'If $DE\\parallel BC$, then $D$ and $E$ cut $AB$ and $AC$ in the same ratio: $\\dfrac{AD}{DB}=\\dfrac{AE}{EC}$.'],
     ['Its converse (converse prop theorem)', 'Turned around: if $\\dfrac{AD}{DB}=\\dfrac{AE}{EC}$, then $DE\\parallel BC$. Use it to <b>prove</b> two lines are parallel by comparing lengths.'],
@@ -2058,7 +2227,7 @@
   }
 
   // ---- Grade 12: similar triangles cut off by a parallel line ----
-  const SIMRID_REV = 'simrid-v2';
+  const SIMRID_REV = 'simrid-v3';
   const SIM_RECAP = [
     ['Equal angles (∠∠∠)', 'If the three angles of one triangle equal the three angles of another, the triangles are similar.'],
     ['Similar triangles (|||△s)', 'In similar triangles the corresponding angles are equal and the corresponding sides are in the same ratio.'],
@@ -2107,7 +2276,7 @@
   // ---- Grade 12 Euclidean geometry: circles and similar triangles ----
   // Each knowledge point mixes several kinds of item (find a length or angle,
   // name the reason, build a proof chain) with continuous number ranges.
-  const GR12_REV = 'gr12geo-v1';
+  const GR12_REV = 'gr12geo-v2';
   const TRIPLES = [[3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25], [20, 21, 29], [9, 40, 41]];
   // A right triangle with whole sides: d and h the legs, r the hypotenuse.
   function triple(maxR = 41) {
@@ -2668,7 +2837,7 @@
     }
   }
 
-  const CapsGen = { GENERATORS, BRANCHED, attach, wantKp, FIG, GF, scene };
+  const CapsGen = { GENERATORS, BRANCHED, attach, wantKp, FIG, GF, LAY, scene };
   if (typeof module !== 'undefined' && module.exports) module.exports = CapsGen;
   root.CapsGen = CapsGen;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

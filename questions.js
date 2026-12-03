@@ -261,11 +261,12 @@ function addColumn(db, table, name, declaration) {
 // Cached generated items from an older revision are retired, not deleted, so
 // attempts that point at them keep their history. Manual items are untouched.
 const GEN_REVISIONS = {
-  'euc-revision': 'euc0-v2',
-  'euc-chords': 'gr12geo-v1', 'euc-cyclic': 'gr12geo-v1', 'euc-tan-chord': 'gr12geo-v1',
-  'euc-similar': 'gr12geo-v1', 'euc-circle-riders': 'gr12geo-v1', 'euc-mixed': 'gr12geo-v1',
+  'euc-revision': 'euc0-v3',
+  'euc-chords': 'gr12geo-v2', 'euc-cyclic': 'gr12geo-v2', 'euc-tan-chord': 'gr12geo-v2',
+  'euc-similar': 'gr12geo-v2', 'euc-circle-riders': 'gr12geo-v2', 'euc-mixed': 'gr12geo-v2',
   // TOG-33: the converse item restated its goal; the similar-triangle proof asked for the wrong length.
-  'euc-proportion': 'prop-v2', 'euc-similar-riders': 'simrid-v2',
+  // TOG-34: every figure had its labels re-placed, so cached items drawn the old way are retired.
+  'euc-proportion': 'prop-v3', 'euc-similar-riders': 'simrid-v3',
 };
 
 function retireStaleGenerated(db) {
