@@ -65,7 +65,7 @@ t('practice items use only reasons the lessons explain, carry a figure, and chec
     const ok = known(id, kp);
     for (let i = 0; i < 150; i++) {
       const q = CapsGen.GENERATORS[id](kp);
-      assert.equal(q.genRev, 'gr12geo-v1', id);
+      assert.equal(q.genRev, 'gr12geo-v2', id);
       assert.match(q.prompt, /<svg/, id + ' figure');
       assert.ok(!/NaN|undefined/.test(q.prompt + q.steps.join(' ')), id + ' text');
       const inp = q.type === 'mc' ? q.options.findIndex(o => o.ok) : q.type === 'geom' ? q.chain : q.ans;
@@ -133,7 +133,7 @@ t('the topic intros are plain: no “Prove:” instructions or undefined exam wo
 });
 
 t('old cached items for these topics are retired, new ones are kept', () => {
-  for (const id of TOPICS) assert.equal(questions.GEN_REVISIONS[id], 'gr12geo-v1', id);
+  for (const id of TOPICS) assert.equal(questions.GEN_REVISIONS[id], 'gr12geo-v2', id);
 });
 
 const failed = results.filter(r => r[0] === 'FAIL');
