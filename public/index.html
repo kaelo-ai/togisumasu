@@ -207,6 +207,17 @@ details.help ul{margin:6px 0 0;padding-left:18px}
 .newtopic{margin-bottom:12px;padding:12px 14px;background:var(--accent-soft);border-radius:8px}
 .newtopic summary{cursor:pointer;font-weight:600;color:var(--accent)}
 .newtopic .notes{margin-top:10px}
+.keyidea{margin-top:8px;padding:18px 18px 20px;background:var(--accent-soft);border-radius:12px}
+.keyidea h1{margin:4px 0 8px;font-size:1.65rem;line-height:1.2}
+.keyidea-topic{margin:0 0 14px;font-weight:600}
+.keyidea .notes{margin-top:0;max-width:65ch}
+.keyidea-act{margin-top:18px}
+@media (max-width:640px){
+  .keyidea{padding:16px 14px 18px}
+  .keyidea h1{font-size:1.4rem}
+  .keyidea-act{margin-top:16px}
+  .keyidea-act .btn{flex:1 1 auto;width:100%;min-height:46px}
+}
 
 /* session */
 .sbar{margin-top:22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
@@ -338,6 +349,17 @@ details.help ul{margin:6px 0 0;padding-left:18px}
 .ga-bar{display:flex;align-items:center;gap:6px}
 .ga-bar .ga-play{min-width:74px}.ga-bar .ga-prev,.ga-bar .ga-next{min-width:36px;padding:0 8px;font-size:1.1rem}
 .ga-scrub{flex:1;min-width:60px;accent-color:var(--paper-ink,var(--ink));height:28px}
+/* interactive scenes: draggable points (geo-anim-gr12.js) */
+.ga-live .ga-svg{max-height:300px}
+.ga-h{cursor:grab;touch-action:none;outline:none}.ga-h.is-drag{cursor:grabbing}
+.ga-hhit{fill:transparent}.ga-hcore{fill:var(--ga2)}
+.ga-hring{fill:var(--ga2);fill-opacity:.14;stroke:var(--ga2);stroke-width:1.5;transform-box:fill-box;transform-origin:center;animation:ga-pulse 1.8s ease-in-out infinite}
+.ga-live.is-touched .ga-hring,.ga-h.is-drag .ga-hring{animation:none}
+.ga-h:hover .ga-hring,.ga-h.is-drag .ga-hring{fill-opacity:.24}
+.ga-h:focus-visible .ga-hring{stroke-width:2.6;stroke:var(--paper-ink,var(--ink));animation:none}
+@keyframes ga-pulse{0%,100%{transform:scale(1);stroke-opacity:.9}50%{transform:scale(1.28);stroke-opacity:.35}}
+@media (prefers-reduced-motion:reduce){.ga-hring{animation:none}}
+.ga-circ{fill:none}.ga-ln.ga-chord{stroke-width:2}.ga-flap{stroke:none}.ga-len{font-variant-numeric:tabular-nums}
 @media (max-width:420px){.ganim{padding:8px}.ga-cap{font-size:.84rem}}
 /* topic notes split into short screens */
 .nscreens .nscreen[hidden]{display:none}
@@ -605,6 +627,7 @@ window.MathJax={tex:{inlineMath:[['$','$'],['\\(','\\)']]},svg:{fontCache:'globa
 <script src="/core.js"></script>
 <script src="/caps-gen.js"></script>
 <script src="/geo-anim.js"></script>
+<script src="/geo-anim-gr12.js"></script>
 <script src="/kp-lessons-gr12.js"></script>
 <script src="/kp-lessons.js"></script>
 <script src="/worked-example.js"></script>
@@ -851,7 +874,7 @@ function srTable(rows){return WorkedExample.srTable(rows.map(([a,b])=>[`$${a}$`,
 function wexHTML(e,i,n,hide,label){return WorkedExample.lessonBlock(e,i,n,{hide,label,esc,rtip,tipStep})}
 function stepIntroHTML(S,k,m,hide){const label=m>1?`Step ${k+1} of ${m}: ${S.title}`:S.title;return `<section class="kstep kblk${hide?' is-hidden':''}"${hide?' hidden':''} data-next="${esc(label)}">${m>1?`<div class="kstepk">Step ${k+1} of ${m}</div><h4 class="ksteph">${esc(S.title)}</h4>`:''}
   ${S.words&&S.words.length?`<div class="kwords"><h4>Key words</h4><dl>${S.words.map(([w,d])=>`<div><dt><mark>${esc(w)}</mark></dt><dd>${d}</dd></div>`).join('')}</dl></div>`:''}
-  <div class="notes kplx">${S.explain}</div>${S.fig()}${S.figNote?`<p class="fignote"><span aria-hidden="true">↑ </span>${S.figNote}</p>`:''}${S.anims&&window.GeoAnim?`<div class="ganims">${S.anims.map(id=>GeoAnim.slot(id)).join('')}</div>`:''}
+  <div class="notes kplx">${S.explain}</div>${window.GeoAnim?GeoAnim.lessonFigure(S):S.fig()+(S.figNote?`<p class="fignote"><span aria-hidden="true">↑ </span>${S.figNote}</p>`:'')}
   <div class="rsn"><h4>Reasons you will write</h4><dl>${S.reasons.map(([a,m])=>`<div><dt>${esc(a)}</dt><dd>${esc(m)}</dd></div>`).join('')}</dl></div>
   ${S.tip?`<aside class="ktip"><b>Remember</b> ${S.tip}</aside>`:''}</section>`}
 // A staged knowledge point: one or more small steps, each an explanation plus
@@ -929,10 +952,11 @@ function qHistStorage(){try{return sessionStorage}catch(e){return null}}
 function setQHistScope(scope){if(qHist&&qHist.scope===scope)return;qHist=ReviewHistory.load(scope,qHistStorage());qReviewI=-1}
 function rememberAnswered(entry){qHist=ReviewHistory.push(qHist,entry);ReviewHistory.save(qHist,qHistStorage());syncPrevBtn()}
 function liveQuestionAnswered(){return !!(activeQ&&activeQ.done)}
-function syncPrevBtn(){const btn=$('#qPrev');if(!btn)return;const show=ReviewHistory.canGoPrev(qHist,qReviewI,liveQuestionAnswered());btn.hidden=!(show||qReviewI>=0);btn.disabled=!show}
+function canGoKeyIdea(){return !!(sess&&sess.keyIdeaReturn&&!sess.onKeyIdea&&qReviewI<0)}
+function syncPrevBtn(){const btn=$('#qPrev');if(!btn)return;const show=ReviewHistory.canGoPrev(qHist,qReviewI,liveQuestionAnswered())||canGoKeyIdea();btn.hidden=!(show||qReviewI>=0);btn.disabled=!show}
 function closeReview(){qReviewI=-1;const rev=$('#qReview');if(rev){rev.hidden=true;rev.innerHTML=''}const sessHost=$('#sessHost');if(sessHost)sessHost.classList.remove('is-reviewing');const app=$('#app');if(app)app.classList.remove('is-reviewing');const sq=$('#sq');if(sq)sq.hidden=false;const ph=$('#pHost');if(ph)ph.hidden=false;syncPrevBtn()}
 function openReview(i){if(i<0||!qHist.items[i]){closeReview();return}qReviewI=i;const host=$('#qReview');if(!host)return;const sessHost=$('#sessHost');if(sessHost)sessHost.classList.add('is-reviewing');else if($('#app'))$('#app').classList.add('is-reviewing');const sq=$('#sq');if(sq)sq.hidden=true;const ph=$('#pHost');if(ph)ph.hidden=true;host.hidden=false;host.innerHTML=ReviewHistory.card(qHist.items[i],{index:i,total:qHist.items.length});typeset(host);const back=host.querySelector('#qReviewBack');if(back){back.onclick=()=>closeReview();back.focus({preventScroll:true})}const older=host.querySelector('#qReviewOlder');if(older)older.onclick=()=>openReview(i-1);const newer=host.querySelector('#qReviewNewer');if(newer)newer.onclick=()=>openReview(i+1);syncPrevBtn();window.scrollTo(0,0)}
-function goPrevQuestion(){if(!ReviewHistory.canGoPrev(qHist,qReviewI,liveQuestionAnswered()))return;if(qReviewI>=0){openReview(qReviewI-1);return}openReview(ReviewHistory.startIndex(qHist,liveQuestionAnswered()))}
+function goPrevQuestion(){if(canGoKeyIdea()){sess.keyIdeaReturn();window.scrollTo(0,0);return}if(!ReviewHistory.canGoPrev(qHist,qReviewI,liveQuestionAnswered()))return;if(qReviewI>=0){openReview(qReviewI-1);return}openReview(ReviewHistory.startIndex(qHist,liveQuestionAnswered()))}
 function givenText(q,inp){if(inp==null)return '<em>Skipped</em>';if(q.type==='mc')return q.options[inp].tex;
   if(q.type==='geom')return Array.isArray(inp)?inp.map((step,i)=>`${i+1}. ${esc((q.statements.find(s=>s.id===step.statement)||{}).text||step.statement)} (${esc((q.reasons.find(s=>s.id===step.reason)||{}).text||step.reason)})`).join('<br>'):'';
   if(q.type==='fields')return q.fields.map((f,i)=>`$${f.label}=$ <code>${esc(inp[i])}</code>`).join(', ');return `<code>${esc(inp)}</code>`}
@@ -1088,41 +1112,63 @@ function restItem(ok){const noQ=sess.noQ||[];
       if(set.length){sess.fluencyDone=true;sess.fluency=set.slice();Store.data={...Store.data,fluencyLast:set[0]};Store.save();return {id:sess.fluency.shift(),kind:'fluency'}}}
     return {id:pickMix(),kind}}
   sess.sinceMix++;sess.curN++;
-  if(Mastery.exampleDue(Store.data,sess.cur,catView()))return {id:sess.cur,kind:'example',first:true};
+  if(Mastery.exampleDue(Store.data,sess.cur,catView()))return {id:sess.cur,kind:'example',first:sess.curN===1&&st(sess.cur).a===0};
   return {id:sess.cur,kind:'new',first:sess.curN===1&&st(sess.cur).a===0}}
 const KIND={new:['New',''],review:['Review','rev'],mixed:['Mixed review','mix'],fluency:['Fluency','flu'],repair:['Repair','rep'],shore:['Shore up','shore'],example:['Example','']};
 let sessBusy=false;
-async function sessionStep(){if(sessBusy)return;qReviewI=-1;sessBusy=true;try{const host=$('#sessHost');const it=nextItem();
+async function sessionStep(){if(sessBusy)return;qReviewI=-1;if(sess){sess.onKeyIdea=false;sess.keyIdeaReturn=null}sessBusy=true;try{const host=$('#sessHost');const it=nextItem();
   if(it&&it.quiz){const now=Date.now();Store.data=Mastery.noteQuizDue(Store.data,now,true,courseId());Store.save();const must=Mastery.mustTakeQuiz(Store.data,now,true,courseId());const left=Math.max(0,Mastery.DAILY.quiz.maxDefers-((courseQuiz().defers)||0));const skip=must?'':`<button class="btn" type="button" id="skipQuiz">Not now, keep going</button>`;const note=must?`You've put this quiz off as often as the course allows. New work on this route waits until you take it.`:`You can put this off ${left} more time${left===1?'':'s'}, or for up to ${Mastery.DAILY.quiz.deferDays} days from when it first came due. Until you take it, only topics that build on your newly mastered ones wait. Other routes stay open.`;host.innerHTML=`<section class="summary panel"><div class="eyebrow">Quiz time</div><h1>Show what you've kept</h1><p>You've mastered new topics since your last quiz. This one mixes ${Math.min(8,Math.max(5,masteredIds().length))} fresh questions from across everything you've mastered, in random order. No hints; solutions come at the end.</p><p>Any topic you miss goes into repair. You'll answer a few questions on it before anything that builds on it opens.</p><div class="row" style="margin-top:14px"><button class="btn primary" type="button" data-act="quiz">Start the quiz</button>${skip}</div>${xsNudge()}<p style="margin:10px 0 0;font-size:.86rem;color:var(--muted)">${note}</p></section>`;if($('#skipQuiz'))$('#skipQuiz').onclick=()=>{const out=Mastery.deferQuiz(Store.data,Date.now(),courseId());Store.data=out.progress;Store.save();if(out.ok){sess.skipQuiz=true;sessionStep()}};return}
   if(!it||it.stop){const stuck=it&&it.stop;const left=!stuck?SessionPlan.leftover(sess,{repairs:repairList(),shore:shoreQueue(),quizDue:quizDue()&&!sess.skipQuiz}):'';host.innerHTML=`<section class="summary panel"><div class="eyebrow">Session complete</div><h1>${sess.right} of ${sess.n} correct</h1>
     <ul>${sess.reviewed?`<li>${sess.reviewed} review${sess.reviewed===1?'':'s'} passed</li>`:''}${sess.repaired.map(id=>`<li>Repaired: ${esc(SKM[id].name)}</li>`).join('')}${sess.flagged.map(id=>`<li>Needs repair: ${esc(SKM[id].name)}</li>`).join('')}${sess.mastered.map(id=>`<li>Mastered: ${esc(SKM[id].name)}</li>`).join('')}${!sess.reviewed&&!sess.mastered.length&&!sess.repaired.length?'<li>No new topics mastered yet. Keep going; you need 3 in a row.</li>':''}</ul>
     ${left?`<p class="sess-left" style="margin:12px 0 0">${esc(left)}</p>`:''}${stuck?`<div class="lock repair"><b>${esc(SKM[stuck].name)}</b> still needs repair. Reread the notes, then come back to it.<div class="row" style="margin-top:10px"><a class="btn" href="${SKM[stuck].paul}" target="_blank" rel="noopener">Paul's notes</a><button class="btn" type="button" data-skill="${stuck}">Open the topic</button></div></div>`:''}
     <div class="row" style="margin-top:16px"><button class="btn primary" type="button" data-act="session">Another session</button><button class="btn" type="button" data-act="home">Course map</button></div></section>`;typeset(host);return}
   const s=SKM[it.id],[lab,cls]=KIND[it.kind];
-  host.innerHTML=`<div class="sbar"><button class="btn ghost sm" type="button" data-act="home">End session</button><button class="btn ghost sm" type="button" id="qPrev" hidden title="Previous question (←)" aria-keyshortcuts="ArrowLeft">← Previous</button><div class="meter"><i style="width:${Math.min(100,sess.n/sess.max*100)}%"></i></div><span class="tnum" style="font-size:.85rem;color:var(--muted)">${SessionPlan.counter(sess)}</span></div><div id="qReview" hidden></div><div class="boot">Loading question…</div><div id="sq"></div>`;syncPrevBtn();
-  let q;try{q=await fresh(it.id)}catch(e){
+  host.innerHTML=`<div class="sbar"><button class="btn ghost sm" type="button" data-act="home">End session</button><button class="btn ghost sm" type="button" id="qPrev" hidden title="Previous question (←)" aria-keyshortcuts="ArrowLeft">← Previous</button><div class="meter"><i style="width:${Math.min(100,sess.n/sess.max*100)}%"></i></div><span class="tnum" style="font-size:.85rem;color:var(--muted)">${SessionPlan.counter(sess)}</span></div><div id="qReview" hidden></div><div id="sq"><div class="boot">Loading question…</div></div>`;syncPrevBtn();
+  const noteBox=(title,extra)=>`<details class="newtopic${it.kind==='repair'?' rep':''}" open><summary>${title}</summary>${extra||''}<div class="notes">${s.notes}</div>${s.paul?`<p style="margin:6px 0 0;font-size:.88rem"><a href="${s.paul}" target="_blank" rel="noopener">Full notes on Paul's Online Notes</a></p>`:''}</details>`;
+  const keyIdeaHTML=()=>`<section class="keyidea" id="keyIdeaPage"><div class="eyebrow">New topic</div><h1>The key idea</h1><p class="keyidea-topic">${esc(s.name)}</p><div class="notes">${s.notes}</div>${s.paul?`<p style="margin:6px 0 0;font-size:.88rem"><a href="${s.paul}" target="_blank" rel="noopener">Full notes on Paul's Online Notes</a></p>`:''}<div class="row keyidea-act"><button class="btn primary" type="button" id="keyIdeaContinue">Continue</button></div></section>`;
+  const failQuestion=e=>{
     /* a topic with no question must not end the session: skip it for this session and move to the next due item */
     sess.noQ=[...(sess.noQ||[]),it.id];sess.skips=(sess.skips||0)+1;console.warn('[session] no question for',it.id,'('+it.kind+'), skipping:',e&&e.message);
     if(sess.skips<=10&&e&&e.status&&e.status!==401&&e.status<500){setTimeout(sessionStep,0);return}
-    host.innerHTML=`<p class="warn">Could not load a question. ${esc(e.message)}</p><div class="row"><button class="btn" type="button" data-act="home">Course map</button></div>`;return}
-  if(!host.isConnected)return;const loading=host.querySelector('.boot');if(loading)loading.remove();
-  const noteBox=(title,extra)=>`<details class="newtopic${it.kind==='repair'?' rep':''}" open><summary>${title}</summary>${extra||''}<div class="notes">${s.notes}</div>${s.paul?`<p style="margin:6px 0 0;font-size:.88rem"><a href="${s.paul}" target="_blank" rel="noopener">Full notes on Paul's Online Notes</a></p>`:''}</details>`;
-  if(it.kind==='example'){
+    host.innerHTML=`<p class="warn">Could not load a question. ${esc(e.message)}</p><div class="row"><button class="btn" type="button" data-act="home">Course map</button></div>`;
+  };
+  const renderExample=q=>{
     const kp=Mastery.currentKp(Store.data,s.id,catView());const total=(s.kps||[]).length;
     const part=kp&&total?`Part ${kp.position+1} of ${total}: ${esc(kp.name)}`:'Worked example';
     const L=kpLesson(s.id,kp&&kp.position);
-    $('#sq').innerHTML=`${it.first?noteBox('New topic: the key idea'):''}${L?kpLessonHTML(L,part,{actionId:'tryLikeThis',actionLabel:'Try one like this'}):exampleCard(q,'Worked example',part,'tryLikeThis','Try one like this')}`;typeset($('#sq'));bindKpLesson($('#sq'));
+    $('#sq').innerHTML=L?kpLessonHTML(L,part,{actionId:'tryLikeThis',actionLabel:'Try one like this'}):exampleCard(q,'Worked example',part,'tryLikeThis','Try one like this');typeset($('#sq'));bindKpLesson($('#sq'));
     const btn=$('#tryLikeThis');if(btn)btn.onclick=()=>{Store.data=Mastery.markExampleSeen(Store.data,s.id);Store.save();sessionStep();window.scrollTo(0,0)};
-    return;
-  }
-  const rateShore=it.kind==='shore'&&(it.reason==='rate'||sess.shoreWhy==='rate')&&(it.from&&SKM[it.from]||sess.shoreFrom&&SKM[sess.shoreFrom]);
-  const shoreBanner=it.kind==='shore'?`<div class="lock shore" style="margin-bottom:12px"><div class="eyebrow">Foundation first</div><h3>Let's shore up ${esc(s.name)} first</h3><p>${rateShore?`Accuracy on <b>${esc((SKM[it.from]||SKM[sess.shoreFrom]).name)}</b> was under ${Math.round(Mastery.RATE.minAccuracy*100)}% over the last ${Mastery.RATE.window} tries. Do a short review of this key prerequisite, then continue.`:it.from&&SKM[it.from]?`A miss on <b>${esc(SKM[it.from].name)}</b> pointed back at this skill. Do a short review, then continue.`:'This earlier skill needs a short review before you retry the harder topic.'}</p></div>`:'';
-  const intro=(shoreBanner)+(it.kind==='new'&&it.first?noteBox('New topic: the key idea'):it.kind==='repair'&&it.first?noteBox('Repair: a quick refresher','<p style="margin:8px 0 0">You missed this topic. Get 2 in a row to put it back on your schedule.</p>'):'');
-  const staged=Mastery.isStaged(s)&&it.kind==='new';
-  mountQuestion($('#sq'),q,{intro,topicId:s.id,mode:it.kind,timed:it.kind==='fluency'?Mastery.FLUENCY.targetMs:0,noHint:it.kind==='fluency',meta:()=>`<span class="tag ${cls}">${lab}</span><button class="btn ghost sm" type="button" data-skill="${s.id}" style="padding:0 6px;min-height:0">${esc(s.name)}</button>${it.kind==='fluency'?`<span class="target">Aim for ${Mastery.FLUENCY.targetMs/1000}s. No auto-submit.</span>`:''}${staged?kpMeta(s.id):''}`,
-    answered:(ok,extra)=>{sess.n++;if(ok)sess.right++;const ev=record(s.id,ok,it.kind,extra);if(ev){if(ev.k==='mastered')sess.mastered.push(s.id);if(ev.k==='reviewed')sess.reviewed++;if(ev.k==='failedReview')sess.flagged.push(s.id);if(ev.k==='repaired'){sess.repaired.push(s.id);sess.flagged=sess.flagged.filter(x=>x!==s.id)}if(ev.k==='shore'){sess.shoreWhy=ev.reason;sess.shoreFrom=s.id;sess.shoreRate=ev.rate}}return ev},
-    next:()=>{sessionStep();window.scrollTo(0,0)},nextLabel:'Continue',
-    onMastered:(ev,info)=>showMasteryComplete(info.host,{id:s.id,name:s.name,session:true})})}finally{sessBusy=false}}
+  };
+  const renderQuestion=q=>{
+    const rateShore=it.kind==='shore'&&(it.reason==='rate'||sess.shoreWhy==='rate')&&(it.from&&SKM[it.from]||sess.shoreFrom&&SKM[sess.shoreFrom]);
+    const shoreBanner=it.kind==='shore'?`<div class="lock shore" style="margin-bottom:12px"><div class="eyebrow">Foundation first</div><h3>Let's shore up ${esc(s.name)} first</h3><p>${rateShore?`Accuracy on <b>${esc((SKM[it.from]||SKM[sess.shoreFrom]).name)}</b> was under ${Math.round(Mastery.RATE.minAccuracy*100)}% over the last ${Mastery.RATE.window} tries. Do a short review of this key prerequisite, then continue.`:it.from&&SKM[it.from]?`A miss on <b>${esc(SKM[it.from].name)}</b> pointed back at this skill. Do a short review, then continue.`:'This earlier skill needs a short review before you retry the harder topic.'}</p></div>`:'';
+    const intro=shoreBanner+(it.kind==='repair'&&it.first?noteBox('Repair: a quick refresher','<p style="margin:8px 0 0">You missed this topic. Get 2 in a row to put it back on your schedule.</p>'):'');
+    const staged=Mastery.isStaged(s)&&it.kind==='new';
+    mountQuestion($('#sq'),q,{intro,topicId:s.id,mode:it.kind,timed:it.kind==='fluency'?Mastery.FLUENCY.targetMs:0,noHint:it.kind==='fluency',meta:()=>`<span class="tag ${cls}">${lab}</span><button class="btn ghost sm" type="button" data-skill="${s.id}" style="padding:0 6px;min-height:0">${esc(s.name)}</button>${it.kind==='fluency'?`<span class="target">Aim for ${Mastery.FLUENCY.targetMs/1000}s. No auto-submit.</span>`:''}${staged?kpMeta(s.id):''}`,
+      answered:(ok,extra)=>{sess.n++;if(ok)sess.right++;const ev=record(s.id,ok,it.kind,extra);if(ev){if(ev.k==='mastered')sess.mastered.push(s.id);if(ev.k==='reviewed')sess.reviewed++;if(ev.k==='failedReview')sess.flagged.push(s.id);if(ev.k==='repaired'){sess.repaired.push(s.id);sess.flagged=sess.flagged.filter(x=>x!==s.id)}if(ev.k==='shore'){sess.shoreWhy=ev.reason;sess.shoreFrom=s.id;sess.shoreRate=ev.rate}}return ev},
+      next:()=>{sessionStep();window.scrollTo(0,0)},nextLabel:'Continue',
+      onMastered:(ev,info)=>showMasteryComplete(info.host,{id:s.id,name:s.name,session:true})});
+  };
+  const goContent=async qPromise=>{
+    sess.onKeyIdea=false;sess.keyIdeaReturn=()=>renderKeyIdea(qPromise);
+    const box=$('#sq');if(box)box.innerHTML='<div class="boot">Loading question…</div>';
+    let q;try{q=await qPromise}catch(e){failQuestion(e);return}
+    if(!host.isConnected)return;
+    if(it.kind==='example')renderExample(q);else renderQuestion(q);
+    syncPrevBtn();window.scrollTo(0,0);
+  };
+  const renderKeyIdea=qPromise=>{
+    sess.onKeyIdea=true;
+    $('#sq').innerHTML=keyIdeaHTML();typeset($('#sq'));bindNoteScreens($('#sq'));
+    const btn=$('#keyIdeaContinue');if(btn)btn.onclick=()=>{goContent(qPromise)};
+    syncPrevBtn();
+  };
+  const needsKeyIdea=it.first&&(it.kind==='example'||it.kind==='new');
+  const qPromise=fresh(it.id);
+  if(needsKeyIdea){qPromise.catch(()=>{});renderKeyIdea(qPromise);return}
+  let q;try{q=await qPromise}catch(e){failQuestion(e);return}
+  if(!host.isConnected)return;
+  if(it.kind==='example')renderExample(q);else renderQuestion(q)}finally{sessBusy=false}}
 
 /* ---------- quiz: one gated past-paper question, plus generated questions. Never 2022+. ---------- */
 let quizBusy=false;
