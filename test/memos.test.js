@@ -1,8 +1,9 @@
 // Official November memos 2012–2025: schema, full leaf coverage, idempotent import,
 // practice memos open quizzes behind prerequisites, 2022+ stays in the exam pool.
 'use strict';
+const tmpDir = require('./tmpdir.js');
 const os = require('node:os'), fs = require('node:fs'), path = require('node:path'), assert = require('node:assert/strict');
-process.env.DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'togisumasu-memo-'));
+process.env.DATA_DIR = tmpDir('togisumasu-memo-');
 process.env.QUESTION_SEED_PER_SKILL = '1';
 delete process.env.LLM_PROVIDER;
 const { server, db } = require('../server.js');

@@ -1,5 +1,6 @@
 // AI tutor tests against a fake OpenAI-compatible provider: node test/ai.test.js
 'use strict';
+const tmpDir = require('./tmpdir.js');
 const os = require('node:os'), fs = require('node:fs'), path = require('node:path'), http = require('node:http'), assert = require('node:assert/strict');
 const ai = require('../ai.js');
 const { mailbox, registerVerified } = require('./helpers.js');
@@ -71,7 +72,7 @@ fake.listen(0, async () => {
   });
 
   // Full server with an OpenAI-compatible provider
-  Object.assign(process.env, { DATA_DIR: fs.mkdtempSync(path.join(os.tmpdir(), 'togisumasu-ai-')), LLM_PROVIDER: 'custom', LLM_BASE_URL: fakeUrl, LLM_API_KEY: 'sk-secret-123', LLM_MODEL: 'fake-model', LLM_DAILY_LIMIT: '2' });
+  Object.assign(process.env, { DATA_DIR: tmpDir('togisumasu-ai-'), LLM_PROVIDER: 'custom', LLM_BASE_URL: fakeUrl, LLM_API_KEY: 'sk-secret-123', LLM_MODEL: 'fake-model', LLM_DAILY_LIMIT: '2' });
   const { server } = require('../server.js');
   server.listen(0, async () => {
     const base = `http://127.0.0.1:${server.address().port}`;

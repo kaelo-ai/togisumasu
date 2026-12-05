@@ -1,7 +1,8 @@
 // Mock-exam misses feed mastery: node test/exam-evidence.test.js
 'use strict';
+const tmpDir = require('./tmpdir.js');
 const os = require('node:os'), fs = require('node:fs'), path = require('node:path'), assert = require('node:assert/strict');
-process.env.DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'togisumasu-examev-'));
+process.env.DATA_DIR = tmpDir('togisumasu-examev-');
 process.env.QUESTION_SEED_PER_SKILL = '1';
 const { db } = require('../server.js');
 const quiz = require('../quiz.js');

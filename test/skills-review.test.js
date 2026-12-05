@@ -1,5 +1,6 @@
 // Skill review and examiner misconceptions: node test/skills-review.test.js
 'use strict';
+const tmpDir = require('./tmpdir.js');
 const os = require('node:os'), fs = require('node:fs'), path = require('node:path'), assert = require('node:assert/strict');
 const { DatabaseSync } = require('node:sqlite');
 const sr = require('../skills-review.js');
@@ -7,7 +8,7 @@ const sr = require('../skills-review.js');
 const results = [];
 function t(name, fn) { try { fn(); results.push(['ok', name]); } catch (e) { results.push(['FAIL', name, e.message]); } }
 
-const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'togi-sr-')), 'x.sqlite');
+const file = path.join(tmpDir('togi-sr-'), 'x.sqlite');
 function open() {
   const db = new DatabaseSync(file);
   require('../mastery-data.js').schema(db);

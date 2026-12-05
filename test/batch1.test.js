@@ -1,4 +1,5 @@
 'use strict';
+const tmpDir = require('./tmpdir.js');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -212,7 +213,7 @@ t('tagCore closes under ancestors and scores by exam marks, later topics and NSC
 });
 
 // Full catalog: coverage of the 58, core tags on the live graph
-const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'togisumasu-batch1-'));
+const dir = tmpDir('togisumasu-batch1-');
 const db = new DatabaseSync(path.join(dir, 't.sqlite'));
 catalog.init(db);
 

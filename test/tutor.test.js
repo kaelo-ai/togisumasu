@@ -1,5 +1,6 @@
 // Tutor context and prompt: node test/tutor.test.js
 'use strict';
+const tmpDir = require('./tmpdir.js');
 const os = require('node:os'), fs = require('node:fs'), path = require('node:path'), assert = require('node:assert/strict');
 const { DatabaseSync } = require('node:sqlite');
 const tc = require('../tutor-context.js');
@@ -119,7 +120,7 @@ t('context: course, paper, topic, lesson step and learner record', () => {
 });
 
 /* ---------- the database adapter, on a temp database seeded like production ---------- */
-const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'togi-tutor-'));
+const dir = tmpDir('togi-tutor-');
 const db = new DatabaseSync(path.join(dir, 'x.sqlite'));
 require('../mastery-data.js').schema(db);
 require('../catalog.js').init(db);

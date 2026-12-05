@@ -8,8 +8,9 @@
 //
 //   npm run coverage:report
 'use strict';
+const tmpDir = require('../test/tmpdir.js');
 const os = require('node:os'), fs = require('node:fs'), path = require('node:path');
-process.env.DATA_DIR = process.env.DATA_DIR || fs.mkdtempSync(path.join(os.tmpdir(), 'togi-coverage-'));
+process.env.DATA_DIR = process.env.DATA_DIR || tmpDir('togi-coverage-');
 process.env.QUESTION_SEED_PER_SKILL = process.env.QUESTION_SEED_PER_SKILL || '1';
 process.env.RESEND_API_KEY = '';
 const ROOT = path.join(__dirname, '..');

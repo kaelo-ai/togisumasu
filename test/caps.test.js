@@ -1,7 +1,8 @@
 // Master graph, CAPS course slice, and NSC import.
 'use strict';
+const tmpDir = require('./tmpdir.js');
 const os = require('node:os'), fs = require('node:fs'), path = require('node:path'), assert = require('node:assert/strict');
-process.env.DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'togisumasu-caps-'));
+process.env.DATA_DIR = tmpDir('togisumasu-caps-');
 process.env.QUESTION_SEED_PER_SKILL = '1';
 const { mailbox, registerVerified } = require('./helpers.js');
 const sent = mailbox();

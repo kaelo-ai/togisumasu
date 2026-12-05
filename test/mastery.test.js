@@ -1,4 +1,5 @@
 'use strict';
+const tmpDir = require('./tmpdir.js');
 const assert = require('node:assert/strict');
 const os = require('node:os');
 const fs = require('node:fs');
@@ -215,7 +216,7 @@ t('FIRE parameters live in one config object with documented keys', () => {
 });
 
 // --- seed / coverage against a small database ---
-const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'togisumasu-mastery-'));
+const dir = tmpDir('togisumasu-mastery-');
 const db = new DatabaseSync(path.join(dir, 't.sqlite'));
 db.exec(`
   CREATE TABLE topics (id TEXT PRIMARY KEY, name TEXT, source TEXT, status TEXT);

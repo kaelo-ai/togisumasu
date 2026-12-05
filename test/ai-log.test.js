@@ -1,5 +1,6 @@
 // "Explain my mistake" admin log: node test/ai-log.test.js (fake provider, throwaway data directory)
 'use strict';
+const tmpDir = require('./tmpdir.js');
 const os = require('node:os'), fs = require('node:fs'), path = require('node:path'), http = require('node:http'), assert = require('node:assert/strict');
 const { mailbox, registerVerified } = require('./helpers.js');
 const sent = mailbox();
@@ -24,7 +25,7 @@ async function t(name, fn) { try { await fn(); results.push(['ok', name]); } cat
 
 fake.listen(0, async () => {
   Object.assign(process.env, {
-    DATA_DIR: fs.mkdtempSync(path.join(os.tmpdir(), 'togisumasu-ailog-')), ADMIN_EMAIL: 'root@example.com',
+    DATA_DIR: tmpDir('togisumasu-ailog-'), ADMIN_EMAIL: 'root@example.com',
     LLM_PROVIDER: 'custom', LLM_BASE_URL: `http://127.0.0.1:${fake.address().port}`, LLM_API_KEY: KEY, LLM_MODEL: 'fake-model', LLM_DAILY_LIMIT: '100',
   });
   const { server, db } = require('../server.js');
