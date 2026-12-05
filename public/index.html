@@ -594,6 +594,33 @@ details.help ul{margin:6px 0 0;padding-left:18px}
 }
 /* Picker text uses combining hats (T\u0302). The body font and system-ui place them off the letter; these fonts put them on it. */
 .geom select,.geom li{font-family:"Helvetica Neue",Arial,"Noto Sans","Liberation Sans",sans-serif}
+/* memory map (TOG-39) */
+.node.hasmem .box{fill:var(--surface)}
+.node .mem{fill:var(--good);opacity:.28;pointer-events:none}
+.node.due .mem{fill:var(--mark);opacity:.34}.node.repair .mem{fill:var(--bad);opacity:.3}.node.held .mem{fill:var(--muted);opacity:.2}
+@media (prefers-reduced-motion:no-preference){.node.refilled .box{animation:refpulse 1.6s ease-out .3s 2}@keyframes refpulse{50%{stroke:var(--good);stroke-width:4}}}
+.node.onpath .box{stroke:var(--accent);stroke-dasharray:5 3;stroke-width:2}
+.node.goal .box{stroke:var(--accent);stroke-width:3}
+.node .goaltag{font:700 10px var(--f-mono);fill:var(--accent);letter-spacing:.06em}
+.lg.memfill{background:linear-gradient(to top,var(--good-soft) 0 60%,transparent 60%);border-color:var(--good)}
+.memb{display:inline-block;width:30px;height:6px;border-radius:3px;background:var(--line);overflow:hidden;vertical-align:middle;margin-right:6px}
+.memb i{display:block;height:100%;width:var(--to);background:var(--good);border-radius:3px}
+.memb.due i{background:var(--mark)}
+@media (prefers-reduced-motion:no-preference){.memb.refilled i{animation:memfill 1.4s cubic-bezier(.2,.7,.3,1) .4s both}@keyframes memfill{from{width:var(--from)}to{width:var(--to)}}}
+.refill-note{margin:18px 0 0;padding:10px 14px;border-radius:var(--r);background:var(--good-soft);font-size:.9rem}
+.refill-note span{color:var(--good);font-weight:700;margin-right:6px}
+.goalbox{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);display:grid;gap:6px}
+.gb-name{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.gpath{display:grid;gap:8px;padding-top:10px;border-top:1px solid var(--line)}
+.pathlist{margin:0;padding-left:1.5em;display:grid;gap:6px;font-size:.92rem}
+.pathlist li.nx .linkish{border-color:var(--accent);font-weight:600}
+.pathlist li.repair .linkish{border-color:var(--bad)}
+.pathd{margin-top:8px;font-size:.9rem}
+.pathd summary{cursor:pointer;color:var(--accent);font-weight:600}
+.pathd .gpath{margin-top:8px;border-top:0;padding-top:0}
+.mem-line{display:flex;align-items:center;margin:6px 0 0}
+li.refresh{color:var(--good)}
+@media (max-width:560px){.gpath .row .btn,.goalbox .row .btn{flex:1 1 auto;justify-content:center}.sk .mt .memb~.lv{display:none}}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Fraunces:opsz,wght@9..144,400;9..144,500&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
@@ -643,6 +670,7 @@ window.MathJax={tex:{inlineMath:[['$','$'],['\\(','\\)']]},svg:{fontCache:'globa
 <script src="/kp-lessons.js"></script>
 <script src="/worked-example.js"></script>
 <script src="/mastery.js"></script>
+<script src="/memory-map.js"></script>
 <script src="/session-plan.js"></script>
 <script src="/pace.js"></script>
 <script src="/review-history.js"></script>
@@ -766,7 +794,39 @@ async function loadFresh(id){const S=Store.data.seen=Store.data.seen||{};const a
 const freshChains={};
 function fresh(id){const prev=freshChains[id]||Promise.resolve();const p=prev.catch(()=>{}).then(()=>loadFresh(id));freshChains[id]=p;return p}
 async function exampleQuestion(id){try{const q=await fetchQuestion(id,[]);cacheQuestion(id,q);return q}catch(e){if(!networkFailure(e))throw e;const c=cachedQuestions(id);if(c.length)return c[Math.floor(Math.random()*c.length)];if(SKM[id]&&typeof SKM[id].gen==='function')return SKM[id].gen();throw new Error('No example is available for this topic yet.')}}
-function record(id,ok,mode,extra){const out=Mastery.applyAnswer(Store.data,{id,ok,mode,now:Date.now(),ms:extra&&extra.ms,hint:!!(extra&&extra.hint),idk:!!(extra&&extra.idk),marks:extra&&extra.marks},catView());Store.data=out.progress;Store.save();renderStats();return out.event}
+function record(id,ok,mode,extra){const before=Store.data;const out=Mastery.applyAnswer(Store.data,{id,ok,mode,now:Date.now(),ms:extra&&extra.ms,hint:!!(extra&&extra.hint),idk:!!(extra&&extra.idk),marks:extra&&extra.marks},catView());Store.data=out.progress;Store.save();noteRefills(id,before,out);renderStats();return out.event}
+/* ---------- memory map (TOG-39): fill levels, visible implicit-review refills, goal paths ---------- */
+let REFILL={},RUN_REFILL={};
+const goalId=()=>{const g=MemoryMap.goalOf(Store.data,courseId());return g&&SKM[g]?g:null};
+function noteRefills(id,before,out){if(!out||!out.event)return;const now=Date.now();const credit=(out.fire||[]).filter(u=>u.dir==='credit').map(u=>u.id).filter(x=>x!==id);
+  const direct=MemoryMap.refills(before,out.progress,[id],now),implicit=MemoryMap.refills(before,out.progress,credit,now);
+  REFILL=MemoryMap.mergeRefills(REFILL,[...direct,...implicit]);RUN_REFILL=MemoryMap.mergeRefills(RUN_REFILL,implicit)}
+function refreshLi(){const ids=Object.keys(RUN_REFILL).filter(x=>SKM[x]);RUN_REFILL={};if(!ids.length)return '';const names=ids.slice(0,3).map(x=>esc(SKM[x].name));const more=ids.length>3?` and ${ids.length-3} more`:'';
+  return `<li class="refresh">Also refreshed: ${names.join(', ')}${more}. ${ids.length===1?'It was':'They were'} part of what you practised, so no separate review is needed.</li>`}
+function memHTML(id){const m=MemoryMap.memoryOf(st(id),Date.now());if(m.pct==null)return '';const p=Math.round(m.fill*100),r=G.refill&&G.refill[id];
+  return `<span class="memb${m.due?' due':''}${r?' refilled':''}" role="img" aria-label="Memory about ${m.pct}%" title="Memory about ${m.pct}%" style="--to:${p}%;--from:${r?Math.round(r.from*100):p}%"><i></i></span>`}
+function memLine(id){const m=MemoryMap.memoryOf(st(id),Date.now());if(m.pct==null)return '';return `<p class="gnote mem-line">${memHTML(id)}Memory about ${m.pct}% · ${m.due?'review due now':m.days<=1?'next review within a day':`next review in ${m.days} days`}</p>`}
+function memAria(id){const m=MemoryMap.memoryOf(st(id),Date.now());return m.pct==null?'':`, memory about ${m.pct}%`}
+function refillNoteHTML(){const ids=Object.keys(G.refill||{}).filter(x=>SKM[x]);if(!ids.length)return '';return `<p class="refill-note" role="status"><span aria-hidden="true">↑</span>${ids.length} topic${ids.length===1?'':'s'} refilled by your last practice. Reviewing a topic also partly reviews what it builds on.</p>`}
+function goalPathOf(id){return MemoryMap.goalPath(Store.data,catView(),id,Date.now(),courseId())}
+function pathHTML(id,where){const p=goalPathOf(id);if(!p)return '';const isGoal=goalId()===id;const skip=SK.length-p.total;
+  const head=p.complete?`Everything this needs is done${st(id).lv>0?' and the topic is mastered':''}.`:`${p.done.length} of ${p.total} topic${p.total===1?'':'s'} on the shortest path here ${p.done.length===1?'is':'are'} done. ${p.todo.length} to go, ${MemoryMap.minutesText(p.minutes)}.`;
+  const list=p.todo.length?`<ol class="pathlist">${p.todo.map(x=>`<li class="${x.kind}${x.id===p.next?' nx':''}"><button type="button" class="linkish" ${where==='graph'?`data-gsel="${x.id}"`:`data-skill="${x.id}"`}>${esc(SKM[x.id].name)}</button>${x.kind==='repair'?' <span class="muted">repair</span>':x.id===p.next?' <span class="muted">next</span>':''}</li>`).join('')}</ol>`:'';
+  const refresh=p.refresh.length?`<p class="gnote">${p.refresh.length} topic${p.refresh.length===1?'':'s'} on the way ${p.refresh.length===1?'is':'are'} due for review.</p>`:'';
+  return `<div class="gpath"><div class="eyebrow">Shortest path here</div><p class="gnote">${head}${skip>0&&p.total>1&&!p.complete?` The other ${skip} topic${skip===1?'':'s'} in the course aren't needed for this one.`:''}</p>${list}${refresh}
+   <div class="row">${isGoal?`<button class="btn sm" type="button" data-goal="">Clear goal</button>`:p.complete?'':`<button class="btn sm primary" type="button" data-goal="${id}">Set as my goal</button>`}${p.next&&where==='graph'?`<button class="btn sm" type="button" data-skill="${p.next}">Start: ${esc(SKM[p.next].name)}</button>`:''}</div></div>`}
+function skillPathHTML(id){const p=goalPathOf(id),g=goalId()===id;if(!p||(!g&&(p.complete||p.total<2)))return '';
+  return `<details class="pathd"><summary>${p.complete?'Your goal: reached':`Path here: ${p.todo.length} to go, ${MemoryMap.minutesText(p.minutes)}`}${g&&!p.complete?' · your goal':''}</summary>${pathHTML(id,'skill')}</details>`}
+function goalBoxHTML(){const g=goalId();if(!g)return '';const p=goalPathOf(g);if(!p)return '';const pct=Math.round(p.done.length/p.total*100);
+  return `<div class="goalbox"><div class="eyebrow">Your goal</div><div class="gb-name"><b>${esc(SKM[g].name)}</b>${p.complete?'<span class="pill mastered">Reached</span>':''}</div><div class="meter"><i style="width:${pct}%"></i></div>
+   <p class="gnote tnum">${p.done.length} of ${p.total} topics on the path done${p.complete?'':` · ${p.todo.length} to go, ${MemoryMap.minutesText(p.minutes)}`}</p>
+   <div class="row">${p.next?`<button class="btn sm primary" type="button" data-skill="${p.next}">Next: ${esc(SKM[p.next].name)}</button>`:''}<button class="btn sm ghost" type="button" data-goal="">Clear goal</button></div></div>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-goal]');if(!b)return;e.preventDefault();Store.data=MemoryMap.setGoalTopic(Store.data,courseId(),b.dataset.goal||null);Store.save();const y=window.scrollY;render();window.scrollTo(0,y)});
+const reduceMotion=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
+function memRect(id,x,y,W,H){const s=st(id);if(!(s.lv>0||s.fix))return '';const f=MemoryMap.fill(s,Date.now()),r=G.refill&&G.refill[id];const cid='mc-'+String(id).replace(/[^\w-]/g,'_');
+  const yy=v=>(y+H*(1-v)).toFixed(1),hh=v=>(H*v).toFixed(1),a=!!r&&!reduceMotion(),f0=a?r.from:f;
+  const an=(at,from,to)=>`<animate attributeName="${at}" from="${from}" to="${to}" begin="0.4s" dur="1.4s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines=".2 .7 .3 1"/>`;
+  return `<clipPath id="${cid}"><rect x="${x}" y="${y}" width="${W}" height="${H}" rx="8"/></clipPath><rect class="mem" clip-path="url(#${cid})" x="${x}" y="${yy(f0)}" width="${W}" height="${hh(f0)}">${a?an('y',yy(r.from),yy(f))+an('height',hh(r.from),hh(f)):''}</rect>`}
 /* XP feedback: shown when a task completes (Mastery.taskXp) */
 const XPTASK={kp:'Part complete',topic:'Topic complete',repair:'Repair complete',review:'Review done',shore:'Shore-up done',mixed:'Mixed set done',fluency:'Fluency set done',quiz:'Quiz complete'};
 function xpWhy(a){if(a.low)return a.xp<0?'Several quick guesses in a row, so this one costs XP. Take your time; honest mistakes never cost anything.':'Mostly quick guesses, so no XP this time. Take your time; honest mistakes never cost anything.';
@@ -776,10 +836,10 @@ function xpLine(a){return a?`<div class="xpdone${a.low?' low':''}" role="status"
 /* "All caught up": due reviews are cleared, so stop serving and ask what next (TOG-38) */
 let revRun={reviewed:0,repaired:[],flagged:[],xp:0};
 function caughtUpHTML(o){const today=Store.data.log[dkey()]||0,g=goal(),keep=o.keepId||'keepPractising';
-  const li=[];if(o.reviewed)li.push(`${o.reviewed} review${o.reviewed===1?'':'s'} passed`);(o.repaired||[]).forEach(id=>SKM[id]&&li.push('Repaired: '+esc(SKM[id].name)));(o.flagged||[]).forEach(id=>SKM[id]&&li.push('Needs repair: '+esc(SKM[id].name)));(o.mastered||[]).forEach(id=>SKM[id]&&li.push('Mastered: '+esc(SKM[id].name)));
+  const li=[];if(o.reviewed)li.push(`${o.reviewed} review${o.reviewed===1?'':'s'} passed`);(o.repaired||[]).forEach(id=>SKM[id]&&li.push('Repaired: '+esc(SKM[id].name)));(o.flagged||[]).forEach(id=>SKM[id]&&li.push('Needs repair: '+esc(SKM[id].name)));(o.mastered||[]).forEach(id=>SKM[id]&&li.push('Mastered: '+esc(SKM[id].name)));const rf=refreshLi();
   return `<section class="summary panel caught" aria-labelledby="caughtH"><div class="eyebrow">All caught up</div><h1 id="caughtH" tabindex="-1">${o.reviewed||(o.repaired||[]).length?'Your reviews are done':'Nothing is due for review'}</h1>
    <p>${o.newWork?"That's everything that was due. You can move on to today's session for something new, or stop here.":"That's everything that was due, and nothing new is open right now. You can stop here."}</p>
-   ${li.length?`<ul>${li.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}<p class="caught-xp"><b>${o.xp>0?'+':''}${o.xp||0} XP</b> earned · today ${today} of ${g} XP${today>=g?' · daily goal reached':''}</p>
+   ${li.length||rf?`<ul>${li.map(x=>`<li>${x}</li>`).join('')}${rf}</ul>`:''}<p class="caught-xp"><b>${o.xp>0?'+':''}${o.xp||0} XP</b> earned · today ${today} of ${g} XP${today>=g?' · daily goal reached':''}</p>
    <div class="row caught-act">${o.newWork?`<button class="btn primary" type="button" data-act="session">Start today's session</button><button class="btn" type="button" data-act="home">Finish for today</button><button class="btn ghost" type="button" id="${keep}">Keep practising</button>`:`<button class="btn primary" type="button" data-act="home">Finish for today</button><button class="btn" type="button" id="${keep}">Keep practising</button>`}</div></section>`}
 function showReviewDone(host,id,ev){if(ev.k==='reviewed')revRun.reviewed++;else if(!revRun.repaired.includes(id))revRun.repaired.push(id);
   const act=host.querySelector('#qAct');if(!act)return;const due=dueList(),rep=repairList(),left=due.length+rep.length;
@@ -788,10 +848,10 @@ function showReviewDone(host,id,ev){if(ev.k==='reviewed')revRun.reviewed++;else 
   act.innerHTML='';host.insertAdjacentHTML('beforeend',caughtUpHTML({...revRun,newWork:!!recommended(),keepId:'qKeepTopic'}));revRun={reviewed:0,repaired:[],flagged:[],xp:0};
   const k=host.querySelector('#qKeepTopic');if(k)k.onclick=()=>mountPractice();const h=host.querySelector('#caughtH');if(h)h.focus({preventScroll:true});
   const live=host.querySelector('#qLive');if(live)live.textContent='All caught up. Your due reviews are done.'}
-function nextTask(skip=[]){return Mastery.pickNextTask(Store.data,catView(),Date.now(),{skip,courseId:courseId()})}
+function nextTask(skip=[]){return Mastery.pickNextTask(Store.data,catView(),Date.now(),{skip,courseId:courseId(),goal:goalId()})}
 function taskCta(task){if(!task)return 'Continue';if(task.kind==='quiz')return 'Next: Quiz';if(task.kind==='mixed')return 'Next: Mixed practice';if(task.kind==='repair')return 'Next: Repair '+task.name;if(task.kind==='shore')return 'Next: Shore up '+task.name;if(task.kind==='review')return 'Next: Review '+task.name;return 'Next: '+task.name}
 function openNextTask(task){if(!task||task.kind==='mixed'){startSession();return}if(task.kind==='quiz'){startQuiz();return}const begun=st(task.id).a>0;go({name:'skill',id:task.id,tab:(task.kind==='new'&&!begun)?'learn':'practice'})}
-function recommended(skip=[]){const holds=new Set(Mastery.holdingPrereqIds(Store.data,catView()));const c=SK.filter(s=>!skip.includes(s.id)&&st(s.id).lv===0&&!st(s.id).fix&&access(s.id).ok).map(s=>({...s,inProgress:st(s.id).a>0,holds:holds.has(s.id),core:!!s.core,coreScore:s.coreScore||0}));return Mastery.pickRecommended(c)}
+function recommended(skip=[]){const holds=new Set(Mastery.holdingPrereqIds(Store.data,catView()));const c=SK.filter(s=>!skip.includes(s.id)&&st(s.id).lv===0&&!st(s.id).fix&&access(s.id).ok).map(s=>({...s,inProgress:st(s.id).a>0,holds:holds.has(s.id),core:!!s.core,coreScore:s.coreScore||0}));return Mastery.pickRecommendedFor(c,catView(),goalId())}
 /* finish date for a course: Pace.estimate, worked out at most once a day per user, course and goal */
 const ETA_STORE={get:k=>{try{return localStorage.getItem('togisumasu-eta:'+k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem('togisumasu-eta:'+k,v)}catch(e){}}};
 function courseEta(id,cat){const g=goal();return Pace.daily(ETA_STORE,[USER?USER.id:'none',id,g,Store.data.resetAt||0].join(':'),Date.now(),()=>Pace.estimate(Store.data,cat,{goal:g}))}
@@ -800,7 +860,7 @@ function etaRows(){if(typeof Pace==='undefined'||!SK.length)return '';const e=co
   return `<span>Finish at ${e.goal} XP a day</span><span>${esc(e.goalText)}</span><span>At your pace</span><span>${e.pace.source==='log'?`${esc(e.paceText)} <span class="muted">(${Math.round(e.pace.xpPerDay)} XP a day)</span>`:`<span class="muted">after ${Pace.PACE.minActiveDays} active days</span>`}</span>`}
 function dayStreak(){const L=Store.data.log;let n=0,t=Date.now();if(!L[dkey(t)])t-=DAY;while(L[dkey(t)]){n++;t-=DAY}return n}
 const masteredCount=()=>masteredIds().length;
-const dueList=()=>SK.filter(s=>isDue(s.id)).sort((a,b)=>st(a.id).due-st(b.id).due);
+const dueList=()=>{const now=Date.now();return SK.filter(s=>isDue(s.id)).sort((a,b)=>Mastery.overdueRatio(st(b.id),now)-Mastery.overdueRatio(st(a.id),now)||st(a.id).due-st(b.id).due)};
 
 function renderStats(){renderAcct();if(!USER){$('#stats').innerHTML='';return}const x=Store.data.log[dkey()]||0;$('#stats').innerHTML=`<span>Streak <b>${dayStreak()}</b> day${dayStreak()===1?'':'s'}</span><span>Today <b>${x}</b>/${goal()} XP <span class="xpbar"><i style="width:${Math.min(100,x/goal()*100)}%"></i></span></span>`}
 
@@ -818,7 +878,7 @@ function render(){if(view.name!=='exam'&&window.ExamUI)ExamUI.stop();renderStats
   if(view.name==='verify'){app.innerHTML=verifyHTML(view);if(view.token&&!view.error&&!view.pending){view.pending=true;consumeVerify(view.token)}return}
   if(view.name==='reset'){app.innerHTML=resetHTML(view);const f=$('#resetForm input');if(f)f.focus();return}
   if(view.name==='landing'){app.innerHTML=landingHTML();typeset(app);mountHowSteps();return}
-  if(view.name==='home')app.innerHTML=homeHTML();
+  if(view.name==='home'){G.refill=Object.keys(REFILL).length?REFILL:null;REFILL={};app.innerHTML=homeHTML()}
   else if(view.name==='skill')app.innerHTML=skillHTML(view.id,view.tab);
   else if(view.name==='session')app.innerHTML=`<div id="sessHost"></div>`;
   else if(view.name==='quiz')app.innerHTML=`<div id="quizHost"></div>`;
@@ -853,8 +913,8 @@ function homeHTML(){const due=dueList(),rec=recommended(),m=masteredCount(),rep=
    <div class="row"><button class="btn primary" type="button" data-act="session">Start today's session</button>${due.length?`<button class="btn" type="button" data-act="reviews">Just my reviews (${due.length})</button>`:''}${!rep.length&&masteredIds().length>=QUIZ_MIN?`<button class="btn" type="button" data-act="quiz">${qd?'Take the quiz':'Quiz me now'}</button>`:''}${COURSE==='gr12-caps'?`<button class="btn" type="button" data-act="exams">Mock exams</button>`:''}</div>${qd?xsNudge():''}${placementCta()}</div>
    <div class="panel"><div class="eyebrow">Course progress</div><div class="row" style="margin-top:10px;align-items:baseline"><span class="big tnum">${m}</span><span style="color:var(--muted)">of ${SK.length} topics mastered</span></div>
    <div class="meter"><i style="width:${m/totalTopics*100}%"></i></div>
-   <div class="kv tnum"><span>Questions answered</span><span>${acc.answered}</span><span>Accuracy</span><span>${acc.answered?Math.round(acc.correct/acc.answered*100)+'%':'–'}</span><span>Last quiz</span><span>${lastQ?`${lastQ.score}/${lastQ.n}`:'–'}</span>${etaRows()}</div></div></section>
-   <div class="maphead"><h2>Course map</h2><div class="map-tools">${courseSelect}${filterSelect}<div class="seg" role="tablist" aria-label="Course map view"><button type="button" role="tab" data-mode="list" aria-selected="${homeMode!=='graph'}">List</button><button type="button" role="tab" data-mode="graph" aria-selected="${homeMode==='graph'}">Graph</button></div></div></div>`;
+   <div class="kv tnum"><span>Questions answered</span><span>${acc.answered}</span><span>Accuracy</span><span>${acc.answered?Math.round(acc.correct/acc.answered*100)+'%':'–'}</span><span>Last quiz</span><span>${lastQ?`${lastQ.score}/${lastQ.n}`:'–'}</span>${etaRows()}</div>${goalBoxHTML()}</div></section>
+   ${refillNoteHTML()}<div class="maphead"><h2>Course map</h2><div class="map-tools">${courseSelect}${filterSelect}<div class="seg" role="tablist" aria-label="Course map view"><button type="button" role="tab" data-mode="list" aria-selected="${homeMode!=='graph'}">List</button><button type="button" role="tab" data-mode="graph" aria-selected="${homeMode==='graph'}">Graph</button></div></div></div>`;
   if(homeMode==='graph')return h+graphShellHTML();
   const matches=s=>{const k=mapSkillState(s.id);return mapFilter==='all'||(mapFilter==='core'&&s.core)||(mapFilter==='progress'&&(k==='learning'||k==='repair'))||(mapFilter==='due'&&k==='due')||(mapFilter==='mastered'&&k==='mastered')||(mapFilter==='locked'&&(k==='locked'||k==='held'))};
   let any=false;h+=`<section class="map">`;
@@ -862,7 +922,7 @@ function homeHTML(){const due=dueList(),rec=recommended(),m=masteredCount(),rep=
     const um=allList.filter(s=>courseMastered(s.id)).length;const pct=Math.round(um/allList.length*100);const collapsed=collapsedUnits.has(u);
     h+=`<div class="unit${collapsed?' is-collapsed':''}"><h2><button class="unit-head" type="button" data-unit-toggle="${u}" aria-expanded="${!collapsed}" aria-controls="unit-${u}"><span class="ul">${esc(unitLabel(u))}</span><span>${esc(un)}</span><span class="ct tnum">${um}/${allList.length}</span><span class="uring" style="--p:${pct}" role="img" aria-label="${um} of ${allList.length} topics mastered"></span><span class="chev" aria-hidden="true">▾</span></button></h2><ul class="skills" id="unit-${u}">`;
     for(const s of list){const k=mapSkillState(s.id);const x=st(s.id);let meta='';
-      if(k==='repair')meta=`<span class="mt repair">Needs repair</span>`;else if(k==='due')meta=`<span class="mt due">Review due</span>`;else if(k==='mastered'){const days=Math.max(0,Math.round((x.due-Date.now())/DAY));const when=x.due<=Date.now()?'Review due':days<=0?'Review later today':days===1?'Review in 1 day':`Review in ${days} days`;meta=`<span class="mt">Mastered<span class="lv">${[1,2,3,4,5,6].map(i=>`<i class="${i<=x.lv?'on':''}"></i>`).join('')}</span> · ${when}</span>`;}
+      if(k==='repair')meta=`<span class="mt repair">Needs repair</span>`;else if(k==='due')meta=`<span class="mt due">${memHTML(s.id)}Review due</span>`;else if(k==='mastered'){const days=Math.max(0,Math.round((x.due-Date.now())/DAY));const when=x.due<=Date.now()?'Review due':days<=0?'Review later today':days===1?'Review in 1 day':`Review in ${days} days`;meta=`<span class="mt">${memHTML(s.id)}Mastered<span class="lv">${[1,2,3,4,5,6].map(i=>`<i class="${i<=x.lv?'on':''}"></i>`).join('')}</span> · ${when}</span>`;}
       else if(k==='held'){const names=missingPre(s.id).map(p=>SKM[p]?SKM[p].name:p).join(' and ');meta=`<span class="mt held">Needs ${esc(names)}</span>`}else if(rec&&rec.id===s.id)meta=`<span class="mt rec">Up next</span>${s.core?'<span class="mt core">Core</span>':''}`;else if(k==='learning')meta=`<span class="mt">${x.s}/3 in a row</span>${s.core?'<span class="mt core">Core</span>':''}`;else if(k==='locked')meta=`<span class="mt">Locked</span>`;else if(s.core)meta=`<span class="mt core">Core</span>`;
       const dot=k==='learning'?`<svg class="dot" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" fill="none" stroke="var(--line)" stroke-width="3"/><circle cx="10" cy="10" r="8" fill="none" stroke="var(--accent)" stroke-width="3" stroke-dasharray="${Math.min(3,x.s)/3*50.3} 60" transform="rotate(-90 10 10)"/></svg>`:`<span class="dot ${k}"></span>`;
       h+=`<li><button class="sk${k==='locked'||k==='held'?' is-locked':''}" type="button" data-skill="${s.id}">${dot}<span class="nm">${esc(s.name)}</span>${meta}</button></li>`}
@@ -880,7 +940,7 @@ function xsNudge(){const id=xsSuggest();if(!id||!SKM[id])return '';return `<p cl
 function skillHTML(id,tab){const s=SKM[id];const un=UNITS.find(u=>u[0]===s.unit)[1];
   const pre=s.pre.length?`<p style="color:var(--muted);font-size:.88rem;margin:4px 0 0">Builds on: ${s.pre.map(p=>`<a href="#" data-skill="${p}">${esc(SKM[p].name)}</a>${courseMastered(p)?' ✓':''}`).join(', ')}</p>`:'';
   return `<div class="crumb"><button class="btn ghost sm" type="button" data-act="home">← Course map</button><button class="btn ghost sm" type="button" id="qPrev" hidden title="Previous question (←)" aria-keyshortcuts="ArrowLeft">← Previous</button></div>
-  <div class="shead"><div class="eyebrow">Unit ${s.unit} · ${esc(un)}</div><h1>${esc(s.name)}</h1><span id="pill">${pillOf(id)}</span>${pre}${srcLinks(s)}</div>
+  <div class="shead"><div class="eyebrow">Unit ${s.unit} · ${esc(un)}</div><h1>${esc(s.name)}</h1><span id="pill">${pillOf(id)}</span>${memLine(id)}${pre}${skillPathHTML(id)}${srcLinks(s)}</div>
   <div class="tabs" role="tablist"><button class="tab" role="tab" aria-selected="${tab==='learn'}" data-tab="learn" type="button">Learn</button><button class="tab" role="tab" aria-selected="${tab==='practice'}" data-tab="practice" type="button">Practice</button><button class="tab" role="tab" aria-selected="${tab==='exam'}" data-tab="exam" type="button">Exam-style</button></div>
   <div id="qReview" hidden></div>
   ${tab==='learn'?`<div id="learnHost"><div class="notes washi-paper">${s.notes||'<p class="muted">No notes have been written for this topic yet.</p>'}</div>${kpPartsHTML(s)}<div class="example"><h3>${kpLesson(s.id,0)?'Practice-style example':'Worked example'}</h3><div id="exHost"></div><div class="row" style="margin-top:12px"><button class="btn" type="button" data-act="another">Another example</button><button class="btn primary" type="button" data-tab="practice">Practice this topic</button></div></div></div>`:tab==='exam'?'<div id="xsHost"></div>':'<div id="pHost"></div>'}`}
@@ -1123,7 +1183,7 @@ async function placementStep(){
     next:()=>{if(view._placeDone){view._placeDone=false;finishPlacement()}else{view.phase='q';placementStep();window.scrollTo(0,0)}}});
 }
 
-function startSession(mode){const review=mode==='review';const due=review?[]:dueList().map(s=>s.id).slice(0,8);const dueN=review?dueList().length:due.length;sess={mode:review?'review':null,xp:0,reviewsAtStart:dueN,keepGoing:false,n:0,right:0,mastered:[],reviewed:0,flagged:[],repaired:[],reviews:due,cur:null,curN:0,tried:[],lastKind:null,sinceMix:0,lastMix:null,repTries:{},fluency:null,fluencyDone:false,
+function startSession(mode){RUN_REFILL={};const review=mode==='review';const due=review?[]:dueList().map(s=>s.id).slice(0,8);const dueN=review?dueList().length:due.length;sess={mode:review?'review':null,xp:0,reviewsAtStart:dueN,keepGoing:false,n:0,right:0,mastered:[],reviewed:0,flagged:[],repaired:[],reviews:due,cur:null,curN:0,tried:[],lastKind:null,sinceMix:0,lastMix:null,repTries:{},fluency:null,fluencyDone:false,
   max:review?Math.max(8,Math.min(30,dueN+repairList().length*2+4)):Math.max(12,Math.min(24,due.length+repairList().length*2+8))};setQHistScope('session:'+Date.now());go({name:'session'})}
 function mixPool(){const noQ=sess.noQ||[];return masteredIds().filter(id=>id!==sess.cur&&!isDue(id)&&!noQ.includes(id)&&SessionPlan.roomFor(sess,id))}
 function pickMix(){const P=mixPool();const not=P.filter(p=>p!==sess.lastMix);const base=not.length?not:P;const pre=sess.cur?SKM[sess.cur].pre.filter(p=>base.includes(p)):[];
@@ -1156,7 +1216,7 @@ async function sessionStep(){if(sessBusy)return;qReviewI=-1;if(sess){sess.onKeyI
     host.innerHTML=caughtUpHTML({reviewed:sess.reviewed,repaired:sess.repaired,flagged:sess.flagged,mastered:sess.mastered,xp:sess.xp,newWork:!!recommended()});
     const k=$('#keepPractising');if(k)k.onclick=()=>{sess.keepGoing=true;sess.mode=null;sess.reviews=sess.reviews||[];sessionStep();window.scrollTo(0,0)};const h=$('#caughtH');if(h)h.focus({preventScroll:true});window.scrollTo(0,0);return}
   if(!it||it.stop){const fl=Mastery.flushSets(Store.data,Date.now());if(fl.awards.length){Store.data=fl.progress;Store.save();renderStats();sess.xp+=fl.xp}const goalMet=(Store.data.log[dkey()]||0)>=goal();const stuck=it&&it.stop;const left=!stuck?SessionPlan.leftover(sess,{repairs:repairList(),shore:shoreQueue(),quizDue:quizDue()&&!sess.skipQuiz}):'';host.innerHTML=`<section class="summary panel"><div class="eyebrow">Session complete</div><h1>${sess.right} of ${sess.n} correct</h1>
-    <ul>${sess.reviewed?`<li>${sess.reviewed} review${sess.reviewed===1?'':'s'} passed</li>`:''}${sess.repaired.map(id=>`<li>Repaired: ${esc(SKM[id].name)}</li>`).join('')}${sess.flagged.map(id=>`<li>Needs repair: ${esc(SKM[id].name)}</li>`).join('')}${sess.mastered.map(id=>`<li>Mastered: ${esc(SKM[id].name)}</li>`).join('')}${!sess.reviewed&&!sess.mastered.length&&!sess.repaired.length?'<li>No new topics mastered yet. Keep going; you need 3 in a row.</li>':''}<li>${sess.xp>0?'+':''}${sess.xp||0} XP earned${goalMet?' · daily goal reached':''}</li></ul>
+    <ul>${sess.reviewed?`<li>${sess.reviewed} review${sess.reviewed===1?'':'s'} passed</li>`:''}${sess.repaired.map(id=>`<li>Repaired: ${esc(SKM[id].name)}</li>`).join('')}${sess.flagged.map(id=>`<li>Needs repair: ${esc(SKM[id].name)}</li>`).join('')}${sess.mastered.map(id=>`<li>Mastered: ${esc(SKM[id].name)}</li>`).join('')}${!sess.reviewed&&!sess.mastered.length&&!sess.repaired.length?'<li>No new topics mastered yet. Keep going; you need 3 in a row.</li>':''}${refreshLi()}<li>${sess.xp>0?'+':''}${sess.xp||0} XP earned${goalMet?' · daily goal reached':''}</li></ul>
     ${left?`<p class="sess-left" style="margin:12px 0 0">${esc(left)}</p>`:''}${stuck?`<div class="lock repair"><b>${esc(SKM[stuck].name)}</b> still needs repair. Reread the notes, then come back to it.<div class="row" style="margin-top:10px"><a class="btn" href="${SKM[stuck].paul}" target="_blank" rel="noopener">Paul's notes</a><button class="btn" type="button" data-skill="${stuck}">Open the topic</button></div></div>`:''}
     <div class="row" style="margin-top:16px">${goalMet?'<button class="btn primary" type="button" data-act="home">Finish for today</button><button class="btn" type="button" data-act="session">Another session</button>':'<button class="btn primary" type="button" data-act="session">Another session</button><button class="btn" type="button" data-act="home">Course map</button>'}</div></section>`;typeset(host);return}
   const s=SKM[it.id],[lab,cls]=KIND[it.kind];
@@ -1275,24 +1335,24 @@ rebuildGraph();
 function nodeState(id,rec){const k=stateOf(id);if(k==='held')return 'held';if(k!=='new'&&k!=='learning')return k;if(!access(id).ok)return 'locked';if(k==='learning')return k;if(rec&&rec.id===id)return 'next';return 'open'}
 function lines(t){if(t.length<=22)return [t];const w=t.split(' ');let best=null;for(let i=1;i<w.length;i++){const a=w.slice(0,i).join(' '),b=w.slice(i).join(' ');const sc=Math.max(a.length,b.length);if(!best||sc<best[0])best=[sc,a,b]}return best.slice(1)}
 function graphShellHTML(){const rows=UNITS.map(([u,n])=>{const l=SK.filter(s=>s.unit===u),m=l.filter(s=>courseMastered(s.id)).length;return `<button type="button" class="uchip" data-unit="${u}" aria-pressed="${G.unit===u}"><b>${u}</b>${esc(n)}<span class="tnum">${m}/${l.length}</span></button>`}).join('');
-  return `<section class="graph"><p class="gintro">Arrows run from a topic to the topics that build on it, left to right. Tap a topic to trace what it needs and what it unlocks.</p>
+  return `<section class="graph"><p class="gintro">Arrows run from a topic to the topics that build on it, left to right. A mastered topic's fill shows how well you're likely to remember it: it drains as its review comes due and refills when you review it or something built on it. Tap a topic to see the shortest path to it.</p>
   <div class="uchips" aria-label="Highlight a unit">${rows}</div>
   <div class="gframe"><div class="gtools"><button type="button" class="key" data-z="out" aria-label="Zoom out">−</button><button type="button" class="key" data-z="in" aria-label="Zoom in">+</button><button type="button" class="key" data-z="fit">Fit</button></div><div class="gscroll" id="gscroll"></div></div>
-  <div class="glegend"><span><i class="lg mastered"></i>Mastered</span><span><i class="lg due"></i>Review due</span><span><i class="lg repair"></i>Needs repair</span><span><i class="lg learning"></i>Learning</span><span><i class="lg next"></i>Up next</span><span><i class="lg open"></i>Ready to start</span><span><i class="lg held"></i>Needs a prerequisite</span><span><i class="lg locked"></i>Locked</span></div>
+  <div class="glegend"><span><i class="lg memfill"></i>Fill = memory</span><span><i class="lg mastered"></i>Mastered</span><span><i class="lg due"></i>Review due</span><span><i class="lg repair"></i>Needs repair</span><span><i class="lg learning"></i>Learning</span><span><i class="lg next"></i>Up next</span><span><i class="lg open"></i>Ready to start</span><span><i class="lg held"></i>Needs a prerequisite</span><span><i class="lg locked"></i>Locked</span></div>
   <div id="gdetail"></div></section>`}
 function related(id){const up=new Set(),down=new Set();const u=x=>SKM[x].pre.forEach(p=>{if(!up.has(p)){up.add(p);u(p)}});const d=x=>(KIDS[x]||[]).forEach(c=>{if(!down.has(c)){down.add(c);d(c)}});u(id);d(id);return {up,down}}
-function graphSVG(){const {xy,NW,NH,W,H,cols,CW,PAD}=LAYOUT,rec=recommended();const R=G.sel?related(G.sel):null;
+function graphSVG(){const {xy,NW,NH,W,H,cols,CW,PAD}=LAYOUT,rec=recommended();const gid=goalId(),gp=gid?goalPathOf(gid):null,GP=new Set(gp?gp.todo.map(x=>x.id):[]);const R=G.sel?related(G.sel):null;
   const lit=id=>G.sel?(id===G.sel||R.up.has(id)||R.down.has(id)):G.unit?SKM[id].unit===G.unit:true;
   let e='',n='',hdr='';cols.forEach((c,i)=>hdr+=`<text x="${PAD+i*CW}" y="${PAD+4}" class="gcol">${i===0?'Starting points':'Step '+(i+1)}</text>`);
   for(const s of SK)for(const p of s.pre){const a=xy[p],b=xy[s.id];const x1=a.x+NW,y1=a.y+NH/2,x2=b.x-6,y2=b.y+NH/2,mx=(x1+x2)/2;
     let cls='';if(G.sel){if((R.up.has(p)||p===G.sel)&&(R.up.has(s.id)||s.id===G.sel))cls='up';else if((R.down.has(s.id))&&(R.down.has(p)||p===G.sel))cls='down';else cls='dim'}else if(G.unit)cls=(SKM[p].unit===G.unit||s.unit===G.unit)?'':'dim';
     e+=`<path class="edge ${cls}" d="M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}" marker-end="url(#ar${cls==='up'?'u':cls==='down'?'d':''})"/>`}
-  for(const s of SK){const {x,y}=xy[s.id],k=nodeState(s.id,rec),L=lines(s.name),x0=st(s.id);const cls=['node',k,lit(s.id)?'':'dim',G.sel===s.id?'sel':''].join(' ');
+  for(const s of SK){const {x,y}=xy[s.id],k=nodeState(s.id,rec),L=lines(s.name),x0=st(s.id);const cls=['node',k,lit(s.id)?'':'dim',G.sel===s.id?'sel':'',(x0.lv>0||x0.fix)?'hasmem':'',G.refill&&G.refill[s.id]?'refilled':'',GP.has(s.id)?'onpath':'',gid===s.id?'goal':''].filter(Boolean).join(' ');
     const ty=L.length===1?[y+NH/2+4]:[y+NH/2-4,y+NH/2+11];
     const ring=k==='learning'?`<rect x="${x+30}" y="${y+NH-5}" width="${(NW-38)*Math.min(3,x0.s)/3}" height="3" rx="1.5" class="prog"/>`:'';
-    n+=`<g class="${cls}" data-node="${s.id}" tabindex="0" role="button" aria-label="${esc(s.name)}: ${k}"><title>${esc(s.name)}</title><rect x="${x}" y="${y}" width="${NW}" height="${NH}" rx="8" class="box"/>
+    n+=`<g class="${cls}" data-node="${s.id}" tabindex="0" role="button" aria-label="${esc(s.name)}: ${k}${memAria(s.id)}"><title>${esc(s.name)}</title><rect x="${x}" y="${y}" width="${NW}" height="${NH}" rx="8" class="box"/>${memRect(s.id,x,y,NW,NH)}
      <text x="${x+15}" y="${y+NH/2+4}" class="ul" text-anchor="middle">${esc(unitLabel(s.unit))}</text><line x1="${x+28}" y1="${y+8}" x2="${x+28}" y2="${y+NH-8}" class="sep"/>
-     ${L.map((t,i)=>`<text x="${x+36}" y="${ty[i]}" class="lbl">${esc(t)}</text>`).join('')}${ring}${k==='next'?`<text x="${x+NW-8}" y="${y-5}" text-anchor="end" class="nexttag">UP NEXT</text>`:''}</g>`}
+     ${L.map((t,i)=>`<text x="${x+36}" y="${ty[i]}" class="lbl">${esc(t)}</text>`).join('')}${ring}${gid===s.id?`<text x="${x+2}" y="${y-5}" class="goaltag">★ Goal</text>`:''}${k==='next'?`<text x="${x+NW-8}" y="${y-5}" text-anchor="end" class="nexttag">UP NEXT</text>`:''}</g>`}
   const mk=(id,c)=>`<marker id="${id}" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="${c}"/></marker>`;
   return `<svg id="gsvg" viewBox="0 0 ${W} ${H}" width="${W*G.zoom}" height="${H*G.zoom}" role="img" aria-label="Topic dependency graph"><defs>${mk('ar','var(--edge)')}${mk('aru','var(--accent)')}${mk('ard','var(--mark)')}</defs>${hdr}<g>${e}</g><g>${n}</g></svg>`}
 function detailHTML(){if(!G.sel)return `<p class="gempty">${G.unit?`Showing unit ${G.unit}. Tap it again to clear.`:'Select a topic to see what it builds on and what it leads to.'}</p>`;
@@ -1302,12 +1362,12 @@ function detailHTML(){if(!G.sel)return `<p class="gempty">${G.unit?`Showing unit
   return `<div class="gcard"><div class="eyebrow">Unit ${s.unit} · ${esc(UNITS.find(u=>u[0]===s.unit)[1])}</div><h3>${esc(s.name)}</h3><span class="pill ${k==='mastered'?'mastered':k==='due'?'due':k==='repair'?'repair':k==='learning'||k==='next'?'learning':''}">${label}</span>
    ${k==='held'?`<p class="gnote">Counts as mastered in this course once you finish ${nm(missingPre(s.id))}. Your progress is kept.</p>`:k==='locked'?`<p class="gnote">${ac.why==='pre'?`Opens once you master ${nm(ac.miss)}.`:ac.why==='repair'?`Waiting on a repair of ${nm(ac.rep)}.`:`Waiting for the quiz on ${nm(ac.on)}.`} The notes are open any time.</p>`:''}
    <div class="gcols"><div><div class="eyebrow up">Builds on</div><div class="links">${lk(s.pre)}</div></div><div><div class="eyebrow down">Leads to</div><div class="links">${(KIDS[s.id]||[]).length?lk(KIDS[s.id]):'<span class="none">Nothing yet. This is an end point.</span>'}</div></div></div>
-   <p class="gnote">${R.up.size} topic${R.up.size===1?'':'s'} underneath it in total, ${R.down.size} depend${R.down.size===1?'s':''} on it.</p>
+   <p class="gnote">${R.up.size} topic${R.up.size===1?'':'s'} underneath it in total, ${R.down.size} depend${R.down.size===1?'s':''} on it.</p>${memLine(s.id)}${pathHTML(s.id,'graph')}
    <div class="row"><button class="btn primary" type="button" data-skill="${s.id}">${st(s.id).a?'Practice':'Learn'} this topic</button><button class="btn" type="button" data-xs="${s.id}">Exam-style</button><button class="btn ghost" type="button" data-gsel="">Clear selection</button></div></div>`}
 function drawGraph(keep){const sc=$('#gscroll');if(!sc)return;const l=sc.scrollLeft,t=sc.scrollTop;sc.innerHTML=graphSVG();if(keep){sc.scrollLeft=l;sc.scrollTop=t}
   document.querySelectorAll('.uchip').forEach(b=>b.setAttribute('aria-pressed',String(G.unit===b.dataset.unit)));const d=$('#gdetail');d.innerHTML=detailHTML()}
 function fitZoom(){const sc=$('#gscroll');return Math.max(.45,Math.min(1,(sc.clientWidth-4)/LAYOUT.W))}
-function mountGraph(){if(G.zoom==null)G.zoom=Math.max(.8,fitZoom());drawGraph(false);
+function mountGraph(){if(G.zoom==null)G.zoom=Math.max(.8,fitZoom());drawGraph(false);G.refill=null;
   const sc=$('#gscroll');if(G.zoom>fitZoom()+.01&&!G.sel){const r=recommended();if(r){const p=LAYOUT.xy[r.id];sc.scrollLeft=Math.max(0,p.x*G.zoom-40);sc.scrollTop=Math.max(0,p.y*G.zoom-sc.clientHeight/2)}}}
 function selectNode(id){G.sel=G.sel===id?null:id;if(G.sel)G.unit=null;drawGraph(true);if(G.sel&&matchMedia('(max-width:680px)').matches)$('#gdetail').scrollIntoView({behavior:'smooth',block:'nearest'})}
 document.addEventListener('click',e=>{const m=e.target.closest('[data-mode]');if(m){homeMode=m.dataset.mode;try{localStorage.setItem('togisumasu-home-mode',homeMode)}catch(_){}render();return}

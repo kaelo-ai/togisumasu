@@ -827,6 +827,43 @@ function mustTakeQuiz(progress, now, due, courseId) {
   return !!due && !canDeferQuiz(progress, now, courseId);
 }
 
+// How far past its due date a topic is, as a fraction of its own interval. Reviews are served
+// most-overdue-first by this ratio, which is the same as lowest estimated recall first under a
+// forgetting curve scaled to the interval (TOG-39). Ties fall back to the earliest due date.
+function overdueRatio(skill, now) {
+  const s = asSkill(skill);
+  if (s.lv <= 0) return 0;
+  return (now - (s.due || 0)) / intervalMs(s.lv, s.ease);
+}
+
+function byRisk(progress, now) {
+  return (a, b) => {
+    const sa = skillOf(progress, a.id), sb = skillOf(progress, b.id);
+    return overdueRatio(sb, now) - overdueRatio(sa, now) || sa.due - sb.due;
+  };
+}
+
+// The goal topic plus everything it builds on, or null with no goal.
+function goalScopeIds(catalog, goalId) {
+  if (!goalId) return null;
+  const byId = indexCatalog(catalog).byId;
+  if (!byId[goalId]) return null;
+  const out = ancestorIds(catalog, goalId);
+  out.add(goalId);
+  return out;
+}
+
+// With a goal set, new work comes from the goal's prerequisite chain while any of it is open;
+// otherwise the usual order. Never changes repairs, shore-ups, quizzes or reviews.
+function pickRecommendedFor(candidates, catalog, goalId) {
+  const scope = goalScopeIds(catalog, goalId);
+  if (scope) {
+    const onPath = (candidates || []).filter(c => c && scope.has(c.id));
+    if (onPath.length) return pickRecommended(onPath);
+  }
+  return pickRecommended(candidates);
+}
+
 function pickRecommended(candidates) {
   const list = (candidates || []).filter(Boolean);
   if (!list.length) return null;
@@ -902,7 +939,7 @@ function pickNextTask(progress, catalog, now, opts) {
     if (skip.has(String(topic.id))) return false;
     const s = skillOf(progress, topic.id);
     return s.lv > 0 && !s.fix && !missingCoursePrereqs(progress, topic.id, catalog).length && s.due <= t;
-  }).sort((a, b) => skillOf(progress, a.id).due - skillOf(progress, b.id).due);
+  }).sort(byRisk(progress, t));
   if (due[0]) return asTask(due[0], 'review');
 
   const holds = new Set(holdingPrereqIds(progress, catalog));
@@ -915,7 +952,7 @@ function pickNextTask(progress, catalog, now, opts) {
       coreScore: topic.coreScore || 0,
     });
   });
-  const rec = pickRecommended(candidates);
+  const rec = pickRecommendedFor(candidates, catalog, opts && opts.goal);
   if (rec) return asTask(rec, 'new', { core: !!rec.core });
 
   return { kind: 'mixed' };
@@ -1437,7 +1474,7 @@ const Mastery = {
   defaultEdges, edgeMap, weightsDown, weightsUp, applyFire,
   queueShore, clearShore, shoreTargets, makeDueForReview, globalShore,
   applyAnswer, markExampleSeen, exampleDue, currentKp,
-  tagCore, xpKind, taskKey, taskXp, completeTask, completeQuiz, flushSets, resetTask, addXp, canDeferQuiz, noteQuizDue, deferQuiz, clearQuizDefer, mustTakeQuiz, pickRecommended, pickNextTask, intervalMs,
+  tagCore, xpKind, taskKey, taskXp, completeTask, completeQuiz, flushSets, resetTask, addXp, canDeferQuiz, noteQuizDue, deferQuiz, clearQuizDefer, mustTakeQuiz, pickRecommended, pickRecommendedFor, goalScopeIds, overdueRatio, isOpenForNew, pickNextTask, intervalMs,
   QUIZ_COURSE_DEFAULT, emptyQuiz, quizState, writeQuizState, markQuizRecent, quizIsDue,
   missingCoursePrereqs, isCourseMastered, courseMasteredIds, courseAnswerStats, holdingPrereqIds,
   easeOf, clampEase, adjustEase, recentRate, rateBelow, pushRecent,
