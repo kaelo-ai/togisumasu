@@ -630,15 +630,14 @@
    "gap": "double-angle KPs start from a given ratio; none compress sin²−cos² or 2sin cos back into one ratio."
   },
   "trig.ratio-from-point": {
-   "name": "A trig ratio from a point P(x;y) and r²=x²+y²",
+   "name": "Trig ratios and the angle from a point P(x; y): r by Pythagoras, signs from the quadrant",
    "covers": [
-    "special-angles"
+    "reduction"
    ],
    "kps": [
-    "special-angles.kp1"
+    "reduction.kp2"
    ],
-   "status": "partial",
-   "gap": "No KP finds r from a point and reads sin, cos or tan with its quadrant sign."
+   "status": "covered"
   },
   "trig.compound-with-point": {
    "name": "Compound-angle value where the ratios come from a point or a double angle",

@@ -206,6 +206,7 @@ const CAPS_KPS = {
   'reduction': [
     { name: 'Reduction to an acute angle', keyPrereq: 'special-angles' },
     { name: 'Sine and cosine of a negative angle', keyPrereq: 'special-angles' },
+    { name: 'Ratios from a point $P(x;y)$', keyPrereq: 'special-angles' },
   ],
   'general-solution': [
     { name: 'General solution of a basic trig equation', keyPrereq: 'reduction' },

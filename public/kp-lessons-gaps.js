@@ -281,6 +281,50 @@
     sources: ['Siyavula Everything Maths Grade 12, sequences and series (CC BY)', GAP, MEMO],
   }] });
 
+  // ---- reduction kp2: trig ratios from a point --------------------------------
+  function pointLesson() {
+    let b = Ln(30, 120, 290, 120) + Ln(150, 15, 150, 200) + T(298, 124, 'x') + T(162, 16, 'y');
+    b += Ln(150, 120, 102, 30) + Ln(102, 30, 102, 120, dash) + Dot(102, 30) + Dot(150, 120);
+    b += `<path d="M172,120 A22,22 0 0 0 139.6,100.6" fill="none" stroke="currentColor" stroke-width="1.5"/>`;
+    b += T(102, 20, 'P(−8; 15)') + T(135, 68, '17') + T(126, 138, '−8') + T(88, 79, '15') + T(168, 94, 'θ') + T(160, 136, 'O');
+    return fig(320, 210, b, 'P(−8; 15) on the terminal arm of θ, with r = OP = 17');
+  }
+  const PT = [
+    ['r² = x² + y²', 'Pythagoras gives the distance r = OP from the origin to P(x; y). r is always positive.'],
+    ['sin θ = y/r, cos θ = x/r, tan θ = y/x', 'The definitions of the ratios for any angle, using the coordinates of a point on its arm.'],
+    ['sign from the quadrant', 'x is negative in quadrants 2 and 3; y is negative in quadrants 3 and 4. Keep these signs in the ratios.'],
+  ];
+  add('reduction', 2, { title: 'Ratios from a point $P(x;y)$', steps: [{
+    title: 'Any angle: use the coordinates of a point on its arm',
+    words: [
+      ['terminal arm', 'the line $OP$ that the angle $\\theta$ turns to, measured anticlockwise from the positive $x$-axis.'],
+      ['r', 'the length $OP$, found with Pythagoras. It is a distance, so it is never negative.'],
+      ['quadrant', 'one of the four parts of the plane cut out by the axes, numbered anticlockwise from the top right.'],
+    ],
+    explain: `<p>In a right-angled triangle you used opposite, adjacent and hypotenuse. For an angle of any size, put the angle at the origin, measured from the positive $x$-axis, and pick a point $P(x;y)$ on its arm. Then</p>
+$$\sin\theta=\frac{y}{r},\qquad \cos\theta=\frac{x}{r},\qquad \tan\theta=\frac{y}{x},\qquad r^{2}=x^{2}+y^{2}.$$
+<p>The signs come from the coordinates for free: in the second quadrant $x<0$, so $\cos\theta$ and $\tan\theta$ are negative and $\sin\theta$ is positive. That is the CAST rule.</p>
+<p>Exam questions come in three forms:</p>
+<ul><li><b>Both coordinates given</b>: find $r$, then write down the ratio.</li>
+<li><b>One coordinate and $r$ given</b>: find the other one with $x^{2}+y^{2}=r^{2}$, and choose its sign from the quadrant. Saying "$k=\pm 15$" is not enough.</li>
+<li><b>Find $\theta$ itself</b>: get the acute reference angle from $\tan^{-1}$ of the positive values, then place it in the quadrant ($180^\circ-$, $180^\circ+$ or $360^\circ-$).</li></ul>`,
+    fig: pointLesson,
+    figNote: '$r^{2}=(-8)^{2}+15^{2}=289$, so $r=17$. Then $\\sin\\theta=\\frac{15}{17}$, $\\cos\\theta=-\\frac{8}{17}$ and $\\tan\\theta=-\\frac{15}{8}$.',
+    reasons: PT,
+    examples: [
+      { level: 'Start here', fig: none, q: '$P(-8;15)$ is on the arm of $\\theta$ (see the picture). Find $\\cos\\theta$ and $\\tan\\theta$ without a calculator.',
+        rows: [['r^{2}=(-8)^{2}+15^{2}=289,\\ r=17', 'r² = x² + y²'], ['\\cos\\theta=\\dfrac{-8}{17}', 'sin θ = y/r, cos θ = x/r, tan θ = y/x'], ['\\tan\\theta=\\dfrac{15}{-8}=-\\dfrac{15}{8}', 'sin θ = y/r, cos θ = x/r, tan θ = y/x']], answer: '$\\cos\\theta=-\\frac{8}{17}$, $\\tan\\theta=-\\frac{15}{8}$' },
+      { level: 'A step up', fig: none, q: '$P(k;-3)$ is in the fourth quadrant and $OP=\\sqrt{13}$. Find $k$ and $\\tan\\theta$.',
+        rows: [['k^{2}=13-9=4,\\ k=\\pm 2', 'r² = x² + y²'], ['k=2', 'sign from the quadrant'], ['\\tan\\theta=\\dfrac{-3}{2}', 'sin θ = y/r, cos θ = x/r, tan θ = y/x']], answer: '$k=2$; $\\tan\\theta=-\\frac{3}{2}$' },
+      { level: 'A step up', fig: none, q: '$P(-3;-4)$ is on the arm of reflex $\\theta$. Calculate $\\theta$ to two decimal places.',
+        rows: [['\\text{reference angle}=\\tan^{-1}\\tfrac{4}{3}=53{,}13^\\circ', 'sin θ = y/r, cos θ = x/r, tan θ = y/x'], ['\\text{third quadrant: }\\theta=180^\\circ+53{,}13^\\circ', 'sign from the quadrant'], ['\\theta=233{,}13^\\circ', '']], answer: '$\\theta=233{,}13^\\circ$', note: 'A calculator gives $\\tan^{-1}\\frac{-4}{-3}=53{,}13^\\circ$, which is in the wrong quadrant. Always place the reference angle yourself.' },
+      { level: 'Exam form', fig: none, q: '$P(k;2)$ is in the second quadrant and $OP=\\sqrt{13}$; obtuse $\\theta$ is the angle from the positive $x$-axis to $OP$. Find $k$, then $\\sin\\theta$ and $\\tan\\theta$.',
+        rows: [['k^{2}=13-4=9,\\ k=-3', 'sign from the quadrant'], ['\\sin\\theta=\\dfrac{2}{\\sqrt{13}}', 'sin θ = y/r, cos θ = x/r, tan θ = y/x'], ['\\tan\\theta=\\dfrac{2}{-3}=-\\dfrac{2}{3}', 'sin θ = y/r, cos θ = x/r, tan θ = y/x']], answer: '$k=-3$; $\\sin\\theta=\\frac{2}{\\sqrt{13}}$; $\\tan\\theta=-\\frac{2}{3}$' },
+    ],
+    tip: 'Draw P, drop a dashed line to the x-axis, find r. Then y over r, x over r, y over x, with the signs of the coordinates.',
+    sources: ['Siyavula Everything Maths Grade 10–11, trigonometry: the Cartesian plane (CC BY)', 'OpenStax Algebra and Trigonometry 2e, 7.4 (ideas only)', GAP, MEMO],
+  }] });
+
   // END LESSONS
   const KpLessonsGaps = G;
   if (typeof module !== 'undefined' && module.exports) module.exports = KpLessonsGaps;

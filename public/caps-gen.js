@@ -3234,6 +3234,58 @@
       [`$Q_{${k}}=${c}+S_{${n}}$`, `$S_{${n}}=\\frac{${n}}{2}[2(${a})+(${n - 1})(${d})]=${S}$`, `$Q_{${k}}=${c}${sg(S)}=${Q}$`]);
   }
 
+  // reduction kp2: trig ratios from a point P(x; y) on the terminal arm.
+  function pointFig(x, y, th) {
+    const s = 70 / Math.max(Math.abs(x), Math.abs(y)), O = { x: 120, y: 100 };
+    const Pp = { x: O.x + x * s, y: O.y - y * s };
+    const spec = { P: { O, P: Pp, A: { x: 215, y: 100 }, B: { x: 25, y: 100 }, C: { x: 120, y: 15 }, D: { x: 120, y: 185 } }, hide: ['A', 'B', 'C', 'D'],
+      segs: ['AB', 'CD', 'OP'], dashed: [], text: [[222, 92, 'x'], [130, 12, 'y']], away: { O: { x: O.x - (x > 0 ? -1 : 1) * 0 + (x > 0 ? -10 : 10), y: O.y - 10 * (y > 0 ? -1 : 1) } } };
+    if (th < 180) spec.arcs = [['AOP', 'θ', { r: 16 }]];
+    return scene(spec);
+  }
+  function genRatioFromPoint() {
+    const [p, q, r0] = pick([[3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25], [6, 8, 10], [3, 5, 0], [1, 2, 0], [2, 3, 0]]);
+    const r2 = p * p + q * q, r = r0 || Math.sqrt(r2), rT = r0 ? `${r0}` : `\\sqrt{${r2}}`;
+    const swap = R(0, 1), quad = R(1, 4);
+    const sx = quad === 1 || quad === 4 ? 1 : -1, sy = quad <= 2 ? 1 : -1;
+    const x = sx * (swap ? q : p), y = sy * (swap ? p : q);
+    const th = (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
+    const thWord = th < 180 ? (th > 90 ? 'obtuse ' : '') : 'reflex ';
+    const fig = pointFig(x, y, th);
+    const v = R(0, 3);
+    const ratio = (name) => name === 'sin' ? frac(y, r) : name === 'cos' ? frac(x, r) : frac(y, x);
+    const pickName = () => r0 ? 'tan' : pick(['sin', 'cos', 'tan']);
+    if (v === 0) {
+      const name = pickName(), f = ratio(name);
+      return { type: 'num', val: f.v, ans: f.txt, ansTex: f.tex,
+        prompt: `$P(${x};${y})$ is a point in the Cartesian plane and ${thWord}$\\theta$ is the angle from the positive $x$-axis to $OP$. ${fig} Without a calculator, determine the value of $\\${name}\\theta$.`,
+        hint: 'Find $r=OP$ with Pythagoras. Then $\\sin\\theta=\\frac{y}{r}$, $\\cos\\theta=\\frac{x}{r}$, $\\tan\\theta=\\frac{y}{x}$, keeping the signs of $x$ and $y$.',
+        steps: [`$r^2=(${x})^2+(${y})^2=${r2}$, so $r=${rT}$`, `$\\${name}\\theta=${name === 'sin' ? `\\frac{y}{r}=\\frac{${y}}{${r}}` : name === 'cos' ? `\\frac{x}{r}=\\frac{${x}}{${r}}` : `\\frac{y}{x}=\\frac{${y}}{${x}}`}` + (name !== 'tan' && y > 0 && name === 'sin' || name === 'cos' && x > 0 ? '$' : `=${f.tex}$`)] };
+    }
+    if (v === 1 || v === 2) {
+      // One coordinate unknown: OP given (possibly as a root), quadrant fixes the sign.
+      const hideX = R(0, 1) === 1, known = hideX ? y : x, unk = hideX ? x : y;
+      const rTex = rT;
+      const ptTex = hideX ? `P(k;${y})` : `P(${x};t)`, letter = hideX ? 'k' : 't';
+      const qWord = ['', '1st', '2nd', '3rd', '4th'][quad];
+      if (v === 1) return { type: 'num', val: unk, ans: `${unk}`, ansTex: `${letter}=${unk}`,
+        prompt: `$${ptTex}$ is a point in the ${qWord} quadrant and $OP=${rTex}$. ${fig} Calculate the value of $${letter}$.`,
+        hint: `Use $x^2+y^2=r^2$, then choose the sign the ${qWord} quadrant needs.`,
+        steps: [`$${letter}^2=(${rTex})^2-(${known})^2=${r2}-${known * known}=${unk * unk}$`, `$${letter}=\\pm${Math.abs(unk)}$`, `In the ${qWord} quadrant ${hideX ? '$x$' : '$y$'} is ${unk > 0 ? 'positive' : 'negative'}, so $${letter}=${unk}$`] };
+      const name = pickName(), f = ratio(name);
+      return { type: 'num', val: f.v, ans: f.txt, ansTex: f.tex,
+        prompt: `$${ptTex}$ is a point in the ${qWord} quadrant, $OP=${rTex}$ and ${thWord}$\\theta$ is the angle from the positive $x$-axis to $OP$. ${fig} Without a calculator, determine $\\${name}\\theta$.`,
+        hint: 'First find the missing coordinate (with its sign), then use the definition of the ratio.',
+        steps: [`$${letter}^2=${r2}-${known * known}=${unk * unk}$, and in the ${qWord} quadrant $${letter}=${unk}$`, `$\\${name}\\theta=${f.tex}$`] };
+    }
+    const t2 = Math.round(th * 100) / 100;
+    const ref = Math.round(Math.atan(Math.abs(y / x)) * 180 / Math.PI * 100) / 100;
+    return { type: 'num', val: t2, tol: 0.02, ans: `${t2}`, ansTex: `${t2}^\\circ`,
+      prompt: `$P(${x};${y})$ is a point in the Cartesian plane and ${thWord}$\\theta$ is the angle from the positive $x$-axis to $OP$, with $0^\\circ<\\theta<360^\\circ$. ${fig} Calculate $\\theta$, correct to two decimal places.`,
+      hint: 'Find the acute reference angle from $\\tan$ of the positive values, then place it in the right quadrant.',
+      steps: [`Reference angle: $\\tan^{-1}\\frac{${Math.abs(y)}}{${Math.abs(x)}}=${ref}^\\circ$`, `$P$ is in quadrant ${quad}, so $\\theta=${quad === 1 ? `${ref}^\\circ` : quad === 2 ? `180^\\circ-${ref}^\\circ` : quad === 3 ? `180^\\circ+${ref}^\\circ` : `360^\\circ-${ref}^\\circ`}=${t2}^\\circ$`] };
+  }
+
   const GENERATORS = {
     'exp-solve': genExpSolve,
     'graph-ineq': genGraphIneq,
@@ -3330,6 +3382,7 @@
   extendGen('histograms', 2, [genOgive]);
   extendGen('derivative-graph', 2, [genConcavity, genInflection]);
   extendGen('seq-arithmetic', 3, [genSeqSubsequence]);
+  extendGen('reduction', 2, [genRatioFromPoint]);
   // END TOG-41 extends
 
 

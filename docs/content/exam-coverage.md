@@ -31,11 +31,11 @@ The question was **Nov 2015 Paper 1 Q1.1.3**, solve $2x^{-\frac{5}{3}}=64$, 4 ma
 
 | | parts | covered | partial | missing |
 |---|---|---|---|---|
-| All (checked + first-pass estimate) | 824 | 547 | 261 | 16 |
-| Checked (gates quizzes) | 824 | 547 | 261 | 16 |
+| All (checked + first-pass estimate) | 824 | 557 | 251 | 16 |
+| Checked (gates quizzes) | 824 | 557 | 251 | 16 |
 | Unchecked (estimate only, held) | 0 | 0 | 0 | 0 |
 
-Served now: 547 parts. Held back: 277 (0 unchecked, 277 checked with a gap).
+Served now: 557 parts. Held back: 267 (0 unchecked, 267 checked with a gap).
 
 ## Batches
 
@@ -43,11 +43,11 @@ Served now: 547 parts. Held back: 277 (0 unchecked, 277 checked with a gap).
 |---|---|---|---|---|---|
 | 0 | pilot: exponents, surds and exponent-law parts of other units | 25 | 19 | 2 | 4 |
 | 1 | parts tagged with Kaelo's mastered topics | 101 | 85 | 15 | 1 |
-| 2 | leftovers in Kaelo's mastered topics, then his frontier topics | 100 | 57 | 38 | 5 |
-| 3 | frontier and next topics: inequalities, inverses, domain/range, concavity, ogives, 3D trig, optimisation | 100 | 61 | 39 | 0 |
+| 2 | leftovers in Kaelo's mastered topics, then his frontier topics | 100 | 61 | 34 | 5 |
+| 3 | frontier and next topics: inequalities, inverses, domain/range, concavity, ogives, 3D trig, optimisation | 100 | 66 | 34 | 0 |
 | 4 | next topics: arithmetic sequences, hyperbola, tangents/rates, analytic circles, cubic-graph distances, cyclic quads, identities | 100 | 68 | 29 | 3 |
 | 5 | turning points, annuities, statistics (mean/SD, regression), trig graphs, counting, parallelograms | 100 | 66 | 33 | 1 |
-| 6 | lines and inclination, first principles, stationary points, trig equations, counting, loan balances | 100 | 53 | 47 | 0 |
+| 6 | lines and inclination, first principles, stationary points, trig equations, counting, loan balances | 100 | 54 | 46 | 0 |
 | 7 | quadratic equations and roots, analytic geometry basics, power rule, sine/cosine rule | 100 | 72 | 28 | 0 |
 | 8 | remaining: simultaneous equations, geometric and quadratic sequences, compound/reduction trig, circle tangents, probability tables | 98 | 66 | 30 | 2 |
 
@@ -64,7 +64,7 @@ Served now: 547 parts. Held back: 277 (0 unchecked, 277 checked with a gap).
 | M7 Calculus | 89 | 54 | 35 | 0 |
 | M8 Probability | 75 | 54 | 18 | 3 |
 | M9 Analytical geometry | 131 | 96 | 35 | 0 |
-| M10 Trigonometry | 69 | 18 | 51 | 0 |
+| M10 Trigonometry | 69 | 28 | 41 | 0 |
 | M11 Sine, cosine & area rules | 24 | 15 | 9 | 0 |
 | M12 Euclidean geometry | 59 | 45 | 11 | 3 |
 | M13 Statistics | 68 | 53 | 15 | 0 |
@@ -73,7 +73,6 @@ Served now: 547 parts. Held back: 277 (0 unchecked, 277 checked with a gap).
 
 | Skill type | parts | marks | status | taught by now | what's missing |
 |---|---|---|---|---|---|
-| A trig ratio from a point P(x;y) and r²=x²+y² | 10 | 19 | partial | Special angles and CAST | No KP finds r from a point and reads sin, cos or tan with its quadrant sign. |
 | Angle between two lines or inside a triangle via inclinations | 9 | 32 | partial | Inclination, parallel and perpendicular lines, Triangles, congruence and the midpoint theorem | inclination items convert gradient ↔ angle only; none combine two inclinations with an exterior-angle step. |
 | Arrangements with restrictions (items together, fixed first/last, codes) | 8 | 27 | partial | Counting principle and factorials, Arrangements of letters | counting and word-arrangements have no restrictions. |
 | Optimisation from a described model (box, distance, cost, area via similar triangles) | 7 | 41 | partial | Optimisation, Rules of differentiation | optimisation KPs maximise a fixed rectangle area or product; none set up and differentiate a cubic or 1/x model. |
@@ -103,6 +102,7 @@ Served now: 547 parts. Held back: 277 (0 unchecked, 277 checked with a gap).
 | Read values or a rate off a scatter plot or curve | 4 | 7 | partial | Scatter plots and least-squares lines | No KP reads values off a drawn scatter plot. |
 | Read intersections, shifted intersections or increasing/decreasing intervals off trig graphs | 4 | 7 | partial | Trigonometric graphs, including tangent, Where trig graphs meet | graph-intersections solves sin x = c algebraically; no reading or shifting from a sketch. |
 | Calculate the correlation coefficient r | 4 | 5 | partial | Correlation | correlation KPs only interpret r; none calculate it. |
+| Simplify by recognising a compound-angle expansion | 3 | 16 | partial | Sum & difference formulas, Reduction formulae | No KP contracts sin A cos B ± cos A sin B. |
 
 ## Checked parts
 
@@ -164,8 +164,8 @@ Served now: 547 parts. Held back: 277 (0 unchecked, 277 checked with a gap).
 | 2012-nov-p2-6.6 | Show that the coordinates of $\mathrm{A}$ are $\left(\dfrac{7}{5}\,;\,\dfrac{16}{5}\right)$. | Intersection of two lines | systems.kp0 | covered |
 | 2012-nov-p2-6.7 | Calculate the length of $\mathrm{KA}$. | Distance between two points | midpoint-distance.kp1 | covered |
 | 2012-nov-p2-6.9 | Show that $\mathrm{A}\hat{\mathrm{B}}\mathrm{K}=45^{\circ}$. | Angle between two lines or inside a triangle via inclinations | inclination euc-revision | partial |
-| 2012-nov-p2-8.1.1 | Determine the value of $k$. | A trig ratio from a point P(x;y) and r²=x²+y² | special-angles.kp1 | partial |
-| 2012-nov-p2-8.1.2 | Write down the value of $\cos\alpha$. | A trig ratio from a point P(x;y) and r²=x²+y² | special-angles.kp1 | partial |
+| 2012-nov-p2-8.1.1 | Determine the value of $k$. | Trig ratios and the angle from a point P(x; y): r by Pythagoras, signs from the quadrant | reduction.kp2 | covered |
+| 2012-nov-p2-8.1.2 | Write down the value of $\cos\alpha$. | Trig ratios and the angle from a point P(x; y): r by Pythagoras, signs from the quadrant | reduction.kp2 | covered |
 | 2012-nov-p2-8.1.3 | If it is further given that $\alpha+\beta=180^{\circ}$, determine $\cos\beta$. | Write a reduced ratio in terms of p = sin of an acute angle (no root) | reduction.kp0 | covered |
 | 2012-nov-p2-8.1.4 | Hence, determine the value of $\sin(\beta-\alpha)$. | Compound-angle value from given ratios | sum-diff.kp0 | covered |
 | 2012-nov-p2-8.2.2 | The above expression is undefined if $\sin 2x-\cos x=0$. Solve this equation in the interval $0^{\circ}\leq x\leq 360^{\ | Trig equation solved by double angle and factorising | general-solution double-angle | partial |
@@ -238,7 +238,7 @@ Served now: 547 parts. Held back: 277 (0 unchecked, 277 checked with a gap).
 | 2013-nov-p2-6.4 | Determine the values of $p$ and $q$. | Intercepts or unknown coordinates of a point on a circle (substitute and solve a quadratic) | circles.kp0 quad-factor.kp0 | covered |
 | 2013-nov-p2-6.5 | Determine the equation of the circle having centre $\mathrm{O}$ and passing through $\mathrm{N}$. | Equation of a circle from its centre and radius or a point on it | circles.kp0 tangents-circle.kp0 | covered |
 | 2013-nov-p2-6.7 | Calculate the ratio in its simplest form: $\dfrac{\mathrm{NP}}{\mathrm{MP}}$ | Circle equation needing Euclidean reasons (∠ in semicircle, tangent ⊥ radius) | circles midpoint-distance euc-tan-chord | partial |
-| 2013-nov-p2-10.1 | $\cos\alpha$ | A trig ratio from a point P(x;y) and r²=x²+y² | special-angles.kp1 | partial |
+| 2013-nov-p2-10.1 | $\cos\alpha$ | Trig ratios and the angle from a point P(x; y): r by Pythagoras, signs from the quadrant | reduction.kp2 | covered |
 | 2013-nov-p2-10.2 | $\tan(180^{\circ}-\alpha)$ | Write a reduced ratio in terms of p = sin of an acute angle (no root) | reduction.kp0 | covered |
 | 2013-nov-p2-10.3 | $\sin(30^{\circ}-\alpha)$ | Compound-angle value where the ratios come from a point or a double angle | sum-diff.kp0 | partial |
 | 2013-nov-p2-11.2 | Determine the general solution of: $\tan x\sin x+\cos x\tan x=0$. | Trig equation solved by double angle and factorising | general-solution double-angle | partial |
@@ -557,8 +557,8 @@ Served now: 547 parts. Held back: 277 (0 unchecked, 277 checked with a gap).
 | 2017-nov-p2-4.2 | Determine the values of $t$ such that the line $y=\dfrac{1}{2}x+t$ cuts the circle at two different points. | Values of t for which a line cuts or misses a circle | circles tangents-circle | partial |
 | 2017-nov-p2-4.3 | Calculate the area of $\triangle\mathrm{SMK}$. | Area of a triangle or parallelogram from coordinates | midpoint-distance lines | partial |
 | 2017-nov-p2-5.1 | Simplify the expression to a single trigonometric ratio. | Simplify an expression of several reduction terms with identities | reduction.kp0 | partial |
-| 2017-nov-p2-5.2.1 | $t$ | A trig ratio from a point P(x;y) and r²=x²+y² | special-angles.kp1 | partial |
-| 2017-nov-p2-5.2.2 | $\tan\beta$ | A trig ratio from a point P(x;y) and r²=x²+y² | special-angles.kp1 | partial |
+| 2017-nov-p2-5.2.1 | $t$ | Trig ratios and the angle from a point P(x; y): r by Pythagoras, signs from the quadrant | reduction.kp2 | covered |
+| 2017-nov-p2-5.2.2 | $\tan\beta$ | Trig ratios and the angle from a point P(x; y): r by Pythagoras, signs from the quadrant | reduction.kp2 | covered |
 | 2017-nov-p2-5.2.3 | $\cos 2\beta$ | cos 2θ or sin 2θ from a point or a given ratio | double-angle.kp0 double-angle.kp1 | covered |
 | 2017-nov-p2-6.2 | Let $\mathrm{A}$ be a point of intersection of the graphs of $f$ and $g$. Show that the $x$-coordinate of $\mathrm{A}$ s | Trig equation solved by double angle and factorising | general-solution double-angle | partial |
 | 2017-nov-p2-6.3 | Hence, calculate the coordinates of the points of intersection of graphs of $f$ and $g$ for the interval $x\in[-270^{\ci | General solution of single-ratio equations (after factorising is given) | general-solution.kp0 general-solution.kp1 | covered |
@@ -645,11 +645,11 @@ Served now: 547 parts. Held back: 277 (0 unchecked, 277 checked with a gap).
 | 2018-nov-p2-4.5.1 | The distance $\mathrm{FJ}$, with reasons, if it is given that $\mathrm{JK}=20$ | Tangent ⊥ radius, then Pythagoras | euc-tan-chord.kp0 | covered |
 | 2018-nov-p2-4.5.2 | The equation of the circle with centre $\mathrm{G}$ in terms of $m$ and $n$ in the form $(x-a)^{2}+(y-b)^{2}=r^{2}$ | Equation of a circle from its centre and radius or a point on it | circles.kp0 tangents-circle.kp0 | covered |
 | 2018-nov-p2-4.5.3 | The coordinates of $\mathrm{G}$, if it is further given that the equation of tangent $\mathrm{JK}$ is $x=22$ | Circles touching internally or externally (distance between centres) | circles midpoint-distance | partial |
-| 2018-nov-p2-5.1.1 | Calculate the value of $k$. | A trig ratio from a point P(x;y) and r²=x²+y² | special-angles.kp1 | partial |
-| 2018-nov-p2-5.1.2.1 | (a) $\tan\theta$ | A trig ratio from a point P(x;y) and r²=x²+y² | special-angles.kp1 | partial |
+| 2018-nov-p2-5.1.1 | Calculate the value of $k$. | Trig ratios and the angle from a point P(x; y): r by Pythagoras, signs from the quadrant | reduction.kp2 | covered |
+| 2018-nov-p2-5.1.2.1 | (a) $\tan\theta$ | Trig ratios and the angle from a point P(x; y): r by Pythagoras, signs from the quadrant | reduction.kp2 | covered |
 | 2018-nov-p2-5.1.2.2 | (b) $\cos(180^{\circ}+\theta)$ | Write a reduced ratio in terms of p = sin of an acute angle (no root) | reduction.kp0 | covered |
 | 2018-nov-p2-5.1.2.3 | (c) $\sin(\theta+60^{\circ})$ in the form $\dfrac{a+b}{\sqrt{20}}$ | Compound-angle value where the ratios come from a point or a double angle | sum-diff.kp0 | partial |
-| 2018-nov-p2-5.1.3 | **Use a calculator** to calculate the value of $\tan(2\theta-40^{\circ})$ correct to ONE decimal place. | A trig ratio from a point P(x;y) and r²=x²+y² | special-angles.kp1 | partial |
+| 2018-nov-p2-5.1.3 | **Use a calculator** to calculate the value of $\tan(2\theta-40^{\circ})$ correct to ONE decimal place. | Trig ratios and the angle from a point P(x; y): r by Pythagoras, signs from the quadrant | reduction.kp2 | covered |
 | 2018-nov-p2-5.3 | Evaluate, **without using a calculator**: $\displaystyle\sum_{A=38^{\circ}}^{52^{\circ}}\cos^{2}A$ | A sum of squares paired by co-functions | reduction basic-identities | partial |
 | 2018-nov-p2-6.1 | Write down the period of $f$. | Period or amplitude of a trig graph | trig-graphs-deg.kp0 trig-graphs-deg.kp1 | covered |
 | 2018-nov-p2-6.2 | The point $\mathrm{A}(t\,;\,2)$ lies on the graph. Determine the general solution of $t$. | General solution of tan(bx)=c (coefficient inside the ratio) | general-solution.kp0 | partial |
@@ -817,8 +817,8 @@ Served now: 547 parts. Held back: 277 (0 unchecked, 277 checked with a gap).
 | 2020-nov-p2-5.3 | Determine the value of $f(180^{\circ})-g(180^{\circ})$ | Evaluate trig functions at special or related angles | special-angles.kp0 reduction.kp0 | covered |
 | 2020-nov-p2-5.4.1 | $f(x-10^{\circ})=g(x-10^{\circ})$ | Read intersections, shifted intersections or increasing/decreasing intervals off trig graphs | trig-graphs-deg graph-intersections | partial |
 | 2020-nov-p2-5.4.2 | $\sqrt{3}\sin x+\cos x\geq 1$ | Rewrite a·sin x + b·cos x as a compound angle, then read an inequality from the graph | graph-ineq sum-diff | partial |
-| 2020-nov-p2-6.1.1 | Write down the value of $\tan\theta$ | A trig ratio from a point P(x;y) and r²=x²+y² | special-angles.kp1 | partial |
-| 2020-nov-p2-6.1.2 | Calculate the value of $\cos\theta$ | A trig ratio from a point P(x;y) and r²=x²+y² | special-angles.kp1 | partial |
+| 2020-nov-p2-6.1.1 | Write down the value of $\tan\theta$ | Trig ratios and the angle from a point P(x; y): r by Pythagoras, signs from the quadrant | reduction.kp2 | covered |
+| 2020-nov-p2-6.1.2 | Calculate the value of $\cos\theta$ | Trig ratios and the angle from a point P(x; y): r by Pythagoras, signs from the quadrant | reduction.kp2 | covered |
 | 2020-nov-p2-6.1.3 | $\mathrm{S}(a\,;\,b)$ is a point in the third quadrant such that $\mathrm{T}\hat{\mathrm{O}}\mathrm{S}=\theta+90^{\circ} | Write a reduced ratio in terms of p = sin of an acute angle (no root) | reduction.kp0 | covered |
 | 2020-nov-p2-6.2 | Determine, **without using a calculator**, the value of the following trigonometric expression: $\dfrac{\sin 2x\cdot\cos | Simplify by recognising a compound-angle expansion | sum-diff reduction | partial |
 | 2020-nov-p2-6.3 | Determine the general solution of the following equation: $6\sin^{2}x+7\cos x-3=0$ | Trig equation solved by double angle and factorising | general-solution double-angle | partial |
