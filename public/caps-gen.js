@@ -403,6 +403,15 @@
         arcs: opts.arcs || [], away: { C: { x: 160, y: 60 } } });
     },
     // Isosceles ABC (AB = AC) with AD ⊥ BC.
+    // Triangle ABC right-angled at A (top), with altitude AD to BC. opts.lens labels sides.
+    rightAltitude(b, o = {}) {
+      const B = { x: 30, y: 170 }, C = { x: 300, y: 170 };
+      const A = GF.apex(B, C, b, 90 - b), D = { x: A.x, y: 170 };
+      const P = { A, B, C, D };
+      const text = (o.lens || []).map(([s, t]) => segLab(P[s[0]], P[s[1]], t, GF.centroid(A, B, C)));
+      return scene({ P, segs: ['AB', 'AC', 'BC', 'AD'], rights: ['BAC', 'ADC'], text,
+        away: { D: { x: D.x, y: 230 } } });
+    },
     isoAltitude() {
       const B = { x: 30, y: 160 }, C = { x: 250, y: 160 };
       const A = GF.apex(B, C, 62, 62), D = { x: A.x, y: 160 };
@@ -3568,6 +3577,42 @@
       'AD ÷ DB = DE ÷ BC', '||| Δs', 'AD/DB = AE/EC', '\\frac{AD}{DB}=\\frac{AE}{EC}',
       'Triangles with the same height have areas in the ratio of their bases. ΔBDE and ΔCED share base DE and lie between the parallel lines.'));
   }
+  // euc-similar-riders kp2: chain two similar pairs (or similarity and proportion) into an identity.
+  function genSimIdentity() {
+    const b = R(30, 58), v = R(0, 5), fig = o => FIG.rightAltitude(b, o);
+    const intro = 'In $\\triangle ABC$, $B\\hat AC=90^\\circ$ and $AD\\perp BC$ with $D$ on $BC$.';
+    const rev = q => { q.genRev = SIMRID_REV; q.recap = SIM_RECAP; return q; };
+    const num = (val, prompt, hint, steps) => rev({ type: 'num', val, ans: String(val), ansTex: String(val), prompt, hint, steps });
+    if (v === 0) return rev(chainQ(fig(), `${intro} Prove that $AD^2=BD\\cdot DC$.`,
+      [['In ΔABD and ΔCAD: ∠ADB = ∠CDA = 90°', 'given AD ⊥ BC'], ['∠B = 90° − ∠BAD = ∠DAC', 'sum of ∠s in Δ'], ['ΔABD ||| ΔCAD', '∠∠∠'], ['BD/AD = AD/DC', '|||△s'], ['AD² = BD·DC', 'cross-multiply']],
+      'ΔABD ≡ ΔCAD', 'tan chord theorem', 'AD² = BD·DC', 'AD^2=BD\\cdot DC',
+      'Use the two small triangles on either side of $AD$. Each shares $AD$, so $AD$ appears twice in the ratio.'));
+    if (v === 1) return rev(chainQ(fig(), `${intro} Prove that $AB^2=BD\\cdot BC$.`,
+      [['In ΔABD and ΔCBA: ∠B is common', 'common'], ['∠ADB = ∠CAB = 90°', 'given'], ['ΔABD ||| ΔCBA', '∠∠∠'], ['AB/CB = BD/BA', '|||△s'], ['AB² = BD·BC', 'cross-multiply']],
+      'AB/BC = AD/DC', 'midpt theorem', 'AB² = BD·BC', 'AB^2=BD\\cdot BC',
+      '$AB$ is a side of the small triangle $ABD$ and of the big triangle $ABC$. Match them with the common angle $\\hat B$.'));
+    if (v === 2) return rev(chainQ(fig(), `${intro} Prove that $\\dfrac{AB^2}{AC^2}=\\dfrac{BD}{DC}$.`,
+      [['AB² = BD·BC', 'ΔABD ||| ΔCBA'], ['AC² = DC·BC', 'ΔACD ||| ΔBCA'], ['AB²/AC² = (BD·BC)/(DC·BC)', 'divide'], ['AB²/AC² = BD/DC', 'BC cancels']],
+      'AB² = AD·DC', '∠s in the same seg', 'AB²/AC² = BD/DC', '\\dfrac{AB^2}{AC^2}=\\dfrac{BD}{DC}',
+      'Two similar pairs each give a product with the same factor $BC$. Divide one result by the other.'));
+    if (v === 3) {
+      const [p, q, r] = pick([[4, 9, 6], [2, 8, 4], [3, 12, 6], [4, 16, 8], [1, 9, 3], [9, 16, 12], [5, 20, 10], [8, 18, 12], [3, 27, 9], [2, 18, 6], [4, 25, 10], [9, 25, 15], [1, 4, 2], [4, 36, 12]]);
+      return num(r, fig({ lens: [['BD', `${p}`], ['DC', `${q}`], ['AD', '?']] }) + `${intro} $BD=${p}$ and $DC=${q}$. Calculate $AD$.`,
+        '$\\triangle ABD\\,|||\\,\\triangle CAD$, so $\\dfrac{BD}{AD}=\\dfrac{AD}{DC}$.',
+        ['$\\triangle ABD\\,|||\\,\\triangle CAD$ (∠∠∠).', `$\\dfrac{BD}{AD}=\\dfrac{AD}{DC}$, so $AD^2=BD\\cdot DC=${p}\\times${q}=${p * q}$ (|||△s).`, `$AD=${r}$.`]);
+    }
+    if (v === 4) {
+      const [p, c, r] = pick([[4, 9, 6], [2, 8, 4], [3, 12, 6], [1, 16, 4], [8, 18, 12], [9, 16, 12], [5, 20, 10], [4, 25, 10], [9, 25, 15], [16, 25, 20], [12, 27, 18], [9, 36, 18]]);
+      return num(r, fig({ lens: [['BD', `${p}`], ['DC', `${c - p}`], ['AB', '?']] }) + `${intro} $BD=${p}$ and $DC=${c - p}$. Calculate $AB$.`,
+        '$\\triangle ABD\\,|||\\,\\triangle CBA$ (common $\\hat B$), so $\\dfrac{AB}{CB}=\\dfrac{BD}{BA}$.',
+        [`$BC=${p}+${c - p}=${c}$.`, '$\\triangle ABD\\,|||\\,\\triangle CBA$ (∠∠∠).', `$AB^2=BD\\cdot BC=${p}\\times${c}=${p * c}$ (|||△s).`, `$AB=${r}$.`]);
+    }
+    const [x, y, z] = pick([[3, 4, 5], [6, 8, 10], [5, 12, 13], [9, 12, 15], [8, 15, 17]]), k = z, AB = x * k, AC = y * k, BC = z * k, BD = x * x, DC = y * y;
+    const askDC = R(0, 1);
+    return num(askDC ? DC : BD, fig({ lens: [['AB', `${AB}`], ['AC', `${AC}`]] }) + `${intro} $AB=${AB}$ and $AC=${AC}$. Calculate $${askDC ? 'DC' : 'BD'}$.`,
+      'First find $BC$ with Pythagoras, then use the similar pair that contains the side you need.',
+      [`$BC=\\sqrt{${AB}^2+${AC}^2}=${BC}$ (Pythagoras).`, askDC ? `$AC^2=DC\\cdot BC$ (|||△s), so $DC=\\dfrac{${AC * AC}}{${BC}}=${DC}$.` : `$AB^2=BD\\cdot BC$ (|||△s), so $BD=\\dfrac{${AB * AB}}{${BC}}=${BD}$.`]);
+  }
   const GENERATORS = {
     'exp-solve': genExpSolve,
     'graph-ineq': genGraphIneq,
@@ -3672,6 +3717,7 @@
   extendGen('cubic-derivative', 2, [genCoefficients]);
   extendGen('midpoint-distance', 2, [genCoordArea]);
   extendGen('euc-mixed', 2, [genTheoremProof]);
+  extendGen('euc-similar-riders', 2, [genSimIdentity]);
   // END TOG-41 extends
 
 

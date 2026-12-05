@@ -393,11 +393,13 @@
   "euc.similar-identity-proof": {
    "name": "Prove a ratio/product identity combining two similar pairs or similarity with proportion",
    "covers": [
-    "euc-similar-riders"
+    "euc-similar-riders",
+    "euc-proportion"
    ],
-   "kps": [],
-   "status": "partial",
-   "gap": "No KP chains two similar pairs (or similarity plus the proportion theorem) into an identity such as DC²=AB·MD."
+   "kps": [
+    "euc-similar-riders.kp2"
+   ],
+   "status": "covered"
   },
   "euc.prop-length": {
    "name": "A ratio or length from the proportionality theorem",

@@ -613,6 +613,41 @@ $$\\text{angle between the lines}=\\beta-\\alpha$$
     sources: ['Siyavula Everything Maths Grade 12, Euclidean geometry (CC BY)', GAP, MEMO],
   }] });
 
+  // ---- euc-similar-riders kp2: identities from two similar pairs ------------
+  const SIMID = [
+    ['∠∠∠', 'Two triangles with all three angles equal are similar.'],
+    ['|||△s', 'Similar triangles have corresponding sides in the same ratio.'],
+    ['common', 'An angle that belongs to both triangles is equal to itself.'],
+    ['cross-multiply', 'If a/b = c/d then ad = bc: turn a ratio into a product.'],
+    ['prop thm', 'A line parallel to one side of a triangle divides the other two sides in the same ratio.'],
+  ];
+  add('euc-similar-riders', 2, { title: 'Prove an identity from two similar pairs', steps: [{
+    title: 'Work backwards from the identity to the triangles',
+    words: [
+      ['identity', 'an equation to prove, like $AD^{2}=BD\\cdot DC$, true for the figure whatever its size.'],
+      ['corresponding sides', 'sides opposite equal angles in two similar triangles.'],
+    ],
+    explain: `<p>Products and squares such as $DC^{2}=AB\\cdot MD$ come from a ratio of similar triangles, cross-multiplied. Work backwards:</p>
+<ul><li>Write the identity as a ratio: $AD^{2}=BD\\cdot DC$ becomes $\\frac{BD}{AD}=\\frac{AD}{DC}$.</li>
+<li>Read the letters off the ratio: the numerators $B,D$ and $A,D$ name one triangle side each, so look for $\\triangle ABD$ and $\\triangle CAD$ (or $\\triangle ADC$).</li>
+<li>Prove that pair similar (∠∠∠), quote the ratio (|||△s), then cross-multiply.</li>
+<li>If no single pair works, <b>chain two results</b>: prove two products equal to a common quantity (often the same side, or a ratio from the proportionality theorem), then equate or divide them.</li></ul>
+<p>In a right triangle with the altitude to the hypotenuse there are three similar triangles, giving $AD^{2}=BD\\cdot DC$, $AB^{2}=BD\\cdot BC$ and $AC^{2}=DC\\cdot BC$.</p>`,
+    fig: () => CapsGen.FIG.rightAltitude(36),
+    figNote: 'ΔABD, ΔCAD and ΔCBA are similar: each has a right angle, and the angles at B and C reappear at A.',
+    reasons: SIMID,
+    examples: [
+      { level: 'Start here', fig: () => CapsGen.FIG.rightAltitude(40, { lens: [['BD', '4'], ['DC', '9']] }), q: '$B\\hat AC=90^\\circ$ and $AD\\perp BC$. $BD=4$ and $DC=9$. Find $AD$.',
+        rows: [['\\triangle ABD\\,|||\\,\\triangle CAD', '∠∠∠'], ['\\frac{BD}{AD}=\\frac{AD}{DC}', '|||△s'], ['AD^{2}=4\\times 9=36,\\ AD=6', 'cross-multiply']], answer: '$AD=6$' },
+      { level: 'A step up', fig: () => CapsGen.FIG.rightAltitude(36), q: '$B\\hat AC=90^\\circ$ and $AD\\perp BC$. Prove that $\\frac{AB^{2}}{AC^{2}}=\\frac{BD}{DC}$.',
+        rows: [['\\triangle ABD\\,|||\\,\\triangle CBA\\ (\\hat B \\text{ common})', '∠∠∠'], ['AB^{2}=BD\\cdot BC', 'cross-multiply'], ['\\triangle ACD\\,|||\\,\\triangle BCA\\ (\\hat C \\text{ common})', '∠∠∠'], ['AC^{2}=DC\\cdot BC', 'cross-multiply'], ['\\frac{AB^{2}}{AC^{2}}=\\frac{BD\\cdot BC}{DC\\cdot BC}=\\frac{BD}{DC}', '']], answer: 'Proved' },
+      { level: 'Exam form', fig: none, q: 'In $\\triangle ABC$, $DE\\parallel BC$ with $D$ on $AB$, $E$ on $AC$; $F$ is on $BC$ with $EF\\parallel AB$. Prove that $\\frac{AD}{DB}=\\frac{BF}{FC}$.',
+        rows: [['\\frac{AD}{DB}=\\frac{AE}{EC}', 'prop thm'], ['\\frac{AE}{EC}=\\frac{BF}{FC}', 'prop thm'], ['\\frac{AD}{DB}=\\frac{BF}{FC}', '']], answer: 'Proved: both ratios equal $\\frac{AE}{EC}$' },
+    ],
+    tip: 'Turn the product into a ratio, read the two triangles from its letters, prove them similar, then cross-multiply.',
+    sources: ['Siyavula Everything Maths Grade 12, Euclidean geometry (CC BY)', GAP, MEMO],
+  }] });
+
   // END LESSONS
   const KpLessonsGaps = G;
   if (typeof module !== 'undefined' && module.exports) module.exports = KpLessonsGaps;

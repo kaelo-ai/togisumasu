@@ -262,6 +262,7 @@ const CAPS_KPS = {
   'euc-similar-riders': [
     { name: 'Similar triangles with a parallel line', keyPrereq: 'euc-similar' },
     { name: 'Find a side from a scale factor', keyPrereq: 'euc-similar' },
+    { name: 'Prove an identity from two similar pairs', keyPrereq: 'euc-similar' },
   ],
   'euc-mixed': [
     { name: 'Tan-chord with the angle at the centre', keyPrereq: 'euc-circle-riders' },

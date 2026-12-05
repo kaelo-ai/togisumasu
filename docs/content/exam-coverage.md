@@ -32,18 +32,18 @@ The question was **Nov 2015 Paper 1 Q1.1.3**, solve $2x^{-\frac{5}{3}}=64$, 4 ma
 
 | | parts | covered | partial | missing |
 |---|---|---|---|---|
-| All (checked + first-pass estimate) | 824 | 605 | 209 | 10 |
-| Checked (gates quizzes) | 824 | 605 | 209 | 10 |
+| All (checked + first-pass estimate) | 824 | 610 | 204 | 10 |
+| Checked (gates quizzes) | 824 | 610 | 204 | 10 |
 | Unchecked (estimate only, held) | 0 | 0 | 0 | 0 |
 
-Served now: 605 parts. Held back: 219 (0 unchecked, 219 checked with a gap).
+Served now: 610 parts. Held back: 214 (0 unchecked, 214 checked with a gap).
 
 ## Batches
 
 | Batch | scope | checked | covered | partial | missing |
 |---|---|---|---|---|---|
 | 0 | pilot: exponents, surds and exponent-law parts of other units | 25 | 19 | 2 | 4 |
-| 1 | parts tagged with Kaelo's mastered topics | 101 | 87 | 14 | 0 |
+| 1 | parts tagged with Kaelo's mastered topics | 101 | 92 | 9 | 0 |
 | 2 | leftovers in Kaelo's mastered topics, then his frontier topics | 100 | 66 | 34 | 0 |
 | 3 | frontier and next topics: inequalities, inverses, domain/range, concavity, ogives, 3D trig, optimisation | 100 | 70 | 30 | 0 |
 | 4 | next topics: arithmetic sequences, hyperbola, tangents/rates, analytic circles, cubic-graph distances, cyclic quads, identities | 100 | 71 | 26 | 3 |
@@ -63,11 +63,11 @@ Served now: 605 parts. Held back: 219 (0 unchecked, 219 checked with a gap).
 | M5 Trig functions | 33 | 19 | 14 | 0 |
 | M6 Finance | 43 | 32 | 11 | 0 |
 | M7 Calculus | 89 | 64 | 25 | 0 |
-| M8 Probability | 75 | 63 | 12 | 0 |
+| M8 Probability | 75 | 65 | 10 | 0 |
 | M9 Analytical geometry | 131 | 112 | 19 | 0 |
 | M10 Trigonometry | 69 | 34 | 35 | 0 |
 | M11 Sine, cosine & area rules | 24 | 16 | 8 | 0 |
-| M12 Euclidean geometry | 59 | 49 | 10 | 0 |
+| M12 Euclidean geometry | 59 | 52 | 7 | 0 |
 | M13 Statistics | 68 | 53 | 15 | 0 |
 
 ## Top gaps (partial or missing), most parts first
@@ -81,7 +81,6 @@ Served now: 605 parts. Held back: 219 (0 unchecked, 219 checked with a gap).
 | Circle equation needing Euclidean reasons (∠ in semicircle, tangent ⊥ radius) | 6 | 21 | partial | Circles, Midpoint and distance, Tangents and the tan-chord theorem | No analytic-geometry KP mixes in circle-geometry reasons. |
 | Sigma notation (first term, evaluate, rewrite, telescoping) | 6 | 21 | missing | Arithmetic sequences and series, Geometric sequences and series | No KP uses Σ notation. |
 | Unknown coordinate from a given distance (leads to a quadratic) | 5 | 26 | partial | Midpoint and distance, Quadratics by factoring | No KP solves for an unknown coordinate from a given distance. |
-| Prove a ratio/product identity combining two similar pairs or similarity with proportion | 5 | 25 | partial | Similarity riders | No KP chains two similar pairs (or similarity plus the proportion theorem) into an identity such as DC²=AB·MD. |
 | Derive a symbolic expression in 3D with the sine/cosine rule (and double angles) | 5 | 23 | partial | Three-dimensional trig problems, Law of sines & cosines | trig-3d and oblique items are numeric; none derive a formula in terms of x or θ. |
 | Values of x for which a log function lies in a range | 5 | 11 | partial | Logarithmic graphs | No KP reads or solves log inequalities. |
 | Where f is increasing or decreasing (sign of f′) | 5 | 11 | partial | Cubic graphs from the derivative | cubic-derivative finds and classifies stationary points; none ask for increasing/decreasing intervals. |
@@ -104,6 +103,7 @@ Served now: 605 parts. Held back: 219 (0 unchecked, 219 checked with a gap).
 | Solve for the interest or depreciation rate from P, A and n | 3 | 12 | partial | Simple and compound growth and decay | No KP solves A=P(1±i)^n for i (an nth root). |
 | Find x when terms are given as expressions (T2 − T1 = T3 − T2) | 3 | 11 | partial | Arithmetic sequences and series | seq-arithmetic items give T1 and d as numbers; none have algebraic terms. |
 | Prove a line is a tangent by the converse of the tan-chord theorem | 3 | 11 | partial | Circle-geometry riders | No KP practises the converse of the tan-chord theorem. |
+| Axis of symmetry of a hyperbola | 3 | 7 | partial | Hyperbolas $y=\frac{a}{x+p}+q$ | hyperbola KPs cover asymptotes and intercepts only. |
 
 ## Checked parts
 
@@ -410,7 +410,7 @@ Served now: 605 parts. Held back: 219 (0 unchecked, 219 checked with a gap).
 | 2015-nov-p2-10.2.1 | Calculate, with reasons, the length of CF. | A ratio or length from the proportionality theorem | euc-proportion.kp0 | covered |
 | 2015-nov-p2-10.2.3 | Calculate the length of AC. | A length from one pair of similar triangles | euc-similar.kp1 | covered |
 | 2015-nov-p2-10.2.4 | Write down, giving reasons, the radius of the circle passing through points A, B and C. | Converse of ∠ in a semicircle, or proving a chord is not a diameter | euc-circle-riders | partial |
-| 2015-nov-p2-11.2.2 | Determine the length of NQ. | Prove a ratio/product identity combining two similar pairs or similarity with proportion | euc-similar-riders | partial |
+| 2015-nov-p2-11.2.2 | Determine the length of NQ. | Prove a ratio/product identity combining two similar pairs or similarity with proportion | euc-similar-riders.kp2 | covered |
 | 2016-nov-p1-1.1.1 | $x(x-7)=0$ | Solve a quadratic by factoring (including a context) | quad-factor.kp0 | covered |
 | 2016-nov-p1-1.1.2 | $x^{2}-6x+2=0$ (correct to TWO decimal places) | Solve a quadratic with the formula (rounded) | quad-formula.kp0 | covered |
 | 2016-nov-p1-1.1.3 | $\sqrt{x-1}+1=x$ | Solve a radical equation by squaring, then check | radical-eq.kp0 | covered |
@@ -506,7 +506,7 @@ Served now: 605 parts. Held back: 219 (0 unchecked, 219 checked with a gap).
 | 2016-nov-p2-10.2.2.1 | (a) $\mathrm{GH}=y$ | A ratio or length from the proportionality theorem | euc-proportion.kp0 | covered |
 | 2016-nov-p2-10.2.2.2 | (b) $\triangle\mathrm{MFH}\parallel\triangle\mathrm{MGF}$ | Prove △s similar (∠∠∠) with angles from circle theorems | euc-similar.kp0 euc-tan-chord.kp1 | covered |
 | 2016-nov-p2-10.2.2.3 | (c) $\dfrac{\mathrm{GF}}{\mathrm{FH}}=\dfrac{3x}{2y}$ | A length from one pair of similar triangles | euc-similar.kp1 | covered |
-| 2016-nov-p2-10.2.3 | Show that $\dfrac{y}{x}=\sqrt{\dfrac{3}{2}}$ | Prove a ratio/product identity combining two similar pairs or similarity with proportion | euc-similar-riders | partial |
+| 2016-nov-p2-10.2.3 | Show that $\dfrac{y}{x}=\sqrt{\dfrac{3}{2}}$ | Prove a ratio/product identity combining two similar pairs or similarity with proportion | euc-similar-riders.kp2 | covered |
 | 2017-nov-p1-1.1.1 | $x^{2}+9x+14=0$ | Solve a quadratic by factoring (including a context) | quad-factor.kp0 | covered |
 | 2017-nov-p1-1.1.2 | $4x^{2}+9x-3=0$ (correct to TWO decimal places) | Solve a quadratic with the formula (rounded) | quad-formula.kp0 | covered |
 | 2017-nov-p1-1.1.3 | $\sqrt{x^{2}-5}=2\sqrt{x}$ | Solve a radical equation by squaring, then check | radical-eq.kp0 | covered |
@@ -670,7 +670,7 @@ Served now: 605 parts. Held back: 219 (0 unchecked, 219 checked with a gap).
 | 2018-nov-p2-9.2.3 | It is further given that $\hat{\mathrm{D}}_{2}=30^{\circ}$ and $\mathrm{A}\hat{\mathrm{S}}\mathrm{T}=100^{\circ}$. Prove | Converse of ∠ in a semicircle, or proving a chord is not a diameter | euc-circle-riders | partial |
 | 2018-nov-p2-10.1.1 | $\mathrm{MC}$ is a tangent to the circle at $\mathrm{C}$ | Prove a line is a tangent by the converse of the tan-chord theorem | euc-circle-riders | partial |
 | 2018-nov-p2-10.1.2 | $\triangle\mathrm{ACB}\parallel\triangle\mathrm{CMD}$ | Prove △s similar (∠∠∠) with angles from circle theorems | euc-similar.kp0 euc-tan-chord.kp1 | covered |
-| 2018-nov-p2-10.2.1 | $\dfrac{\mathrm{CM}^{2}}{\mathrm{DC}^{2}}=\dfrac{\mathrm{AM}}{\mathrm{AB}}$ | Prove a ratio/product identity combining two similar pairs or similarity with proportion | euc-similar-riders | partial |
+| 2018-nov-p2-10.2.1 | $\dfrac{\mathrm{CM}^{2}}{\mathrm{DC}^{2}}=\dfrac{\mathrm{AM}}{\mathrm{AB}}$ | Prove a ratio/product identity combining two similar pairs or similarity with proportion | euc-similar-riders.kp2 | covered |
 | 2019-nov-p1-1.1.1 | $x^{2}+5x-6=0$ | Solve a quadratic by factoring (including a context) | quad-factor.kp0 | covered |
 | 2019-nov-p1-1.1.2 | $4x^{2}+3x-5=0$ (correct to TWO decimal places) | Solve a quadratic with the formula (rounded) | quad-formula.kp0 | covered |
 | 2019-nov-p1-1.1.3 | $4x^{2}-1<0$ | Quadratic inequality: rearrange, factorise, critical values | poly-ineq.kp0 | covered |
@@ -751,7 +751,7 @@ Served now: 605 parts. Held back: 219 (0 unchecked, 219 checked with a gap).
 | 2019-nov-p2-10.2.2.1 | (a) WSTV is a cyclic quadrilateral | Prove concyclic by the converse of ∠s in the same segment | euc-circle-riders | partial |
 | 2019-nov-p2-10.2.2.2 | (b) $\triangle$WRV is isosceles | Multi-step circle angle chase or proof (equal sides, bisector) | euc-circle-riders.kp0 euc-circle-riders.kp1 | covered |
 | 2019-nov-p2-10.2.2.3 | (c) $\triangle$WRV $\|\|\|$ $\triangle$TSV | Prove △s similar (∠∠∠) with angles from circle theorems | euc-similar.kp0 euc-tan-chord.kp1 | covered |
-| 2019-nov-p2-10.2.2.4 | (d) $\dfrac{\mathrm{RV}}{\mathrm{SR}}=\dfrac{\mathrm{KV}}{\mathrm{TS}}$ | Prove a ratio/product identity combining two similar pairs or similarity with proportion | euc-similar-riders | partial |
+| 2019-nov-p2-10.2.2.4 | (d) $\dfrac{\mathrm{RV}}{\mathrm{SR}}=\dfrac{\mathrm{KV}}{\mathrm{TS}}$ | Prove a ratio/product identity combining two similar pairs or similarity with proportion | euc-similar-riders.kp2 | covered |
 | 2020-nov-p1-1.1.1 | $x^{2}-6x=0$ | Solve a quadratic by factoring (including a context) | quad-factor.kp0 | covered |
 | 2020-nov-p1-1.1.2 | $x^{2}+10x+8=0$ (correct to TWO decimal places) | Solve a quadratic with the formula (rounded) | quad-formula.kp0 | covered |
 | 2020-nov-p1-1.1.3 | $(1-x)(x+2)<0$ | Quadratic inequality: rearrange, factorise, critical values | poly-ineq.kp0 | covered |
@@ -835,7 +835,7 @@ Served now: 605 parts. Held back: 219 (0 unchecked, 219 checked with a gap).
 | 2020-nov-p2-9.1 | Use the diagram to prove the theorem which states that $\mathrm{Q}\hat{\mathrm{S}}\mathrm{T}=\hat{\mathrm{R}}$. | Prove a prescribed theorem (tan-chord, cyclic quad, proportionality by areas) | euc-mixed.kp2 | covered |
 | 2020-nov-p2-9.2.1.1 | (a) $\hat{\mathrm{N}}_{2}$ | Angle or parallel lines with reason: corresponding, alternate, co-interior, ext ∠ of △ | euc-revision.kp0 | covered |
 | 2020-nov-p2-9.2.1.2 | (b) $\hat{\mathrm{Q}}_{2}$ | Angle with reason: tan-chord, tangent ⊥ radius, tangents from a point | euc-tan-chord.kp0 euc-tan-chord.kp1 | covered |
-| 2020-nov-p2-9.2.2 | Prove, giving reasons, that $\dfrac{\mathrm{MN}}{\mathrm{NR}}=\dfrac{\mathrm{MS}}{\mathrm{SQ}}$ | Prove a ratio/product identity combining two similar pairs or similarity with proportion | euc-similar-riders | partial |
+| 2020-nov-p2-9.2.2 | Prove, giving reasons, that $\dfrac{\mathrm{MN}}{\mathrm{NR}}=\dfrac{\mathrm{MS}}{\mathrm{SQ}}$ | Prove a ratio/product identity combining two similar pairs or similarity with proportion | euc-similar-riders.kp2 | covered |
 | 2020-nov-p2-10.1.1 | FBDM is a cyclic quadrilateral | Prove a quad is cyclic: opposite angles supplementary | euc-circle-riders.kp1 | covered |
 | 2020-nov-p2-10.1.2 | $\hat{\mathrm{B}}_{3}=\hat{\mathrm{F}}_{1}$ | Multi-step circle angle chase or proof (equal sides, bisector) | euc-circle-riders.kp0 euc-circle-riders.kp1 | covered |
 | 2020-nov-p2-10.1.3 | $\triangle$CDB $\|\|\|$ $\triangle$CBE | Prove △s similar (∠∠∠) with angles from circle theorems | euc-similar.kp0 euc-tan-chord.kp1 | covered |
