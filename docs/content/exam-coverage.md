@@ -32,11 +32,11 @@ The question was **Nov 2015 Paper 1 Q1.1.3**, solve $2x^{-\frac{5}{3}}=64$, 4 ma
 
 | | parts | covered | partial | missing |
 |---|---|---|---|---|
-| All (checked + first-pass estimate) | 824 | 592 | 216 | 16 |
-| Checked (gates quizzes) | 824 | 592 | 216 | 16 |
+| All (checked + first-pass estimate) | 824 | 599 | 209 | 16 |
+| Checked (gates quizzes) | 824 | 599 | 209 | 16 |
 | Unchecked (estimate only, held) | 0 | 0 | 0 | 0 |
 
-Served now: 592 parts. Held back: 232 (0 unchecked, 232 checked with a gap).
+Served now: 599 parts. Held back: 225 (0 unchecked, 225 checked with a gap).
 
 ## Batches
 
@@ -47,9 +47,9 @@ Served now: 592 parts. Held back: 232 (0 unchecked, 232 checked with a gap).
 | 2 | leftovers in Kaelo's mastered topics, then his frontier topics | 100 | 61 | 34 | 5 |
 | 3 | frontier and next topics: inequalities, inverses, domain/range, concavity, ogives, 3D trig, optimisation | 100 | 70 | 30 | 0 |
 | 4 | next topics: arithmetic sequences, hyperbola, tangents/rates, analytic circles, cubic-graph distances, cyclic quads, identities | 100 | 71 | 26 | 3 |
-| 5 | turning points, annuities, statistics (mean/SD, regression), trig graphs, counting, parallelograms | 100 | 70 | 29 | 1 |
+| 5 | turning points, annuities, statistics (mean/SD, regression), trig graphs, counting, parallelograms | 100 | 71 | 28 | 1 |
 | 6 | lines and inclination, first principles, stationary points, trig equations, counting, loan balances | 100 | 75 | 25 | 0 |
-| 7 | quadratic equations and roots, analytic geometry basics, power rule, sine/cosine rule | 100 | 74 | 26 | 0 |
+| 7 | quadratic equations and roots, analytic geometry basics, power rule, sine/cosine rule | 100 | 80 | 20 | 0 |
 | 8 | remaining: simultaneous equations, geometric and quadratic sequences, compound/reduction trig, circle tangents, probability tables | 98 | 66 | 30 | 2 |
 
 ## By CAPS unit
@@ -64,7 +64,7 @@ Served now: 592 parts. Held back: 232 (0 unchecked, 232 checked with a gap).
 | M6 Finance | 43 | 32 | 11 | 0 |
 | M7 Calculus | 89 | 64 | 25 | 0 |
 | M8 Probability | 75 | 60 | 12 | 3 |
-| M9 Analytical geometry | 131 | 105 | 26 | 0 |
+| M9 Analytical geometry | 131 | 112 | 19 | 0 |
 | M10 Trigonometry | 69 | 34 | 35 | 0 |
 | M11 Sine, cosine & area rules | 24 | 16 | 8 | 0 |
 | M12 Euclidean geometry | 59 | 46 | 10 | 3 |
@@ -74,7 +74,6 @@ Served now: 592 parts. Held back: 232 (0 unchecked, 232 checked with a gap).
 
 | Skill type | parts | marks | status | taught by now | what's missing |
 |---|---|---|---|---|---|
-| Area of a triangle or parallelogram from coordinates | 7 | 29 | partial | Midpoint and distance, Slope & equations of lines | No analytic-geometry KP asks for an area. |
 | Values of k for which a shifted graph has roots of a given kind | 7 | 17 | partial | Transformations of graphs | No KP reads root conditions off a shifted graph. |
 | Inverse of an exponential (log), its domain after a shift | 7 | 12 | partial | Inverse functions, Logarithmic graphs | inverse KPs cover linear, cubic and rational functions; none swap an exponential for a log. |
 | Range of a parabola, hyperbola or exponential graph | 7 | 11 | partial | Domain of a function | No KP asks for a range; domain KPs only find domains of algebraic functions. |
@@ -104,6 +103,7 @@ Served now: 592 parts. Held back: 232 (0 unchecked, 232 checked with a gap).
 | Circles touching internally or externally (distance between centres) | 3 | 13 | partial | Circles, Midpoint and distance | No KP covers touching circles. |
 | Compound-angle value where the ratios come from a point or a double angle | 3 | 12 | partial | Sum & difference formulas | sum-diff only evaluates special-angle sums; never with ratios read from a point or a given cos 2B. |
 | Solve for the interest or depreciation rate from P, A and n | 3 | 12 | partial | Simple and compound growth and decay | No KP solves A=P(1±i)^n for i (an nth root). |
+| Find x when terms are given as expressions (T2 − T1 = T3 − T2) | 3 | 11 | partial | Arithmetic sequences and series | seq-arithmetic items give T1 and d as numbers; none have algebraic terms. |
 
 ## Checked parts
 
@@ -232,7 +232,7 @@ Served now: 592 parts. Held back: 232 (0 unchecked, 232 checked with a gap).
 | 2013-nov-p2-5.1.3 | The distance $\mathrm{PS}$ in surd form | Distance between two points | midpoint-distance.kp1 | covered |
 | 2013-nov-p2-5.1.4 | The coordinates of $\mathrm{T}$ | Endpoint from a midpoint | midpoint-distance.kp0 | covered |
 | 2013-nov-p2-5.2 | Determine the coordinates of $\mathrm{R}$. | Distance between two points | midpoint-distance.kp1 | covered |
-| 2013-nov-p2-5.3 | Calculate the area of $\triangle\mathrm{PTR}$. | Area of a triangle or parallelogram from coordinates | midpoint-distance lines | partial |
+| 2013-nov-p2-5.3 | Calculate the area of $\triangle\mathrm{PTR}$. | Area of a triangle or parallelogram from coordinates | midpoint-distance.kp2 | covered |
 | 2013-nov-p2-6.1 | Show that $\mathrm{M}$ is the point $(3\,;\,-1)$. | Centre and radius from the equation of a circle | circles.kp0 | covered |
 | 2013-nov-p2-6.2 | Determine the equation of $\mathrm{MR}$ in the form $y=mx+c$. | Equation of a line from two points or gradient and point | lines.kp0 | covered |
 | 2013-nov-p2-6.3 | Show that $q=2-p$. | Equation or unknown using parallel/perpendicular gradients | lines.kp1 inclination.kp1 | covered |
@@ -395,7 +395,7 @@ Served now: 592 parts. Held back: 232 (0 unchecked, 232 checked with a gap).
 | 2015-nov-p2-4.3 | Determine the equation of the tangent APB in the form $y=mx+c$. | Equation of a tangent to a circle (perpendicular to the radius) | tangents-circle.kp1 lines.kp1 | covered |
 | 2015-nov-p2-4.4 | Calculate the size of $\alpha$. | Inclination from a gradient, or gradient from an inclination | inclination.kp0 | covered |
 | 2015-nov-p2-4.5 | Calculate, with reasons, the size of $\theta$. | Circle equation needing Euclidean reasons (∠ in semicircle, tangent ⊥ radius) | circles midpoint-distance euc-tan-chord | partial |
-| 2015-nov-p2-4.6 | Calculate the area of $\triangle\mathrm{PQS}$. | Area of a triangle or parallelogram from coordinates | midpoint-distance lines | partial |
+| 2015-nov-p2-4.6 | Calculate the area of $\triangle\mathrm{PQS}$. | Area of a triangle or parallelogram from coordinates | midpoint-distance.kp2 | covered |
 | 2015-nov-p2-5.1.1 | $\sin 203^{\circ}$ | Write a reduced ratio in terms of p = sin of an acute angle (no root) | reduction.kp0 | covered |
 | 2015-nov-p2-5.1.2 | $\cos 23^{\circ}$ | Express another ratio in terms of p when sin or cos of an angle is given | basic-identities | partial |
 | 2015-nov-p2-5.1.3 | $\tan(-23^{\circ})$ | Express another ratio in terms of p when sin or cos of an angle is given | basic-identities | partial |
@@ -556,7 +556,7 @@ Served now: 592 parts. Held back: 232 (0 unchecked, 232 checked with a gap).
 | 2017-nov-p2-4.1.4 | The size of $\mathrm{P}\hat{\mathrm{K}}\mathrm{R}$ | Angle between two lines from their inclinations (exterior angle of a triangle) | inclination.kp2 | covered |
 | 2017-nov-p2-4.1.5 | The equation of the tangent to the circle at $\mathrm{K}$ in the form $y=mx+c$ | Equation of a tangent to a circle (perpendicular to the radius) | tangents-circle.kp1 lines.kp1 | covered |
 | 2017-nov-p2-4.2 | Determine the values of $t$ such that the line $y=\dfrac{1}{2}x+t$ cuts the circle at two different points. | Values of t for which a line cuts or misses a circle | circles tangents-circle | partial |
-| 2017-nov-p2-4.3 | Calculate the area of $\triangle\mathrm{SMK}$. | Area of a triangle or parallelogram from coordinates | midpoint-distance lines | partial |
+| 2017-nov-p2-4.3 | Calculate the area of $\triangle\mathrm{SMK}$. | Area of a triangle or parallelogram from coordinates | midpoint-distance.kp2 | covered |
 | 2017-nov-p2-5.1 | Simplify the expression to a single trigonometric ratio. | Simplify an expression of several reduction terms with identities | reduction.kp0 | partial |
 | 2017-nov-p2-5.2.1 | $t$ | Trig ratios and the angle from a point P(x; y): r by Pythagoras, signs from the quadrant | reduction.kp2 | covered |
 | 2017-nov-p2-5.2.2 | $\tan\beta$ | Trig ratios and the angle from a point P(x; y): r by Pythagoras, signs from the quadrant | reduction.kp2 | covered |
@@ -639,7 +639,7 @@ Served now: 592 parts. Held back: 232 (0 unchecked, 232 checked with a gap).
 | 2018-nov-p2-3.4 | Calculate the length of $\mathrm{KN}$. | Distance between two points | midpoint-distance.kp1 | covered |
 | 2018-nov-p2-3.5.1 | Calculate the possible coordinates of $\mathrm{L}$. | Unknown coordinate from a given distance (leads to a quadratic) | midpoint-distance quad-factor | partial |
 | 2018-nov-p2-3.5.2 | Determine the coordinates of $\mathrm{L}$ if it is given that $\mathrm{KLMN}$ is a parallelogram. | Fourth vertex of a parallelogram (diagonals bisect, or opposite sides) | collinear-proof.kp1 midpoint-distance.kp0 | covered |
-| 2018-nov-p2-3.6 | $\mathrm{T}$ is a point on $\mathrm{KL}$ produced. $\mathrm{TM}$ is drawn such that $\mathrm{TM}=\mathrm{LM}$. Calculate | Area of a triangle or parallelogram from coordinates | midpoint-distance lines | partial |
+| 2018-nov-p2-3.6 | $\mathrm{T}$ is a point on $\mathrm{KL}$ produced. $\mathrm{TM}$ is drawn such that $\mathrm{TM}=\mathrm{LM}$. Calculate | Area of a triangle from coordinates with the area rule (angle from inclinations) | midpoint-distance.kp1 inclination.kp2 area-rule.kp0 | covered |
 | 2018-nov-p2-4.1 | Write down the coordinates of $\mathrm{F}$. | Centre and radius from the equation of a circle | circles.kp0 | covered |
 | 2018-nov-p2-4.2 | Calculate the length of $\mathrm{FS}$. | Distance between two points | midpoint-distance.kp1 | covered |
 | 2018-nov-p2-4.3 | Write down the length of $\mathrm{HG}$. | Circles touching internally or externally (distance between centres) | circles midpoint-distance | partial |
@@ -728,7 +728,7 @@ Served now: 592 parts. Held back: 232 (0 unchecked, 232 checked with a gap).
 | 2019-nov-p2-4.3 | Show that the equation of the tangent CD is $y-x=3$. | Equation of a tangent to a circle (perpendicular to the radius) | tangents-circle.kp1 lines.kp1 | covered |
 | 2019-nov-p2-4.4 | Determine the values of $t$ for which the line $y=x+t$ will NOT touch or cut the smaller circle. | Values of t for which a line cuts or misses a circle | circles tangents-circle | partial |
 | 2019-nov-p2-4.5 | The smaller circle centred at N is transformed such that point C is translated along the tangent to D. Calculate the coo | New centre after a circle is translated along a tangent | midpoint-distance | partial |
-| 2019-nov-p2-4.6 | If it is given that the area of quadrilateral OBCD is $2a^{2}$ square units and $a>0$, show that $a=\dfrac{\sqrt{7}}{2}$ | Area of a triangle or parallelogram from coordinates | midpoint-distance lines | partial |
+| 2019-nov-p2-4.6 | If it is given that the area of quadrilateral OBCD is $2a^{2}$ square units and $a>0$, show that $a=\dfrac{\sqrt{7}}{2}$ | Area of a triangle or parallelogram from coordinates | midpoint-distance.kp2 | covered |
 | 2019-nov-p2-5.1 | Simplify the following expression to ONE trigonometric term: $\dfrac{\sin x}{\cos x\cdot\tan x}+\sin(180^{\circ}+x)\cos( | Simplify an expression of several reduction terms with identities | reduction.kp0 | partial |
 | 2019-nov-p2-5.2 | **Without using a calculator**, determine the value of: $\dfrac{\sin^{2}35^{\circ}-\cos^{2}35^{\circ}}{4\sin 10^{\circ}\ | Evaluate without a calculator by reduction, co-functions and double angles | double-angle.kp0 | partial |
 | 2019-nov-p2-5.3 | Given: $\cos 26^{\circ}=m$ **Without using a calculator**, determine $2\sin^{2}77^{\circ}$ in terms of $m$. | Double-angle plus reduction in terms of p or m | double-angle reduction | partial |
@@ -807,7 +807,7 @@ Served now: 592 parts. Held back: 232 (0 unchecked, 232 checked with a gap).
 | 2020-nov-p2-3.3 | If the equation of SK is given as $5y+2x+60=0$, calculate the coordinates of S. | Intersection of two lines | systems.kp0 | covered |
 | 2020-nov-p2-3.4 | Calculate the length of WR. | Distance between two points | midpoint-distance.kp1 | covered |
 | 2020-nov-p2-3.5 | Calculate the size of $\theta$. | Angle between two lines from their inclinations (exterior angle of a triangle) | inclination.kp2 | covered |
-| 2020-nov-p2-3.6 | Let L be a point in the third quadrant such that SWRL, in that order, forms a parallelogram. Calculate the area of SWRL. | Area of a triangle or parallelogram from coordinates | midpoint-distance lines | partial |
+| 2020-nov-p2-3.6 | Let L be a point in the third quadrant such that SWRL, in that order, forms a parallelogram. Calculate the area of SWRL. | Area of a triangle or parallelogram from coordinates | midpoint-distance.kp2 | covered |
 | 2020-nov-p2-4.1 | Determine the equation of the small circle. | Equation of a circle from its centre and radius or a point on it | circles.kp0 tangents-circle.kp0 | covered |
 | 2020-nov-p2-4.2 | Determine the equation of the circle centred at M in the form $(x-a)^{2}+(y-b)^{2}=r^{2}$ | Circle equation needing Euclidean reasons (∠ in semicircle, tangent ⊥ radius) | circles midpoint-distance euc-tan-chord | partial |
 | 2020-nov-p2-4.3 | Determine the equation of NM in the form $y=mx+c$ | Equation of a tangent to a circle (perpendicular to the radius) | tangents-circle.kp1 lines.kp1 | covered |
@@ -906,7 +906,7 @@ Served now: 592 parts. Held back: 232 (0 unchecked, 232 checked with a gap).
 | 2021-nov-p2-4.1 | Write down the length of the radius of the circle. | Equation of a circle from its centre and radius or a point on it | circles.kp0 tangents-circle.kp0 | covered |
 | 2021-nov-p2-4.2.1 | Coordinates of C | Equation of a tangent to a circle (perpendicular to the radius) | tangents-circle.kp1 lines.kp1 | covered |
 | 2021-nov-p2-4.2.2 | Coordinates of D | Fourth vertex of a parallelogram (diagonals bisect, or opposite sides) | collinear-proof.kp1 midpoint-distance.kp0 | covered |
-| 2021-nov-p2-4.2.3 | Area of $\triangle \mathrm{BCD}$ | Area of a triangle or parallelogram from coordinates | midpoint-distance lines | partial |
+| 2021-nov-p2-4.2.3 | Area of $\triangle \mathrm{BCD}$ | Area of a triangle or parallelogram from coordinates | midpoint-distance.kp2 | covered |
 | 2021-nov-p2-4.3.1 | Length of NM | Reflect a point in y = x, then a distance or midpoint | inverse.kp2 midpoint-distance.kp1 | covered |
 | 2021-nov-p2-4.3.2 | Midpoint of AF | Line through two points, intersection with y = x, midpoint | lines.kp0 midpoint-distance.kp0 systems.kp0 | covered |
 | 2021-nov-p2-5.1 | Without using a calculator, simplify the following expression to ONE trigonometric ratio: $\dfrac{\sin 140^{\circ}\cdot\ | Simplify an expression of several reduction terms with identities | reduction.kp0 | partial |

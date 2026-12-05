@@ -529,6 +529,51 @@ $$\\text{angle between the lines}=\\beta-\\alpha$$
     sources: ['Siyavula Everything Maths Grade 12, differential calculus (CC BY)', GAP, MEMO],
   }] });
 
+  // ---- midpoint-distance kp2: area from coordinates --------------------------
+  const AREA = [
+    ['half base times perpendicular height', 'Area of a triangle = ½ × base × ⊥ height, with the height measured at right angles to the base.'],
+    ['difference in coordinates', 'Along a horizontal line the length is the difference in x; along a vertical line it is the difference in y.'],
+    ['m₁ × m₂ = −1', 'Two sides with gradient product −1 are perpendicular, so one is the height of the other.'],
+    ['diagonal halves a parallelogram', 'A diagonal splits a parallelogram into two congruent triangles, so its area is 2 × one triangle, or base × ⊥ height.'],
+    ['split into pieces', 'An awkward shape is split into triangles, rectangles or trapeziums whose bases lie on the axes.'],
+  ];
+  const areaFig = () => {
+    const X = x => 20 + (x + 5) * 26, Y = y => 20 + (7 - y) * 26;
+    let b = Ln(X(-5), Y(0), X(7), Y(0)) + Ln(X(0), Y(-2), X(0), Y(7)) + T(X(7) - 8, Y(0) - 8, 'x') + T(X(0) + 12, Y(7) + 10, 'y');
+    b += Ln(X(-3), Y(0), X(3), Y(5)) + Ln(X(3), Y(5), X(5), Y(0)) + Ln(X(3), Y(5), X(3), Y(0), dash);
+    b += Dot(X(-3), Y(0)) + Dot(X(5), Y(0)) + Dot(X(3), Y(5));
+    b += T(X(-3), Y(0) + 18, 'P(−3; 0)') + T(X(5), Y(0) + 18, 'Q(5; 0)') + T(X(3) + 34, Y(5) - 8, 'S(3; 5)') + T(X(3) - 26, Y(2) + 4, 'h = 5');
+    return fig(352, 274, b, 'Triangle PQS with base PQ on the x-axis and perpendicular height 5');
+  };
+  add('midpoint-distance', 2, { title: 'Area of a triangle or parallelogram from coordinates', steps: [{
+    title: 'Find a base and the perpendicular height to it',
+    words: [
+      ['perpendicular height', 'the distance from the opposite vertex to the base line, measured at right angles to the base.'],
+      ['parallelogram', 'a quadrilateral with both pairs of opposite sides parallel; a diagonal cuts it into two equal triangles.'],
+    ],
+    explain: `<p>Every area question in analytic geometry comes back to $\\text{Area}=\\tfrac12\\times\\text{base}\\times\\perp h$. The work is choosing a base whose perpendicular height is easy to find:</p>
+<ul><li><b>A side on an axis or on a line $y=k$ or $x=k$</b>: its length is a difference in coordinates, and the height is the straight $x$- or $y$-distance from the third vertex.</li>
+<li><b>A right angle</b> (show it with $m_1\\times m_2=-1$, or it comes from a tangent and a radius): the two perpendicular sides are base and height. Find both with the distance formula.</li>
+<li><b>A parallelogram</b>: area $=$ base $\\times\\perp h$ $=2\\times$ the area of the triangle cut off by a diagonal.</li>
+<li><b>Any other shape</b>: split it with vertical or horizontal lines into triangles and trapeziums, and add the pieces.</li></ul>
+<p>Leave surds in the working until the end: $\\tfrac12\\sqrt{20}\\sqrt{125}=\\tfrac12\\sqrt{2500}=25$.</p>`,
+    fig: areaFig,
+    figNote: 'PQ lies on the x-axis, so PQ = 5 − (−3) = 8 and the height is the y-coordinate of S. Area = ½(8)(5) = 20 square units.',
+    reasons: AREA,
+    examples: [
+      { level: 'Start here', fig: none, q: '$A(-2;1)$, $B(4;1)$ and $C(1;6)$ are the vertices of $\\triangle ABC$. Calculate its area.',
+        rows: [['AB=4-(-2)=6', 'difference in coordinates'], ['\\perp h=6-1=5', 'difference in coordinates'], ['\\text{Area}=\\tfrac12(6)(5)=15\\text{ square units}', 'half base times perpendicular height']], answer: '$15$ square units' },
+      { level: 'A step up', fig: none, q: '$A(3;2)$, $B(1;1)$ and $C(-1;5)$ are the vertices of $\\triangle ABC$. Show that $A\\hat{B}C=90^\\circ$ and calculate the area.',
+        rows: [['m_{AB}=\\tfrac{2-1}{3-1}=\\tfrac12,\\ m_{BC}=\\tfrac{5-1}{-1-1}=-2', ''], ['m_{AB}\\times m_{BC}=-1\\Rightarrow AB\\perp BC', 'm₁ × m₂ = −1'], ['AB=\\sqrt{5},\\ BC=\\sqrt{20}=2\\sqrt5', ''], ['\\text{Area}=\\tfrac12(\\sqrt5)(2\\sqrt5)=5\\text{ square units}', 'half base times perpendicular height']], answer: '$5$ square units' },
+      { level: 'A step up', fig: none, q: '$A(-3;-1)$, $B(2;-1)$ and $D(-1;3)$ are vertices of parallelogram $ABCD$. Find $C$ and the area of $ABCD$.',
+        rows: [['A\\to B:\\ x+5,\\ \\text{so } C=(-1+5;\\,3)=(4;3)', ''], ['AB=5,\\ \\perp h=3-(-1)=4', 'difference in coordinates'], ['\\text{Area }ABCD=2\\times\\tfrac12(5)(4)=20\\text{ square units}', 'diagonal halves a parallelogram']], answer: '$C(4;3)$; area $20$ square units' },
+      { level: 'Exam form', fig: none, q: '$O(0;0)$, $B(0;2)$, $C(3;4)$ and $D(5;0)$ are the vertices of quadrilateral $OBCD$. Calculate its area.',
+        rows: [['\\text{Drop } CE\\perp OD,\\ E(3;0)', 'split into pieces'], ['\\text{Trapezium }OBCE=\\tfrac12(2+4)(3)=9', ''], ['\\triangle CED=\\tfrac12(2)(4)=4', 'half base times perpendicular height'], ['\\text{Area }OBCD=9+4=13\\text{ square units}', '']], answer: '$13$ square units' },
+    ],
+    tip: 'Pick the base that lies on an axis or a horizontal/vertical line, or a side at a right angle; then the height is easy.',
+    sources: ['Siyavula Everything Maths Grade 12, analytical geometry (CC BY)', GAP, MEMO],
+  }] });
+
   // END LESSONS
   const KpLessonsGaps = G;
   if (typeof module !== 'undefined' && module.exports) module.exports = KpLessonsGaps;

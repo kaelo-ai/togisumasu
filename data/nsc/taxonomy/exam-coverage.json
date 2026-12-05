@@ -1766,9 +1766,10 @@
     "midpoint-distance",
     "lines"
    ],
-   "kps": [],
-   "status": "partial",
-   "gap": "No analytic-geometry KP asks for an area."
+   "kps": [
+    "midpoint-distance.kp2"
+   ],
+   "status": "covered"
   },
   "trig.max-after-identity": {
    "name": "Maximum of an expression after simplifying with identities",
@@ -2532,6 +2533,20 @@
     "tangent-calc.kp0"
    ],
    "status": "covered"
+  },
+  "ageo.area-by-area-rule": {
+   "name": "Area of a triangle from coordinates with the area rule (angle from inclinations)",
+   "covers": [
+    "midpoint-distance",
+    "inclination",
+    "area-rule"
+   ],
+   "kps": [
+    "midpoint-distance.kp1",
+    "inclination.kp2",
+    "area-rule.kp0"
+   ],
+   "status": "covered"
   }
  },
  "leaves": {
@@ -3206,7 +3221,7 @@
   "2013-nov-p2-5.3": "ageo.area-polygon",
   "2015-nov-p2-4.6": "ageo.area-polygon",
   "2017-nov-p2-4.3": "ageo.area-polygon",
-  "2018-nov-p2-3.6": "ageo.area-polygon",
+  "2018-nov-p2-3.6": "ageo.area-by-area-rule",
   "2019-nov-p2-4.6": "ageo.area-polygon",
   "2021-nov-p2-4.2.3": "ageo.area-polygon",
   "2014-nov-p2-3.4.1": "ageo.gradient",

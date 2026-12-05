@@ -3501,6 +3501,43 @@
       ans: `${a}, ${b}`, ansTex: `a=${a},\\;b=${b}` };
   }
 
+  // midpoint-distance kp2: area of a triangle or parallelogram from coordinates (half base times perpendicular height).
+  function genCoordArea() {
+    const pr = n => n < 0 ? `(${n})` : `${n}`;
+    const pt = (n, x, y) => `${n}(${x};\\,${y})`;
+    const num = (val, prompt, hint, steps) => ({ type: 'num', val, ans: `${val}`, ansTex: `${val}\\text{ square units}`, prompt, hint, steps });
+    const half = x => Math.round(x * 50) / 100;
+    const v = R(0, 2);
+    if (v === 0) {
+      // Base on a horizontal or vertical line; the height is a straight difference of coordinates.
+      const horiz = R(0, 1), c = R(-3, 3), p1 = R(-7, -1), p2 = R(1, 7);
+      let t; do t = R(-8, 8); while (Math.abs(t - c) < 2);
+      const s = R(-5, 5), base = p2 - p1, h = Math.abs(t - c), val = half(base * h);
+      const [P, Q, S] = horiz ? [[p1, c], [p2, c], [s, t]] : [[c, p1], [c, p2], [t, s]];
+      const line = horiz ? `y=${c}` : `x=${c}`, coord = horiz ? 'x' : 'y', other = horiz ? 'y' : 'x';
+      return num(val, `$${pt('P', ...P)}$, $${pt('Q', ...Q)}$ and $${pt('S', ...S)}$ are the vertices of $\\triangle PQS$. Calculate the area of $\\triangle PQS$.`,
+        `$PQ$ lies on the line $${line}$, so use it as the base. The perpendicular height is the ${other}-distance from $S$ to that line.`,
+        [`$PQ$ lies on $${line}$: $PQ=${p2}-${pr(p1)}=${base}$ units (difference in ${coord})`, `$\\perp h$ from $S$ to $PQ$: $|${t}-${pr(c)}|=${h}$ units`, `Area $\\triangle PQS=\\tfrac12(PQ)(\\perp h)=\\tfrac12(${base})(${h})=${val}$ square units`]);
+    }
+    if (v === 1) {
+      // Right angle at B: show it with gradients, then half the product of the two legs.
+      const dirs = [[1, 2], [2, 1], [1, 3], [3, 1], [1, 1], [2, 3], [3, 2], [1, -2], [2, -1], [1, -3], [3, -1]];
+      const [p, q] = pick(dirs), k = R(1, 2), sgn = pick([1, -1]);
+      const B = [R(-3, 3), R(-3, 3)], A = [B[0] + p, B[1] + q], C = [B[0] - sgn * k * q, B[1] + sgn * k * p];
+      const ab2 = p * p + q * q, bc2 = k * k * ab2, val = half(k * ab2);
+      const rt = n => { const s = sqrtSimp(n); return s.inn === 1 ? `${s.out}` : `${s.out === 1 ? '' : s.out}\\sqrt{${s.inn}}`; };
+      const mAB = frac(q, p), mBC = frac(sgn * k * p, -sgn * k * q);
+      return num(val, `$${pt('A', ...A)}$, $${pt('B', ...B)}$ and $${pt('C', ...C)}$ are the vertices of $\\triangle ABC$. Show that $A\\hat{B}C=90^\\circ$ and hence calculate the area of $\\triangle ABC$.`,
+        'If $m_{AB}\\times m_{BC}=-1$ the two sides are perpendicular, so one is the base and the other the perpendicular height.',
+        [`$m_{AB}=\\frac{${A[1]}-${pr(B[1])}}{${A[0]}-${pr(B[0])}}=${mAB.tex}$ and $m_{BC}=\\frac{${C[1]}-${pr(B[1])}}{${C[0]}-${pr(B[0])}}=${mBC.tex}$`, `$m_{AB}\\times m_{BC}=-1$, so $AB\\perp BC$`, `$AB=\\sqrt{${p * p}+${q * q}}=${rt(ab2)}$ and $BC=\\sqrt{${(k * q) ** 2}+${(k * p) ** 2}}=${rt(bc2)}$`, `Area $=\\tfrac12(AB)(BC)=\\tfrac12(${rt(ab2)})(${rt(bc2)})=${val}$ square units`]);
+    }
+    // Parallelogram ABCD with AB horizontal: area = base x perpendicular height = 2 x area of triangle ABD.
+    const ax = R(-6, -1), ay = R(-5, 0), w = R(3, 7), h = R(2, 6), s = R(-2, 3);
+    const A = [ax, ay], B = [ax + w, ay], D = [ax + s, ay + h], C = [B[0] + s, ay + h], val = w * h;
+    return num(val, `$${pt('A', ...A)}$, $${pt('B', ...B)}$ and $${pt('D', ...D)}$ are three vertices of parallelogram $ABCD$. Determine the coordinates of $C$ and calculate the area of $ABCD$.`,
+      'The diagonals of a parallelogram bisect each other, or translate $D$ by the same move as $A\\to B$. The diagonal $BD$ cuts $ABCD$ into two triangles of equal area.',
+      [`$A\\to B$: $x$ increases by $${w}$, $y$ stays the same. So $C=(${D[0]}+${w};\\,${D[1]})=(${C[0]};\\,${C[1]})$`, `$AB$ is horizontal: $AB=${w}$ units and $\\perp h$ from $D$ to $AB$ $=${D[1]}-${pr(ay)}=${h}$ units`, `Area $\\triangle ABD=\\tfrac12(${w})(${h})=${half(w * h)}$`, `Area $ABCD=2\\times${half(w * h)}=${val}$ square units`]);
+  }
   const GENERATORS = {
     'exp-solve': genExpSolve,
     'graph-ineq': genGraphIneq,
@@ -3603,6 +3640,7 @@
   extendGen('optimisation', 2, [genOptModel]);
   extendGen('general-solution', 2, [genTrigFactor]);
   extendGen('cubic-derivative', 2, [genCoefficients]);
+  extendGen('midpoint-distance', 2, [genCoordArea]);
   // END TOG-41 extends
 
 

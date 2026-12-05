@@ -181,6 +181,7 @@ const CAPS_KPS = {
   'midpoint-distance': [
     { name: 'The midpoint of a segment', keyPrereq: 'lines' },
     { name: 'The distance between two points', keyPrereq: 'lines' },
+    { name: 'Area of a triangle or parallelogram from coordinates', keyPrereq: 'lines' },
   ],
   'inclination': [
     { name: 'Inclination from a gradient', keyPrereq: 'lines' },
