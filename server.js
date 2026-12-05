@@ -88,6 +88,21 @@ db.exec(`
     data       TEXT NOT NULL,
     updated_at INTEGER NOT NULL
   );
+  CREATE TABLE IF NOT EXISTS review_log (
+    user_id   INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    topic     TEXT NOT NULL,
+    t         INTEGER NOT NULL,
+    kind      INTEGER NOT NULL,
+    rating    INTEGER NOT NULL,
+    state     INTEGER NOT NULL,
+    elapsed   REAL,
+    scheduled REAL,
+    ms        INTEGER,
+    weight    REAL,
+    mode      TEXT,
+    applied   INTEGER,
+    PRIMARY KEY (user_id, topic, t, kind)
+  ) WITHOUT ROWID;
   CREATE TABLE IF NOT EXISTS ai_usage (
     user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     day     TEXT NOT NULL,
@@ -1003,10 +1018,44 @@ async function api(req, res, url) {
       return send(res, 400, { error: 'Progress must be an object with a skills map.' });
     const now = Date.now();
     q.putProgress.run(user.id, JSON.stringify(data), now);
+    saveReviewLog(user.id, data.rlq, now);
     return send(res, 200, { ok: true, updatedAt: now });
   }
 
   return send(res, 404, { error: 'Not found' });
+}
+
+/* ---------------- review log (TOG-40) ----------------
+   The client queues FSRS revlog-style rows on progress.rlq (Mastery.REVLOG_FIELDS). Each save copies them
+   here; the primary key makes repeats a no-op, so the client never has to clear its queue. Account id only. */
+const insertReview = db.prepare(`INSERT OR IGNORE INTO review_log (user_id, topic, t, kind, rating, state, elapsed, scheduled, ms, weight, mode, applied)
+  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`);
+function validReviewRow(r, now) {
+  if (!Array.isArray(r) || r.length < 11) return false;
+  const [topic, t, rating, state, elapsed, scheduled, ms, kind, weight, mode, applied] = r;
+  const num = x => typeof x === 'number' && Number.isFinite(x);
+  return typeof topic === 'string' && topic.length > 0 && topic.length <= 80 && /^[\w.:-]+$/.test(topic)
+    && num(t) && t > now - 3 * 365 * 864e5 && t < now + 864e5
+    && [1, 2, 3, 4].includes(rating) && [0, 1, 2, 3].includes(state) && [0, 1, 2].includes(kind)
+    && num(elapsed) && elapsed >= 0 && num(scheduled) && scheduled >= 0
+    && (ms === null || (num(ms) && ms >= 0 && ms < 864e5)) && num(weight) && weight >= 0 && weight <= 1
+    && typeof mode === 'string' && mode.length <= 16 && (applied === 0 || applied === 1);
+}
+function saveReviewLog(userId, rows, now) {
+  if (!Array.isArray(rows) || !rows.length) return 0;
+  let n = 0;
+  try {
+    db.exec('BEGIN');
+    for (const r of rows.slice(-500)) {
+      if (!validReviewRow(r, now)) continue;
+      n += Number(insertReview.run(userId, r[0], Math.round(r[1]), r[7], r[2], r[3], r[4], r[5], r[6] == null ? null : Math.round(r[6]), r[8], r[9], r[10]).changes || 0);
+    }
+    db.exec('COMMIT');
+  } catch (e) {
+    try { db.exec('ROLLBACK'); } catch (_) {}
+    console.warn('[review_log] not saved:', e.message);
+  }
+  return n;
 }
 
 /* ---------------- AI tutor context ---------------- */
