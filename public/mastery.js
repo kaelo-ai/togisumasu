@@ -23,6 +23,9 @@
 'use strict';
 (function (root) {
 
+// FSRS-6 via the official ts-fsrs library, vendored unchanged (public/vendor/ts-fsrs.umd.js, MIT; see public/vendor/README.md).
+const TSFSRS = (root && root.FSRS && root.FSRS.fsrs) ? root.FSRS : (typeof require === 'function' ? require('./vendor/ts-fsrs.umd.js') : null);
+
 const DAY = 864e5;
 const INT = [0, 1, 3, 7, 16, 35, 70];
 const DAILY = {
@@ -178,6 +181,185 @@ function intervalMs(lv, ease) {
   return Math.round(INT[i] * clampEase(ease == null ? SPACING.defaultEase : ease) * DAY);
 }
 
+/* ---------- FSRS memory model (TOG-40) ----------
+   Scheduling uses FSRS-6 (ts-fsrs, default weights). Each mastered topic carries a compact card on skill.fs:
+     { s: stability in days, d: difficulty 1-10, lr: last review (ms), n: reviews, l: lapses, st: FSRS state }
+   skill.due stays Togi's scheduling truth: a direct review sets it from FSRS, FIRe moves it, and repairs,
+   shore-ups and exam evidence can pull it in. Retrievability always comes from the card.
+   A topic mastered before TOG-40 has no card; fsOf() derives one from its old interval (stability = that
+   interval / intervalPerStability, last review = due - interval), so its due date is unchanged and recall at the due date equals the target retention (FSRS_CFG.retention).
+   The old level ladder (INT) and ease survive only for that conversion and the level shown in the UI.
+   Design note: docs/research/fsrs-design.md */
+const FSRS_CFG = {
+  // Target recall at the moment a review comes due (the "desired retention" dial). 0.85 means about 15% of
+  // reviews are expected to be forgotten, for fewer reviews than 0.9. Change only this number to move the dial.
+  retention: 0.85,
+  // A school-year ceiling. FSRS's own default is 100 years.
+  maxIntervalDays: 365,
+  // A correct answer faster than this may be a lucky guess, so it is never rated Easy.
+  guessMs: 5000,
+  fluencyGuessMs: 2000,
+  // Review-log entries kept on the progress document until the server has them (a ring buffer).
+  logMax: 300,
+  minStability: 0.01,
+};
+const RATING = { again: 1, hard: 2, good: 3, easy: 4 };
+const FSTATE = { new: 0, learning: 1, review: 2, relearning: 3 };
+const FSRS_PARAMS = TSFSRS ? TSFSRS.generatorParameters({ request_retention: FSRS_CFG.retention, maximum_interval: FSRS_CFG.maxIntervalDays, enable_fuzz: false, enable_short_term: false }) : null;
+const FS = TSFSRS ? TSFSRS.fsrs(FSRS_PARAMS) : null;
+// FSRS stability S is the time for recall to fall to 90%. A review is due when recall falls to FSRS_CFG.retention,
+// which is intervalPerStability x S days later (1 at 0.9, about 1.9 at 0.85). Used to keep legacy due dates and FIRe
+// shifts in the same units as the library's own intervals.
+const intervalPerStability = (() => {
+  if (!FSRS_PARAMS) return 1;
+  const decay = -FSRS_PARAMS.w[20];
+  const factor = Math.pow(0.9, 1 / decay) - 1;
+  return (Math.pow(FSRS_CFG.retention, 1 / decay) - 1) / factor;
+})();
+const r4 = x => Math.round(x * 1e4) / 1e4;
+const r2 = x => Math.round(x * 100) / 100;
+
+function legacyDifficulty(ease) {
+  return r4(Math.max(1, Math.min(10, 5 + (1 - clampEase(ease)) * 6)));
+}
+
+// The topic's FSRS card in compact form, or null if it is not mastered.
+function fsOf(raw) {
+  const s = asSkill(raw);
+  if (s.lv <= 0) return null;
+  if (s.fs && s.fs.s > 0 && Number.isFinite(s.fs.lr)) return s.fs;
+  const S = intervalMs(s.lv, s.ease) / DAY / intervalPerStability;
+  const lr = s.due ? s.due - S * intervalPerStability * DAY : (s.last || 0);
+  return { s: r4(S), d: legacyDifficulty(s.ease), lr, n: s.lv, l: 0, st: FSTATE.review };
+}
+
+// `now` clamps the last review so a card can never be reviewed "before" it was last seen (ts-fsrs rejects that).
+function toCard(fsc, due, now) {
+  const lr = now == null ? fsc.lr : Math.min(fsc.lr, now);
+  return {
+    due: new Date(due), stability: fsc.s, difficulty: fsc.d,
+    scheduled_days: Math.max(0, Math.round((due - lr) / DAY)),
+    reps: fsc.n || 0, lapses: fsc.l || 0, learning_steps: 0,
+    state: fsc.st == null ? FSTATE.review : fsc.st, last_review: new Date(lr),
+  };
+}
+
+function fromCard(card) {
+  return { s: r4(card.stability), d: r4(card.difficulty), lr: +card.last_review, n: card.reps, l: card.lapses, st: card.state };
+}
+
+// FSRS retrievability now (0-1), or null for a topic that is not mastered.
+function retrievability(raw, now) {
+  const s = asSkill(raw);
+  const fsc = fsOf(s);
+  if (!fsc || !FS) return null;
+  return FS.retrievability(toCard(fsc, s.due || now, now), new Date(now), false);
+}
+
+function stabilityOf(raw) {
+  const fsc = fsOf(raw);
+  return fsc ? fsc.s : 0;
+}
+
+// One full FSRS review of a topic at `now`. A topic with no card starts a new one.
+function fsrsReview(raw, rating, now) {
+  const s = asSkill(raw);
+  const fsc = fsOf(s);
+  const card = fsc ? toCard(fsc, s.due || now, now) : TSFSRS.createEmptyCard(new Date(now));
+  const out = FS.next(card, new Date(now), rating).card;
+  return {
+    fs: fromCard(out), due: +out.due, state: fsc ? fsc.st : FSTATE.new,
+    elapsed: fsc ? Math.max(0, (now - Math.min(fsc.lr, now)) / DAY) : 0,
+    scheduled: fsc ? Math.max(0, ((s.due || now) - Math.min(fsc.lr, now)) / DAY) : 0,
+  };
+}
+
+// Togi outcome -> FSRS rating. A miss is Again. A hint or a slow pass is Hard. A quiz or exam answer,
+// or one with no timing, is Good. A very fast pass might be a guess, so it is Good, never Easy.
+// Easy needs a quick, unhinted pass that follows another one (the same "clean" streak ease used).
+function ratingFor(input, skill) {
+  const i = input || {};
+  if (!i.ok) return RATING.again;
+  if (i.hint) return RATING.hard;
+  const ms = i.ms;
+  if (i.mode === 'quiz' || i.mode === 'nsc' || ms == null || !Number.isFinite(ms)) return RATING.good;
+  if (ms >= SPACING.slowMs) return RATING.hard;
+  if (ms < (i.mode === 'fluency' ? FSRS_CFG.fluencyGuessMs : FSRS_CFG.guessMs)) return RATING.good;
+  if (ms <= SPACING.quickMs && (asSkill(skill).clean || 0) + 1 >= SPACING.cleanNeeded) return RATING.easy;
+  return RATING.good;
+}
+
+// FIRe as partial FSRS reviews. `w` is the graph weight (already scaled). Credit moves the topic's memory
+// a fraction w of the way towards where a full Good review now would put it (stability rises, the last
+// review date stays). A penalty moves it a fraction w towards a lapse (Again now). Togi's due date moves
+// by the same amount of time, as FIRe always did.
+function partialReview(raw, w, now, dir) {
+  const s = asSkill(raw);
+  const fsc = fsOf(s);
+  if (!fsc || !FS || !(w > 0)) return null;
+  const lr = Math.min(fsc.lr, now);
+  const memDue = lr + fsc.s * intervalPerStability * DAY;
+  const card = toCard(fsc, s.due || now, now);
+  if (dir === 'credit') {
+    const good = FS.next(card, new Date(now), RATING.good).card;
+    const goodDue = now + good.stability * intervalPerStability * DAY;
+    if (goodDue <= memDue) return null;
+    const shift = Math.min(1, w) * (goodDue - memDue);
+    const base = Math.max(s.due || 0, now);
+    const due = Math.min(base + shift, Math.max(base, goodDue));
+    return { fs: { ...fsc, lr, s: r4((memDue + shift - lr) / DAY / intervalPerStability) }, due };
+  }
+  const again = FS.next(card, new Date(now), RATING.again).card;
+  const againDue = now + again.stability * intervalPerStability * DAY;
+  if (againDue >= memDue) return null;
+  const shift = Math.min(1, w) * (memDue - againDue);
+  const S = Math.max(FSRS_CFG.minStability, (memDue - shift - lr) / DAY / intervalPerStability);
+  return { fs: { ...fsc, lr, s: r4(S) }, due: Math.max(now, (s.due || 0) - shift) };
+}
+
+/* ---------- review log (FSRS revlog-compatible) ----------
+   One compact row per direct answer and per implicit (FIRe) review, queued on progress.rlq until the
+   server copies it into SQLite (review_log). The queue is a ring buffer of FSRS_CFG.logMax rows.
+   Row: [topic, t (ms), rating 1-4, state before (0 new, 1 learning, 2 review, 3 relearning),
+         elapsed days, scheduled days, answer ms | null, kind (0 direct, 1 implicit credit, 2 implicit penalty),
+         weight (1 for direct), mode, applied to the card (1) or logged only (0)] */
+const REVLOG_FIELDS = ['topic', 't', 'rating', 'state', 'elapsed', 'scheduled', 'ms', 'kind', 'weight', 'mode', 'applied'];
+const REVLOG_KIND = { direct: 0, credit: 1, penalty: 2 };
+
+function logReview(progress, row) {
+  const q = Array.isArray(progress.rlq) ? progress.rlq.slice() : [];
+  q.push(row);
+  if (q.length > FSRS_CFG.logMax) q.splice(0, q.length - FSRS_CFG.logMax);
+  return { ...progress, rlq: q };
+}
+
+function revlogRow(id, now, rating, state, elapsed, scheduled, ms, kind, weight, mode, applied) {
+  return [String(id), now, rating, state, r2(elapsed || 0), r2(scheduled || 0), Number.isFinite(ms) ? Math.round(ms) : null, kind, r2(weight == null ? 1 : weight), String(mode || ''), applied ? 1 : 0];
+}
+
+function revlogObject(row) {
+  const o = {};
+  REVLOG_FIELDS.forEach((k, i) => { o[k] = row[i]; });
+  return o;
+}
+
+// Give every mastered topic an explicit FSRS card derived from its current schedule. Due dates, levels and
+// everything else are left alone, and running it twice changes nothing.
+function migrateProgress(progress) {
+  if (!progress || typeof progress !== 'object' || !progress.skills) return progress;
+  const skills = {};
+  let changed = false;
+  for (const [id, raw] of Object.entries(progress.skills)) {
+    const s = raw && typeof raw === 'object' ? raw : {};
+    if ((s.lv || 0) > 0 && !(s.fs && s.fs.s > 0)) {
+      skills[id] = { ...s, fs: fsOf(s) };
+      changed = true;
+    } else skills[id] = s;
+  }
+  if (!changed && progress.fsrs === 1) return progress;
+  return { ...progress, skills, fsrs: 1 };
+}
+
 function adjustEase(skill, input) {
   const sp = SPACING;
   let ease = easeOf(skill);
@@ -246,6 +428,7 @@ function asSkill(raw) {
     placed: s.placed || 0,
     inferred: s.inferred || 0,
     fluencyAt: s.fluencyAt || 0,
+    fs: s.fs && typeof s.fs === 'object' ? { ...s.fs } : null,
   };
 }
 
@@ -274,6 +457,7 @@ function writeSkill(progress, id, skill) {
   if (!clean.placed) delete clean.placed;
   if (!clean.inferred) delete clean.inferred;
   if (!clean.fluencyAt) delete clean.fluencyAt;
+  if (!clean.fs) delete clean.fs;
   next.skills[id] = clean;
   return next;
 }
@@ -414,15 +598,14 @@ function applyFire(progress, topicId, ok, now, catalog, opts) {
     for (const [id, weight] of down) {
       const skill = skillOf(progress, id);
       if (skill.lv <= 0 || skill.fix) continue;
-      const interval = intervalMs(skill.lv, skill.ease);
-      let credit = weight * FIRE.creditScale * interval;
-      if (early) credit *= FIRE.earlyCredit;
-      const cap = now + FIRE.maxHorizonIntervals * interval;
-      const base = Math.max(skill.due || 0, now);
-      const due = Math.min(base + credit, cap);
-      if (due > (skill.due || 0)) {
-        progress = writeSkill(progress, id, { ...skill, due });
-        updates.push({ id, dir: 'credit', weight, due, prev: skill.due || 0 });
+      let w = weight * FIRE.creditScale;
+      if (early) w *= FIRE.earlyCredit;
+      const part = partialReview(skill, w, now, 'credit');
+      if (part && part.due > (skill.due || 0)) {
+        const before = fsOf(skill);
+        progress = writeSkill(progress, id, { ...skill, fs: part.fs, due: part.due });
+        progress = logReview(progress, revlogRow(id, now, RATING.good, before.st, (now - before.lr) / DAY, ((skill.due || now) - before.lr) / DAY, null, REVLOG_KIND.credit, w, options.mode, 1));
+        updates.push({ id, dir: 'credit', weight, due: part.due, prev: skill.due || 0 });
       }
     }
   } else {
@@ -430,12 +613,13 @@ function applyFire(progress, topicId, ok, now, catalog, opts) {
     for (const [id, weight] of up) {
       const skill = skillOf(progress, id);
       if (skill.lv <= 0 || skill.fix) continue;
-      const interval = intervalMs(skill.lv, skill.ease);
-      const pull = weight * FIRE.penaltyScale * interval;
-      const due = Math.max(now, (skill.due || 0) - pull);
-      if (due < (skill.due || 0)) {
-        progress = writeSkill(progress, id, { ...skill, due });
-        updates.push({ id, dir: 'penalty', weight, due, prev: skill.due || 0 });
+      const w = weight * FIRE.penaltyScale;
+      const part = partialReview(skill, w, now, 'penalty');
+      if (part && part.due < (skill.due || 0)) {
+        const before = fsOf(skill);
+        progress = writeSkill(progress, id, { ...skill, fs: part.fs, due: part.due });
+        progress = logReview(progress, revlogRow(id, now, RATING.again, before.st, (now - before.lr) / DAY, ((skill.due || now) - before.lr) / DAY, null, REVLOG_KIND.penalty, w, options.mode, 1));
+        updates.push({ id, dir: 'penalty', weight, due: part.due, prev: skill.due || 0 });
       }
     }
   }
@@ -833,7 +1017,7 @@ function mustTakeQuiz(progress, now, due, courseId) {
 function overdueRatio(skill, now) {
   const s = asSkill(skill);
   if (s.lv <= 0) return 0;
-  return (now - (s.due || 0)) / intervalMs(s.lv, s.ease);
+  return (now - (s.due || 0)) / (Math.max(FSRS_CFG.minStability, stabilityOf(s)) * intervalPerStability * DAY);
 }
 
 function byRisk(progress, now) {
@@ -980,6 +1164,9 @@ function applyAnswer(progress, input, catalog) {
   }
   if (xkey) progress = withTasks(progress, { ...openTasks(progress), [xkey]: tally(openTasks(progress)[xkey], xk, id, ok, { ...input, mode }, now) });
 
+  const pre = s;
+  const rating = ratingFor({ ...input, ok, mode }, pre);
+  let applied = null; // set when this answer updates the FSRS card
   s = { ...s, a: s.a + 1, last: now };
   s.rec = pushRecent(s, ok);
   const rateWasBelow = rateBelow({ rec: s.rec.slice(0, -1) });
@@ -1024,12 +1211,14 @@ function applyAnswer(progress, input, catalog) {
         s.s = s.kpS;
         if (s.kpS >= LESSON.passCount) {
           if (kpIndex + 1 >= total) {
+            applied = fsrsReview({ ...s, lv: 0 }, RATING.good, now);
             s.lv = 1;
             s.s = 0;
             s.kp = 0;
             s.kpS = 0;
-            s.due = now + DAY;
-            ev = { k: 'mastered', kp: kpIndex };
+            s.fs = applied.fs;
+            s.due = applied.due;
+            ev = { k: 'mastered', kp: kpIndex, d: Math.round((s.due - now) / DAY) };
             progress = markQuizRecent(progress, id, (input && input.courseId) || (catalog && catalog.courseId));
           } else {
             s.kp = kpIndex + 1;
@@ -1053,20 +1242,26 @@ function applyAnswer(progress, input, catalog) {
     } else if (ok) {
       s.s = (s.s || 0) + 1;
       if (s.s >= 3) {
+        applied = fsrsReview({ ...s, lv: 0 }, RATING.good, now);
         s.lv = 1;
         s.s = 0;
-        s.due = now + DAY;
-        ev = { k: 'mastered' };
+        s.fs = applied.fs;
+        s.due = applied.due;
+        ev = { k: 'mastered', d: Math.round((s.due - now) / DAY) };
         progress = markQuizRecent(progress, id, (input && input.courseId) || (catalog && catalog.courseId));
       }
     } else s.s = 0;
   } else if (mode === 'quiz') {
     if (ok) {
       if (s.due <= now) {
+        applied = fsrsReview(pre, rating, now);
         s.lv = Math.min(6, s.lv + 1);
-        s.due = now + intervalMs(s.lv, s.ease);
+        s.fs = applied.fs;
+        s.due = applied.due;
       }
     } else {
+      applied = fsrsReview(pre, RATING.again, now);
+      s.fs = applied.fs;
       s.fix = 1;
       s.s = 0;
       s.lv = 1;
@@ -1079,11 +1274,12 @@ function applyAnswer(progress, input, catalog) {
       s.ease = nextEase.ease;
       s.clean = nextEase.clean;
     }
+    applied = fsrsReview(pre, rating, now);
+    s.fs = applied.fs;
     if (ok) {
       s.lv = Math.min(6, s.lv + 1);
-      const gap = intervalMs(s.lv, s.ease);
-      s.due = now + gap;
-      ev = { k: 'reviewed', d: Math.round(gap / DAY), ease: easeOf(s) };
+      s.due = applied.due;
+      ev = { k: 'reviewed', d: Math.round((s.due - now) / DAY), rating };
       progress = clearShore(progress, id);
     } else {
       s.fix = 1;
@@ -1091,9 +1287,13 @@ function applyAnswer(progress, input, catalog) {
       s.lv = Math.max(1, s.lv - 1);
       s.due = now;
       s.repairFails = 0;
-      ev = { k: 'failedReview', ease: easeOf(s) };
+      ev = { k: 'failedReview' };
     }
   } else if (!ok) {
+    // A miss before the topic was due is still evidence of forgetting: a lapse in FSRS. The topic comes
+    // back within a day, as before, without going into repair.
+    applied = fsrsReview(pre, RATING.again, now);
+    s.fs = applied.fs;
     s.due = Math.min(s.due, now + DAY);
     ev = { k: 'pulled' };
   }
@@ -1112,8 +1312,16 @@ function applyAnswer(progress, input, catalog) {
 
   progress = writeSkill(progress, id, s);
   progress = { ...progress, t: now };
+  {
+    const card = applied || null;
+    const pfs = fsOf(pre);
+    const state = card ? card.state : (pre.fix ? FSTATE.relearning : pfs ? FSTATE.review : (pre.a > 0 ? FSTATE.learning : FSTATE.new));
+    const elapsed = card ? card.elapsed : (pfs ? Math.max(0, (now - pfs.lr) / DAY) : 0);
+    const scheduled = card ? card.scheduled : (pfs ? Math.max(0, ((pre.due || now) - pfs.lr) / DAY) : 0);
+    progress = logReview(progress, revlogRow(id, now, rating, state, elapsed, scheduled, input.ms, REVLOG_KIND.direct, 1, mode, !!card));
+  }
 
-  const fire = applyFire(progress, id, ok, now, cat, { early: earlyCredit });
+  const fire = applyFire(progress, id, ok, now, cat, { early: earlyCredit, mode });
   progress = fire.progress;
   if (ev && fire.updates.length) ev = { ...ev, fire: fire.updates };
   else if (!ev && fire.updates.length) ev = { k: 'fire', fire: fire.updates };
@@ -1478,6 +1686,7 @@ const Mastery = {
   QUIZ_COURSE_DEFAULT, emptyQuiz, quizState, writeQuizState, markQuizRecent, quizIsDue,
   missingCoursePrereqs, isCourseMastered, courseMasteredIds, courseAnswerStats, holdingPrereqIds,
   easeOf, clampEase, adjustEase, recentRate, rateBelow, pushRecent,
+  FSRS_CFG, FSRS_PARAMS, intervalPerStability, RATING, FSTATE, REVLOG_FIELDS, REVLOG_KIND, fsOf, toCard, fromCard, retrievability, stabilityOf, fsrsReview, ratingFor, partialReview, logReview, revlogRow, revlogObject, migrateProgress, legacyDifficulty,
   startPlacement, nextPlacementTopic, applyPlacementAnswer, finalizePlacement, classifyPlacement, placementState, unit0Graph,
   isFluencyTopic, fluencyDueTopics, pickFluencySet,
   EXAM_EVIDENCE, applyExamEvidence, examEvidenceFor,

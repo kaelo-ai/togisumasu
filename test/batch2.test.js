@@ -96,7 +96,9 @@ t('a failed due review shortens the next ease factor and clears the clean streak
   assert.equal(s.ease, 0.85);
   assert.equal(s.clean || 0, 0);
   assert.equal(out.event.k, 'failedReview');
-  assert.equal(out.event.ease, 0.85);
+  // FSRS (TOG-40): the miss is a lapse on the card, and stability drops.
+  assert.equal(s.fs.l, 1);
+  assert.ok(s.fs.s < Mastery.intervalMs(3, 1) / DAY);
 });
 
 t('a slow or hinted pass shortens ease; a quick hinted pass does not count as clean', () => {
@@ -117,15 +119,17 @@ t('two clean, quick due-review passes lengthen ease, then the streak resets', ()
   const first = review(p, 'b', true, now, { ms: 9_000 });
   assert.equal(first.progress.skills.b.ease || undefined, undefined); // still default, stripped
   assert.equal(Mastery.skillOf(first.progress, 'b').clean, 1);
-  assert.equal(first.event.d, INT[4]); // lv 3→4, ease 1 → 16 days
-  // next due review at the new date
+  // FSRS (TOG-40): the first quick pass is Good; the second in a row is Easy, which spaces it further.
+  assert.equal(first.event.rating, Mastery.RATING.good);
+  assert.equal(first.event.d, Math.round((Mastery.fsrsReview(p.skills.b, Mastery.RATING.good, now).due - now) / DAY));
   const due = first.progress.skills.b.due;
   const second = review(first.progress, 'b', true, due, { ms: 10_000 });
   const s = Mastery.skillOf(second.progress, 'b');
   assert.equal(s.ease, 1.08);
   assert.equal(s.clean, 0);
-  assert.equal(second.event.d, Math.round(INT[5] * 1.08));
-  assert.equal(second.progress.skills.b.due - due, Mastery.intervalMs(5, 1.08));
+  assert.equal(second.event.rating, Mastery.RATING.easy);
+  const asGood = Mastery.fsrsReview(first.progress.skills.b, Mastery.RATING.good, due);
+  assert.ok(second.progress.skills.b.due > asGood.due, 'Easy schedules later than Good');
 });
 
 t('ease stays inside its bounds after many fails or many clean streaks', () => {
@@ -142,7 +146,8 @@ t('a successful due review with no timing data leaves ease unchanged', () => {
   const now = 2_000_000_000_000;
   const p = start({ b: mastered(3, now) });
   const out = review(p, 'b', true, now);
-  assert.equal(out.event.d, INT[4]);
+  assert.equal(out.event.rating, Mastery.RATING.good, 'no timing data: Good');
+  assert.equal(out.progress.skills.b.due, Mastery.fsrsReview(p.skills.b, Mastery.RATING.good, now).due);
   assert.equal(out.progress.skills.b.ease, undefined);
   assert.equal(Mastery.skillOf(out.progress, 'b').clean, 0);
 });
@@ -161,8 +166,11 @@ t('older progress without ease or rec still records a review on the original int
   p.skills.b = { a: 4, c: 4, lv: 2, due: now };
   const out = review(p, 'b', true, now);
   assert.equal(out.event.k, 'reviewed');
-  assert.equal(out.event.d, INT[3]);
-  assert.equal(out.progress.skills.b.due, now + INT[3] * DAY);
+  // The old level-2 interval (3 days) is the card's interval at the target retention, so stability = 3 / intervalPerStability.
+  assert.ok(Math.abs(Mastery.fsOf(p.skills.b).s - INT[2] / Mastery.intervalPerStability) < 1e-3);
+  const want = Mastery.fsrsReview(p.skills.b, Mastery.RATING.good, now).due;
+  assert.equal(out.progress.skills.b.due, want);
+  assert.ok(want > now + INT[2] * DAY, 'a passed review spaces it further than before');
   assert.equal(out.progress.skills.b.ease, undefined);
 });
 
@@ -177,10 +185,16 @@ t('FIRe credit scales with the learner\'s current eased interval', () => {
   const out = Mastery.applyFire(p, 'c', true, now, toy(), { early: false });
   const next = out.progress.skills.a.due;
   const weight = FIRE.directWeight * FIRE.directWeight * FIRE.hopDecay;
-  const expectedCredit = weight * FIRE.creditScale * Mastery.intervalMs(2, 1.6);
-  const cap = now + FIRE.maxHorizonIntervals * Mastery.intervalMs(2, 1.6);
-  const expected = Math.min(due + expectedCredit, cap);
+  const F = require('../public/vendor/ts-fsrs.umd.js');
+  const sched = F.fsrs(Mastery.FSRS_PARAMS);
+  const card = Mastery.fsOf(p.skills.a);
+  const good = sched.next(Mastery.toCard(card, p.skills.a.due, now), new Date(now), F.Rating.Good).card;
+  const IVF = Mastery.intervalPerStability;
+  const memDue = card.lr + card.s * IVF * DAY, goodDue = now + good.stability * IVF * DAY;
+  const expected = Math.min(due + weight * FIRE.creditScale * (goodDue - memDue), Math.max(due, goodDue));
   assert.ok(Math.abs(next - expected) < 1, `got ${next - due}, want ${expected - due}`);
+  // A higher legacy ease means a longer interval, so a larger starting stability.
+  assert.ok(Mastery.fsOf(p.skills.a).s > Mastery.fsOf({ lv: 2, due }).s);
 });
 
 // ---------- rate check ----------

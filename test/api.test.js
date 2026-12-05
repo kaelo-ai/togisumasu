@@ -92,6 +92,22 @@ server.listen(0, async () => {
   await t('A saves progress', async () => assert.equal((await a('PUT', '/api/progress', { data: progA })).status, 200));
   await t('B saves progress', async () => assert.equal((await b('PUT', '/api/progress', { data: progB })).status, 200));
   await t('A sees only A', async () => assert.deepEqual((await a('GET', '/api/progress')).json.data, progA));
+  await t('review-log rows on progress are copied into review_log once, and bad rows are dropped (TOG-40)', async () => {
+    const now = Date.now();
+    const good = ['lin-eq', now - 5000, 3, 2, 2.5, 3, 41000, 0, 1, 'review', 1];
+    const implicit = ['radians', now - 5000, 3, 2, 1.25, 4, null, 1, 0.33, 'review', 1];
+    const bad = [['<script>', now, 3, 2, 0, 0, null, 0, 1, 'x', 1], ['lin-eq', now, 9, 2, 0, 0, null, 0, 1, 'x', 1], ['lin-eq', now + 9 * 864e5, 3, 2, 0, 0, null, 0, 1, 'x', 1], 'nope'];
+    const data = { ...progA, rlq: [good, implicit, ...bad] };
+    assert.equal((await a('PUT', '/api/progress', { data })).status, 200);
+    assert.equal((await a('PUT', '/api/progress', { data })).status, 200, 'saving the same queue again is fine');
+    const uid = db.prepare("SELECT id FROM users WHERE email = 'alice@example.com'").get().id;
+    const rows = db.prepare('SELECT topic, kind, rating, ms, weight FROM review_log WHERE user_id = ? ORDER BY kind').all(uid);
+    assert.equal(rows.length, 2);
+    assert.deepEqual({ ...rows[0] }, { topic: 'lin-eq', kind: 0, rating: 3, ms: 41000, weight: 1 });
+    assert.deepEqual({ ...rows[1] }, { topic: 'radians', kind: 1, rating: 3, ms: null, weight: 0.33 });
+    assert.equal((await a('PUT', '/api/progress', { data: progA })).status, 200);
+    assert.deepEqual((await a('GET', '/api/progress')).json.data, progA);
+  });
   await t('B sees only B', async () => assert.deepEqual((await b('GET', '/api/progress')).json.data, progB));
   await t('invalid progress shape rejected', async () => assert.equal((await a('PUT', '/api/progress', { data: { nope: 1 } })).status, 400));
   await t('non-JSON body rejected', async () => assert.ok((await a('PUT', '/api/progress', 'data=1', { 'Content-Type': 'text/plain' })).status >= 400));

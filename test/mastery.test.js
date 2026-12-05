@@ -48,10 +48,15 @@ t('FIRe success on an advanced topic pushes a mastered ancestor later', () => {
   const next = out.progress.skills.a.due;
   assert.ok(next > due, 'due date should move later');
   const weight = FIRE.directWeight * FIRE.directWeight * FIRE.hopDecay; // c→b→a, two default hops
-  const expectedCredit = weight * FIRE.creditScale * (INT[2] * DAY);
-  const cap = now + FIRE.maxHorizonIntervals * INT[2] * DAY;
-  const expected = Math.min(due + expectedCredit, cap);
+  const F = require('../public/vendor/ts-fsrs.umd.js');
+  const sched = F.fsrs(Mastery.FSRS_PARAMS);
+  const card = Mastery.fsOf(p.skills.a);
+  const good = sched.next(Mastery.toCard(card, p.skills.a.due, now), new Date(now), F.Rating.Good).card;
+  const IVF = Mastery.intervalPerStability;
+  const memDue = card.lr + card.s * IVF * DAY, goodDue = now + good.stability * IVF * DAY;
+  const expected = Math.min(due + weight * FIRE.creditScale * (goodDue - memDue), Math.max(due, goodDue));
   assert.ok(Math.abs(next - expected) < 1, `got ${next - due}, want ${expected - due}`);
+  assert.ok(out.progress.skills.a.fs.s > card.s, 'implicit credit raises the ancestor\'s FSRS stability');
   assert.equal(out.progress.skills.c.due, now, 'answered topic itself is unchanged by FIRe');
 });
 

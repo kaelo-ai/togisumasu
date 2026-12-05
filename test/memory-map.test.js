@@ -21,16 +21,18 @@ const S = (lv) => M.intervalMs(lv, 1);
 const mastered = (lv, dueIn, extra) => ({ a: 4, c: 4, lv, due: NOW + dueIn, last: NOW - (S(lv) - dueIn), ...(extra || {}) });
 const prog = (skills) => ({ ...M.emptyProgress(), skills });
 
-test('memory is full just after a review, about 90% at the due date, and keeps draining after it', () => {
+test('memory is full just after a review, the target retention at the due date, and keeps draining after it', () => {
   const lv = 3;
   const fresh = mastered(lv, S(lv));
   const atDue = mastered(lv, 0);
   const late = mastered(lv, -S(lv));
   assert.equal(MM.recall(fresh, NOW), 1);
   assert.equal(MM.fill(fresh, NOW), 1);
-  assert.ok(Math.abs(MM.recall(atDue, NOW) - 0.9) < 1e-9);
-  assert.ok(Math.abs(MM.fill(atDue, NOW) - 0.5) < 1e-9, 'a due topic reads half full');
-  assert.ok(MM.recall(late, NOW) < 0.9 && MM.fill(late, NOW) < MM.fill(atDue, NOW));
+  const R = M.FSRS_CFG.retention;
+  assert.equal(R, 0.85, 'target retention is 0.85');
+  assert.ok(Math.abs(MM.recall(atDue, NOW) - R) < 1e-3);
+  assert.ok(Math.abs(MM.fill(atDue, NOW) - 0.5) < 0.01, 'a due topic reads half full');
+  assert.ok(MM.recall(late, NOW) < R && MM.fill(late, NOW) < MM.fill(atDue, NOW));
   assert.ok(MM.fill(mastered(lv, -50 * S(lv)), NOW) >= MM.MEMORY.minFill, 'never drawn as fully empty');
 });
 
@@ -43,7 +45,7 @@ test('unstarted topics have no memory estimate, and a repair reads nearly empty'
 
 test('memoryOf gives a percentage and days to the next review', () => {
   const m = MM.memoryOf(mastered(3, 2 * DAY), NOW);
-  assert.ok(m.pct > 90 && m.pct <= 100);
+  assert.ok(m.pct > 85 && m.pct <= 100);
   assert.equal(m.days, 2);
   assert.equal(m.due, false);
   assert.equal(MM.memoryOf(mastered(3, -DAY), NOW).due, true);

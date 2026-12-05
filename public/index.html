@@ -669,6 +669,7 @@ window.MathJax={tex:{inlineMath:[['$','$'],['\\(','\\)']]},svg:{fontCache:'globa
 <script src="/kp-lessons-gr12.js"></script>
 <script src="/kp-lessons.js"></script>
 <script src="/worked-example.js"></script>
+<script src="/vendor/ts-fsrs.umd.js"></script>
 <script src="/mastery.js"></script>
 <script src="/memory-map.js"></script>
 <script src="/session-plan.js"></script>
@@ -726,7 +727,7 @@ const Store={data:EMPTY(),mode:'account',timer:null,dirty:false,
       const serverReset=srv&&srv.skills&&(srv.resetAt||0)>(this.data.resetAt||0);
       if(srv&&srv.skills&&(serverReset||(srv.t||0)>=(this.data.t||0)))this.data=srv;else if(this.data.t)await this.push();
       this.mode='account'}catch(e){if(e.status===401)throw e;this.mode='offline'}
-    this.cache()},
+    this.data=Mastery.migrateProgress(this.data);this.cache()},
   save(){this.data.t=Date.now();this.cache();this.dirty=true;clearTimeout(this.timer);this.timer=setTimeout(()=>this.push(),1200)},
   async push(keepalive){if(!USER)return;clearTimeout(this.timer);this.dirty=false;
     try{const r=await fetch(bp('/api/progress'),{method:'PUT',credentials:'same-origin',keepalive:!!keepalive,headers:{'Content-Type':'application/json'},body:JSON.stringify({data:this.data})});
@@ -1034,8 +1035,9 @@ function showMasteryComplete(host,info){
 
 /* ---------- question card ---------- */
 const PH={num:'e.g. 3/4, -2, sqrt(3)/2, 5pi/6',set:'e.g. -2, 5   (or none)',expr:'e.g. 2k^2 - 1',trig:HINTS.trig,tuple:HINTS.tuple,eqn:HINTS.eqn,points:HINTS.points,region:HINTS.region};
-const EVT={mastered:()=>'<div class="event mastery">Topic mastered · review level 1<span class="sub">It will come back for review tomorrow and in quizzes.</span></div>',reviewed:e=>`<div class="event">Review passed. Next review in ${e.d} day${e.d===1?'':'s'}${e.ease!=null&&e.ease!==1?` <span class="muted">(spacing ${Number(e.ease).toFixed(2)}×)</span>`:''}.</div>`,
-  failedReview:e=>`<div class="event bad">Review missed. This topic now needs repair: 2 in a row before you move on.${e&&e.ease!=null&&e.ease!==1?` The next interval will be shorter (spacing ${Number(e.ease).toFixed(2)}×).`:''}</div>`,repaired:()=>'<div class="event">Repaired. This topic is back on your review schedule.</div>',
+const inDays=d=>d==null||d<=1?'tomorrow':`in ${d} days`;
+const EVT={mastered:e=>`<div class="event mastery">Topic mastered · review level 1<span class="sub">It will come back for review ${inDays(e&&e.d)} and in quizzes.</span></div>`,reviewed:e=>`<div class="event">Review passed. Next review in ${e.d} day${e.d===1?'':'s'}.</div>`,
+  failedReview:()=>'<div class="event bad">Review missed. This topic now needs repair: 2 in a row before you move on. Its memory estimate drops, so reviews will come sooner for a while.</div>',repaired:()=>'<div class="event">Repaired. This topic is back on your review schedule.</div>',
   repairing:e=>`<div class="event ${e.n?'':'miss'}">Repair: ${e.n}/2 in a row.</div>`,pulled:()=>'<div class="event miss">Missed. This topic comes back for review tomorrow.</div>',
   shore:e=>e&&e.reason==='rate'?`<div class="event miss">Accuracy on this topic is under ${Math.round(Mastery.RATE.minAccuracy*100)}% over the last ${Mastery.RATE.window} tries. Let's shore up a key foundation first.</div>`:''};
 let activeQ=null;
