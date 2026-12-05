@@ -2890,6 +2890,76 @@
       steps };
   }
 
+  // ---- TOG-41 gap KPs. Each block below is a new KP appended to an existing
+  // topic (see extendGen after BRANCHED_COUNTS). Methods follow the NSC memos.
+
+  // histograms kp2: read an ogive (cumulative frequency graph).
+  function genOgive() {
+    const ctx = pick([
+      ['time (in minutes) learners took to finish a test', 'learners', 'minutes', 'took'],
+      ['mass (in kg) of the parcels a courier delivered', 'parcels', 'kg', 'weighed'],
+      ['speed (in km/h) of cars passing a camera', 'cars', 'km/h', 'were travelling at'],
+      ['marks learners scored in a quiz', 'learners', 'marks', 'scored'],
+    ]);
+    const [what, who, unit, verb] = ctx;
+    const w = unit === 'marks' ? 10 : pick([5, 10, 10, 20]), start = unit === 'marks' ? 10 * R(2, 4) : w * R(0, 3), m = 6;
+    let f;
+    do { f = Array.from({ length: m }, (_, i) => R(1, 6) + (i >= 1 && i <= 3 ? R(3, 10) : 0)); }
+    while (f.filter(v => v === Math.max(...f)).length > 1);
+    const cf = [0]; f.forEach(v => cf.push(cf[cf.length - 1] + v));
+    const n = cf[m], b = i => start + i * w;
+    const top = Math.ceil(n / 10) * 10, step = top > 80 ? 20 : 10;
+    const X = i => 50 + i * 50, Y = v => 200 - v * 170 / top;
+    let body = '';
+    for (let v = 0; v <= top; v += step) body += `<line x1="50" y1="${Y(v).toFixed(1)}" x2="350" y2="${Y(v).toFixed(1)}" stroke="currentColor" stroke-opacity="0.18"/>` + N(42, Y(v) + 4, v, 0).replace('middle', 'end');
+    for (let i = 0; i <= m; i++) body += `<line x1="${X(i)}" y1="25" x2="${X(i)}" y2="200" stroke="currentColor" stroke-opacity="0.18"/>` + N(X(i), 216, b(i), 0);
+    body += L(50, 200, 355, 200) + L(50, 200, 50, 20);
+    body += `<polyline points="${cf.map((v, i) => `${X(i)},${Y(v).toFixed(1)}`).join(' ')}" stroke="currentColor" stroke-width="2" fill="none"/>` + cf.map((v, i) => P(X(i), Y(v))).join('');
+    body += N(200, 236, unit, 0) + `<text x="56" y="14" font-size="12" fill="currentColor" text-anchor="start">cumulative frequency</text>`;
+    const fig = svg(370, 245, body, `Ogive of the ${what}`);
+    const intro = `The ogive shows the ${what}. ${fig}`;
+    const v = R(0, 4);
+    const at = j => `Go up from $${b(j)}$ ${unit} to the curve and across: $${cf[j]}$ ${who}.`;
+    if (v === 0) {
+      const j = R(2, 5);
+      return { type: 'num', val: n - cf[j], ans: `${n - cf[j]}`, ansTex: `${n - cf[j]}`,
+        prompt: `${intro} How many ${who} ${verb} more than $${b(j)}$ ${unit}?`,
+        hint: 'Read how many are below the value, then subtract from the total.',
+        steps: [`Total (top of the ogive): $${n}$ ${who}.`, at(j), `More than $${b(j)}$: $${n}-${cf[j]}=${n - cf[j]}$`] };
+    }
+    if (v === 1) {
+      const j = R(1, 3), k = R(j + 1, 5);
+      return { type: 'num', val: cf[k] - cf[j], ans: `${cf[k] - cf[j]}`, ansTex: `${cf[k] - cf[j]}`,
+        prompt: `${intro} How many ${who} ${verb} between $${b(j)}$ and $${b(k)}$ ${unit}?`,
+        hint: 'Read the cumulative frequency at both values and subtract.',
+        steps: [at(k), at(j), `Between: $${cf[k]}-${cf[j]}=${cf[k] - cf[j]}$`] };
+    }
+    if (v === 2) {
+      const mi = f.indexOf(Math.max(...f));
+      const cls = i => `${b(i)}<x\\le ${b(i + 1)}`;
+      const others = [0, 1, 2, 3, 4, 5].filter(i => i !== mi).sort(() => Math.random() - 0.5).slice(0, 3);
+      const opts = [{ tex: `$${cls(mi)}$`, ok: true }].concat(others.map(i => ({ tex: `$${cls(i)}$`, ok: false }))).sort(() => Math.random() - 0.5);
+      return { type: 'mc', options: opts, ans: cls(mi), ansTex: cls(mi),
+        prompt: `${intro} Write down the modal class.`,
+        hint: 'The modal class has the biggest jump in cumulative frequency: the steepest part of the ogive.',
+        steps: [`Class frequencies are the jumps: ${f.map((v2, i) => `$${cls(i)}$: $${cf[i + 1]}-${cf[i]}=${v2}$`).join('; ')}.`, `Biggest jump ($${f[mi]}$), so the modal class is $${cls(mi)}$.`] };
+    }
+    if (v === 3) {
+      const j = R(1, 5);
+      return { type: 'num', val: cf[j], ans: `${cf[j]}`, ansTex: `${cf[j]}`, prompt: `${intro} How many ${who} ${verb} at most $${b(j)}$ ${unit}?`,
+        hint: 'Plot points sit at the upper end of each class, so read straight up from the value.', steps: [at(j), `So $${cf[j]}$ of the $${n}$ ${who} ${verb} at most $${b(j)}$ ${unit}.`] };
+    }
+    const [lab, frac] = pick([['median', 0.5], ['lower quartile', 0.25], ['upper quartile', 0.75]]);
+    const pos = n * frac;
+    let i = 0; while (cf[i + 1] < pos) i++;
+    const val = b(i) + (pos - cf[i]) / f[i] * w;
+    const est = Math.round(val * 10) / 10;
+    return { type: 'num', val: est, tol: Math.max(1, w / 4), ans: `${est}`, ansTex: `${est}`,
+      prompt: `${intro} Use the ogive to estimate the ${lab}.`,
+      hint: `The ${lab} is the value at position $${frac}\\times n$ on the cumulative frequency axis.`,
+      steps: [`Position: $${frac}\\times${n}=${dec(pos)}$`, `Go across from $${dec(pos)}$ to the curve and down: between $${b(i)}$ and $${b(i + 1)}$.`, `Estimate: about $${est}$ ${unit} (a reading close to this is accepted).`] };
+  }
+
   const GENERATORS = {
     'exp-solve': genExpSolve,
     'exp-rat-eq': genExpRatEq,
@@ -2975,6 +3045,15 @@
     'euc-similar': 2, 'euc-circle-riders': 2, 'euc-similar-riders': 2, 'euc-mixed': 2,
   };
   Object.assign(BRANCHED, BRANCHED_COUNTS);
+
+  // TOG-41: new KPs appended to existing topics keep the old branches as they were.
+  function extendGen(id, oldN, extras) {
+    const base = GENERATORS[id];
+    GENERATORS[id] = kp => { const k = wantKp(oldN - 1 + extras.length, kp); return k < oldN ? base(k) : extras[k - oldN](); };
+    BRANCHED[id] = oldN + extras.length;
+  }
+  extendGen('histograms', 2, [genOgive]);
+  // END TOG-41 extends
 
 
   function attach(skm) {

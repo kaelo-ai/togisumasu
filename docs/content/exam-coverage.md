@@ -31,11 +31,11 @@ The question was **Nov 2015 Paper 1 Q1.1.3**, solve $2x^{-\frac{5}{3}}=64$, 4 ma
 
 | | parts | covered | partial | missing |
 |---|---|---|---|---|
-| All (checked + first-pass estimate) | 824 | 496 | 283 | 45 |
-| Checked (gates quizzes) | 824 | 496 | 283 | 45 |
+| All (checked + first-pass estimate) | 824 | 511 | 283 | 30 |
+| Checked (gates quizzes) | 824 | 511 | 283 | 30 |
 | Unchecked (estimate only, held) | 0 | 0 | 0 | 0 |
 
-Served now: 496 parts. Held back: 328 (0 unchecked, 328 checked with a gap).
+Served now: 511 parts. Held back: 313 (0 unchecked, 313 checked with a gap).
 
 ## Batches
 
@@ -43,8 +43,8 @@ Served now: 496 parts. Held back: 328 (0 unchecked, 328 checked with a gap).
 |---|---|---|---|---|---|
 | 0 | pilot: exponents, surds and exponent-law parts of other units | 25 | 19 | 2 | 4 |
 | 1 | parts tagged with Kaelo's mastered topics | 101 | 85 | 15 | 1 |
-| 2 | leftovers in Kaelo's mastered topics, then his frontier topics | 100 | 52 | 38 | 10 |
-| 3 | frontier and next topics: inequalities, inverses, domain/range, concavity, ogives, 3D trig, optimisation | 100 | 31 | 49 | 20 |
+| 2 | leftovers in Kaelo's mastered topics, then his frontier topics | 100 | 57 | 38 | 5 |
+| 3 | frontier and next topics: inequalities, inverses, domain/range, concavity, ogives, 3D trig, optimisation | 100 | 41 | 49 | 10 |
 | 4 | next topics: arithmetic sequences, hyperbola, tangents/rates, analytic circles, cubic-graph distances, cyclic quads, identities | 100 | 54 | 39 | 7 |
 | 5 | turning points, annuities, statistics (mean/SD, regression), trig graphs, counting, parallelograms | 100 | 66 | 33 | 1 |
 | 6 | lines and inclination, first principles, stationary points, trig equations, counting, loan balances | 100 | 52 | 48 | 0 |
@@ -67,13 +67,12 @@ Served now: 496 parts. Held back: 328 (0 unchecked, 328 checked with a gap).
 | M10 Trigonometry | 69 | 16 | 53 | 0 |
 | M11 Sine, cosine & area rules | 24 | 15 | 9 | 0 |
 | M12 Euclidean geometry | 59 | 45 | 11 | 3 |
-| M13 Statistics | 68 | 38 | 15 | 15 |
+| M13 Statistics | 68 | 53 | 15 | 0 |
 
 ## Top gaps (partial or missing), most parts first
 
 | Skill type | parts | marks | status | taught by now | what's missing |
 |---|---|---|---|---|---|
-| Read an ogive: median, percentile, quartiles, frequency above a value, modal class | 15 | 24 | missing | Histograms, ogives, skewness and outliers | No KP draws or reads a cumulative-frequency curve. |
 | Read where f(x) ≥ g(x), f(x)·g(x) ≤ 0 or f(x) > c from a sketch | 13 | 36 | partial | Polynomial inequalities | poly-ineq solves algebraic quadratic inequalities only; no KP reads inequalities off drawn graphs. |
 | Concavity and point of inflection from f″ | 11 | 33 | missing | Cubic graphs from the derivative | No KP uses the second derivative (concave up/down, inflection). |
 | Sub-sequence of an arithmetic sequence (even terms, multiples of k, interleaved or modified series) | 10 | 32 | partial | Arithmetic sequences and series | No KP extracts a sub-sequence or works with an interleaved or modified series. |
@@ -103,6 +102,7 @@ Served now: 496 parts. Held back: 328 (0 unchecked, 328 checked with a gap).
 | Factorise (difference of cubes) then differentiate | 4 | 14 | partial | Rules of differentiation, Factoring polynomials | factoring KPs have no sum/difference of cubes. |
 | Find a and b of graphs from given points and asymptotes | 4 | 13 | partial | Hyperbolas $y=\frac{a}{x+p}+q$ | Hyperbola KPs read asymptotes and intercepts but never substitute a point to find a. |
 | Express another ratio in terms of p when sin or cos of an angle is given | 4 | 10 | partial | Basic Pythagorean identities | basic-identities only matches identity forms; no item writes cos or tan in terms of a given sin = √k. |
+| Range or maximum of a shifted/scaled trig function | 4 | 8 | partial | Trigonometric graphs, including tangent | trig-graphs-deg asks amplitude and period only; no ranges with a vertical shift. |
 
 ## Checked parts
 
@@ -150,9 +150,9 @@ Served now: 496 parts. Held back: 328 (0 unchecked, 328 checked with a gap).
 | 2012-nov-p2-2.4 | Abe hopes to score an average of $20$ runs in the first $16$ games. What should his average in the last five games be so | Work back from a mean to a total or a required average | variance-sd | partial |
 | 2012-nov-p2-3.1 | Write down the range of the marks scored in the Physical Sciences examination. | Range of a data set | five-number.kp0 | covered |
 | 2012-nov-p2-3.3 | How many learners scored less than $70\%$ in the Mathematics examination? | Interpret a quartile as a percentage of the data to count learners | five-number.kp0 | partial |
-| 2012-nov-p2-4.1 | Determine the modal class of the weight of the newspapers collected. | Read an ogive: median, percentile, quartiles, frequency above a value, modal class | histograms | missing |
-| 2012-nov-p2-4.2 | Determine the median weight of the newspapers collected by this group of learners. | Read an ogive: median, percentile, quartiles, frequency above a value, modal class | histograms | missing |
-| 2012-nov-p2-4.3 | How many learners collected more than $60$ kilograms of newspaper? | Read an ogive: median, percentile, quartiles, frequency above a value, modal class | histograms | missing |
+| 2012-nov-p2-4.1 | Determine the modal class of the weight of the newspapers collected. | Read an ogive: counts up to, more than and between values, median, quartiles, percentiles, modal class | histograms.kp2 | covered |
+| 2012-nov-p2-4.2 | Determine the median weight of the newspapers collected by this group of learners. | Read an ogive: counts up to, more than and between values, median, quartiles, percentiles, modal class | histograms.kp2 | covered |
+| 2012-nov-p2-4.3 | How many learners collected more than $60$ kilograms of newspaper? | Read an ogive: counts up to, more than and between values, median, quartiles, percentiles, modal class | histograms.kp2 | covered |
 | 2012-nov-p2-5.1 | Calculate the coordinates of $\mathrm{M}$. | Midpoint of two points | midpoint-distance.kp0 | covered |
 | 2012-nov-p2-5.2 | Calculate the gradient of $\mathrm{BC}$. | Gradient of a line through two points | lines.kp0 | covered |
 | 2012-nov-p2-5.3 | Determine the equation of the line $\mathrm{AD}$ in the form $y=mx+c$. | Equation or unknown using parallel/perpendicular gradients | lines.kp1 inclination.kp1 | covered |
@@ -223,9 +223,9 @@ Served now: 496 parts. Held back: 328 (0 unchecked, 328 checked with a gap).
 | 2013-nov-p1-10.2 | After how many seconds does the water stop flowing? | Solve a quadratic by factoring (including a context) | quad-factor.kp0 | covered |
 | 2013-nov-p2-1.1 | Determine the interquartile range. | Five-number summary / interquartile range from data or a summary | five-number.kp0 five-number.kp1 | covered |
 | 2013-nov-p2-2.4 | Estimate the probability of having a car accident when one's blood alcohol level is $0{,}18\%$. (The legal limit of the  | Read values or a rate off a scatter plot or curve | scatter-ls | partial |
-| 2013-nov-p2-3.1 | Estimate the number of people who took more than $15$ minutes to leave the auditorium. | Read an ogive: median, percentile, quartiles, frequency above a value, modal class | histograms | missing |
-| 2013-nov-p2-3.2 | Estimate the number of people who took between $8$ and $12$ minutes to leave the auditorium. | Read an ogive: median, percentile, quartiles, frequency above a value, modal class | histograms | missing |
-| 2013-nov-p2-3.3 | Write down the modal class for the data. | Read an ogive: median, percentile, quartiles, frequency above a value, modal class | histograms | missing |
+| 2013-nov-p2-3.1 | Estimate the number of people who took more than $15$ minutes to leave the auditorium. | Read an ogive: counts up to, more than and between values, median, quartiles, percentiles, modal class | histograms.kp2 | covered |
+| 2013-nov-p2-3.2 | Estimate the number of people who took between $8$ and $12$ minutes to leave the auditorium. | Read an ogive: counts up to, more than and between values, median, quartiles, percentiles, modal class | histograms.kp2 | covered |
+| 2013-nov-p2-3.3 | Write down the modal class for the data. | Read an ogive: counts up to, more than and between values, median, quartiles, percentiles, modal class | histograms.kp2 | covered |
 | 2013-nov-p2-5.1.1 | The gradient of $\mathrm{PT}$, correct to the nearest integer value | Inclination from a gradient, or gradient from an inclination | inclination.kp0 | covered |
 | 2013-nov-p2-5.1.2 | The equation of $\mathrm{PT}$ in the form $y=mx+c$ | Equation of a line from two points or gradient and point | lines.kp0 | covered |
 | 2013-nov-p2-5.1.3 | The distance $\mathrm{PS}$ in surd form | Distance between two points | midpoint-distance.kp1 | covered |
@@ -300,7 +300,7 @@ Served now: 496 parts. Held back: 328 (0 unchecked, 328 checked with a gap).
 | 2014-nov-p2-1.5 | If a candidate from this group scored $60\%$ in the Mathematics examination but was absent for the Accounting examinatio | Predict with the regression line | scatter-ls.kp1 | covered |
 | 2014-nov-p2-1.6 | Use the scatter plot and identify any outlier(s) in the data. | Identify an outlier in a data set or scatter plot | histograms | partial |
 | 2014-nov-p2-2.1 | Identify the modal class of the data. | Modal class from a frequency table or histogram | histograms.kp0 | covered |
-| 2014-nov-p2-2.3 | The traffic department sends speeding fines to all motorists whose speed exceeds $66$ km per hour. Estimate the number o | Read an ogive: median, percentile, quartiles, frequency above a value, modal class | histograms | missing |
+| 2014-nov-p2-2.3 | The traffic department sends speeding fines to all motorists whose speed exceeds $66$ km per hour. Estimate the number o | Read an ogive: counts up to, more than and between values, median, quartiles, percentiles, modal class | histograms.kp2 | covered |
 | 2014-nov-p2-3.1 | Write down the length of the radius of the circle having centre $\mathrm{M}$. | Equation of a circle from its centre and radius or a point on it | circles.kp0 tangents-circle.kp0 | covered |
 | 2014-nov-p2-3.2 | Write down the equation of the circle having centre $\mathrm{M}$, in the form $(x-a)^{2}+(y-b)^{2}=r^{2}$. | Equation of a circle from its centre and radius or a point on it | circles.kp0 tangents-circle.kp0 | covered |
 | 2014-nov-p2-3.3 | Calculate the coordinates of $\mathrm{A}$. | Intercepts or unknown coordinates of a point on a circle (substitute and solve a quadratic) | circles.kp0 quad-factor.kp0 | covered |
@@ -461,7 +461,7 @@ Served now: 496 parts. Held back: 328 (0 unchecked, 328 checked with a gap).
 | 2016-nov-p2-1.3 | Calculate the equation of the least squares regression line of the data. | Least-squares regression line (calculator) | scatter-ls.kp0 | covered |
 | 2016-nov-p2-1.4 | Use your answer at QUESTION 1.3 to estimate the average number of times that a shopper living $6$ km from the supermarke | Predict with the regression line | scatter-ls.kp1 | covered |
 | 2016-nov-p2-2.2 | Calculate the range of the heights. | Range of a data set | five-number.kp0 | covered |
-| 2016-nov-p2-2.5 | Eighty learners are less than $x$ metres in height. Estimate $x$. | Read an ogive: median, percentile, quartiles, frequency above a value, modal class | histograms | missing |
+| 2016-nov-p2-2.5 | Eighty learners are less than $x$ metres in height. Estimate $x$. | Read an ogive: counts up to, more than and between values, median, quartiles, percentiles, modal class | histograms.kp2 | covered |
 | 2016-nov-p2-3.1 | Calculate the coordinates of $\mathrm{M}$. | Midpoint of two points | midpoint-distance.kp0 | covered |
 | 2016-nov-p2-3.2 | Write down the gradient of $\mathrm{BC}$ in terms of $p$. | Gradient of a line through two points | lines.kp0 | covered |
 | 2016-nov-p2-3.3 | Hence, calculate the value of $p$. | Equation or unknown using parallel/perpendicular gradients | lines.kp1 inclination.kp1 | covered |
@@ -622,11 +622,11 @@ Served now: 496 parts. Held back: 328 (0 unchecked, 328 checked with a gap).
 | 2018-nov-p1-11.2 | How many unique $3$-digit codes can be formed using the above digits, if: * Digits may be repeated * The code is greater | Arrangements with restrictions (items together, fixed first/last, codes) | counting word-arrangements | partial |
 | 2018-nov-p1-12.1 | Given: $\mathrm{P}(\mathrm{A})=0,45$ ; $\mathrm{P}(\mathrm{B})=y$ and $\mathrm{P}(\mathrm{A}$ or $\mathrm{B})=0,74$ Dete | Addition rule, mutually exclusive events | venn.kp0 | covered |
 | 2018-nov-p1-12.2 | An organisation decided to distribute gift bags of sweets to a Grade R class at a certain school. There is a mystery gif | Tree diagram with an unknown count leading to a quadratic | trees-tables.kp0 | partial |
-| 2018-nov-p2-1.1.1 | Write down the total number of food items ordered from the menu during this hour. | Read an ogive: median, percentile, quartiles, frequency above a value, modal class | histograms | missing |
-| 2018-nov-p2-1.1.3 | How long did it take to order the first $30$ food items? | Read an ogive: median, percentile, quartiles, frequency above a value, modal class | histograms | missing |
-| 2018-nov-p2-1.1.4 | How many food items were ordered in the last $15$ minutes? | Read an ogive: median, percentile, quartiles, frequency above a value, modal class | histograms | missing |
-| 2018-nov-p2-1.1.5 | Determine the $75^{\mathrm{th}}$ percentile for the data. | Read an ogive: median, percentile, quartiles, frequency above a value, modal class | histograms | missing |
-| 2018-nov-p2-1.1.6 | Calculate the interquartile range of the data. | Read an ogive: median, percentile, quartiles, frequency above a value, modal class | histograms | missing |
+| 2018-nov-p2-1.1.1 | Write down the total number of food items ordered from the menu during this hour. | Read an ogive: counts up to, more than and between values, median, quartiles, percentiles, modal class | histograms.kp2 | covered |
+| 2018-nov-p2-1.1.3 | How long did it take to order the first $30$ food items? | Read an ogive: counts up to, more than and between values, median, quartiles, percentiles, modal class | histograms.kp2 | covered |
+| 2018-nov-p2-1.1.4 | How many food items were ordered in the last $15$ minutes? | Read an ogive: counts up to, more than and between values, median, quartiles, percentiles, modal class | histograms.kp2 | covered |
+| 2018-nov-p2-1.1.5 | Determine the $75^{\mathrm{th}}$ percentile for the data. | Read an ogive: counts up to, more than and between values, median, quartiles, percentiles, modal class | histograms.kp2 | covered |
+| 2018-nov-p2-1.1.6 | Calculate the interquartile range of the data. | Read an ogive: counts up to, more than and between values, median, quartiles, percentiles, modal class | histograms.kp2 | covered |
 | 2018-nov-p2-1.2.1.1 | (a) The mean of the data | Mean and standard deviation of a data set | variance-sd.kp0 | covered |
 | 2018-nov-p2-1.2.1.2 | (b) The standard deviation of the data | Mean and standard deviation of a data set | variance-sd.kp0 | covered |
 | 2018-nov-p2-2.1 | Write down the fastest average serve speed (in km/h) achieved in this tournament. | Read values or a rate off a scatter plot or curve | scatter-ls | partial |
@@ -711,10 +711,10 @@ Served now: 496 parts. Held back: 328 (0 unchecked, 328 checked with a gap).
 | 2019-nov-p2-1.1 | Determine the equation of the least squares regression line for the data. | Least-squares regression line (calculator) | scatter-ls.kp0 | covered |
 | 2019-nov-p2-1.2 | If a person earns R$14\,000$ per month, predict the monthly repayment that the person could make towards a motor vehicle | Predict with the regression line | scatter-ls.kp1 | covered |
 | 2019-nov-p2-1.3 | Determine the correlation coefficient between the monthly income and the monthly repayment of a motor vehicle. | Calculate the correlation coefficient r | correlation | partial |
-| 2019-nov-p2-2.1 | How many people paid R$200$ or less on their monthly cellphone contracts? | Read an ogive: median, percentile, quartiles, frequency above a value, modal class | histograms | missing |
+| 2019-nov-p2-2.1 | How many people paid R$200$ or less on their monthly cellphone contracts? | Read an ogive: counts up to, more than and between values, median, quartiles, percentiles, modal class | histograms.kp2 | covered |
 | 2019-nov-p2-2.2 | Use the information above to show that $a=24$ and $b=16$. | Estimated mean from grouped data (incl. unknown frequencies) | histograms variance-sd | partial |
 | 2019-nov-p2-2.3 | Write down the modal class for the data. | Modal class from a frequency table or histogram | histograms.kp0 | covered |
-| 2019-nov-p2-2.5 | Determine how many people paid more than R$420$ per month for their cellphone contracts. | Read an ogive: median, percentile, quartiles, frequency above a value, modal class | histograms | missing |
+| 2019-nov-p2-2.5 | Determine how many people paid more than R$420$ per month for their cellphone contracts. | Read an ogive: counts up to, more than and between values, median, quartiles, percentiles, modal class | histograms.kp2 | covered |
 | 2019-nov-p2-3.1 | Write down the equation of PR. | Equation of a line from two points or gradient and point | lines.kp0 | covered |
 | 2019-nov-p2-3.2.1 | Gradient of RS | Gradient of a line through two points | lines.kp0 | covered |
 | 2019-nov-p2-3.2.2 | Size of $\theta$ | Inclination from a gradient, or gradient from an inclination | inclination.kp0 | covered |

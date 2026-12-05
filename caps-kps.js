@@ -154,6 +154,7 @@ const CAPS_KPS = {
   'histograms': [
     { name: 'Read a frequency from a histogram', keyPrereq: 'five-number' },
     { name: 'Skewness from a five-number summary', keyPrereq: 'five-number' },
+    { name: 'Read an ogive (cumulative frequency graph)', keyPrereq: 'five-number' },
   ],
   'variance-sd': [
     { name: 'The population variance', keyPrereq: 'five-number' },

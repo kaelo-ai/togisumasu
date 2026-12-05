@@ -284,9 +284,14 @@
 
   const GR12 = root.KpLessonsGr12 || (typeof require === 'function' ? require('./kp-lessons-gr12.js') : {});
   const EXP = root.KpLessonsExp || (typeof require === 'function' ? require('./kp-lessons-exp.js') : {});
-  const LESSONS = Object.assign({ 'euc-revision': EUC }, GR12, EXP);
+  const GAPS = root.KpLessonsGaps || (typeof require === 'function' ? require('./kp-lessons-gaps.js') : {});
+  // Gap lessons sit at their KP's position, with holes before them. LESSONS
+  // keeps dense lists (for anything that walks every lesson); get() reads by position.
+  const DENSE = {};
+  for (const [id, list] of Object.entries(GAPS)) DENSE[id] = list.filter(Boolean);
+  const LESSONS = Object.assign({ 'euc-revision': EUC }, GR12, EXP, DENSE);
   function get(topicId, position) {
-    const list = LESSONS[topicId];
+    const list = GAPS[topicId] || LESSONS[topicId];
     return list && list[position] ? list[position] : null;
   }
   const KpLessons = { LESSONS, get };

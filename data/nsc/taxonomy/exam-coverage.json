@@ -726,13 +726,14 @@
    "gap": "No KP turns a quartile into a count (75% below Q3)."
   },
   "stat.ogive-read": {
-   "name": "Read an ogive: median, percentile, quartiles, frequency above a value, modal class",
+   "name": "Read an ogive: counts up to, more than and between values, median, quartiles, percentiles, modal class",
    "covers": [
     "histograms"
    ],
-   "kps": [],
-   "status": "missing",
-   "gap": "No KP draws or reads a cumulative-frequency curve."
+   "kps": [
+    "histograms.kp2"
+   ],
+   "status": "covered"
   },
   "stat.median-frequency-table": {
    "name": "Median from a frequency table",
