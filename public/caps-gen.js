@@ -2960,8 +2960,147 @@
       steps: [`Position: $${frac}\\times${n}=${dec(pos)}$`, `Go across from $${dec(pos)}$ to the curve and down: between $${b(i)}$ and $${b(i + 1)}$.`, `Estimate: about $${est}$ ${unit} (a reading close to this is accepted).`] };
   }
 
+  // ---- graph-ineq: inequalities read from drawn graphs.
+  // A plotted figure: f solid, g dashed, key x-values marked on the axis.
+  function plotFig(o) {
+    const [xa, xb] = o.xr, [ya, yb] = o.yr, W = 360, H = 240, m = 22;
+    const X = x => m + (x - xa) / (xb - xa) * (W - 2 * m), Y = y => H - m - (y - ya) / (yb - ya) * (H - 2 * m);
+    let b = '';
+    const y0 = Math.min(H - m, Math.max(m, Y(0))), x0 = Math.min(W - m, Math.max(m, X(0)));
+    b += L(m - 6, y0, W - m + 6, y0) + L(x0, H - m + 6, x0, m - 6) + N(W - m + 12, y0 + 4, 'x', 0) + N(x0 + 12, m - 2, 'y', 0);
+    for (const a of o.asym || []) b += `<line x1="${X(a).toFixed(1)}" y1="${m}" x2="${X(a).toFixed(1)}" y2="${H - m}" stroke="currentColor" stroke-width="1" stroke-dasharray="2 4"/>`;
+    o.fns.forEach((fn, k) => {
+      let d = '', pen = false, prev = null;
+      for (let i = 0; i <= 300; i++) {
+        const x = xa + (xb - xa) * i / 300, y = fn(x);
+        const ok = isFinite(y) && y >= ya - (yb - ya) && y <= yb + (yb - ya) && !(prev != null && Math.abs(y - prev) > (yb - ya));
+        if (ok) { d += `${pen ? 'L' : 'M'}${X(x).toFixed(1)},${Math.min(H + 40, Math.max(-40, Y(y))).toFixed(1)} `; pen = true; } else pen = false;
+        prev = isFinite(y) ? y : null;
+      }
+      b += `<path d="${d}" fill="none" stroke="currentColor" stroke-width="2"${k ? ' stroke-dasharray="7 5"' : ''}/>`;
+    });
+    b = `<defs><clipPath id="pc"><rect x="${m}" y="${m}" width="${W - 2 * m}" height="${H - 2 * m}"/></clipPath></defs>` + b.replace(/<path /g, '<path clip-path="url(#pc)" ');
+    for (const x of o.marks || []) if (Math.abs(X(x) - x0) > 8) b += L(X(x), y0 - 3, X(x), y0 + 3) + N(X(x) + ((o.asym || []).includes(x) ? 6 + 4 * String(x).length : 0), (o.dots || []).some(p => Math.abs(X(p[0]) - X(x)) < 12 && Y(p[1]) > y0 - 2 && Y(p[1]) < y0 + 26) ? y0 - 13 : y0 + 17, x, 0);
+    for (const p of o.dots || []) b += P(X(p[0]), Y(p[1]));
+    return svg(W, H, b, o.caption);
+  }
+  // The solution set of `sign(x) rel 0` from critical points: zeros (included
+  // when the inequality allows equality) and asymptotes (never included).
+  function solveSigns(h, crit, rel, lo = -Infinity, hi = Infinity) {
+    const cs = crit.slice().sort((a, b) => a.x - b.x), eq = rel === '\\ge' || rel === '\\le';
+    const want = v => rel === '>' || rel === '\\ge' ? v > 0 : v < 0;
+    const pts = [lo].concat(cs.map(c => c.x), [hi]);
+    const parts = [];
+    for (let i = 0; i + 1 < pts.length; i++) {
+      const a = pts[i], b = pts[i + 1];
+      const t = !isFinite(a) ? b - 1 : !isFinite(b) ? a + 1 : (a + b) / 2;
+      if (!want(h(t))) continue;
+      const inA = i > 0 ? cs[i - 1].kind === 'zero' && eq : isFinite(lo);
+      const inB = i + 1 < pts.length - 1 ? cs[i].kind === 'zero' && eq : isFinite(hi);
+      parts.push({ a, b, inA, inB });
+    }
+    return parts;
+  }
+  function setTex(parts, u = '') {
+    if (!parts.length) return '\\text{no } x';
+    return parts.map(({ a, b, inA, inB }) => {
+      const la = inA ? '\\le' : '<', lb = inB ? '\\le' : '<';
+      if (!isFinite(a)) return `x${lb} ${b}${u}`;
+      if (!isFinite(b)) return `x${inA ? '\\ge' : '>'} ${a}${u}`;
+      return `${a}${u}${la} x${lb} ${b}${u}`;
+    }).join('\\ \\text{or}\\ ');
+  }
+  const FLIP = { '>': '\\le', '\\ge': '<', '<': '\\ge', '\\le': '>' };
+  const LOOSE = { '>': '\\ge', '\\ge': '>', '<': '\\le', '\\le': '<' };
+  function ineqMC(h, crit, rel, lo, hi, u) {
+    const right = setTex(solveSigns(h, crit, rel, lo, hi), u);
+    const cands = [setTex(solveSigns(h, crit, FLIP[rel], lo, hi), u), setTex(solveSigns(h, crit, LOOSE[rel], lo, hi), u),
+      setTex(solveSigns(h, crit, FLIP[LOOSE[rel]], lo, hi), u), setTex(solveSigns(h, crit.map(c => ({ x: c.x, kind: 'zero' })), rel === '>' || rel === '<' ? LOOSE[rel] : rel, lo, hi), u)];
+    const seen = new Set([right]), wrong = [];
+    for (const c of cands) if (!seen.has(c)) { seen.add(c); wrong.push(c); }
+    const opts = [{ tex: `$${right}$`, ok: true }].concat(wrong.slice(0, 3).map(t => ({ tex: `$${t}$`, ok: false })));
+    return { opts: opts.sort(() => Math.random() - 0.5), right };
+  }
+  function genGraphIneq(kp) {
+    const k = wantKp(1, kp);
+    const rel = pick(['>', '\\ge', '<', '\\le']);
+    if (k === 0) {
+      const v = R(0, 3);
+      if (v === 0) {
+        // Parabola and a line meeting at x1 < x2.
+        const a = pick([1, -1]), r1 = R(-4, 0), r2 = R(r1 + 2, 5);
+        const f = x => a * (x - r1) * (x - r2);
+        let x1, x2; do { x1 = R(-4, 3); x2 = R(x1 + 2, 6); } while (x1 === r1 && x2 === r2);
+        const m = (f(x2) - f(x1)) / (x2 - x1), c = f(x1) - m * x1, g = x => m * x + c;
+        const h = x => f(x) - g(x), { opts, right } = ineqMC(h, [{ x: x1, kind: 'zero' }, { x: x2, kind: 'zero' }], rel);
+        const ys = [f(x1), f(x2), f((r1 + r2) / 2), 0];
+        const fig = plotFig({ xr: [Math.min(x1, r1) - 2, Math.max(x2, r2) + 2], yr: [Math.min(...ys) - 3, Math.max(...ys) + 3], fns: [f, g], marks: [x1, x2], dots: [[x1, f(x1)], [x2, f(x2)]], caption: `f (solid parabola) and g (dashed line) meet where x = ${x1} and x = ${x2}` });
+        return { type: 'mc', options: opts, ans: right, ansTex: right,
+          prompt: `The graphs of a parabola $f$ (opening ${a < 0 ? 'downward' : 'upward'}) and a straight line $g$ intersect where $x=${x1}$ and $x=${x2}$. ${fig} For which values of $x$ is $f(x)${rel} g(x)$?`,
+          hint: `$f(x)${rel} g(x)$ asks where the graph of $f$ is ${rel === '>' || rel === '\\ge' ? 'above' : 'below'} the graph of $g$. Read between or outside the intersections.`,
+          steps: [`The graphs meet at $x=${x1}$ and $x=${x2}$, so these are the boundaries.`, `$f$ is ${a < 0 ? 'above' : 'below'} $g$ between them and ${a < 0 ? 'below' : 'above'} $g$ outside them.`, `${rel === '\\ge' || rel === '\\le' ? 'Equality is allowed, so the intersections are included' : 'Strict inequality, so the intersections are left out'}: $${right}$`] };
+      }
+      if (v === 1) {
+        // f(x) > its y-intercept value: between 0 and the mirror point.
+        const a = pick([1, -1]), s = pick([2, 3, 4, 5, 6]), c = R(2, 8);
+        const f = x => -a * x * (x - s) + c, h = x => f(x) - c;
+        const { opts, right } = ineqMC(h, [{ x: 0, kind: 'zero' }, { x: s, kind: 'zero' }], rel);
+        const ys = [c, f(s / 2), 0];
+        const fig = plotFig({ xr: [-2, s + 2], yr: [Math.min(...ys) - 3, Math.max(...ys) + 3], fns: [f, () => c], marks: [s], dots: [[0, c], [s, c]], caption: `f, with turning point at x = ${s / 2}, and the line y = ${c}` });
+        return { type: 'mc', options: opts, ans: right, ansTex: right,
+          prompt: `The parabola $f$ (opening ${a > 0 ? 'downward' : 'upward'}) cuts the $y$-axis at $(0;\\,${c})$ and its axis of symmetry is $x=${dec(s / 2)}$. ${fig} For which values of $x$ is $f(x)${rel} ${c}$?`,
+          hint: `Draw the line $y=${c}$. By symmetry it meets $f$ again at $x=2\\times${dec(s / 2)}$.`,
+          steps: [`The line $y=${c}$ meets $f$ at $x=0$ and, by symmetry about $x=${dec(s / 2)}$, at $x=${s}$.`, `$f$ is ${a > 0 ? 'above' : 'below'} the line between $0$ and $${s}$.`, `$${right}$`] };
+      }
+      if (v === 2) {
+        // Hyperbola g(x) = a/(x - p) + q above or below the x-axis.
+        let A, p, q, x0;
+        do { q = Rnz(-3, 3); x0 = R(-4, 5); p = R(-3, 4); A = q * (p - x0); } while (A === 0 || p === x0);
+        const g = x => A / (x - p) + q, { opts, right } = ineqMC(g, [{ x: x0, kind: 'zero' }, { x: p, kind: 'asym' }], rel);
+        const fig = plotFig({ xr: [Math.min(p, x0) - 4, Math.max(p, x0) + 4], yr: [-6, 6], fns: [g], asym: [p], marks: [x0, p], dots: [[x0, 0]], caption: `g with asymptotes x = ${p} and y = ${q}, cutting the x-axis at x = ${x0}` });
+        return { type: 'mc', options: opts, ans: right, ansTex: right,
+          prompt: `The hyperbola $g(x)=\\frac{${A}}{x${sg(-p)}}${sg(q)}$ has asymptotes $x=${p}$ and $y=${q}$ and cuts the $x$-axis at $x=${x0}$. ${fig} For which values of $x$ is $g(x)${rel} 0$?`,
+          hint: 'Read where the graph is above (or below) the $x$-axis. The asymptote is a boundary that is never included.',
+          steps: [`Boundaries: the $x$-intercept $x=${x0}$ and the vertical asymptote $x=${p}$ (where $g$ is undefined).`, `Read the sign of $g$ on each side from the graph.`, `$${right}$` + (rel === '\\ge' || rel === '\\le' ? ` ($x=${p}$ is excluded, $x=${x0}$ is included)` : '')] };
+      }
+      // Trig: a sine or cosine graph against a horizontal line.
+      const [fn, name, k2, lo, hi, z] = pick([
+        [x => Math.sin(x * Math.PI / 180), '\\sin x', '\\tfrac{1}{2}', 0, 360, [30, 150]],
+        [x => Math.cos(x * Math.PI / 180), '\\cos x', '\\tfrac{1}{2}', 0, 360, [60, 300]],
+        [x => Math.sin(x * Math.PI / 180), '\\sin x', '-\\tfrac{1}{2}', 0, 360, [210, 330]],
+        [x => Math.cos(x * Math.PI / 180), '\\cos x', '-\\tfrac{1}{2}', -180, 180, [-120, 120]],
+      ]);
+      const kv = k2[0] === '-' ? -0.5 : 0.5, h = x => fn(x) - kv;
+      const parts = solveSigns(h, z.map(x => ({ x, kind: 'zero' })), rel, lo, hi);
+      const right = setTex(parts, '^\\circ');
+      const alt = [FLIP[rel], LOOSE[rel], FLIP[LOOSE[rel]]].map(r => setTex(solveSigns(h, z.map(x => ({ x, kind: 'zero' })), r, lo, hi), '^\\circ'));
+      const seen = new Set([right]), opts = [{ tex: `$${right}$`, ok: true }];
+      for (const t of alt) if (!seen.has(t)) { seen.add(t); opts.push({ tex: `$${t}$`, ok: false }); }
+      const fig = plotFig({ xr: [lo, hi], yr: [-1.4, 1.4], fns: [fn, () => kv], marks: z, dots: z.map(x => [x, kv]), caption: `y = ${name.replace('\\', '')} for x from ${lo}° to ${hi}° with the line y = ${kv}` });
+      return { type: 'mc', options: opts.sort(() => Math.random() - 0.5), ans: right, ansTex: right,
+        prompt: `The graph of $y=${name}$ is drawn for $x\\in[${lo}^\\circ;${hi}^\\circ]$ with the line $y=${k2}$. They meet at $x=${z[0]}^\\circ$ and $x=${z[1]}^\\circ$. ${fig} For which values of $x$ in this interval is $${name}${rel} ${k2}$?`,
+        hint: 'Read where the curve is above (or below) the line, inside the given interval only.',
+        steps: [`Boundaries: $x=${z[0]}^\\circ$ and $x=${z[1]}^\\circ$, and the ends of the interval.`, `Read where the curve is ${rel === '>' || rel === '\\ge' ? 'above' : 'below'} the line.`, `$${right}$`] };
+    }
+    // k === 1: the sign of a product f(x)·g(x).
+    const a = pick([1, -1]); let r1, r2, r3;
+    do { r1 = R(-5, 1); r2 = R(r1 + 2, 6); r3 = R(-5, 6); } while (r3 === r1 || r3 === r2);
+    const mg = pick([1, -1, 2, -2]);
+    const f = x => a * (x - r1) * (x - r2), g = x => mg * (x - r3), h = x => f(x) * g(x);
+    const crit = [r1, r2, r3].map(x => ({ x, kind: 'zero' }));
+    const { opts, right } = ineqMC(h, crit, rel);
+    const ys = [f((r1 + r2) / 2), g(r1 - 2), g(r2 + 2), 0];
+    const fig = plotFig({ xr: [Math.min(r1, r3) - 2, Math.max(r2, r3) + 2], yr: [Math.max(-14, Math.min(...ys) - 2), Math.min(14, Math.max(...ys) + 2)], fns: [f, g], marks: [r1, r2, r3], caption: `f (solid parabola) cuts the x-axis at ${r1} and ${r2}; g (dashed line) cuts it at ${r3}` });
+    const signs = [r1, r2, r3].sort((p, q) => p - q);
+    return { type: 'mc', options: opts, ans: right, ansTex: right,
+      prompt: `The parabola $f$ (opening ${a < 0 ? 'downward' : 'upward'}) cuts the $x$-axis at $x=${r1}$ and $x=${r2}$, and the line $g$ (${mg > 0 ? 'increasing' : 'decreasing'}) cuts it at $x=${r3}$. ${fig} For which values of $x$ is $f(x)\\cdot g(x)${rel} 0$?`,
+      hint: 'A product is positive when both factors have the same sign and negative when they differ. Use the $x$-intercepts of both graphs as boundaries.',
+      steps: [`Boundaries: $x=${signs.join(',\\ ')}$.`, `On each interval read the sign of $f$ (above or below the axis) and of $g$, then multiply the signs.`, `${rel === '>' || rel === '<' ? 'Strict, so the intercepts are left out' : 'Equality allowed, so the intercepts are included'}: $${right}$`] };
+  }
+
   const GENERATORS = {
     'exp-solve': genExpSolve,
+    'graph-ineq': genGraphIneq,
     'exp-rat-eq': genExpRatEq,
     'seq-linear': genSeqLinear,
     'seq-quadratic': genSeqQuadratic,
@@ -3028,7 +3167,7 @@
     return [id, 2];
   }));
   const BRANCHED_COUNTS = {
-    'exp-solve': 3, 'exp-rat-eq': 2,
+    'exp-solve': 3, 'exp-rat-eq': 2, 'graph-ineq': 2,
     'seq-linear': 3, 'seq-quadratic': 2, 'seq-arithmetic': 3, 'seq-geometric': 3,
     'seq-infinite': 2, 'seq-sum-proof': 2, 'seq-mixed': 2,
     'quad-k': 2, 'nature-of-roots': 3, 'simultaneous-nonlinear': 2,
@@ -3064,7 +3203,7 @@
     }
   }
 
-  const CapsGen = { GENERATORS, BRANCHED, attach, wantKp, FIG, GF, LAY, scene };
+  const CapsGen = { GENERATORS, BRANCHED, attach, wantKp, FIG, GF, LAY, scene, plotFig };
   if (typeof module !== 'undefined' && module.exports) module.exports = CapsGen;
   root.CapsGen = CapsGen;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

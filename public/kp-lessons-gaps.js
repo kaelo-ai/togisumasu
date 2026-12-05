@@ -14,6 +14,8 @@
    kp-lessons.js. */
 (function (root) {
   'use strict';
+  const CapsGen = root.CapsGen || (typeof require === 'function' ? require('./caps-gen.js') : null);
+  const plot = o => CapsGen.plotFig(o);
   const MEMO = 'NSC marking memoranda Nov 2012–2021 (method and answer format only)';
   const GAP = 'DBE Mind the Gap Grade 12 Mathematics (structure only)';
   const none = () => '';
@@ -82,6 +84,88 @@
     ],
     tip: 'Up then across for a count. Across then down for a position. Subtract from the total for "more than".',
     sources: ['Siyavula Everything Maths Grade 11, statistics: ogives (CC BY)', 'OpenStax Introductory Statistics 2.2 (ideas only)', GAP, MEMO],
+  }] });
+
+  // ---- graph-ineq: inequalities read from graphs ----------------------------
+  const IN_GRAPH = [
+    ['above / below', '$f(x)>g(x)$ means the graph of $f$ is above the graph of $g$; $f(x)<g(x)$ means below.'],
+    ['boundaries', 'The $x$-values where the graphs meet, where a graph cuts the $x$-axis, and vertical asymptotes.'],
+    ['≥ includes, > excludes', 'Include a boundary only when equality is allowed. An asymptote is never included.'],
+  ];
+  const para = x => -x * x + 2 * x + 8, line = x => x + 2;
+  add('graph-ineq', 0, { title: 'One graph above another', steps: [{
+    title: 'Read where one graph is above the other',
+    words: [
+      ['point of intersection', 'a point where two graphs meet, so $f(x)=g(x)$ there. Its $x$-value is a boundary.'],
+      ['vertical asymptote', 'a vertical line the graph approaches but never touches; the function is undefined on it.'],
+      ['interval notation', 'a way to write a set of $x$-values, like $-2\le x\le 3$ or $x<1$ or $x>4$.'],
+    ],
+    explain: `<p>An inequality between two functions is a question about a picture. $f(x)\ge g(x)$ asks: <b>for which $x$ is the graph of $f$ on or above the graph of $g$?</b> $g(x)<0$ asks where the graph of $g$ is below the $x$-axis, because the $x$-axis is the line $y=0$.</p>
+<ol><li>Find the <b>boundaries</b>: the $x$-values where the two graphs meet (or where one graph cuts the $x$-axis), and any vertical asymptote. Exam questions usually give these or ask for them in an earlier part.</li>
+<li>Look at each stretch between boundaries and see which graph is on top.</li>
+<li>Write the $x$-values. Use $\le$ or $\ge$ at a meeting point when the question has $\ge$ or $\le$, and strict signs when it has $>$ or $<$. An asymptote is always strict, because the function has no value there.</li></ol>
+<p>A trig graph works the same way, but stay inside the interval the question gives: the ends of that interval are boundaries too.</p>`,
+    fig: () => plot({ xr: [-4, 5], yr: [-3, 11], fns: [para, line], marks: [-2, 3], dots: [[-2, 0], [3, 5]], caption: 'f (solid) is above g (dashed) between x = -2 and x = 3' }),
+    figNote: 'The parabola $f(x)=-x^{2}+2x+8$ is above the line $g(x)=x+2$ between the intersections, so $f(x)\ge g(x)$ for $-2\le x\le 3$.',
+    reasons: IN_GRAPH,
+    examples: [
+      { level: 'Start here', fig: none,
+        q: '$f(x)=-x^{2}+2x+8$ and $g(x)=x+2$ meet at $x=-2$ and $x=3$ (see the picture above). For which $x$ is $f(x)\ge g(x)$?',
+        rows: [['x=-2\\text{ and }x=3', 'boundaries'], ['f\\text{ is above }g\\text{ between them}', 'above / below'], ['-2\\le x\\le 3', '≥ includes, > excludes']], answer: '$-2\\le x\\le 3$' },
+      { level: 'A step up', fig: () => plot({ xr: [-3, 8], yr: [-7, 7], fns: [x => 6 / (x - 1) - 2], asym: [1], marks: [1, 4], dots: [[4, 0]], caption: 'g(x) = 6/(x - 1) - 2 with asymptote x = 1' }),
+        q: '$g(x)=\\dfrac{6}{x-1}-2$. For which $x$ is $g(x)\\ge 0$?',
+        rows: [['\\dfrac{6}{x-1}-2=0\\Rightarrow x=4', 'boundaries'], ['x=1\\text{ is the vertical asymptote}', 'boundaries'], ['g\\text{ is above the }x\\text{-axis between }1\\text{ and }4', 'above / below'], ['1<x\\le 4', '≥ includes, > excludes']],
+        answer: '$1<x\\le 4$', note: '$x=4$ is included because $g(4)=0$. $x=1$ is not, because $g(1)$ does not exist.' },
+      { level: 'A step up', fig: none,
+        q: '$f(x)=-x^{2}+4x+6$. For which $x$ is $f(x)>6$?',
+        rows: [['f(0)=6', 'boundaries'], ['\\text{axis of symmetry }x=2,\\text{ so }f(4)=6', 'boundaries'], ['f\\text{ is above }y=6\\text{ between }0\\text{ and }4', 'above / below'], ['0<x<4', '≥ includes, > excludes']],
+        answer: '$0<x<4$', note: 'The $y$-intercept and the axis of symmetry give the second boundary without solving anything.' },
+      { level: 'Exam form', fig: () => plot({ xr: [0, 360], yr: [-2.6, 2.6], fns: [x => 2 * Math.cos(x * Math.PI / 180), () => 1], marks: [60, 300], dots: [[60, 1], [300, 1]], caption: 'y = 2cos x and y = 1 for x from 0° to 360°' }),
+        q: 'For $x\\in[0^\\circ;360^\\circ]$, for which $x$ is $2\\cos x\\le 1$?',
+        rows: [['2\\cos x=1\\Rightarrow x=60^\\circ\\text{ or }300^\\circ', 'boundaries'], ['\\text{the curve is below }y=1\\text{ between them}', 'above / below'], ['60^\\circ\\le x\\le 300^\\circ', '≥ includes, > excludes']],
+        answer: '$60^\\circ\\le x\\le 300^\\circ$' },
+    ],
+    tip: 'Turn the inequality into words: "where is f above g?" Then read boundaries, compare, and decide which ends to include.',
+    sources: ['Siyavula Everything Maths Grade 11–12, functions (CC BY)', 'OpenStax College Algebra 2e, 2.7 (ideas only)', GAP, MEMO],
+  }] });
+
+  const SIGN = [
+    ['same signs → positive', 'A product of two positives or two negatives is positive.'],
+    ['different signs → negative', 'A product of a positive and a negative is negative.'],
+    ['sign from the graph', 'A function is positive where its graph is above the $x$-axis and negative where it is below.'],
+    ['≥ includes, > excludes', 'Include a boundary only when equality is allowed.'],
+  ];
+  add('graph-ineq', 1, { title: 'The sign of a product $f(x)\\cdot g(x)$', steps: [{
+    title: 'Multiply signs, not values',
+    words: [
+      ['sign chart', 'a number line split at the boundaries, with the sign of each factor written on each piece.'],
+      ['x-intercept', 'where a graph cuts the $x$-axis. A factor changes sign there, so it is a boundary.'],
+    ],
+    explain: `<p>To decide where $f(x)\cdot g(x)\le 0$ you do not need any formulas. You only need the <b>sign</b> of each factor, and the graphs show it: positive above the $x$-axis, negative below.</p>
+<ol><li>Mark every $x$-intercept of $f$ and of $g$ on a number line. These are the only places a sign can change.</li>
+<li>On each piece, write the sign of $f$ and the sign of $g$ from the graph.</li>
+<li>Multiply: same signs give $+$, different signs give $-$.</li>
+<li>Pick the pieces you need. With $\le$ or $\ge$, the intercepts are included, because the product is $0$ there.</li></ol>
+<p>Two shortcuts the exam likes: if one factor is always positive (like $2^{x}$ or $x^{2}+1$), the product has the same sign as the other factor; and $x\cdot f(x)$ is the product of $f$ with the line $y=x$, which is negative left of $0$ and positive right of it.</p>`,
+    fig: () => plot({ xr: [-3, 7], yr: [-8, 8], fns: [x => (x + 1) * (x - 3), x => x - 5], marks: [-1, 3, 5], caption: 'f(x) = (x + 1)(x - 3) solid, g(x) = x - 5 dashed' }),
+    figNote: 'Signs of $f$ then $g$: left of $-1$: $+,-$; from $-1$ to $3$: $-,-$; from $3$ to $5$: $+,-$; right of $5$: $+,+$.',
+    reasons: SIGN,
+    examples: [
+      { level: 'Start here', fig: none,
+        q: 'Use the picture above. For which $x$ is $f(x)\\cdot g(x)\\le 0$?',
+        rows: [['\\text{boundaries } -1,\\ 3,\\ 5', 'sign from the graph'], ['x<-1:\\ (+)(-)=-', 'different signs → negative'], ['-1<x<3:\\ (-)(-)=+', 'same signs → positive'], ['3<x<5:\\ (+)(-)=-', 'different signs → negative'], ['x\\le -1\\ \\text{or}\\ 3\\le x\\le 5', '≥ includes, > excludes']],
+        answer: '$x\\le -1$ or $3\\le x\\le 5$' },
+      { level: 'A step up', fig: none,
+        q: '$f(x)=-(x-2)(x+4)$. For which $x$ is $x\\cdot f(x)<0$?',
+        rows: [['\\text{boundaries } -4,\\ 0,\\ 2', 'sign from the graph'], ['-4<x<0:\\ x<0,\\ f>0', 'different signs → negative'], ['x>2:\\ x>0,\\ f<0', 'different signs → negative'], ['0<x<2\\text{ and }x<-4\\text{ give }+', 'same signs → positive'], ['-4<x<0\\ \\text{or}\\ x>2', '≥ includes, > excludes']],
+        answer: '$-4<x<0$ or $x>2$' },
+      { level: 'Exam form', fig: none,
+        q: '$f(x)=2^{x}$ and $g(x)=\\log_{3}x$. For which $x$ is $f(x)\\cdot g(x)>0$?',
+        rows: [['2^{x}>0\\text{ for every }x', 'sign from the graph'], ['\\text{so } f\\cdot g>0 \\iff g(x)>0', 'same signs → positive'], ['\\log_{3}x>0\\text{ for }x>1', 'sign from the graph'], ['x>1', '≥ includes, > excludes']],
+        answer: '$x>1$', note: 'The log graph only exists for $x>0$ and cuts the axis at $x=1$.' },
+    ],
+    tip: 'Mark every intercept, write two signs on each piece, multiply. Equal signs give plus, different signs give minus.',
+    sources: ['Siyavula Everything Maths Grade 11–12, functions and inequalities (CC BY)', 'OpenStax College Algebra 2e, 5.3 (ideas only)', GAP, MEMO],
   }] });
 
   // END LESSONS

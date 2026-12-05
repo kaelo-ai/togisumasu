@@ -151,6 +151,10 @@ const CAPS_KPS = {
     { name: 'The five-number summary', keyPrereq: null },
     { name: 'The interquartile range', keyPrereq: null },
   ],
+  'graph-ineq': [
+    { name: 'One graph above another', keyPrereq: 'poly-ineq' },
+    { name: 'The sign of a product $f(x)\\cdot g(x)$', keyPrereq: 'poly-ineq' },
+  ],
   'histograms': [
     { name: 'Read a frequency from a histogram', keyPrereq: 'five-number' },
     { name: 'Skewness from a five-number summary', keyPrereq: 'five-number' },

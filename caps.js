@@ -145,6 +145,8 @@ const TOPICS = [
   { id: 'inverse', unit: 'c3', existing: true },
   { id: 'cubic-graph', unit: 'c3', name: 'Cubic graphs', pre: ['zeros', 'transform'],
     notes: p('Read a cubic from its intercepts and turning points. $y=a(x-s)(x-t)(x-u)$ has $x$-intercepts at $s$, $t$ and $u$. The sign of $a$ tells you which way the arms go.') },
+  { id: 'graph-ineq', unit: 'c3', name: 'Inequalities read from graphs', pre: ['poly-ineq', 'vertex', 'hyperbola'],
+    notes: '<section class="nscreen" data-title="The key idea">' + p('$f(x)>g(x)$ asks where the graph of $f$ is <b>above</b> the graph of $g$, and $f(x)>0$ where it is above the $x$-axis. The boundaries are the $x$-values where the graphs meet (or cut the axis) and any vertical asymptote. Include a boundary only when equality is allowed, and never include an asymptote.') + '</section><section class="nscreen" data-title="What you will practise" hidden>' + p('Reading $f(x)\\ge g(x)$ and $g(x)<0$ from a drawn parabola, line, hyperbola or trig graph, and the sign of a product $f(x)\\cdot g(x)$ from the signs of its factors.') + '</section>' },
 
   // Unit 4
   { id: 'nominal-effective', unit: 'c4', name: 'Nominal and effective rates', pre: ['growth-decay'],
@@ -289,7 +291,7 @@ const SKILL_TOPIC = {
   'fn.hyperbola-asymptotes': 'hyperbola',
   'fn.hyperbola-equation-from-conditions': 'hyperbola',
   'fn.hyperbola-axes-of-symmetry': 'hyperbola',
-  'fn.inequality-from-graph': 'poly-ineq',
+  'fn.inequality-from-graph': 'graph-ineq',
   'fn.translate-graph': 'transform',
   'fn.reflect-in-axes': 'transform',
   'fn.log-definition': 'log-eval',

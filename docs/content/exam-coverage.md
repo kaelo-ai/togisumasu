@@ -31,11 +31,11 @@ The question was **Nov 2015 Paper 1 Q1.1.3**, solve $2x^{-\frac{5}{3}}=64$, 4 ma
 
 | | parts | covered | partial | missing |
 |---|---|---|---|---|
-| All (checked + first-pass estimate) | 824 | 511 | 283 | 30 |
-| Checked (gates quizzes) | 824 | 511 | 283 | 30 |
+| All (checked + first-pass estimate) | 824 | 523 | 271 | 30 |
+| Checked (gates quizzes) | 824 | 523 | 271 | 30 |
 | Unchecked (estimate only, held) | 0 | 0 | 0 | 0 |
 
-Served now: 511 parts. Held back: 313 (0 unchecked, 313 checked with a gap).
+Served now: 523 parts. Held back: 301 (0 unchecked, 301 checked with a gap).
 
 ## Batches
 
@@ -44,11 +44,11 @@ Served now: 511 parts. Held back: 313 (0 unchecked, 313 checked with a gap).
 | 0 | pilot: exponents, surds and exponent-law parts of other units | 25 | 19 | 2 | 4 |
 | 1 | parts tagged with Kaelo's mastered topics | 101 | 85 | 15 | 1 |
 | 2 | leftovers in Kaelo's mastered topics, then his frontier topics | 100 | 57 | 38 | 5 |
-| 3 | frontier and next topics: inequalities, inverses, domain/range, concavity, ogives, 3D trig, optimisation | 100 | 41 | 49 | 10 |
+| 3 | frontier and next topics: inequalities, inverses, domain/range, concavity, ogives, 3D trig, optimisation | 100 | 51 | 39 | 10 |
 | 4 | next topics: arithmetic sequences, hyperbola, tangents/rates, analytic circles, cubic-graph distances, cyclic quads, identities | 100 | 54 | 39 | 7 |
 | 5 | turning points, annuities, statistics (mean/SD, regression), trig graphs, counting, parallelograms | 100 | 66 | 33 | 1 |
-| 6 | lines and inclination, first principles, stationary points, trig equations, counting, loan balances | 100 | 52 | 48 | 0 |
-| 7 | quadratic equations and roots, analytic geometry basics, power rule, sine/cosine rule | 100 | 71 | 29 | 0 |
+| 6 | lines and inclination, first principles, stationary points, trig equations, counting, loan balances | 100 | 53 | 47 | 0 |
+| 7 | quadratic equations and roots, analytic geometry basics, power rule, sine/cosine rule | 100 | 72 | 28 | 0 |
 | 8 | remaining: simultaneous equations, geometric and quadratic sequences, compound/reduction trig, circle tangents, probability tables | 98 | 66 | 30 | 2 |
 
 ## By CAPS unit
@@ -56,15 +56,15 @@ Served now: 511 parts. Held back: 313 (0 unchecked, 313 checked with a gap).
 | Unit | parts | covered | partial | missing |
 |---|---|---|---|---|
 | M1 Exponents & surds | 17 | 12 | 2 | 3 |
-| M2 Algebra | 57 | 44 | 13 | 0 |
+| M2 Algebra | 57 | 46 | 11 | 0 |
 | M3 Sequences & series | 72 | 44 | 22 | 6 |
-| M4 Functions | 87 | 50 | 36 | 1 |
-| M5 Trig functions | 33 | 14 | 19 | 0 |
+| M4 Functions | 87 | 53 | 33 | 1 |
+| M5 Trig functions | 33 | 19 | 14 | 0 |
 | M6 Finance | 43 | 28 | 13 | 2 |
 | M7 Calculus | 89 | 40 | 37 | 12 |
 | M8 Probability | 75 | 54 | 18 | 3 |
 | M9 Analytical geometry | 131 | 96 | 35 | 0 |
-| M10 Trigonometry | 69 | 16 | 53 | 0 |
+| M10 Trigonometry | 69 | 18 | 51 | 0 |
 | M11 Sine, cosine & area rules | 24 | 15 | 9 | 0 |
 | M12 Euclidean geometry | 59 | 45 | 11 | 3 |
 | M13 Statistics | 68 | 53 | 15 | 0 |
@@ -73,7 +73,6 @@ Served now: 511 parts. Held back: 313 (0 unchecked, 313 checked with a gap).
 
 | Skill type | parts | marks | status | taught by now | what's missing |
 |---|---|---|---|---|---|
-| Read where f(x) ≥ g(x), f(x)·g(x) ≤ 0 or f(x) > c from a sketch | 13 | 36 | partial | Polynomial inequalities | poly-ineq solves algebraic quadratic inequalities only; no KP reads inequalities off drawn graphs. |
 | Concavity and point of inflection from f″ | 11 | 33 | missing | Cubic graphs from the derivative | No KP uses the second derivative (concave up/down, inflection). |
 | Sub-sequence of an arithmetic sequence (even terms, multiples of k, interleaved or modified series) | 10 | 32 | partial | Arithmetic sequences and series | No KP extracts a sub-sequence or works with an interleaved or modified series. |
 | A trig ratio from a point P(x;y) and r²=x²+y² | 10 | 19 | partial | Special angles and CAST | No KP finds r from a point and reads sin, cos or tan with its quadrant sign. |
@@ -103,6 +102,7 @@ Served now: 511 parts. Held back: 313 (0 unchecked, 313 checked with a gap).
 | Find a and b of graphs from given points and asymptotes | 4 | 13 | partial | Hyperbolas $y=\frac{a}{x+p}+q$ | Hyperbola KPs read asymptotes and intercepts but never substitute a point to find a. |
 | Express another ratio in terms of p when sin or cos of an angle is given | 4 | 10 | partial | Basic Pythagorean identities | basic-identities only matches identity forms; no item writes cos or tan in terms of a given sin = √k. |
 | Range or maximum of a shifted/scaled trig function | 4 | 8 | partial | Trigonometric graphs, including tangent | trig-graphs-deg asks amplitude and period only; no ranges with a vertical shift. |
+| Read values or a rate off a scatter plot or curve | 4 | 7 | partial | Scatter plots and least-squares lines | No KP reads values off a drawn scatter plot. |
 
 ## Checked parts
 
@@ -130,7 +130,7 @@ Served now: 511 parts. Held back: 313 (0 unchecked, 313 checked with a gap).
 | 2012-nov-p1-4.2.3 | If $f(x)=-x^{2}+4x+12$, calculate the coordinates of the turning point of $f$. | Turning point of a parabola | vertex.kp0 | covered |
 | 2012-nov-p1-4.2.4 | For which values of $k$ will $f(x)=k$ have two distinct roots? | Values of k for which a shifted graph has roots of a given kind | transform | partial |
 | 2012-nov-p1-4.2.5 | Determine the maximum value of $h(x)=3^{f(x)-12}$. | Maximum of an exponential of a quadratic | exp-graph vertex | partial |
-| 2012-nov-p1-5.1 | Use your graph to determine the values of $x$ for which $f(x)\geq -9$. | Read where f(x) ≥ g(x), f(x)·g(x) ≤ 0 or f(x) > c from a sketch | poly-ineq | partial |
+| 2012-nov-p1-5.1 | Use your graph to determine the values of $x$ for which $f(x)\geq -9$. | Read f(x) ≥ g(x) or g(x) ≥ 0 from drawn graphs (boundaries, asymptotes) | graph-ineq.kp0 | covered |
 | 2012-nov-p1-6 | The graph of a hyperbola with equation $y=f(x)$ has the following properties: * Domain: $x\in\mathbf{R}$, $x\neq 5$ * Ra | Find a and b of graphs from given points and asymptotes | hyperbola.kp0 | partial |
 | 2012-nov-p1-7.1.1 | Determine the scrap value of the machine at the end of $5$ years. | Book value by reducing-balance depreciation (annual) | growth-decay.kp2 | covered |
 | 2012-nov-p1-7.1.2 | After five years the machine needs to be replaced. During this time, inflation remained constant at $7\%$ per annum. Det | Compound growth amount, or read P off a value graph (annual) | growth-decay.kp1 | covered |
@@ -173,7 +173,7 @@ Served now: 511 parts. Held back: 313 (0 unchecked, 313 checked with a gap).
 | 2012-nov-p2-9.2 | Simplify without the use of a calculator: $\dfrac{\sin 104^{\circ}(2\cos^{2}15^{\circ}-1)}{\tan 38^{\circ}\cdot\sin^{2}4 | Evaluate without a calculator by reduction, co-functions and double angles | double-angle.kp0 | partial |
 | 2012-nov-p2-10.1 | Calculate $f(0)-g(0)$. | Evaluate trig functions at special or related angles | special-angles.kp0 reduction.kp0 | covered |
 | 2012-nov-p2-10.2 | Calculate the $x$-coordinates of point $\mathrm{P}$ and point $\mathrm{Q}$. | Trig equation solved by double angle and factorising | general-solution double-angle | partial |
-| 2012-nov-p2-10.3 | For which values of $x$ will $f(x)\geq g(x)$? | Read where f(x) ≥ g(x), f(x)·g(x) ≤ 0 or f(x) > c from a sketch | poly-ineq | partial |
+| 2012-nov-p2-10.3 | For which values of $x$ will $f(x)\geq g(x)$? | Read f(x) ≥ g(x) from drawn trig graphs on a given interval | graph-ineq.kp0 trig-graphs-deg.kp0 trig-graphs-deg.kp1 | covered |
 | 2012-nov-p2-11.2 | Calculate the value of $\theta$ for which the area of the parallelogram is $3\sqrt{3}$ square units. | An angle from a given area (parallelogram = two triangles) | area-rule.kp1 | partial |
 | 2012-nov-p2-11.3 | Determine the value of $\theta$ for which the parallelogram has the maximum area. | Maximum area using sin θ ≤ 1 | area-rule | partial |
 | 2012-nov-p2-12.1 | Show that $\mathrm{CB}=2k\sin x$. | Derive a symbolic expression in 3D with the sine/cosine rule (and double angles) | trig-3d oblique | partial |
@@ -245,7 +245,7 @@ Served now: 511 parts. Held back: 313 (0 unchecked, 313 checked with a gap).
 | 2013-nov-p2-11.3.1 | Simplify the expression to a single trigonometric ratio of $x$. | Evaluate without a calculator by reduction, co-functions and double angles | double-angle.kp0 | partial |
 | 2013-nov-p2-11.3.2 | Write down the maximum value of the expression. | Maximum of an expression after simplifying with identities | basic-identities trig-graphs-deg | partial |
 | 2013-nov-p2-12.2 | Write down the period of $g$. | Period or amplitude of a trig graph | trig-graphs-deg.kp0 trig-graphs-deg.kp1 | covered |
-| 2013-nov-p2-12.4 | For which values of $x$, where $x>0$, will $f'(x)g(x)>0$? | Read where f(x) ≥ g(x), f(x)·g(x) ≤ 0 or f(x) > c from a sketch | poly-ineq | partial |
+| 2013-nov-p2-12.4 | For which values of $x$, where $x>0$, will $f'(x)g(x)>0$? | Sign of f′(x)·g(x) with a trig graph g | graph-ineq.kp1 derivative-graph.kp1 | covered |
 | 2013-nov-p2-13.1 | Calculate the size of the angle at the apex of a face of the pyramid (for example $\mathrm{C}\hat{\mathrm{E}}\mathrm{B}$ | Sine or cosine rule (numeric) | oblique.kp0 oblique.kp1 | covered |
 | 2013-nov-p2-13.2 | Calculate the angle each face makes with the base (for example $\mathrm{E}\hat{\mathrm{F}}\mathrm{G}$, where $\mathrm{EF | 3D problem solved with right triangles and Pythagoras | trig-3d.kp0 trig-3d.kp1 | covered |
 | 2014-nov-p1-1.1.1 | $(x-2)(4+x)=0$ | Solve a quadratic by factoring (including a context) | quad-factor.kp0 | covered |
@@ -401,7 +401,7 @@ Served now: 511 parts. Held back: 313 (0 unchecked, 313 checked with a gap).
 | 2015-nov-p2-5.2 | $\dfrac{4\cos(-x)\cdot\cos(90^{\circ}+x)}{\sin(30^{\circ}-x)\cdot\cos x+\cos(30^{\circ}-x)\cdot\sin x}$ | Simplify by recognising a compound-angle expansion | sum-diff reduction | partial |
 | 2015-nov-p2-5.4 | Given that $\sin\theta=\dfrac{1}{3}$, calculate the numerical value of $\sin 3\theta$, WITHOUT using a calculator. | Expand sin 3θ via compound and double angles | sum-diff double-angle | partial |
 | 2015-nov-p2-6.1 | Determine the values of $p$ and $q$. | Find p and q of trig graphs from a sketch | trig-graphs-deg | partial |
-| 2015-nov-p2-6.2 | Determine the values of $x$ in the interval $-240^{\circ}\leq x\leq 240^{\circ}$ for which $f(x)>g(x)$. | Read where f(x) ≥ g(x), f(x)·g(x) ≤ 0 or f(x) > c from a sketch | poly-ineq | partial |
+| 2015-nov-p2-6.2 | Determine the values of $x$ in the interval $-240^{\circ}\leq x\leq 240^{\circ}$ for which $f(x)>g(x)$. | Read f(x) ≥ g(x) from drawn trig graphs on a given interval | graph-ineq.kp0 trig-graphs-deg.kp0 trig-graphs-deg.kp1 | covered |
 | 2015-nov-p2-7.1 | Determine an expression for $\mathrm{C}\hat{\mathrm{A}}\mathrm{D}$ in terms of $\theta$. | An angle from the angle sum of a triangle | euc-revision.kp0 | covered |
 | 2015-nov-p2-7.3 | If it is given that $x=2$, calculate AB, the height of the piece of wood. | 3D problem solved with right triangles and Pythagoras | trig-3d.kp0 trig-3d.kp1 | covered |
 | 2015-nov-p2-9.5 | S is a point in the circle such that the points A, S, K and B are concyclic. Explain why A, S, B and T are also concycli | Prove concyclic by the converse of ∠s in the same segment | euc-circle-riders | partial |
@@ -432,10 +432,10 @@ Served now: 511 parts. Held back: 313 (0 unchecked, 313 checked with a gap).
 | 2016-nov-p1-4.5 | Determine the values of $k$ for which the equation $h(x+2)+k=0$ will have a root that is less than $-6$. | Values of k for which a shifted graph has roots of a given kind | transform | partial |
 | 2016-nov-p1-5.1 | Show that the coordinates of $\mathrm{B}$ are $(2\,;\,1)$ | Turning point of a parabola | vertex.kp0 | covered |
 | 2016-nov-p1-5.2 | Write down the range of $f$. | Range of a parabola, hyperbola or exponential graph | domain | partial |
-| 2016-nov-p1-5.3 | For which value(s) of $x$ will $g(x)\geq 0$? | Read where f(x) ≥ g(x), f(x)·g(x) ≤ 0 or f(x) > c from a sketch | poly-ineq | partial |
+| 2016-nov-p1-5.3 | For which value(s) of $x$ will $g(x)\geq 0$? | Read f(x) ≥ g(x) or g(x) ≥ 0 from drawn graphs (boundaries, asymptotes) | graph-ineq.kp0 | covered |
 | 2016-nov-p1-5.4 | Determine the equation of the vertical asymptote of the graph of $h$ if $h(x)=g(x+4)$ | Asymptote after a horizontal shift of a hyperbola | hyperbola.kp0 transform.kp0 | covered |
 | 2016-nov-p1-5.5 | Determine the values of $p$ and $t$. | Find a and b of graphs from given points and asymptotes | hyperbola.kp0 | partial |
-| 2016-nov-p1-5.6 | Write down the values of $x$ for which $f(x)\cdot g'(x)\geq 0$ | Read where f(x) ≥ g(x), f(x)·g(x) ≤ 0 or f(x) > c from a sketch | poly-ineq | partial |
+| 2016-nov-p1-5.6 | Write down the values of $x$ for which $f(x)\cdot g'(x)\geq 0$ | Sign of f(x)·g′(x) using where g is increasing or decreasing | graph-ineq.kp1 derivative-graph.kp1 | covered |
 | 2016-nov-p1-6.2 | Write down the equation of $g^{-1}(x)$, the inverse of $g$, in the form $y=\ldots$ | Inverse of an exponential (log), its domain after a shift | inverse log-graph | partial |
 | 2016-nov-p1-6.4 | Write down the solution to $\log_{2}(3-x)=x$. | Inverse of an exponential (log), its domain after a shift | inverse log-graph | partial |
 | 2016-nov-p1-7.1 | Calculate the amount Thabiso owed the bank on $1$ August $2016$, a month before he paid his first monthly instalment. | Compound growth with monthly/quarterly compounding | growth-decay.kp1 nominal-effective.kp0 | covered |
@@ -486,7 +486,7 @@ Served now: 511 parts. Held back: 313 (0 unchecked, 313 checked with a gap).
 | 2016-nov-p2-5.4.3 | $\cos(B+45^{\circ})$ | Compound-angle value where the ratios come from a point or a double angle | sum-diff.kp0 | partial |
 | 2016-nov-p2-6.2 | Write down the maximum value of $f(x)-3$. | Range or maximum of a shifted/scaled trig function | trig-graphs-deg | partial |
 | 2016-nov-p2-6.3 | Determine the general solution of $f(x)=g(x)$. | General solution of tan(bx)=c (coefficient inside the ratio) | general-solution.kp0 | partial |
-| 2016-nov-p2-6.4 | Hence, determine the values of $x$ for which $f(x)<g(x)$ in the interval $x\in[-180^{\circ}\,;\,0^{\circ}]$. | Read where f(x) ≥ g(x), f(x)·g(x) ≤ 0 or f(x) > c from a sketch | poly-ineq | partial |
+| 2016-nov-p2-6.4 | Hence, determine the values of $x$ for which $f(x)<g(x)$ in the interval $x\in[-180^{\circ}\,;\,0^{\circ}]$. | Read f(x) ≥ g(x) from drawn trig graphs on a given interval | graph-ineq.kp0 trig-graphs-deg.kp0 trig-graphs-deg.kp1 | covered |
 | 2016-nov-p2-7.1 | Calculate the length of $\mathrm{OB}$. | 3D problem solved with right triangles and Pythagoras | trig-3d.kp0 trig-3d.kp1 | covered |
 | 2016-nov-p2-7.2 | Show that $\cos\theta=\dfrac{3}{2\sqrt{x^{2}+\dfrac{9}{2}}}$. | Derive a symbolic expression in 3D with the sine/cosine rule (and double angles) | trig-3d oblique | partial |
 | 2016-nov-p2-7.3 | If the volume of the pyramid is $15$ m$^{3}$, calculate the value of $\theta$. | 3D problem needing the sine or cosine rule (numeric) | trig-3d.kp1 oblique.kp0 | covered |
@@ -520,8 +520,8 @@ Served now: 511 parts. Held back: 313 (0 unchecked, 313 checked with a gap).
 | 2017-nov-p1-3.2 | Calculate the values of $a$ and $r$. | Find a and r from algebraic conditions (T1 + T2, S∞ minus terms) | seq-geometric seq-infinite | partial |
 | 2017-nov-p1-4.1 | The gradient of the tangent to the graph of $f$ at the point $\left(-1\,;\,\dfrac{7}{2}\right)$ is $3$. Show that $a=\df | Find a cubic by matching coefficients of its derivative | power-rule.kp0 | partial |
 | 2017-nov-p1-4.2 | Calculate the $x$-intercepts of $f$. | x-intercepts of a parabola by factoring | quad-factor.kp0 quad-factor.kp1 | covered |
-| 2017-nov-p1-4.5 | Use the graph to determine the values of $x$ for which $f(x)>6$. | Read where f(x) ≥ g(x), f(x)·g(x) ≤ 0 or f(x) > c from a sketch | poly-ineq | partial |
-| 2017-nov-p1-4.7 | Write down the values of $x$ for which $f(x)\cdot g(x)\le 0$. | Read where f(x) ≥ g(x), f(x)·g(x) ≤ 0 or f(x) > c from a sketch | poly-ineq | partial |
+| 2017-nov-p1-4.5 | Use the graph to determine the values of $x$ for which $f(x)>6$. | Read f(x) ≥ g(x) or g(x) ≥ 0 from drawn graphs (boundaries, asymptotes) | graph-ineq.kp0 | covered |
+| 2017-nov-p1-4.7 | Write down the values of $x$ for which $f(x)\cdot g(x)\le 0$. | Sign of a product f(x)·g(x) from two drawn graphs | graph-ineq.kp1 | covered |
 | 2017-nov-p1-5.1 | Write down the range of $g$. | Range of a parabola, hyperbola or exponential graph | domain | partial |
 | 2017-nov-p1-5.3 | Calculate the value of $t$. | Solve log_a x = c (or read a point) from the definition | log-graph.kp1 | covered |
 | 2017-nov-p1-5.4 | Write down the equation of $f^{-1}$, the inverse of $f$, in the form $y=\ldots$ | Inverse of an exponential (log), its domain after a shift | inverse log-graph | partial |
@@ -653,7 +653,7 @@ Served now: 511 parts. Held back: 313 (0 unchecked, 313 checked with a gap).
 | 2018-nov-p2-5.3 | Evaluate, **without using a calculator**: $\displaystyle\sum_{A=38^{\circ}}^{52^{\circ}}\cos^{2}A$ | A sum of squares paired by co-functions | reduction basic-identities | partial |
 | 2018-nov-p2-6.1 | Write down the period of $f$. | Period or amplitude of a trig graph | trig-graphs-deg.kp0 trig-graphs-deg.kp1 | covered |
 | 2018-nov-p2-6.2 | The point $\mathrm{A}(t\,;\,2)$ lies on the graph. Determine the general solution of $t$. | General solution of tan(bx)=c (coefficient inside the ratio) | general-solution.kp0 | partial |
-| 2018-nov-p2-6.4 | Use the graph to determine for which value(s) of $x$ will $f(x)\ge 2$ for $x\in[-120^{\circ}\,;\,180^{\circ}]$. | Read where f(x) ≥ g(x), f(x)·g(x) ≤ 0 or f(x) > c from a sketch | poly-ineq | partial |
+| 2018-nov-p2-6.4 | Use the graph to determine for which value(s) of $x$ will $f(x)\ge 2$ for $x\in[-120^{\circ}\,;\,180^{\circ}]$. | Read f(x) ≥ g(x) from drawn trig graphs on a given interval | graph-ineq.kp0 trig-graphs-deg.kp0 trig-graphs-deg.kp1 | covered |
 | 2018-nov-p2-7.1 | Determine the distance $\mathrm{AB}$ in terms of $h$. | 3D problem solved with right triangles and Pythagoras | trig-3d.kp0 trig-3d.kp1 | covered |
 | 2018-nov-p2-8.1.1 | $\hat{\mathrm{P}}$ | Angle with reason: tan-chord, tangent ⊥ radius, tangents from a point | euc-tan-chord.kp0 euc-tan-chord.kp1 | covered |
 | 2018-nov-p2-8.1.2 | $\hat{\mathrm{M}}_{2}$ | Angle with reason: centre, same segment, semicircle, cyclic quad, isosceles radii | euc-cyclic.kp0 euc-cyclic.kp1 | covered |
@@ -691,7 +691,7 @@ Served now: 511 parts. Held back: 313 (0 unchecked, 313 checked with a gap).
 | 2019-nov-p1-4.5 | Determine the equation of the line through C that makes an angle of $45^{\circ}$ with the positive $x$-axis. Write your  | Line equation from an inclination and a point | inclination.kp0 lines.kp0 | covered |
 | 2019-nov-p1-4.7 | The function $h(x)=f(m-x)+q$ has only one $x$-intercept at $x=0$. Determine the values of $m$ and $q$. | Parameters of a combined reflection and translation f(m-x)+q | transform.kp0 | partial |
 | 2019-nov-p1-5.1 | Determine the value of $k$. | Find the base or a parameter of an exponential graph from a point on it | exp-graph.kp2 | covered |
-| 2019-nov-p1-5.4.1 | $f(x)\times g(x)>0$ | Read where f(x) ≥ g(x), f(x)·g(x) ≤ 0 or f(x) > c from a sketch | poly-ineq | partial |
+| 2019-nov-p1-5.4.1 | $f(x)\times g(x)>0$ | Sign of a product with an exponential or log graph (one factor always positive) | graph-ineq.kp1 | covered |
 | 2019-nov-p1-5.4.2 | $g(x)\leq -1$ | Values of x for which a log function lies in a range | log-graph | partial |
 | 2019-nov-p1-5.5 | If $h(x)=f(-x)$, calculate the value of $x$ for which $f(x)-h(x)=\dfrac{15}{4}$ | Exponential equation that becomes a quadratic in k = 2^x | quad-k exp-solve | missing |
 | 2019-nov-p1-6.2.1 | Mandy decided to make monthly repayments of R$6\,000$ instead of the required R$5\,066,36$. How many payments will she m | Number of payments of an annuity using logs | annuity-pv finance-n | partial |
@@ -816,7 +816,7 @@ Served now: 511 parts. Held back: 313 (0 unchecked, 313 checked with a gap).
 | 2020-nov-p2-5.2 | Write down the amplitude of $f$. | Period or amplitude of a trig graph | trig-graphs-deg.kp0 trig-graphs-deg.kp1 | covered |
 | 2020-nov-p2-5.3 | Determine the value of $f(180^{\circ})-g(180^{\circ})$ | Evaluate trig functions at special or related angles | special-angles.kp0 reduction.kp0 | covered |
 | 2020-nov-p2-5.4.1 | $f(x-10^{\circ})=g(x-10^{\circ})$ | Read intersections, shifted intersections or increasing/decreasing intervals off trig graphs | trig-graphs-deg graph-intersections | partial |
-| 2020-nov-p2-5.4.2 | $\sqrt{3}\sin x+\cos x\geq 1$ | Read where f(x) ≥ g(x), f(x)·g(x) ≤ 0 or f(x) > c from a sketch | poly-ineq | partial |
+| 2020-nov-p2-5.4.2 | $\sqrt{3}\sin x+\cos x\geq 1$ | Rewrite a·sin x + b·cos x as a compound angle, then read an inequality from the graph | graph-ineq sum-diff | partial |
 | 2020-nov-p2-6.1.1 | Write down the value of $\tan\theta$ | A trig ratio from a point P(x;y) and r²=x²+y² | special-angles.kp1 | partial |
 | 2020-nov-p2-6.1.2 | Calculate the value of $\cos\theta$ | A trig ratio from a point P(x;y) and r²=x²+y² | special-angles.kp1 | partial |
 | 2020-nov-p2-6.1.3 | $\mathrm{S}(a\,;\,b)$ is a point in the third quadrant such that $\mathrm{T}\hat{\mathrm{O}}\mathrm{S}=\theta+90^{\circ} | Write a reduced ratio in terms of p = sin of an acute angle (no root) | reduction.kp0 | covered |
@@ -861,7 +861,7 @@ Served now: 511 parts. Held back: 313 (0 unchecked, 313 checked with a gap).
 | 2021-nov-p1-6.1 | Calculate the value of $k$. | Solve log_a x = c (or read a point) from the definition | log-graph.kp1 | covered |
 | 2021-nov-p1-6.2 | Determine the values of $x$ for which $-1\leq f(x)\leq 2$. | Values of x for which a log function lies in a range | log-graph | partial |
 | 2021-nov-p1-6.3 | Write down the equation of $f^{-1}$, the inverse of $f$, in the form $y=\dots$ | Inverse of an exponential (log), its domain after a shift | inverse log-graph | partial |
-| 2021-nov-p1-6.4 | For which values of $x$ will $x\cdot f^{-1}(x)<0$? | Read where f(x) ≥ g(x), f(x)·g(x) ≤ 0 or f(x) > c from a sketch | poly-ineq | partial |
+| 2021-nov-p1-6.4 | For which values of $x$ will $x\cdot f^{-1}(x)<0$? | Sign of a product with an exponential or log graph (one factor always positive) | graph-ineq.kp1 | covered |
 | 2021-nov-p1-7.1 | Write down the coordinates of B and D. | x-intercepts of a parabola by factoring | quad-factor.kp0 quad-factor.kp1 | covered |
 | 2021-nov-p1-7.2 | Calculate the coordinates of C. | Turning point of a parabola | vertex.kp0 | covered |
 | 2021-nov-p1-7.3 | Write down the range of $f$. | Range of a parabola, hyperbola or exponential graph | domain | partial |

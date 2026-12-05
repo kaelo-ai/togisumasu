@@ -1063,13 +1063,14 @@
    "gap": "domain KPs have no logarithmic functions."
   },
   "fn.inequality-from-graph": {
-   "name": "Read where f(x) ≥ g(x), f(x)·g(x) ≤ 0 or f(x) > c from a sketch",
+   "name": "Read f(x) ≥ g(x) or g(x) ≥ 0 from drawn graphs (boundaries, asymptotes)",
    "covers": [
-    "poly-ineq"
+    "graph-ineq"
    ],
-   "kps": [],
-   "status": "partial",
-   "gap": "poly-ineq solves algebraic quadratic inequalities only; no KP reads inequalities off drawn graphs."
+   "kps": [
+    "graph-ineq.kp0"
+   ],
+   "status": "covered"
   },
   "calc.concavity": {
    "name": "Concavity and point of inflection from f″",
@@ -2401,6 +2402,76 @@
    "kps": [],
    "status": "partial",
    "gap": "trees-tables items have two stages."
+  },
+  "fn.inequality-from-trig-graph": {
+   "name": "Read f(x) ≥ g(x) from drawn trig graphs on a given interval",
+   "covers": [
+    "graph-ineq",
+    "trig-graphs-deg"
+   ],
+   "kps": [
+    "graph-ineq.kp0",
+    "trig-graphs-deg.kp0",
+    "trig-graphs-deg.kp1"
+   ],
+   "status": "covered"
+  },
+  "fn.inequality-product-from-graph": {
+   "name": "Sign of a product f(x)·g(x) from two drawn graphs",
+   "covers": [
+    "graph-ineq"
+   ],
+   "kps": [
+    "graph-ineq.kp1"
+   ],
+   "status": "covered"
+  },
+  "fn.inequality-product-exp-log": {
+   "name": "Sign of a product with an exponential or log graph (one factor always positive)",
+   "covers": [
+    "graph-ineq",
+    "log-graph",
+    "inverse"
+   ],
+   "kps": [
+    "graph-ineq.kp1"
+   ],
+   "status": "covered"
+  },
+  "fn.inequality-product-derivative": {
+   "name": "Sign of f(x)·g′(x) using where g is increasing or decreasing",
+   "covers": [
+    "graph-ineq",
+    "derivative-graph"
+   ],
+   "kps": [
+    "graph-ineq.kp1",
+    "derivative-graph.kp1"
+   ],
+   "status": "covered"
+  },
+  "fn.inequality-product-derivative-trig": {
+   "name": "Sign of f′(x)·g(x) with a trig graph g",
+   "covers": [
+    "graph-ineq",
+    "derivative-graph",
+    "trig-graphs-deg"
+   ],
+   "kps": [
+    "graph-ineq.kp1",
+    "derivative-graph.kp1"
+   ],
+   "status": "covered"
+  },
+  "trig.compound-ineq-from-graph": {
+   "name": "Rewrite a·sin x + b·cos x as a compound angle, then read an inequality from the graph",
+   "covers": [
+    "graph-ineq",
+    "sum-diff"
+   ],
+   "kps": [],
+   "status": "partial",
+   "gap": "No KP teaches the reverse compound-angle step (√3 sin x + cos x = 2 sin(x + 30°)) before reading the graph."
   }
  },
  "leaves": {
@@ -2665,15 +2736,15 @@
   "2014-nov-p1-5.4": "fn.domain-log",
   "2012-nov-p1-4.2.4": "fn.graph-root-condition",
   "2012-nov-p1-5.1": "fn.inequality-from-graph",
-  "2012-nov-p2-10.3": "fn.inequality-from-graph",
-  "2015-nov-p2-6.2": "fn.inequality-from-graph",
+  "2012-nov-p2-10.3": "fn.inequality-from-trig-graph",
+  "2015-nov-p2-6.2": "fn.inequality-from-trig-graph",
   "2016-nov-p1-5.3": "fn.inequality-from-graph",
-  "2016-nov-p1-5.6": "fn.inequality-from-graph",
+  "2016-nov-p1-5.6": "fn.inequality-product-derivative",
   "2017-nov-p1-4.5": "fn.inequality-from-graph",
-  "2017-nov-p1-4.7": "fn.inequality-from-graph",
-  "2018-nov-p2-6.4": "fn.inequality-from-graph",
-  "2019-nov-p1-5.4.1": "fn.inequality-from-graph",
-  "2021-nov-p1-6.4": "fn.inequality-from-graph",
+  "2017-nov-p1-4.7": "fn.inequality-product-from-graph",
+  "2018-nov-p2-6.4": "fn.inequality-from-trig-graph",
+  "2019-nov-p1-5.4.1": "fn.inequality-product-exp-log",
+  "2021-nov-p1-6.4": "fn.inequality-product-exp-log",
   "2012-nov-p1-9.1.2": "calc.concavity",
   "2014-nov-p1-8.4": "calc.concavity",
   "2015-nov-p1-6.1.4": "calc.concavity",
@@ -2993,7 +3064,7 @@
   "2014-nov-p2-7.3": "trig.general-solution-simple",
   "2017-nov-p2-6.3": "trig.general-solution-simple",
   "2016-nov-p2-6.3": "trig.general-solution-coefficient",
-  "2016-nov-p2-6.4": "fn.inequality-from-graph",
+  "2016-nov-p2-6.4": "fn.inequality-from-trig-graph",
   "2013-nov-p2-11.3.1": "trig.reduction-double-simplify",
   "2014-nov-p2-6.3": "trig.reduction-double-simplify",
   "2016-nov-p2-5.4.1": "trig.double-angle-reverse",
@@ -3118,7 +3189,7 @@
   "2019-nov-p1-7.3.2": "calc.derivative-other-variable",
   "2016-nov-p1-1.2.3": "calc.derivative-inequality",
   "2018-nov-p1-5.4": "calc.increasing-decreasing",
-  "2013-nov-p2-12.4": "fn.inequality-from-graph",
+  "2013-nov-p2-12.4": "fn.inequality-product-derivative-trig",
   "2019-nov-p1-9.1": "calc.derivative-equation",
   "2019-nov-p1-9.4": "alg.cubic-inequality",
   "2016-nov-p1-9.4": "calc.coefficients-from-derivative",
@@ -3203,7 +3274,7 @@
   "2012-nov-p2-10.2": "trig.equation-factor",
   "2019-nov-p2-5.4.1": "trig.compound-equation",
   "2019-nov-p2-5.4.2": "trig.compound-equation",
-  "2020-nov-p2-5.4.2": "fn.inequality-from-graph",
+  "2020-nov-p2-5.4.2": "trig.compound-ineq-from-graph",
   "2020-nov-p2-6.2": "trig.compound-simplify",
   "2015-nov-p2-5.2": "trig.compound-simplify",
   "2021-nov-p2-6.1.2": "trig.compound-simplify",
