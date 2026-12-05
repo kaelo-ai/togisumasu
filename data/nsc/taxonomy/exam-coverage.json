@@ -1073,13 +1073,15 @@
    "status": "covered"
   },
   "calc.concavity": {
-   "name": "Concavity and point of inflection from f″",
+   "name": "Concavity and points of inflection from the second derivative",
    "covers": [
-    "cubic-derivative"
+    "derivative-graph"
    ],
-   "kps": [],
-   "status": "missing",
-   "gap": "No KP uses the second derivative (concave up/down, inflection)."
+   "kps": [
+    "derivative-graph.kp2",
+    "derivative-graph.kp3"
+   ],
+   "status": "covered"
   },
   "trig.express-in-terms-of-p": {
    "name": "Express another ratio in terms of p when sin or cos of an angle is given",
@@ -1359,13 +1361,14 @@
    "status": "covered"
   },
   "calc.second-derivative-rate": {
-   "name": "Second derivative as a rate (acceleration, maximum rate of change, f″ − f′)",
+   "name": "The second derivative as a rate (acceleration, maximum rate of change, value of f″)",
    "covers": [
-    "cubic-derivative"
+    "derivative-graph"
    ],
-   "kps": [],
-   "status": "missing",
-   "gap": "No KP uses the second derivative."
+   "kps": [
+    "derivative-graph.kp3"
+   ],
+   "status": "covered"
   },
   "calc.average-gradient": {
    "name": "Average gradient between two points on a curve",
@@ -2472,6 +2475,18 @@
    "kps": [],
    "status": "partial",
    "gap": "No KP teaches the reverse compound-angle step (√3 sin x + cos x = 2 sin(x + 30°)) before reading the graph."
+  },
+  "calc.tangent-at-inflection": {
+   "name": "Tangent at the point of inflection (maximum gradient)",
+   "covers": [
+    "derivative-graph",
+    "tangent-calc"
+   ],
+   "kps": [
+    "derivative-graph.kp3",
+    "tangent-calc.kp1"
+   ],
+   "status": "covered"
   }
  },
  "leaves": {
@@ -2851,7 +2866,7 @@
   "2016-nov-p1-8.4": "calc.coefficients-from-derivative",
   "2017-nov-p1-4.1": "calc.coefficients-from-derivative",
   "2019-nov-p1-7.4": "calc.tangent-normal",
-  "2020-nov-p1-8.5": "calc.concavity",
+  "2020-nov-p1-8.5": "calc.tangent-at-inflection",
   "2012-nov-p1-10.1": "calc.rate-of-change",
   "2016-nov-p1-10.2": "calc.rate-of-change",
   "2012-nov-p1-10.2": "calc.second-derivative-rate",

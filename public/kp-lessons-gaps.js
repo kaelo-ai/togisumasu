@@ -168,6 +168,69 @@
     sources: ['Siyavula Everything Maths Grade 11–12, functions and inequalities (CC BY)', 'OpenStax College Algebra 2e, 5.3 (ideas only)', GAP, MEMO],
   }] });
 
+  // ---- derivative-graph kp2–3: the second derivative ----------------------
+  const cub = x => x * x * x - 6 * x * x + 9 * x + 1;
+  const CONC = [
+    ["f''(x)>0: concave up", "Where the second derivative is positive the gradient is increasing and the graph bends upward, like a cup."],
+    ["f''(x)<0: concave down", 'Where the second derivative is negative the gradient is decreasing and the graph bends downward, like a cap.'],
+    ["f''(x)=0 and changes sign", 'A point of inflection: the concavity changes there.'],
+  ];
+  add('derivative-graph', 2, { title: "Concave up or down from $f''$", steps: [{
+    title: 'The second derivative tells you which way the graph bends',
+    words: [
+      ['second derivative', "$f''(x)$, the derivative of $f'(x)$. It measures how fast the gradient is changing."],
+      ['concave up', 'bending upward like a cup: the gradient keeps increasing as $x$ increases.'],
+      ['concave down', 'bending downward like a cap: the gradient keeps decreasing as $x$ increases.'],
+    ],
+    explain: `<p>The first derivative tells you whether the graph goes up or down. The <b>second derivative</b> tells you how it <b>bends</b>.</p>
+<ul><li>If $f''(x)>0$, the gradient $f'(x)$ is increasing, so the graph is <b>concave up</b>.</li>
+<li>If $f''(x)<0$, the gradient is decreasing, so the graph is <b>concave down</b>.</li></ul>
+<p>For a cubic $f(x)=ax^{3}+bx^{2}+cx+d$, $f''(x)=6ax+2b$ is a straight line, so you solve a linear inequality. Remember to turn the sign round if you divide by a negative number. If the question gives $f'(x)$ instead of $f(x)$, differentiate once.</p>
+<p>Two shortcuts: a parabola $ax^{2}+bx+c$ has $f''(x)=2a$, a constant, so it is concave up everywhere when $a>0$ and concave down everywhere when $a<0$. And $y=-f(x)$ is the reflection of $f$ in the $x$-axis, so its concavity is the opposite of $f$'s.</p>`,
+    fig: () => plot({ xr: [-0.6, 4.4], yr: [-1, 7], fns: [cub], marks: [1, 2, 3], dots: [[2, 3]], caption: 'f(x) = x³ − 6x² + 9x + 1: concave down left of x = 2, concave up right of it' }),
+    figNote: "$f''(x)=6x-12$. Left of $x=2$ it is negative (a cap), right of $x=2$ it is positive (a cup). The dot is where the bending changes.",
+    reasons: CONC,
+    examples: [
+      { level: 'Start here', fig: none, q: 'Given $f(x)=x^{3}-6x^{2}+5x+2$. For which values of $x$ is $f$ concave up?',
+        rows: [["f'(x)=3x^{2}-12x+5", ''], ["f''(x)=6x-12", ''], ['6x-12>0', "f''(x)>0: concave up"], ['x>2', '']], answer: '$x>2$' },
+      { level: 'A step up', fig: none, q: "For a function $f$, $f'(x)=-3x^{2}+4x+1$. For which values of $x$ is $f$ concave down?",
+        rows: [["f''(x)=-6x+4", ''], ['-6x+4<0', "f''(x)<0: concave down"], ['-6x<-4', ''], ['x>\\tfrac{2}{3}', '']], answer: '$x>\\frac{2}{3}$', note: 'Dividing by $-6$ turns $<$ into $>$.' },
+      { level: 'A step up', fig: none, q: "Given $g(x)=3x^{2}-x+4$. For which values of $x$ is $g''(x)>0$?",
+        rows: [["g'(x)=6x-1", ''], ["g''(x)=6", ''], ['6>0\\text{ for every }x', "f''(x)>0: concave up"]], answer: 'All real $x$', note: 'A parabola with $a>0$ is concave up everywhere.' },
+      { level: 'Exam form', fig: none, q: 'Given $f(x)=2x^{3}+3x^{2}$. For which values of $x$ is $y=-f(x)$ concave down?',
+        rows: [["f''(x)=12x+6", ''], ["f\\text{ concave up: }12x+6>0\\Rightarrow x>-\\tfrac{1}{2}", "f''(x)>0: concave up"], ['y=-f(x)\\text{ concave down for }x>-\\tfrac{1}{2}', 'reflection swaps concavity']], answer: '$x>-\\frac{1}{2}$' },
+    ],
+    tip: 'Cup up, cap down: positive second derivative is a cup, negative is a cap. Differentiate twice, then solve a linear inequality.',
+    sources: ['Siyavula Everything Maths Grade 12, differential calculus (CC BY)', 'OpenStax Calculus Volume 1, 4.5 (ideas only)', GAP, MEMO],
+  }] });
+  add('derivative-graph', 3, { title: "Point of inflection, and $f''$ as a rate", steps: [{
+    title: "Where the bending changes, and what $f''$ measures",
+    words: [
+      ['point of inflection', "a point where the graph changes from concave up to concave down or back; $f''(x)=0$ there."],
+      ['rate of change', "how fast a quantity changes. $f'$ is the rate of change of $f$; $f''$ is the rate of change of $f'$."],
+    ],
+    explain: `<p>At a <b>point of inflection</b> the concavity changes. For a cubic, solve $f''(x)=0$: there is exactly one answer, and the sign of $f''$ changes there. To <b>show</b> a point of inflection, find where $f''(x)=0$, then show $f''$ has opposite signs on either side.</p>
+<p>Three facts about a cubic that the exam uses:</p>
+<ul><li>The point of inflection lies <b>halfway between the turning points</b>, because $f'$ is a parabola with its roots at the turning points, and its axis of symmetry is where $f''=0$.</li>
+<li>The point of inflection is where the <b>gradient $f'$ is a maximum or minimum</b>, so "the maximum gradient" and "the point of inflection" are the same $x$.</li>
+<li>$f''$ is the <b>rate of change of the rate of change</b>. If $s(t)$ is distance, $s'(t)$ is velocity and $s''(t)$ is the rate at which the velocity changes (acceleration). If a question asks when a rate of change is greatest, set the second derivative to zero.</li></ul>`,
+    fig: () => plot({ xr: [-0.6, 4.4], yr: [-1, 7], fns: [cub], marks: [1, 2, 3], dots: [[1, 5], [2, 3], [3, 1]], caption: 'Turning points at x = 1 and x = 3; the point of inflection is halfway, at x = 2' }),
+    figNote: 'The turning points are at $x=1$ and $x=3$. The point of inflection is at $x=\\frac{1+3}{2}=2$, where the graph is steepest going down.',
+    reasons: CONC.concat([['halfway between turning points', "For a cubic, the inflection $x$ is the average of the turning-point $x$-values."], ["rate of a rate: f''", "The rate at which $f'$ changes is $f''$; it is zero where $f'$ is greatest or least."]]),
+    examples: [
+      { level: 'Start here', fig: none, q: 'Show that $f(x)=x^{3}-6x^{2}+9x+1$ has a point of inflection at $x=2$.',
+        rows: [["f'(x)=3x^{2}-12x+9", ''], ["f''(x)=6x-12=0\\Rightarrow x=2", "f''(x)=0 and changes sign"], ["f''(1)=-6<0,\\ f''(3)=6>0", "f''(x)=0 and changes sign"]], answer: 'Concavity changes at $x=2$, so it is a point of inflection.' },
+      { level: 'A step up', fig: none, q: 'A cubic has turning points at $x=-3$ and $x=1$. Write down the $x$-coordinate of its point of inflection.',
+        rows: [['x=\\dfrac{-3+1}{2}=-1', 'halfway between turning points']], answer: '$x=-1$' },
+      { level: 'A step up', fig: none, q: 'A particle is $s(t)=2t^{3}-t^{2}+5$ metres from a point after $t$ seconds. At what rate is its velocity changing at $t=3$?',
+        rows: [["v(t)=s'(t)=6t^{2}-2t", ''], ["s''(t)=12t-2", "rate of a rate: f''"], ["s''(3)=34", '']], answer: '$34$ m/s²' },
+      { level: 'Exam form', fig: none, q: 'A quantity is $M(t)=-t^{3}+6t^{2}+15t$ after $t$ hours. When is the rate at which $M$ changes a maximum?',
+        rows: [["M'(t)=-3t^{2}+12t+15", ''], ["M''(t)=-6t+12=0", "rate of a rate: f''"], ['t=2', '']], answer: 'After $2$ hours', note: "$M''$ goes from positive to negative at $t=2$, so $M'$ has a maximum there." },
+    ],
+    tip: "For a cubic: f''=0 gives the inflection, halfway between the turning points, at the steepest point. A rate of a rate is a second derivative.",
+    sources: ['Siyavula Everything Maths Grade 12, differential calculus (CC BY)', 'OpenStax Calculus Volume 1, 4.5 (ideas only)', GAP, MEMO],
+  }] });
+
   // END LESSONS
   const KpLessonsGaps = G;
   if (typeof module !== 'undefined' && module.exports) module.exports = KpLessonsGaps;

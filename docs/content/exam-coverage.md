@@ -31,11 +31,11 @@ The question was **Nov 2015 Paper 1 Q1.1.3**, solve $2x^{-\frac{5}{3}}=64$, 4 ma
 
 | | parts | covered | partial | missing |
 |---|---|---|---|---|
-| All (checked + first-pass estimate) | 824 | 523 | 271 | 30 |
-| Checked (gates quizzes) | 824 | 523 | 271 | 30 |
+| All (checked + first-pass estimate) | 824 | 537 | 271 | 16 |
+| Checked (gates quizzes) | 824 | 537 | 271 | 16 |
 | Unchecked (estimate only, held) | 0 | 0 | 0 | 0 |
 
-Served now: 523 parts. Held back: 301 (0 unchecked, 301 checked with a gap).
+Served now: 537 parts. Held back: 287 (0 unchecked, 287 checked with a gap).
 
 ## Batches
 
@@ -44,8 +44,8 @@ Served now: 523 parts. Held back: 301 (0 unchecked, 301 checked with a gap).
 | 0 | pilot: exponents, surds and exponent-law parts of other units | 25 | 19 | 2 | 4 |
 | 1 | parts tagged with Kaelo's mastered topics | 101 | 85 | 15 | 1 |
 | 2 | leftovers in Kaelo's mastered topics, then his frontier topics | 100 | 57 | 38 | 5 |
-| 3 | frontier and next topics: inequalities, inverses, domain/range, concavity, ogives, 3D trig, optimisation | 100 | 51 | 39 | 10 |
-| 4 | next topics: arithmetic sequences, hyperbola, tangents/rates, analytic circles, cubic-graph distances, cyclic quads, identities | 100 | 54 | 39 | 7 |
+| 3 | frontier and next topics: inequalities, inverses, domain/range, concavity, ogives, 3D trig, optimisation | 100 | 61 | 39 | 0 |
+| 4 | next topics: arithmetic sequences, hyperbola, tangents/rates, analytic circles, cubic-graph distances, cyclic quads, identities | 100 | 58 | 39 | 3 |
 | 5 | turning points, annuities, statistics (mean/SD, regression), trig graphs, counting, parallelograms | 100 | 66 | 33 | 1 |
 | 6 | lines and inclination, first principles, stationary points, trig equations, counting, loan balances | 100 | 53 | 47 | 0 |
 | 7 | quadratic equations and roots, analytic geometry basics, power rule, sine/cosine rule | 100 | 72 | 28 | 0 |
@@ -60,8 +60,8 @@ Served now: 523 parts. Held back: 301 (0 unchecked, 301 checked with a gap).
 | M3 Sequences & series | 72 | 44 | 22 | 6 |
 | M4 Functions | 87 | 53 | 33 | 1 |
 | M5 Trig functions | 33 | 19 | 14 | 0 |
-| M6 Finance | 43 | 28 | 13 | 2 |
-| M7 Calculus | 89 | 40 | 37 | 12 |
+| M6 Finance | 43 | 30 | 13 | 0 |
+| M7 Calculus | 89 | 52 | 37 | 0 |
 | M8 Probability | 75 | 54 | 18 | 3 |
 | M9 Analytical geometry | 131 | 96 | 35 | 0 |
 | M10 Trigonometry | 69 | 18 | 51 | 0 |
@@ -73,7 +73,6 @@ Served now: 523 parts. Held back: 301 (0 unchecked, 301 checked with a gap).
 
 | Skill type | parts | marks | status | taught by now | what's missing |
 |---|---|---|---|---|---|
-| Concavity and point of inflection from f″ | 11 | 33 | missing | Cubic graphs from the derivative | No KP uses the second derivative (concave up/down, inflection). |
 | Sub-sequence of an arithmetic sequence (even terms, multiples of k, interleaved or modified series) | 10 | 32 | partial | Arithmetic sequences and series | No KP extracts a sub-sequence or works with an interleaved or modified series. |
 | A trig ratio from a point P(x;y) and r²=x²+y² | 10 | 19 | partial | Special angles and CAST | No KP finds r from a point and reads sin, cos or tan with its quadrant sign. |
 | Angle between two lines or inside a triangle via inclinations | 9 | 32 | partial | Inclination, parallel and perpendicular lines, Triangles, congruence and the midpoint theorem | inclination items convert gradient ↔ angle only; none combine two inclinations with an exterior-angle step. |
@@ -103,6 +102,7 @@ Served now: 523 parts. Held back: 301 (0 unchecked, 301 checked with a gap).
 | Express another ratio in terms of p when sin or cos of an angle is given | 4 | 10 | partial | Basic Pythagorean identities | basic-identities only matches identity forms; no item writes cos or tan in terms of a given sin = √k. |
 | Range or maximum of a shifted/scaled trig function | 4 | 8 | partial | Trigonometric graphs, including tangent | trig-graphs-deg asks amplitude and period only; no ranges with a vertical shift. |
 | Read values or a rate off a scatter plot or curve | 4 | 7 | partial | Scatter plots and least-squares lines | No KP reads values off a drawn scatter plot. |
+| Read intersections, shifted intersections or increasing/decreasing intervals off trig graphs | 4 | 7 | partial | Trigonometric graphs, including tangent, Where trig graphs meet | graph-intersections solves sin x = c algebraically; no reading or shifting from a sketch. |
 
 ## Checked parts
 
@@ -138,11 +138,11 @@ Served now: 523 parts. Held back: 301 (0 unchecked, 301 checked with a gap).
 | 2012-nov-p1-7.2 | For how many months will she be able to live from her investment? | Number of payments of an annuity using logs | annuity-pv finance-n | partial |
 | 2012-nov-p1-8.1 | Determine $f'(x)$ from first principles if $f(x)=2x^{2}-5$. | Derivative from first principles | first-principles.kp0 first-principles.kp1 | covered |
 | 2012-nov-p1-9.1.1 | Calculate the $x$-coordinates of the turning points of $f$. | Turning points of a cubic from f'(x)=0 | cubic-derivative.kp0 | covered |
-| 2012-nov-p1-9.1.2 | Calculate the $x$-coordinate of the point at which $f'(x)$ is a maximum. | Concavity and point of inflection from f″ | cubic-derivative | missing |
+| 2012-nov-p1-9.1.2 | Calculate the $x$-coordinate of the point at which $f'(x)$ is a maximum. | Concavity and points of inflection from the second derivative | derivative-graph.kp2 derivative-graph.kp3 | covered |
 | 2012-nov-p1-9.2.1 | Determine the equation of the tangent to the graph of $g$ at $x=-1$. | Equation or gradient of the tangent at a point | tangent-calc.kp0 tangent-calc.kp1 | covered |
 | 2012-nov-p1-9.2.2 | For which values of $q$ will the line $y=-5x+q$ not intersect the parabola? | Values of k for which a shifted graph has roots of a given kind | transform | partial |
 | 2012-nov-p1-10.1 | Calculate the particle's initial velocity. (Velocity is the rate of change of distance.) | Instantaneous rate of change (velocity, rate at time t) from a given formula | tangent-calc.kp0 | covered |
-| 2012-nov-p1-10.2 | Determine the rate at which the velocity of the particle is changing at $t$ seconds. | Second derivative as a rate (acceleration, maximum rate of change, f″ − f′) | cubic-derivative | missing |
+| 2012-nov-p1-10.2 | Determine the rate at which the velocity of the particle is changing at $t$ seconds. | The second derivative as a rate (acceleration, maximum rate of change, value of f″) | derivative-graph.kp3 | covered |
 | 2012-nov-p2-1.1 | Use the scatter plot to determine the average height of a $7$-year-old boy. | Read values or a rate off a scatter plot or curve | scatter-ls | partial |
 | 2012-nov-p2-1.3 | What is the approximate increase in the average height per annum between the ages of $2$ and $15$ years? | Read values or a rate off a scatter plot or curve | scatter-ls | partial |
 | 2012-nov-p2-2.1 | Determine the average runs scored by Abe in the eight games. | Mean and standard deviation of a data set | variance-sd.kp0 | covered |
@@ -282,7 +282,7 @@ Served now: 523 parts. Held back: 301 (0 unchecked, 301 checked with a gap).
 | 2014-nov-p1-8.1 | Determine $f'(x)$ from first principles if $f(x)=x^{3}$. | Derivative from first principles | first-principles.kp0 first-principles.kp1 | covered |
 | 2014-nov-p1-8.2 | Determine the derivative of: $f(x)=2x^{2}+\dfrac{1}{2}x^{4}-3$ | Differentiate a polynomial with the power rule | power-rule.kp0 | covered |
 | 2014-nov-p1-8.3 | If $y=(x^{6}-1)^{2}$, prove that $\dfrac{dy}{dx}=12x^{5}\sqrt{y}$, if $x>1$. | Factorise (difference of cubes) then differentiate | power-rule.kp0 | partial |
-| 2014-nov-p1-8.4 | Given: $f(x)=2x^{3}-2x^{2}+4x-1$. Determine the interval on which $f$ is concave up. | Concavity and point of inflection from f″ | cubic-derivative | missing |
+| 2014-nov-p1-8.4 | Given: $f(x)=2x^{3}-2x^{2}+4x-1$. Determine the interval on which $f$ is concave up. | Concavity and points of inflection from the second derivative | derivative-graph.kp2 derivative-graph.kp3 | covered |
 | 2014-nov-p1-9.1 | Calculate the coordinates of the turning points of the graph of $f$. | Turning points of a cubic from f'(x)=0 | cubic-derivative.kp0 | covered |
 | 2014-nov-p1-9.3 | For which value(s) of $x$ will $x.f'(x)<0$? | Where f is increasing or decreasing (sign of f′) | cubic-derivative | partial |
 | 2014-nov-p1-10.2 | Hence prove that the volume of the box is given by $V=h(50-h)(40-2h)$ | Set up a cost/area model from a 3D box description | optimisation | partial |
@@ -358,7 +358,7 @@ Served now: 523 parts. Held back: 301 (0 unchecked, 301 checked with a gap).
 | 2015-nov-p1-6.1.1 | Write down the coordinates of T. | y-intercept: evaluate f(0) | func-eval.kp0 func-eval.kp1 | covered |
 | 2015-nov-p1-6.1.2 | Determine the coordinates of Q. | x-intercepts of a parabola by factoring | quad-factor.kp0 quad-factor.kp1 | covered |
 | 2015-nov-p1-6.1.3 | Given that $x=4{,}5$ at S, determine the coordinates of R. | Use the axis of symmetry to find a symmetric point | vertex | partial |
-| 2015-nov-p1-6.1.4 | Determine the value(s) of $x$ for which $g''(x)>0$. | Concavity and point of inflection from f″ | cubic-derivative | missing |
+| 2015-nov-p1-6.1.4 | Determine the value(s) of $x$ for which $g''(x)>0$. | Concavity and points of inflection from the second derivative | derivative-graph.kp2 derivative-graph.kp3 | covered |
 | 2015-nov-p1-7.1 | How much did Joe pay for the vehicle? | Compound growth amount, or read P off a value graph (annual) | growth-decay.kp1 | covered |
 | 2015-nov-p1-7.2 | Use the reducing-balance method to calculate the percentage annual rate of depreciation of the vehicle that Joe bought. | Solve for the interest or depreciation rate from P, A and n | growth-decay | partial |
 | 2015-nov-p1-7.3 | If the average rate of the price increase of the vehicle is $8{,}1\%$ p.a., calculate the value of $a$. | Compound growth amount, or read P off a value graph (annual) | growth-decay.kp1 | covered |
@@ -368,7 +368,7 @@ Served now: 523 parts. Held back: 301 (0 unchecked, 301 checked with a gap).
 | 2015-nov-p1-8.2.2 | $D_{x}\left(\dfrac{x^{3}-1}{x-1}\right)$ | Factorise (difference of cubes) then differentiate | power-rule.kp0 | partial |
 | 2015-nov-p1-9.1 | Show that $a=\dfrac{3}{2}$ and $b=6$. | Find a cubic by matching coefficients of its derivative | power-rule.kp0 | partial |
 | 2015-nov-p1-9.2 | Calculate the average gradient of $h$ between P and Q, if it is given that $x=-1$ at P. | Average gradient between two points on a curve | tangent-calc first-principles | partial |
-| 2015-nov-p1-9.3 | Show that the concavity of $h$ changes at $x=\dfrac{1}{2}$. | Concavity and point of inflection from f″ | cubic-derivative | missing |
+| 2015-nov-p1-9.3 | Show that the concavity of $h$ changes at $x=\dfrac{1}{2}$. | Concavity and points of inflection from the second derivative | derivative-graph.kp2 derivative-graph.kp3 | covered |
 | 2015-nov-p1-9.5 | Determine the value of $x$, given $x<0$, at which the tangent to $h$ is parallel to $g$. | Point where the tangent has a given gradient: solve f'(x)=m | tangent-calc.kp0 cubic-derivative.kp0 | covered |
 | 2015-nov-p1-10.1 | Determine $r$ in terms of $h$. Leave your answer in surd form. | Angle or side in a right triangle with special angles | right-tri.kp0 special-angles.kp0 | covered |
 | 2015-nov-p1-10.2 | Determine the derivative of the volume of water with respect to $h$ when $h$ is equal to $9$ cm. | Rate of change after building a formula from geometry (cone volume) | tangent-calc power-rule | partial |
@@ -447,12 +447,12 @@ Served now: 523 parts. Held back: 301 (0 unchecked, 301 checked with a gap).
 | 2016-nov-p1-8.3 | Determine $\dfrac{dy}{dx}$ if $y=\sqrt{x^{3}}-\dfrac{5}{x^{3}}$ | Rewrite roots, reciprocals or a squared bracket as powers of x, then differentiate | power-rule.kp1 exp-rat.kp0 exp-rat.kp1 | covered |
 | 2016-nov-p1-8.4 | $g(x)=-8x+20$ is a tangent to $f(x)=x^{3}+ax^{2}+bx+18$ at $x=1$. Calculate the values of $a$ and $b$. | Find a cubic by matching coefficients of its derivative | power-rule.kp0 | partial |
 | 2016-nov-p1-9.1 | Calculate the $x$-coordinates of the stationary points of $f$. | Turning points of a cubic from f'(x)=0 | cubic-derivative.kp0 | covered |
-| 2016-nov-p1-9.2 | For which values of $x$ is $f$ concave down? | Concavity and point of inflection from f″ | cubic-derivative | missing |
+| 2016-nov-p1-9.2 | For which values of $x$ is $f$ concave down? | Concavity and points of inflection from the second derivative | derivative-graph.kp2 derivative-graph.kp3 | covered |
 | 2016-nov-p1-9.3 | Determine the values of $x$ for which $f$ is strictly increasing. | Where f is increasing or decreasing (sign of f′) | cubic-derivative | partial |
 | 2016-nov-p1-9.4 | If it is further given that $f(x)=ax^{3}+bx^{2}+cx+d$ and $f(0)=-18$, determine the equation of $f$. | Find a cubic by matching coefficients of its derivative | power-rule.kp0 | partial |
 | 2016-nov-p1-10.1 | Determine the number of molecules of the drug in the bloodstream $3$ hours after the drug was taken. | Evaluate a context function at a given input (e.g. t = 0) | func-eval.kp0 | covered |
 | 2016-nov-p1-10.2 | Determine the rate at which the number of molecules of the drug in the bloodstream is changing at exactly $2$ hours afte | Instantaneous rate of change (velocity, rate at time t) from a given formula | tangent-calc.kp0 | covered |
-| 2016-nov-p1-10.3 | How many hours after taking the drug will the rate at which the number of molecules of the drug in the bloodstream is ch | Second derivative as a rate (acceleration, maximum rate of change, f″ − f′) | cubic-derivative | missing |
+| 2016-nov-p1-10.3 | How many hours after taking the drug will the rate at which the number of molecules of the drug in the bloodstream is ch | The second derivative as a rate (acceleration, maximum rate of change, value of f″) | derivative-graph.kp3 | covered |
 | 2016-nov-p1-11.1 | Calculate the values of $a$ and $b$. | Probabilities from a two-way table (incl. missing totals) | trees-tables.kp1 | covered |
 | 2016-nov-p1-11.3.1 | Watched TV in the period during which the examinations were written? | Probabilities from a two-way table (incl. missing totals) | trees-tables.kp1 | covered |
 | 2016-nov-p1-11.3.2 | Is not a male and did not watch TV in the period during which examinations were written? | Probabilities from a two-way table (incl. missing totals) | trees-tables.kp1 | covered |
@@ -533,8 +533,8 @@ Served now: 523 parts. Held back: 301 (0 unchecked, 301 checked with a gap).
 | 2017-nov-p1-7.1 | Determine $f'(x)$ from first principles. | Derivative from first principles | first-principles.kp0 first-principles.kp1 | covered |
 | 2017-nov-p1-7.2.1 | $D_{x}[(x+1)(3x-7)]$ | Differentiate a polynomial with the power rule | power-rule.kp0 | covered |
 | 2017-nov-p1-7.2.2 | $\dfrac{dy}{dx}$ if $y=\sqrt{x^{3}}-\dfrac{5}{x}+\dfrac{1}{2}\pi$ | Rewrite roots, reciprocals or a squared bracket as powers of x, then differentiate | power-rule.kp1 exp-rat.kp0 exp-rat.kp1 | covered |
-| 2017-nov-p1-8.1 | Show that $f$ has a point of inflection at $x=2$. | Concavity and point of inflection from f″ | cubic-derivative | missing |
-| 2017-nov-p1-8.3 | For which values of $x$ will $y=-f(x)$ be concave down? | Concavity and point of inflection from f″ | cubic-derivative | missing |
+| 2017-nov-p1-8.1 | Show that $f$ has a point of inflection at $x=2$. | Concavity and points of inflection from the second derivative | derivative-graph.kp2 derivative-graph.kp3 | covered |
+| 2017-nov-p1-8.3 | For which values of $x$ will $y=-f(x)$ be concave down? | Concavity and points of inflection from the second derivative | derivative-graph.kp2 derivative-graph.kp3 | covered |
 | 2017-nov-p1-8.4.1 | Determine the coordinates of the local maximum of $h$ if $h(x)=f(x-2)+3$. | Image of a point (turning point) under f(x−a)+q or 2f(x)−4 | transform.kp0 | partial |
 | 2017-nov-p1-9 | Calculate the distance between Benny and the car, when the car is closest to Benny. | Optimisation from a described model (box, distance, cost, area via similar triangles) | optimisation power-rule | partial |
 | 2017-nov-p1-10.2 | Calculate the value of $x$. | Three-set Venn diagram from survey counts | venn.kp0 | partial |
@@ -703,7 +703,7 @@ Served now: 523 parts. Held back: 301 (0 unchecked, 301 checked with a gap).
 | 2019-nov-p1-8.1 | At what height above the floor did the insect start to crawl? | Evaluate a context function at a given input (e.g. t = 0) | func-eval.kp0 | covered |
 | 2019-nov-p1-8.3 | Determine the maximum height that the insect reached above the floor. | Turning points of a cubic from f'(x)=0 | cubic-derivative.kp0 | covered |
 | 2019-nov-p1-9.1 | Solve $f(x)=f'(x)$ | Solve f(x) = f′(x) | power-rule.kp0 quad-factor.kp0 | covered |
-| 2019-nov-p1-9.3 | Determine the vertical distance between the graphs of $f'$ and $f''$ at $x=1$. | Second derivative as a rate (acceleration, maximum rate of change, f″ − f′) | cubic-derivative | missing |
+| 2019-nov-p1-9.3 | Determine the vertical distance between the graphs of $f'$ and $f''$ at $x=1$. | The second derivative as a rate (acceleration, maximum rate of change, value of f″) | derivative-graph.kp3 | covered |
 | 2019-nov-p1-9.4 | For which value(s) of $x$ is $f(x)-f'(x)<0$? | Cubic inequality involving f and f′ | power-rule poly-ineq | partial |
 | 2019-nov-p1-10.1 | The same day | Probability from counting a sample space with conditions | count-prob counting | partial |
 | 2019-nov-p1-10.2 | Consecutive days | Probability from counting a sample space with conditions | count-prob counting | partial |
@@ -784,10 +784,10 @@ Served now: 523 parts. Held back: 301 (0 unchecked, 301 checked with a gap).
 | 2020-nov-p1-7.2.1 | $\dfrac{d}{dx}\left(\sqrt[5]{x^{2}}+x^{3}\right)$ | Rewrite roots, reciprocals or a squared bracket as powers of x, then differentiate | power-rule.kp1 exp-rat.kp0 exp-rat.kp1 | covered |
 | 2020-nov-p1-7.2.2 | $f'(x)$ if $f(x)=\dfrac{4x^{2}-9}{4x+6}$ ; $x\neq -\dfrac{3}{2}$ | Factorise (difference of cubes) then differentiate | power-rule.kp0 | partial |
 | 2020-nov-p1-8.1 | For which values of $x$ will $g$ increase? | Where f is increasing or decreasing (sign of f′) | cubic-derivative | partial |
-| 2020-nov-p1-8.2 | Write down the $x$-coordinate of the point of inflection of $g$. | Concavity and point of inflection from f″ | cubic-derivative | missing |
-| 2020-nov-p1-8.3 | For which values of $x$ will $g$ be concave down? | Concavity and point of inflection from f″ | cubic-derivative | missing |
+| 2020-nov-p1-8.2 | Write down the $x$-coordinate of the point of inflection of $g$. | Concavity and points of inflection from the second derivative | derivative-graph.kp2 derivative-graph.kp3 | covered |
+| 2020-nov-p1-8.3 | For which values of $x$ will $g$ be concave down? | Concavity and points of inflection from the second derivative | derivative-graph.kp2 derivative-graph.kp3 | covered |
 | 2020-nov-p1-8.4 | If $g'(x)=-6x^{2}+6x+12$, determine the equation of $g$. | Find a cubic by matching coefficients of its derivative | power-rule.kp0 | partial |
-| 2020-nov-p1-8.5 | Determine the equation of the tangent to $g$ that has the maximum gradient. Write your answer in the form $y=mx+c$. | Concavity and point of inflection from f″ | cubic-derivative | missing |
+| 2020-nov-p1-8.5 | Determine the equation of the tangent to $g$ that has the maximum gradient. Write your answer in the form $y=mx+c$. | Tangent at the point of inflection (maximum gradient) | derivative-graph.kp3 tangent-calc.kp1 | covered |
 | 2020-nov-p1-9.1 | Show that the cost to construct the box can be calculated by: $\text{Cost}=90w^{2}+48wh$ | Set up a cost/area model from a 3D box description | optimisation | partial |
 | 2020-nov-p1-9.2 | Determine the width of the box such that the cost to build the box is a minimum. | Optimisation from a described model (box, distance, cost, area via similar triangles) | optimisation power-rule | partial |
 | 2020-nov-p1-10.1 | How many possible 10-digit telephone numbers could be formed? | Fundamental counting principle (with or without repetition, n!) | counting.kp0 counting.kp1 | covered |
@@ -879,7 +879,7 @@ Served now: 523 parts. Held back: 301 (0 unchecked, 301 checked with a gap).
 | 2021-nov-p1-10.1 | Show that $a=-1$ and $b=6$. | Find a cubic by matching coefficients of its derivative | power-rule.kp0 | partial |
 | 2021-nov-p1-10.2 | Calculate the coordinates of A. | x-intercepts of a cubic by taking out a common factor | cubic-graph.kp0 | covered |
 | 2021-nov-p1-10.3.1 | Increasing | Where f is increasing or decreasing (sign of f′) | cubic-derivative | partial |
-| 2021-nov-p1-10.3.2 | Concave down | Concavity and point of inflection from f″ | cubic-derivative | missing |
+| 2021-nov-p1-10.3.2 | Concave down | Concavity and points of inflection from the second derivative | derivative-graph.kp2 derivative-graph.kp3 | covered |
 | 2021-nov-p1-10.4 | For which values of $k$ will $-(x-1)^{3}+6(x-1)^{2}-k=0$ have one negative and two distinct positive roots? | Values of k for which a shifted graph has roots of a given kind | transform | partial |
 | 2021-nov-p1-11 | After travelling a distance of $20$ km from home, a person suddenly remembers that he did not close a tap in his garden. | Optimisation from a described model (box, distance, cost, area via similar triangles) | optimisation power-rule | partial |
 | 2021-nov-p1-12.1.2.1 | $\mathrm{P}(\text{only A})$ | Independent events with the addition rule and complements | dep-indep.kp0 venn.kp0 venn.kp1 | covered |

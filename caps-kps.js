@@ -118,6 +118,8 @@ const CAPS_KPS = {
   'derivative-graph': [
     { name: 'Where $f\'$ cuts the $x$-axis', keyPrereq: 'cubic-derivative' },
     { name: 'The sign of $f\'$', keyPrereq: 'cubic-derivative' },
+    { name: 'Concave up or down from $f\'\'$', keyPrereq: 'cubic-derivative' },
+    { name: 'Point of inflection, and $f\'\'$ as a rate', keyPrereq: 'cubic-derivative' },
   ],
   'optimisation': [
     { name: 'Maximum area of a rectangle with fixed perimeter', keyPrereq: 'cubic-derivative' },

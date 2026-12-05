@@ -3098,6 +3098,82 @@
       steps: [`Boundaries: $x=${signs.join(',\\ ')}$.`, `On each interval read the sign of $f$ (above or below the axis) and of $g$, then multiply the signs.`, `${rel === '>' || rel === '<' ? 'Strict, so the intercepts are left out' : 'Equality allowed, so the intercepts are included'}: $${right}$`] };
   }
 
+  // derivative-graph kp2: concavity from f''. kp3: point of inflection, and f'' as a rate.
+  function cubicPick() {
+    let a, b, c, d;
+    do { a = pick([1, -1, 2, -2]); b = Rnz(-9, 9); c = R(-12, 12); d = R(-8, 8); } while ((2 * b) % (6 * a) !== 0 && R(0, 1));
+    return { a, b, c, d, tex: poly([a, b, c, d]), d2: [6 * a, 2 * b], pi: frac(-2 * b, 6 * a) };
+  }
+  function genConcavity() {
+    const v = R(0, 3), up = R(0, 1) === 1;
+    const word = up ? 'concave up' : 'concave down', rel = up ? '>' : '<';
+    const mcOf = (p, side) => {
+      const opts = [`x>${p.tex}`, `x<${p.tex}`, 'x\\in\\mathbb{R}', `x=${p.tex}`];
+      return opts.map((t, i) => ({ tex: `$${t}$`, ok: i === side })).sort(() => Math.random() - 0.5);
+    };
+    if (v === 0 || v === 1) {
+      const f = cubicPick();
+      const [A, B] = f.d2, p = f.pi;
+      const side = ((A > 0) === up) ? 0 : 1, right = side ? `x<${p.tex}` : `x>${p.tex}`;
+      const given = v === 0 ? `f(x)=${f.tex}` : `f'(x)=${poly([3 * f.a, 2 * f.b, f.c])}`;
+      return { type: 'mc', options: mcOf(p, side), ans: right, ansTex: right,
+        prompt: `Given: $${given}$. For which values of $x$ is $f$ ${word}?`,
+        hint: `$f$ is ${word} where $f''(x)${rel}0$.`,
+        steps: (v === 0 ? [`$f'(x)=${poly([3 * f.a, 2 * f.b, f.c])}$`] : []).concat([`$f''(x)=${poly([A, B])}$`, `${word}: $${poly([A, B])}${rel}0$`, `$${right}$` + (A < 0 ? ' (dividing by a negative number turns the sign round)' : '')]) };
+    }
+    if (v === 2) {
+      const a = Rnz(-3, 3), b = R(-6, 6), c = R(-9, 9);
+      const all = (a > 0) === up;
+      const opts = [{ tex: '$x\\in\\mathbb{R}$ (all $x$)', ok: all }, { tex: 'no values of $x$', ok: !all }, { tex: '$x>0$', ok: false }, { tex: `$x<0$`, ok: false }];
+      return { type: 'mc', options: opts.sort(() => Math.random() - 0.5), ans: all ? 'all x' : 'none', ansTex: all ? 'x\\in\\mathbb{R}' : '\\text{no }x',
+        prompt: `Given: $g(x)=${poly([a, b, c])}$. For which values of $x$ is $g''(x)${rel}0$?`,
+        hint: 'Differentiate twice. A parabola has a constant second derivative.',
+        steps: [`$g'(x)=${poly([2 * a, b])}$`, `$g''(x)=${2 * a}$ for every $x$.`, `$${2 * a}${rel}0$ is ${all ? 'always true, so all real $x$' : 'never true, so no values of $x$'}.`] };
+    }
+    // y = -f(x): concavity swaps.
+    const f = cubicPick(), [A, B] = f.d2, p = f.pi;
+    const side = ((A > 0) !== up) ? 0 : 1, right = side ? `x<${p.tex}` : `x>${p.tex}`;
+    return { type: 'mc', options: mcOf(p, side), ans: right, ansTex: right,
+      prompt: `Given: $f(x)=${f.tex}$. For which values of $x$ is $y=-f(x)$ ${word}?`,
+      hint: `Reflecting in the $x$-axis swaps concave up and concave down. Find where $f$ is ${up ? 'concave down' : 'concave up'}.`,
+      steps: [`$f''(x)=${poly([A, B])}$`, `$y=-f(x)$ is ${word} where $f$ is ${up ? 'concave down' : 'concave up'}: $${poly([A, B])}${up ? '<' : '>'}0$`, `$${right}$`] };
+  }
+  function genInflection() {
+    const v = R(0, 3);
+    if (v === 0) {
+      const f = cubicPick(), p = f.pi;
+      const ask = pick([['the $x$-coordinate of the point of inflection of $f$', 'inflection'], [`the $x$-coordinate of the point where $f'(x)$ is a ${f.a < 0 ? 'maximum' : 'minimum'}`, 'extreme']]);
+      return { type: 'num', val: p.v, ans: p.txt, ansTex: p.tex,
+        prompt: `Given: $f(x)=${f.tex}$. Determine ${ask[0]}.`,
+        hint: ask[1] === 'inflection' ? "At a point of inflection $f''(x)=0$ and the concavity changes." : "$f'$ is a quadratic; its turning point is where its own derivative, $f''$, is zero.",
+        steps: [`$f'(x)=${poly([3 * f.a, 2 * f.b, f.c])}$`, `$f''(x)=${poly(f.d2)}=0$`, `$x=${p.tex}$`] };
+    }
+    if (v === 1) {
+      let x1, x2; do { x1 = R(-5, 3); x2 = R(x1 + 1, 6); } while ((x1 + x2) === 0 && R(0, 1));
+      const p = frac(x1 + x2, 2);
+      return { type: 'num', val: p.v, ans: p.txt, ansTex: p.tex,
+        prompt: `A cubic graph $g$ has turning points at $x=${x1}$ and $x=${x2}$. Write down the $x$-coordinate of the point of inflection of $g$.`,
+        hint: "The point of inflection of a cubic lies halfway between its turning points: $g'$ is a parabola and its axis of symmetry is where $g''=0$.",
+        steps: [`$g'(x)=0$ at $x=${x1}$ and $x=${x2}$, so $g'$ is a parabola symmetric about their midpoint.`, `$x=\\frac{${x1}+${x2 < 0 ? `(${x2})` : x2}}{2}=${p.tex}$`] };
+    }
+    if (v === 2) {
+      // s(t) quadratic or cubic: rate of change of velocity is s''(t).
+      const a = Rnz(1, 4), b = R(-6, 9), c = R(0, 20), t = R(1, 5), cubic = R(0, 1) === 1;
+      const s = cubic ? poly([1, a, b, c], 't') : poly([a, b, c], 't');
+      const acc = cubic ? 6 * t + 2 * a : 2 * a;
+      return { type: 'num', val: acc, ans: `${acc}`, ansTex: `${acc}\\ \\text{m/s}^2`,
+        prompt: `A particle moves so that its distance in metres after $t$ seconds is $s(t)=${s}$. At what rate is its velocity changing when $t=${t}$? (in m/s²)`,
+        hint: "Velocity is $s'(t)$. The rate at which velocity changes is the derivative of that: $s''(t)$.",
+        steps: [`$v(t)=s'(t)=${cubic ? poly([3, 2 * a, b], 't') : poly([2 * a, b], 't')}$`, `$s''(t)=${cubic ? poly([6, 2 * a], 't') : 2 * a}$`, `$s''(${t})=${acc}$ m/s²`] };
+    }
+    // Maximum rate of change: M''(t) = 0 for M(t) = -t^3 + 3k t^2 + c t.
+    const kk = R(1, 4), c = R(20, 80);
+    return { type: 'num', val: kk, ans: `${kk}`, ansTex: `${kk}`,
+      prompt: `The amount of a substance after $t$ hours is $M(t)=${poly([-1, 3 * kk, c, 0], 't')}$. After how many hours is the rate at which $M$ changes a maximum?`,
+      hint: "The rate of change is $M'(t)$. It is largest where its own derivative $M''(t)$ is zero.",
+      steps: [`$M'(t)=${poly([-3, 6 * kk, c], 't')}$`, `$M''(t)=${poly([-6, 6 * kk], 't')}=0$`, `$t=${kk}$ hours ($M''$ changes from $+$ to $-$, so it is a maximum of $M'$)`] };
+  }
+
   const GENERATORS = {
     'exp-solve': genExpSolve,
     'graph-ineq': genGraphIneq,
@@ -3192,6 +3268,7 @@
     BRANCHED[id] = oldN + extras.length;
   }
   extendGen('histograms', 2, [genOgive]);
+  extendGen('derivative-graph', 2, [genConcavity, genInflection]);
   // END TOG-41 extends
 
 
