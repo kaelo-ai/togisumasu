@@ -1671,14 +1671,14 @@
    "gap": "No KP estimates a mean from grouped data."
   },
   "count.arrangements-restricted": {
-   "name": "Arrangements with restrictions (items together, fixed first/last, codes)",
+   "name": "Arrangements and codes with restrictions (blocks, fixed positions, cases)",
    "covers": [
-    "counting",
     "word-arrangements"
    ],
-   "kps": [],
-   "status": "partial",
-   "gap": "counting and word-arrangements have no restrictions."
+   "kps": [
+    "word-arrangements.kp2"
+   ],
+   "status": "covered"
   },
   "trig.graph-period-amplitude": {
    "name": "Period or amplitude of a trig graph",
@@ -2487,6 +2487,17 @@
     "tangent-calc.kp1"
    ],
    "status": "covered"
+  },
+  "count.arrangements-restricted-prob": {
+   "name": "Probability of a restricted arrangement",
+   "covers": [
+    "word-arrangements",
+    "count-prob"
+   ],
+   "kps": [
+    "word-arrangements.kp2"
+   ],
+   "status": "covered"
   }
  },
  "leaves": {
@@ -3100,7 +3111,7 @@
   "2017-nov-p1-11.1": "count.arrangements-restricted",
   "2018-nov-p1-11.2": "count.arrangements-restricted",
   "2020-nov-p1-10.2.1": "count.arrangements-restricted",
-  "2021-nov-p1-12.2.3": "count.arrangements-restricted",
+  "2021-nov-p1-12.2.3": "count.arrangements-restricted-prob",
   "2021-nov-p1-12.2.1": "count.prob-simple",
   "2019-nov-p1-10.1": "prob.sample-space",
   "2019-nov-p1-10.2": "prob.sample-space",

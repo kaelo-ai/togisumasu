@@ -360,6 +360,58 @@ $$\\text{angle between the lines}=\\beta-\\alpha$$
     sources: ['Siyavula Everything Maths Grade 11–12, analytical geometry: inclination (CC BY)', GAP, MEMO],
   }] });
 
+  // ---- word-arrangements kp2: restrictions ------------------------------------
+  function slotsFig() {
+    const lab = ['vowel', '', '', '', '', '', 'consonant'], n = ['2', '5', '4', '3', '2', '1', '5'];
+    let b = '';
+    for (let i = 0; i < 7; i++) {
+      const x = 14 + i * 54;
+      b += `<rect x="${x}" y="34" width="44" height="36" rx="6" fill="none" stroke="currentColor" stroke-width="${i === 0 || i === 6 ? 2.5 : 1.2}"/>` + T(x + 22, 58, n[i], 'middle', 15);
+      if (lab[i]) b += T(x + 22, 24, lab[i], 'middle', 11);
+    }
+    b += T(200, 94, 'fill the restricted boxes first: 2 × 5! × 5 = 1200', 'middle', 12);
+    return fig(400, 104, b, 'Seven boxes for the letters of PLANETS: the first and last are restricted');
+  }
+  const RES = [
+    ['restricted places first', 'Fill the positions that have a condition before the free ones.'],
+    ['block = one unit', 'Items that must stay together are tied into one block; then multiply by the ways to arrange inside the block.'],
+    ['n! for the rest', 'The remaining n different items can be arranged in n! ways.'],
+    ['split into cases', 'When one item could be needed in two restricted places, count each case separately and add.'],
+  ];
+  add('word-arrangements', 2, { title: 'Arrangements with restrictions', steps: [{
+    title: 'Deal with the condition first, then arrange the rest',
+    words: [
+      ['restriction', 'a condition on the arrangement, such as "starts with a vowel" or "the three red cars stand together".'],
+      ['block', 'items that must be next to each other, treated as a single item while you arrange the row.'],
+      ['without repetition', 'each item or digit is used at most once, so every choice leaves one fewer for the next box.'],
+    ],
+    explain: `<p>Draw one box for each position. Then:</p>
+<ol><li><b>Restricted positions first.</b> If the code must end in an even digit, write the number of even digits in the last box before you touch the others.</li>
+<li><b>Fill the free boxes</b> with what is left: without repetition the numbers go down by one each time, with repetition they stay the same.</li>
+<li><b>Multiply</b> the numbers in the boxes (the fundamental counting principle).</li></ol>
+<p>Two special cases:</p>
+<ul><li><b>Items that must stay together</b>: tie them into one block. Arrange the block with the other items, then multiply by the number of ways to arrange the items inside the block. Seven cars with three silver ones together: $5$ units give $5!$, and the silver cars inside give $3!$.</li>
+<li><b>One item could satisfy two restrictions</b> (a $6$ could be both the first digit "bigger than 5" and the last digit "even"): split into cases and add them, otherwise you count codes that use the $6$ twice.</li></ul>
+<p>For a probability, divide the restricted count by the total number of arrangements.</p>`,
+    fig: slotsFig,
+    figNote: 'PLANETS has $2$ vowels and $5$ consonants. First box: $2$ vowels; last box: $5$ consonants; the middle five letters: $5!$.',
+    reasons: RES,
+    examples: [
+      { level: 'Start here', fig: none, q: '6 different plants, 3 of them cacti, are placed in a row. In how many ways if the cacti must stand together?',
+        rows: [['\\text{block}+3\\text{ others}=4\\text{ units}: 4!', 'block = one unit'], ['\\text{inside the block}: 3!', 'block = one unit'], ['3!\\times 4!=6\\times 24=144', '']], answer: '$144$' },
+      { level: 'A step up', fig: none, q: 'How many arrangements of the letters of PLANETS start with a vowel and end with a consonant?',
+        rows: [['\\text{first: }2,\\ \\text{last: }5', 'restricted places first'], ['\\text{middle: }5!', 'n! for the rest'], ['2\\times 5!\\times 5=1200', '']], answer: '$1200$' },
+      { level: 'A step up', fig: none, q: 'A password has 6 different letters. How many passwords start with M and end with Z?',
+        rows: [['\\text{first and last fixed: }1\\times 1', 'restricted places first'], ['\\text{middle 4 from 24: }24\\times 23\\times 22\\times 21', 'restricted places first'], ['=255\\,024', '']], answer: '$255\\,024$' },
+      { level: 'Exam form', fig: none, q: 'Three-digit codes use the digits 1 to 7 with no repetition. How many are even and greater than 500?',
+        rows: [['\\text{first digit }5,6\\text{ or }7;\\ \\text{last digit }2,4\\text{ or }6', 'restricted places first'], ['\\text{first }5\\text{ or }7: 2\\times 5\\times 3=30', 'split into cases'], ['\\text{first }6: 1\\times 5\\times 2=10', 'split into cases'], ['30+10=40', '']], answer: '$40$', note: 'If the first digit is $6$, only $2$ and $4$ are left for the last digit.' },
+      { level: 'Exam form', fig: none, q: '4 different maths books and 3 different science books are placed on a shelf at random. What is the probability that the science books are together?',
+        rows: [['\\text{total: }7!=5040', 'n! for the rest'], ['\\text{together: }3!\\times 5!=720', 'block = one unit'], ['P=\\tfrac{720}{5040}=\\tfrac{1}{7}', '']], answer: '$\\frac{1}{7}$' },
+    ],
+    tip: 'Boxes first, restrictions first, then the rest. Blocks count as one; overlapping restrictions mean cases.',
+    sources: ['Siyavula Everything Maths Grade 12, counting principles (CC BY)', 'OpenStax Precalculus 2e, 11.5 (ideas only)', GAP, MEMO],
+  }] });
+
   // END LESSONS
   const KpLessonsGaps = G;
   if (typeof module !== 'undefined' && module.exports) module.exports = KpLessonsGaps;

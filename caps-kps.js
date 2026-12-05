@@ -145,6 +145,7 @@ const CAPS_KPS = {
   'word-arrangements': [
     { name: 'Distinct letters', keyPrereq: 'counting' },
     { name: 'Arrangements with repeated letters', keyPrereq: 'counting' },
+    { name: 'Arrangements with restrictions', keyPrereq: 'counting' },
   ],
   'count-prob': [
     { name: 'Two particular people standing together', keyPrereq: 'counting' },

@@ -3325,6 +3325,65 @@
       steps: gsteps.concat([`Inclination of $AB$: $\\tan\\alpha=${m1.tex}$, $\\alpha=${r2d(t1)}^\\circ$`, `Inclination of $AC$: $\\tan\\beta=${m2.tex}$, $\\beta=180^\\circ-${r2d(180 - t2)}^\\circ=${r2d(t2)}^\\circ$`, `$B\\hat{A}C=\\beta-\\alpha=${r2d(t2)}^\\circ-${r2d(t1)}^\\circ=${val}^\\circ$ (ext. $\\angle$ of $\\Delta$)`]) };
   }
 
+  // word-arrangements kp2: arrangements with restrictions (blocks, fixed ends, codes).
+  function genRestricted() {
+    const fact = n => n <= 1 ? 1 : n * fact(n - 1);
+    const P = (n, r) => fact(n) / fact(n - r);
+    const prod = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => b - i).join('\\times ');
+    const num = (val, prompt, hint, steps) => ({ type: 'num', val, ans: `${val}`, ansTex: `${val}`, prompt, hint, steps });
+    const v = R(0, 3);
+    if (v === 0) {
+      const [thing, sp] = pick([['books', 'maths books'], ['learners', 'learners from the same class'], ['cars', 'red cars'], ['flags', 'striped flags']]);
+      const n = R(6, 9), k = R(2, 4), units = n - k + 1, val = fact(k) * fact(units);
+      return num(val, `${n} different ${thing}, of which ${k} are ${sp}, are arranged in a row. In how many ways can this be done if the ${k} ${sp} must stand next to each other?`,
+        `Tie the ${k} together as one block. Arrange the block with the other items, then arrange the items inside the block.`,
+        [`Block + ${n - k} others $=${units}$ units: $${units}!$ ways.`, `Inside the block: $${k}!$ ways.`, `$${k}!\\times ${units}!=${fact(k)}\\times ${fact(units)}=${val}$`]);
+    }
+    if (v === 1) {
+      const [w, vow] = pick([['PLANETS', 'AE'], ['NUMBERS', 'UE'], ['FRACTION', 'AIO'], ['TRIANGLE', 'IAE'], ['BRIGHTEN', 'IE'], ['CUSTOMER', 'UOE']]);
+      const n = w.length, vv = vow.length, c = n - vv;
+      if (R(0, 1)) {
+        const val = vv * c * fact(n - 2);
+        return num(val, `The letters of the word ${w} are arranged to form new 'words' (no letter repeated). How many 'words' start with a vowel and end with a consonant?`,
+          'Fill the restricted positions first, then arrange the rest.',
+          [`First letter: $${vv}$ vowels. Last letter: $${c}$ consonants.`, `The other $${n - 2}$ letters fill the middle: $${n - 2}!$ ways.`, `$${vv}\\times ${fact(n - 2)}\\times ${c}=${val}$`]);
+      }
+      const val = c * (c - 1) * fact(n - 2);
+      return num(val, `The letters of the word ${w} are arranged to form new 'words' (no letter repeated). How many 'words' start and end with a consonant?`,
+        'Fill the first and last positions first; the last has one consonant fewer to choose from.',
+        [`First: $${c}$ consonants; last: $${c - 1}$ remaining consonants.`, `Middle: $${n - 2}!$ ways.`, `$${c}\\times ${fact(n - 2)}\\times ${c - 1}=${val}$`]);
+    }
+    if (v === 2) {
+      const L = R(4, 6), [a, b] = pick([['B', 'K'], ['M', 'Z'], ['T', 'R'], ['G', 'P']]), val = P(24, L - 2);
+      return num(val, `A password is made of ${L} different letters of the 26-letter alphabet. How many passwords start with ${a} and end with ${b}?`,
+        `The first and last letters are fixed. Fill the middle from the 24 letters left, with no repeats.`,
+        [`First and last: $1$ way each.`, `Middle $${L - 2}$ letters from $24$: $${prod(24 - L + 3, 24)}$`, `$=${val}$`]);
+    }
+    // Codes from a set of digits: first digit restricted (a range), last digit restricted.
+    const digits = pick([[1, 2, 3, 4, 5, 6, 7], [3, 4, 5, 6, 7, 8, 9], [1, 2, 3, 4, 5, 6, 7, 8, 9]]);
+    const k = R(3, 4), rep = R(0, 1) === 1, lo = pick([3, 4, 5]), hi = lo + 2;
+    const first = digits.filter(d => d >= lo && d < hi);
+    const [lastName, lastOk] = pick([['even', d => d % 2 === 0], ['divisible by 5', d => d % 5 === 0]]);
+    const last = digits.filter(lastOk);
+    const n = digits.length, bound = `${lo}${'0'.repeat(k - 1)}`, top = `${hi}${'0'.repeat(k - 1)}`;
+    const both = first.filter(lastOk), only = first.filter(d => !lastOk(d));
+    let val, steps;
+    if (rep) {
+      const mid = n ** (k - 2); val = first.length * mid * last.length;
+      steps = [`First digit from $${lo}$ up to below $${hi}$: $${first.join(',')}$, so $${first.length}$ choices.`, `Last digit ${lastName}: $${last.join(',')}$, so $${last.length}$.`, `Middle $${k - 2}$ digit${k > 3 ? 's' : ''}, repeats allowed: $${n}^{${k - 2}}=${mid}$`, `$${first.length}\times ${mid}\times ${last.length}=${val}$`];
+    } else {
+      const mid = P(n - 2, k - 2);
+      const c1 = only.length * last.length * mid, c2 = both.length * (last.length - 1) * mid;
+      val = c1 + c2;
+      steps = both.length
+        ? [`The first digit can itself be ${lastName}, so split into cases.`, `Case 1, first digit $${only.join(',') || '–'}$: $${only.length}\times ${last.length}$ last digits $\times ${mid}$ for the middle $=${c1}$`, `Case 2, first digit $${both.join(',')}$: $${both.length}\times ${last.length - 1}$ last digits (one is used) $\times ${mid}=${c2}$`, `Total: $${c1}+${c2}=${val}$`]
+        : [`First digit: $${first.join(',')}$, so $${first.length}$. Last digit ${lastName}: $${last.join(',')}$, so $${last.length}$.`, `Middle $${k - 2}$ digit${k > 3 ? 's' : ''} from the $${n - 2}$ left: $${mid}$`, `$${first.length}\times ${mid}\times ${last.length}=${val}$`];
+    }
+    if (!val) return genRestricted();
+    return num(val, `Codes of ${k} digits are made from the digits $${digits.join(';')}$${rep ? ' (digits may be repeated)' : ' (no digit may be repeated)'}. How many codes are numbers greater than ${bound} but less than ${top} and ${lastName}?`,
+      'Fill the restricted first and last positions first, then the middle. Without repetition, check whether one digit could be needed in both places.', steps);
+  }
+
   const GENERATORS = {
     'exp-solve': genExpSolve,
     'graph-ineq': genGraphIneq,
@@ -3423,6 +3482,7 @@
   extendGen('seq-arithmetic', 3, [genSeqSubsequence]);
   extendGen('reduction', 2, [genRatioFromPoint]);
   extendGen('inclination', 2, [genAngleBetweenLines]);
+  extendGen('word-arrangements', 2, [genRestricted]);
   // END TOG-41 extends
 
 

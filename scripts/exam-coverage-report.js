@@ -217,6 +217,7 @@ The question was **Nov 2015 Paper 1 Q1.1.3**, solve $2x^{-\\frac{5}{3}}=64$, 4 m
 - New topic \`exp-solve\` (after exp-int) covers same-base equations, taking out the smallest power, and solving by taking out a common power. Its generator is \`genExpSolve\`.
 - Every audited part carries a \`covers\` list in \`data/nsc/taxonomy/exam-coverage.json\`, read through \`coverage.js\`. The quiz and the exam-style step both gate on it, and parts whose type is held are never served.
 - 2015-1.1.3 now needs \`exp-rat-eq\`.
+- Gap KPs (lessons in \`public/kp-lessons-gaps.js\`, generators in \`public/caps-gen.js\`): \`histograms.kp2\` ogives; new topic \`graph-ineq\` (unit c3, after poly-ineq, vertex and hyperbola) for inequalities read from graphs and the sign of a product; \`derivative-graph.kp2–3\` concavity, inflection and $f''$ as a rate; \`seq-arithmetic.kp3\` sub-sequences; \`reduction.kp2\` ratios from a point; \`inclination.kp2\` the angle between two lines; \`word-arrangements.kp2\` arrangements with restrictions.
 
 ## How to read the status
 

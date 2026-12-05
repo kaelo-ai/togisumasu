@@ -19,6 +19,7 @@ The question was **Nov 2015 Paper 1 Q1.1.3**, solve $2x^{-\frac{5}{3}}=64$, 4 ma
 - New topic `exp-solve` (after exp-int) covers same-base equations, taking out the smallest power, and solving by taking out a common power. Its generator is `genExpSolve`.
 - Every audited part carries a `covers` list in `data/nsc/taxonomy/exam-coverage.json`, read through `coverage.js`. The quiz and the exam-style step both gate on it, and parts whose type is held are never served.
 - 2015-1.1.3 now needs `exp-rat-eq`.
+- Gap KPs (lessons in `public/kp-lessons-gaps.js`, generators in `public/caps-gen.js`): `histograms.kp2` ogives; new topic `graph-ineq` (unit c3, after poly-ineq, vertex and hyperbola) for inequalities read from graphs and the sign of a product; `derivative-graph.kp2–3` concavity, inflection and $f''$ as a rate; `seq-arithmetic.kp3` sub-sequences; `reduction.kp2` ratios from a point; `inclination.kp2` the angle between two lines; `word-arrangements.kp2` arrangements with restrictions.
 
 ## How to read the status
 
@@ -31,11 +32,11 @@ The question was **Nov 2015 Paper 1 Q1.1.3**, solve $2x^{-\frac{5}{3}}=64$, 4 ma
 
 | | parts | covered | partial | missing |
 |---|---|---|---|---|
-| All (checked + first-pass estimate) | 824 | 565 | 243 | 16 |
-| Checked (gates quizzes) | 824 | 565 | 243 | 16 |
+| All (checked + first-pass estimate) | 824 | 573 | 235 | 16 |
+| Checked (gates quizzes) | 824 | 573 | 235 | 16 |
 | Unchecked (estimate only, held) | 0 | 0 | 0 | 0 |
 
-Served now: 565 parts. Held back: 259 (0 unchecked, 259 checked with a gap).
+Served now: 573 parts. Held back: 251 (0 unchecked, 251 checked with a gap).
 
 ## Batches
 
@@ -46,8 +47,8 @@ Served now: 565 parts. Held back: 259 (0 unchecked, 259 checked with a gap).
 | 2 | leftovers in Kaelo's mastered topics, then his frontier topics | 100 | 61 | 34 | 5 |
 | 3 | frontier and next topics: inequalities, inverses, domain/range, concavity, ogives, 3D trig, optimisation | 100 | 66 | 34 | 0 |
 | 4 | next topics: arithmetic sequences, hyperbola, tangents/rates, analytic circles, cubic-graph distances, cyclic quads, identities | 100 | 68 | 29 | 3 |
-| 5 | turning points, annuities, statistics (mean/SD, regression), trig graphs, counting, parallelograms | 100 | 66 | 33 | 1 |
-| 6 | lines and inclination, first principles, stationary points, trig equations, counting, loan balances | 100 | 61 | 39 | 0 |
+| 5 | turning points, annuities, statistics (mean/SD, regression), trig graphs, counting, parallelograms | 100 | 69 | 30 | 1 |
+| 6 | lines and inclination, first principles, stationary points, trig equations, counting, loan balances | 100 | 66 | 34 | 0 |
 | 7 | quadratic equations and roots, analytic geometry basics, power rule, sine/cosine rule | 100 | 73 | 27 | 0 |
 | 8 | remaining: simultaneous equations, geometric and quadratic sequences, compound/reduction trig, circle tangents, probability tables | 98 | 66 | 30 | 2 |
 
@@ -62,18 +63,17 @@ Served now: 565 parts. Held back: 259 (0 unchecked, 259 checked with a gap).
 | M5 Trig functions | 33 | 19 | 14 | 0 |
 | M6 Finance | 43 | 30 | 13 | 0 |
 | M7 Calculus | 89 | 54 | 35 | 0 |
-| M8 Probability | 75 | 54 | 18 | 3 |
+| M8 Probability | 75 | 60 | 12 | 3 |
 | M9 Analytical geometry | 131 | 104 | 27 | 0 |
 | M10 Trigonometry | 69 | 28 | 41 | 0 |
-| M11 Sine, cosine & area rules | 24 | 15 | 9 | 0 |
-| M12 Euclidean geometry | 59 | 45 | 11 | 3 |
+| M11 Sine, cosine & area rules | 24 | 16 | 8 | 0 |
+| M12 Euclidean geometry | 59 | 46 | 10 | 3 |
 | M13 Statistics | 68 | 53 | 15 | 0 |
 
 ## Top gaps (partial or missing), most parts first
 
 | Skill type | parts | marks | status | taught by now | what's missing |
 |---|---|---|---|---|---|
-| Arrangements with restrictions (items together, fixed first/last, codes) | 8 | 27 | partial | Counting principle and factorials, Arrangements of letters | counting and word-arrangements have no restrictions. |
 | Optimisation from a described model (box, distance, cost, area via similar triangles) | 7 | 41 | partial | Optimisation, Rules of differentiation | optimisation KPs maximise a fixed rectangle area or product; none set up and differentiate a cubic or 1/x model. |
 | Trig equation solved by double angle and factorising | 7 | 37 | partial | General solution in degrees, Double-angle formulas | general-solution items are single-ratio equations; none factorise. |
 | Find a cubic by matching coefficients of its derivative | 7 | 35 | partial | Rules of differentiation | No KP compares coefficients of a derivative with a given one. |
@@ -103,6 +103,7 @@ Served now: 565 parts. Held back: 259 (0 unchecked, 259 checked with a gap).
 | Calculate the correlation coefficient r | 4 | 5 | partial | Correlation | correlation KPs only interpret r; none calculate it. |
 | Simplify by recognising a compound-angle expansion | 3 | 16 | partial | Sum & difference formulas, Reduction formulae | No KP contracts sin A cos B ± cos A sin B. |
 | Vertical distance between two graphs as an expression (and solve or maximise it) | 3 | 13 | partial | Cubic graphs, Function notation | No KP writes the vertical distance between two graphs. |
+| Circles touching internally or externally (distance between centres) | 3 | 13 | partial | Circles, Midpoint and distance | No KP covers touching circles. |
 
 ## Checked parts
 
@@ -290,9 +291,9 @@ Served now: 565 parts. Held back: 259 (0 unchecked, 259 checked with a gap).
 | 2014-nov-p1-11.1.1 | Is male | Probabilities from a two-way table (incl. missing totals) | trees-tables.kp1 | covered |
 | 2014-nov-p1-11.1.2 | Does not prefer visiting a game park | Probabilities from a two-way table (incl. missing totals) | trees-tables.kp1 | covered |
 | 2014-nov-p1-12.1.1 | All the letters of the alphabet can be used | Fundamental counting principle (with or without repetition, n!) | counting.kp0 counting.kp1 | covered |
-| 2014-nov-p1-12.1.2 | The password must start with a 'D' and end with an 'L' | Arrangements with restrictions (items together, fixed first/last, codes) | counting word-arrangements | partial |
+| 2014-nov-p1-12.1.2 | The password must start with a 'D' and end with an 'L' | Arrangements and codes with restrictions (blocks, fixed positions, cases) | word-arrangements.kp2 | covered |
 | 2014-nov-p1-12.2.1 | In how many different ways can ALL the cars be parked? | Fundamental counting principle (with or without repetition, n!) | counting.kp0 counting.kp1 | covered |
-| 2014-nov-p1-12.2.2 | If the three silver cars must be parked next to each other, determine in how many different ways the cars can be parked. | Arrangements with restrictions (items together, fixed first/last, codes) | counting word-arrangements | partial |
+| 2014-nov-p1-12.2.2 | If the three silver cars must be parked next to each other, determine in how many different ways the cars can be parked. | Arrangements and codes with restrictions (blocks, fixed positions, cases) | word-arrangements.kp2 | covered |
 | 2014-nov-p2-1.1 | Calculate the mean percentage of the Mathematics data. | Mean and standard deviation of a data set | variance-sd.kp0 | covered |
 | 2014-nov-p2-1.2 | Calculate the standard deviation of the Mathematics data. | Mean and standard deviation of a data set | variance-sd.kp0 | covered |
 | 2014-nov-p2-1.3 | Determine the number of candidates whose percentages in Mathematics lie within ONE standard deviation of the mean. | Count data within one standard deviation of the mean | variance-sd.kp1 | covered |
@@ -374,7 +375,7 @@ Served now: 565 parts. Held back: 259 (0 unchecked, 259 checked with a gap).
 | 2015-nov-p1-10.2 | Determine the derivative of the volume of water with respect to $h$ when $h$ is equal to $9$ cm. | Rate of change after building a formula from geometry (cone volume) | tangent-calc power-rule | partial |
 | 2015-nov-p1-11.2.1 | Letters may be repeated | Fundamental counting principle (with or without repetition, n!) | counting.kp0 counting.kp1 | covered |
 | 2015-nov-p1-11.2.2 | Letters may not be repeated | Fundamental counting principle (with or without repetition, n!) | counting.kp0 counting.kp1 | covered |
-| 2015-nov-p1-11.2.3 | The arrangements must start with a vowel and end in a consonant and no repetition of letters is allowed | Arrangements with restrictions (items together, fixed first/last, codes) | counting word-arrangements | partial |
+| 2015-nov-p1-11.2.3 | The arrangements must start with a vowel and end in a consonant and no repetition of letters is allowed | Arrangements and codes with restrictions (blocks, fixed positions, cases) | word-arrangements.kp2 | covered |
 | 2015-nov-p1-11.3 | Calculate how many orange balls are in the bag. | Tree diagram with an unknown count leading to a quadratic | trees-tables.kp0 | partial |
 | 2015-nov-p2-1.2.1 | An item at the restaurant contains 18 grams of fat. Calculate the number of kilojoules of energy that this item will pro | Predict with the regression line | scatter-ls.kp1 | covered |
 | 2015-nov-p2-1.3 | Identify an outlier in the data set. | Identify an outlier in a data set or scatter plot | histograms | partial |
@@ -456,7 +457,7 @@ Served now: 565 parts. Held back: 259 (0 unchecked, 259 checked with a gap).
 | 2016-nov-p1-11.1 | Calculate the values of $a$ and $b$. | Probabilities from a two-way table (incl. missing totals) | trees-tables.kp1 | covered |
 | 2016-nov-p1-11.3.1 | Watched TV in the period during which the examinations were written? | Probabilities from a two-way table (incl. missing totals) | trees-tables.kp1 | covered |
 | 2016-nov-p1-11.3.2 | Is not a male and did not watch TV in the period during which examinations were written? | Probabilities from a two-way table (incl. missing totals) | trees-tables.kp1 | covered |
-| 2016-nov-p1-12 | The digits $1$ to $7$ are used to create a four-digit code to enter a locked room. How many different codes are possible | Arrangements with restrictions (items together, fixed first/last, codes) | counting word-arrangements | partial |
+| 2016-nov-p1-12 | The digits $1$ to $7$ are used to create a four-digit code to enter a locked room. How many different codes are possible | Arrangements and codes with restrictions (blocks, fixed positions, cases) | word-arrangements.kp2 | covered |
 | 2016-nov-p2-1.2 | Calculate the correlation coefficient of the data. | Calculate the correlation coefficient r | correlation | partial |
 | 2016-nov-p2-1.3 | Calculate the equation of the least squares regression line of the data. | Least-squares regression line (calculator) | scatter-ls.kp0 | covered |
 | 2016-nov-p2-1.4 | Use your answer at QUESTION 1.3 to estimate the average number of times that a shopper living $6$ km from the supermarke | Predict with the regression line | scatter-ls.kp1 | covered |
@@ -539,7 +540,7 @@ Served now: 565 parts. Held back: 259 (0 unchecked, 259 checked with a gap).
 | 2017-nov-p1-9 | Calculate the distance between Benny and the car, when the car is closest to Benny. | Optimisation from a described model (box, distance, cost, area via similar triangles) | optimisation power-rule | partial |
 | 2017-nov-p1-10.2 | Calculate the value of $x$. | Three-set Venn diagram from survey counts | venn.kp0 | partial |
 | 2017-nov-p1-10.3 | Calculate the probability that a learner, chosen randomly, uses only ONE of these applications. | Three-set Venn diagram from survey counts | venn.kp0 | partial |
-| 2017-nov-p1-11.1 | How many different clients can be identified with a coding system that is made up of TWO letters and TWO digits? | Arrangements with restrictions (items together, fixed first/last, codes) | counting word-arrangements | partial |
+| 2017-nov-p1-11.1 | How many different clients can be identified with a coding system that is made up of TWO letters and TWO digits? | Arrangements and codes with restrictions (blocks, fixed positions, cases) | word-arrangements.kp2 | covered |
 | 2017-nov-p2-1.1 | Determine the values of $a$ and $b$. | Least-squares regression line (calculator) | scatter-ls.kp0 | covered |
 | 2017-nov-p2-1.2 | An athlete runs the $100$ metre sprint in $11,7$ seconds. Use $\hat{y}=a+bx$ to predict the distance of the best long ju | Predict with the regression line | scatter-ls.kp1 | covered |
 | 2017-nov-p2-2.1.1 | The mean of the data | Mean and standard deviation of a data set | variance-sd.kp0 | covered |
@@ -619,7 +620,7 @@ Served now: 565 parts. Held back: 259 (0 unchecked, 259 checked with a gap).
 | 2018-nov-p1-10.2 | Calculate $t$ if the area of the parallelogram is a maximum. (NOTE: Area of a parallelogram $=$ base $\times$ $\perp$ he | Optimisation from a described model (box, distance, cost, area via similar triangles) | optimisation power-rule | partial |
 | 2018-nov-p1-11.1.1 | The digits may be repeated | Fundamental counting principle (with or without repetition, n!) | counting.kp0 counting.kp1 | covered |
 | 2018-nov-p1-11.1.2 | The digits may not be repeated | Fundamental counting principle (with or without repetition, n!) | counting.kp0 counting.kp1 | covered |
-| 2018-nov-p1-11.2 | How many unique $3$-digit codes can be formed using the above digits, if: * Digits may be repeated * The code is greater | Arrangements with restrictions (items together, fixed first/last, codes) | counting word-arrangements | partial |
+| 2018-nov-p1-11.2 | How many unique $3$-digit codes can be formed using the above digits, if: * Digits may be repeated * The code is greater | Arrangements and codes with restrictions (blocks, fixed positions, cases) | word-arrangements.kp2 | covered |
 | 2018-nov-p1-12.1 | Given: $\mathrm{P}(\mathrm{A})=0,45$ ; $\mathrm{P}(\mathrm{B})=y$ and $\mathrm{P}(\mathrm{A}$ or $\mathrm{B})=0,74$ Dete | Addition rule, mutually exclusive events | venn.kp0 | covered |
 | 2018-nov-p1-12.2 | An organisation decided to distribute gift bags of sweets to a Grade R class at a certain school. There is a mystery gif | Tree diagram with an unknown count leading to a quadratic | trees-tables.kp0 | partial |
 | 2018-nov-p2-1.1.1 | Write down the total number of food items ordered from the menu during this hour. | Read an ogive: counts up to, more than and between values, median, quartiles, percentiles, modal class | histograms.kp2 | covered |
@@ -791,7 +792,7 @@ Served now: 565 parts. Held back: 259 (0 unchecked, 259 checked with a gap).
 | 2020-nov-p1-9.1 | Show that the cost to construct the box can be calculated by: $\text{Cost}=90w^{2}+48wh$ | Set up a cost/area model from a 3D box description | optimisation | partial |
 | 2020-nov-p1-9.2 | Determine the width of the box such that the cost to build the box is a minimum. | Optimisation from a described model (box, distance, cost, area via similar triangles) | optimisation power-rule | partial |
 | 2020-nov-p1-10.1 | How many possible 10-digit telephone numbers could be formed? | Fundamental counting principle (with or without repetition, n!) | counting.kp0 counting.kp1 | covered |
-| 2020-nov-p1-10.2.1 | How many valid 10-digit telephone numbers could be formed by applying the given restrictions? | Arrangements with restrictions (items together, fixed first/last, codes) | counting word-arrangements | partial |
+| 2020-nov-p1-10.2.1 | How many valid 10-digit telephone numbers could be formed by applying the given restrictions? | Arrangements and codes with restrictions (blocks, fixed positions, cases) | word-arrangements.kp2 | covered |
 | 2020-nov-p1-10.2.2 | Determine the probability that any randomly chosen 10-digit telephone number would be a valid phone number. | Probability from counting a sample space with conditions | count-prob counting | partial |
 | 2020-nov-p1-11.1 | Calculate the probability that Harry will hit the bull's eye in his first shot and his second shot. | Independent events with the addition rule and complements | dep-indep.kp0 venn.kp0 venn.kp1 | covered |
 | 2020-nov-p1-11.2 | Calculate the probability that Harry will hit the bull's eye at least twice in his first three shots. | At least k successes in three trials | trees-tables | partial |
@@ -886,7 +887,7 @@ Served now: 565 parts. Held back: 259 (0 unchecked, 259 checked with a gap).
 | 2021-nov-p1-12.1.2.2 | $\mathrm{P}(\text{not A or not B})$ | Independent events with the addition rule and complements | dep-indep.kp0 venn.kp0 venn.kp1 | covered |
 | 2021-nov-p1-12.2.1 | Write down the probability that a novel will be the first book placed on the shelf. | Probability of one item in a given position | count-prob.kp1 | covered |
 | 2021-nov-p1-12.2.2 | Calculate the number of different ways these $12$ books can be placed on the shelf if any book can be placed in any posi | Fundamental counting principle (with or without repetition, n!) | counting.kp0 counting.kp1 | covered |
-| 2021-nov-p1-12.2.3 | Calculate the probability that a poetry book is placed in the first position, the three novels are placed next to each o | Arrangements with restrictions (items together, fixed first/last, codes) | counting word-arrangements | partial |
+| 2021-nov-p1-12.2.3 | Calculate the probability that a poetry book is placed in the first position, the three novels are placed next to each o | Probability of a restricted arrangement | word-arrangements.kp2 | covered |
 | 2021-nov-p2-1.1.1 | Mean number of loaves of bread ordered daily | Mean and standard deviation of a data set | variance-sd.kp0 | covered |
 | 2021-nov-p2-1.1.2 | Standard deviation of the data | Mean and standard deviation of a data set | variance-sd.kp0 | covered |
 | 2021-nov-p2-1.1.3 | Number of days on which the number of loaves of bread ordered was more than one standard deviation above the mean | Count data within one standard deviation of the mean | variance-sd.kp1 | covered |
