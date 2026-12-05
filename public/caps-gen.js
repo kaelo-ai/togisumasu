@@ -403,6 +403,15 @@
         arcs: opts.arcs || [], away: { C: { x: 160, y: 60 } } });
     },
     // Isosceles ABC (AB = AC) with AD ⊥ BC.
+    // Triangle ABC right-angled at A (top), with altitude AD to BC. opts.lens labels sides.
+    rightAltitude(b, o = {}) {
+      const B = { x: 30, y: 170 }, C = { x: 300, y: 170 };
+      const A = GF.apex(B, C, b, 90 - b), D = { x: A.x, y: 170 };
+      const P = { A, B, C, D };
+      const text = (o.lens || []).map(([s, t]) => segLab(P[s[0]], P[s[1]], t, GF.centroid(A, B, C)));
+      return scene({ P, segs: ['AB', 'AC', 'BC', 'AD'], rights: ['BAC', 'ADC'], text,
+        away: { D: { x: D.x, y: 230 } } });
+    },
     isoAltitude() {
       const B = { x: 30, y: 160 }, C = { x: 250, y: 160 };
       const A = GF.apex(B, C, 62, 62), D = { x: A.x, y: 160 };
@@ -532,6 +541,7 @@
       const P = { T, A, B, S: { x: T.x + 120, y: T.y }, Q: { x: T.x - 120, y: T.y } };
       const segs = ['QS', 'TA', 'TB', 'AB'];
       if (o.centre) { P.O = OC; segs.push('OT', 'OA'); }
+      if (o.diam) { P.R = on(90); segs.push('TR', 'RA'); }
       return cscene({ P, segs, arcs: o.arcs || [], rights: o.rights || [], away: { S: { x: T.x + 120, y: T.y - 30 }, Q: { x: T.x - 120, y: T.y - 30 }, T: { x: T.x, y: T.y - 30 } } });
     },
     // Circle through A, B, C with M, N the midpoints of AB and AC.
@@ -576,7 +586,7 @@
       // parallel: false draws DE dashed with no arrows, for when DE ∥ BC is still to be shown.
       // arrows: false draws DE solid but unmarked, for when it is not given as parallel.
       const par = o.parallel !== false;
-      return scene({ P, segs: par ? ['AB', 'AC', 'BC', 'DE'] : ['AB', 'AC', 'BC'], dashed: par ? [] : ['DE'],
+      return scene({ P, segs: (par ? ['AB', 'AC', 'BC', 'DE'] : ['AB', 'AC', 'BC']).concat(o.joins || []), dashed: par ? [] : ['DE'],
         arrows: par && o.arrows !== false ? [['DE', 1], ['BC', 1]] : [], arcs: o.arcs || [], text });
     },
   });
@@ -1002,7 +1012,26 @@
   }
 
   function genExpGraph(kp) {
-    const k = wantKp(1, kp);
+    const k = wantKp(2, kp);
+    if (k === 2) {
+      // TOG-41: a parameter from a point on the graph (the most common exam part on this graph).
+      if (Math.random() < 0.5) {
+        let b, x0;
+        do { b = R(2, 6); x0 = R(2, 4); } while (b ** x0 > 700);
+        const y0 = b ** x0;
+        return { type: 'num', exact: true, val: b, ans: String(b), ansTex: String(b),
+          prompt: `The graph of $f(x)=k^{x}$, with $k>0$, passes through the point $(${x0}\\,;\\,${y0})$. Find $k$.`,
+          hint: 'Substitute the point: the $x$-value goes in the exponent and the $y$-value is $f(x)$.',
+          steps: [`$${y0}=k^{${x0}}$ (substitute the point).`, `$k^{${x0}}=${b}^{${x0}}$, and $k>0$, so $k=${b}$.`] };
+      }
+      const b = pick([2, 3]), q = Rnz(-4, 4);
+      let r; do { r = R(-6, 6); } while (r === q || r === q + 0);
+      const pv = r - q;
+      return { type: 'num', exact: true, val: pv, ans: String(pv), ansTex: String(pv),
+        prompt: `The graph of $g(x)=p\\cdot ${b}^{x}+q$ has a horizontal asymptote $y=${q}$ and cuts the $y$-axis at $(0\\,;\\,${r})$. Find $p$.`,
+        hint: 'The asymptote gives $q$. Then substitute $(0;\\,y)$: $' + b + '^0=1$.',
+        steps: [`Asymptote $y=${q}$, so $q=${q}$.`, `$${r}=p\\cdot ${b}^{0}${sg(q)}=p${sg(q)}$, so $p=${pv}$.`] };
+    }
     const a = pick([2, 3, 1 / 2]), q = Rnz(-3, 3);
     const aTex = a === 1 / 2 ? '\\frac{1}{2}' : String(a);
     if (k === 0) {
@@ -1113,7 +1142,9 @@
       steps: [`$\\dfrac{f(x+h)-f(x)}{h}=\\dfrac{-1}{x(x+h)}\\to -\\dfrac{1}{x^2}$ as $h\\to 0$.`, `$f'\\left(${xTex}\\right)=${ansTex}$.`] };
   }
 
-  function genPowerRule(kp) {
+  // TOG-41: part 2 now also rewrites roots and squared binomials; cached items are retired by genRev.
+  const genPowerRule = kp => Object.assign(genPowerRuleItem(kp), { genRev: 'pr-v2' });
+  function genPowerRuleItem(kp) {
     const k = wantKp(1, kp);
     if (k === 0) {
       const a = Rnz(-4, 5), n = R(2, 6), b = Rnz(-5, 5);
@@ -1126,7 +1157,34 @@
         hint: "If $f(x)=ax^n$ then $f'(x)=anx^{n-1}$.",
         steps: [`$f'(x)=${poly(deriv)}$.`] };
     }
-    // rewrite root or 1/x^n
+    // rewrite a root, a reciprocal power or a squared binomial as powers of x, then differentiate
+    const kind = R(0, 2);
+    if (kind === 1) {
+      // c·(q-th root of x^p) = c·x^(p/q): the exam form in Paper 1 (sqrt(x^3), cube root of x^2)
+      let p, q;
+      do { q = pick([2, 3, 5]); p = R(1, 4); } while (gcd(p, q) !== 1 || p === q);
+      const c = pick([1, 1, 2, 3, -1]);
+      const e = frac(p, q), d = frac(p - q, q), coef = frac(c * p, q);
+      const root = q === 2 ? `\\sqrt{x${p === 1 ? '' : `^{${p}}`}}` : `\\sqrt[${q}]{x${p === 1 ? '' : `^{${p}}`}}`;
+      const lead = c === 1 ? '' : c === -1 ? '-' : String(c);
+      const cTex = coef.d === 1 ? (coef.n === 1 ? '' : coef.n === -1 ? '-' : String(coef.n)) : `${coef.n < 0 ? '-' : ''}\\frac{${Math.abs(coef.n)}}{${coef.d}}`;
+      return { type: 'expr', var: 'x', sample: [1, 3], ans: `(${coef.n}/${coef.d})*x^(${d.n}/${d.d})`,
+        ansTex: `${cTex}x^{${d.tex}}`,
+        prompt: `Differentiate $f(x)=${lead}${root}$ after rewriting it as a power of $x$.`,
+        hint: 'The root becomes the denominator of the exponent: $\\sqrt[q]{x^p}=x^{p/q}$.',
+        steps: [`$f(x)=${lead}x^{${e.tex}}$.`, `$f'(x)=${lead === '-' ? '-' : lead}${lead && lead !== '-' ? '\\cdot' : ''}${e.tex}\\,x^{${e.tex}-1}=${cTex}x^{${d.tex}}$.`] };
+    }
+    if (kind === 2) {
+      // (x^a ± 1/x^a)^2: expand first, there is no product rule in CAPS
+      const a = R(1, 2), plus = Math.random() < 0.5;
+      const inner = a === 1 ? `x${plus ? '+' : '-'}\\dfrac{1}{x}` : `x^{2}${plus ? '+' : '-'}\\dfrac{1}{x^{2}}`;
+      const m = 2 * a;
+      return { type: 'expr', var: 'x', sample: [1, 3], ans: `${m}*x^${m - 1}-${m}*x^(${-m - 1})`,
+        ansTex: `${m}x^{${m - 1}}-${m}x^{${-m - 1}}`,
+        prompt: `Differentiate $y=\\left(${inner}\\right)^{2}$. Expand first.`,
+        hint: 'Square the bracket, write $\\frac{1}{x^n}$ as $x^{-n}$, then use the power rule on each term.',
+        steps: [`$y=x^{${m}}${plus ? '+' : '-'}2+x^{${-m}}$.`, `$\\dfrac{dy}{dx}=${m}x^{${m - 1}}-${m}x^{${-m - 1}}$.`] };
+    }
     const n = pick([2, 3, 4]);
     return { type: 'expr', var: 'x', sample: [1, 3], ans: `${-n}*x^${-n - 1}`,
       ansTex: `-${n}x^{-${n + 1}}`,
@@ -2745,7 +2803,820 @@
       ['$OM\\perp AB$ and $ON\\perp AC$ (line from centre to midpt of chord).', `$M\\hat ON=360^\\circ-90^\\circ-90^\\circ-${deg(a)}=${deg(180 - a)}$ (sum of ∠s in quad).`]));
   }
 
+  // ---------- exponential equations and common powers (Gr 10-11 CAPS) ----------
+  // Same-base equations, taking out the smallest power, and equations that
+  // need it. Every answer is exact. Method order follows Siyavula Everything
+  // Maths Gr 10-11, exponents (CC BY); numbers and wording are our own.
+  const PRIME_POWERS = { 2: [2, 4, 8, 16, 32], 3: [3, 9, 27, 81], 5: [5, 25, 125] };
+  const sgz = n => n === 0 ? '' : sg(n);
+  const cx = c => c === 1 ? 'x' : c === -1 ? '-x' : `${c}x`;
+  const pe = (m, a) => m === 1 ? lin1(a) : a === 0 ? `${m}x` : `${m}(${lin1(a)})`;
+  const lin1 = (c, v = 'x') => c === 0 ? v : `${v}${c < 0 ? '-' : '+'}${Math.abs(c)}`;
+  function genExpSolve(kp) {
+    const k = wantKp(2, kp);
+    if (k === 0) {
+      // b1^(x+a) = b2^(x+b) with b1 = p^m, b2 = p^n, or b1^(x+a) = p^K.
+      const p = pick([2, 2, 3, 5]);
+      const pw = PRIME_POWERS[p];
+      let m, n, a, b;
+      do { m = R(1, pw.length - 1); n = R(1, pw.length - 1); a = R(-3, 3); b = R(-3, 3); } while (m === n || a === b);
+      const B1 = pw[m - 1], B2 = pw[n - 1];
+      if (Math.random() < 0.35) {
+        const K = R(m + 1, Math.min(m * 4, 10));
+        const x = frac(K - m * a, m);
+        return { type: 'num', exact: true, val: x.v, ans: x.txt, ansTex: x.tex,
+          prompt: `Solve for $x$: $$${B1}^{${lin1(a)}}=${p ** K}$$`,
+          hint: `Write both sides as powers of ${p}, then set the exponents equal.`,
+          steps: [`$${B1}=${p}^{${m}}$ and $${p ** K}=${p}^{${K}}$.`, `$${p}^{${pe(m, a)}}=${p}^{${K}}$, so $${pe(m, a)}=${K}$.`, `$x=${x.tex}$.`] };
+      }
+      const x = frac(n * b - m * a, m - n);
+      return { type: 'num', exact: true, val: x.v, ans: x.txt, ansTex: x.tex,
+        prompt: `Solve for $x$: $$${B1}^{${lin1(a)}}=${B2}^{${lin1(b)}}$$`,
+        hint: `Write ${B1} and ${B2} as powers of ${p}, then set the exponents equal.`,
+        steps: [`$${p}^{${pe(m, a)}}=${p}^{${pe(n, b)}}$ (same base).`, `$${cx(m)}${sgz(m * a)}=${cx(n)}${sgz(n * b)}$.`, m - n === 1 ? `$x=${x.tex}$.` : `$${cx(m - n)}=${n * b - m * a}$, so $x=${x.tex}$.`] };
+    }
+    if (k === 1) {
+      // (p^(N+k) ± p^N) / (p^2)^h with N = 2h + e: no calculator can do it, a common factor can.
+      const p = pick([2, 3, 5]), kk = p === 5 ? 1 : R(1, 2), plus = p === 2 && kk === 1 ? true : Math.random() < 0.6;
+      const h = R(500, 1010), e = R(0, 1), N = 2 * h + e;
+      const f = plus ? p ** kk + 1 : p ** kk - 1;
+      const val = f * p ** e;
+      const top = `${p}^{${N + kk}}${plus ? '+' : '-'}${p}^{${N}}`;
+      return { type: 'num', exact: true, val, ans: String(val), ansTex: String(val),
+        prompt: `Simplify without a calculator: $$\\dfrac{${top}}{${p * p}^{${h}}}$$`,
+        hint: `Take out the smallest power, $${p}^{${N}}$, and write $${p * p}$ as $${p}^2$.`,
+        steps: [`Top: $${top}=${p}^{${N}}\\left(${p}^{${kk}}${plus ? '+' : '-'}1\\right)=${p}^{${N}}\\cdot ${f}$ (take out the common factor).`,
+          `Bottom: $${p * p}^{${h}}=\\left(${p}^{2}\\right)^{${h}}=${p}^{${2 * h}}$.`,
+          `$\\dfrac{${p}^{${N}}\\cdot ${f}}{${p}^{${2 * h}}}=${p}^{${e}}\\cdot ${f}=${val}$.`] };
+    }
+    // p^(x+a) ± p^(x+b) = c, a > b: take out p^(x+b).
+    const p = pick([2, 2, 3, 3, 5]);
+    let a, b, plus, f;
+    do { b = R(-2, 1); a = b + R(1, p === 5 ? 1 : 3); plus = Math.random() < 0.6; f = plus ? p ** (a - b) + 1 : p ** (a - b) - 1; } while (f <= 1);
+    const s = R(1, p === 2 ? 5 : 3);
+    const c = f * p ** s, x = s - b;
+    const lhs = `${p}^{${lin1(a)}}${plus ? '+' : '-'}${p}^{${lin1(b)}}`;
+    return { type: 'num', exact: true, val: x, ans: String(x), ansTex: String(x),
+      prompt: `Solve for $x$: $$${lhs}=${c}$$`,
+      hint: `Take out the smaller power, $${p}^{${lin1(b)}}$, as a common factor.`,
+      steps: [`$${p}^{${lin1(b)}}\\left(${p}^{${a - b}}${plus ? '+' : '-'}1\\right)=${c}$ (take out the common factor).`,
+        `$${p}^{${lin1(b)}}\\cdot ${f}=${c}$, so $${p}^{${lin1(b)}}=${c / f}=${p}^{${s}}$.`,
+        `$${lin1(b)}=${s}$, so $x=${x}$.`] };
+  }
+
+  // ---------- equations with rational exponents ----------
+  // x^(m/n) = c and a·x^(±m/n) = c, solved exactly by raising both sides to the
+  // reciprocal power. Exponents with an even numerator and odd denominator are
+  // left out here (x^(2/3) = 4 has two answers, ±8); the lesson explains why.
+  function ratExp() {
+    let m, n, kk;
+    do { n = R(2, 5); m = R(1, 5); kk = R(2, 5); }
+    while (gcd(m, n) !== 1 || m === n || (n % 2 === 1 && m % 2 === 0) || kk ** n > 1024 || kk ** m > 1024 || (m === 1 && Math.random() < 0.7));
+    return { m, n, kk };
+  }
+  function genExpRatEq(kp) {
+    const k = wantKp(1, kp);
+    const { m, n, kk } = ratExp();
+    const neg = Math.random() < (k === 0 ? 0.35 : 0.6);
+    // x = kk^n (x > 1) or x = 1/kk^n (x < 1). x^(m/n) = kk^m or 1/kk^m.
+    const small = neg ? Math.random() < 0.6 : false;
+    const ex = frac(m, n);
+    const exTex = `${neg ? '-' : ''}${ex.tex}`;
+    const x = small ? frac(1, kk ** n) : frac(kk ** n);
+    // value of x^(±m/n)
+    const up = neg ? small : !small; // true when x^(e) = kk^m (a whole number)
+    const v = up ? frac(kk ** m) : frac(1, kk ** m);
+    const a = k === 1 ? R(2, 5) : 1;
+    const rhs = frac(a * v.n, v.d);
+    const recip = `${neg ? '-' : ''}${m === 1 ? n : `\\frac{${n}}{${m}}`}`;
+    const steps = [];
+    if (a !== 1) steps.push(`Divide both sides by ${a}: $x^{${exTex}}=${v.tex}$.`);
+    steps.push(`Raise both sides to the reciprocal power $${recip}$: $\\left(x^{${exTex}}\\right)^{${recip}}=x^1$.`);
+    const vBase = m === 1 ? (up ? `${kk}` : `${kk}^{-1}`) : up ? `${kk}^{${m}}` : `${kk}^{-${m}}`;
+    steps.push(m === 1 && up ? `$x=${kk}^{${small ? -n : n}}=${x.tex}$.` : `$x=\\left(${v.tex}\\right)^{${recip}}=\\left(${vBase}\\right)^{${recip}}=${kk}^{${small ? -n : n}}=${x.tex}$.`);
+    return { type: 'num', exact: true, val: x.v, ans: x.txt, ansTex: x.tex,
+      prompt: `Solve for $x$ without a calculator: $$${a === 1 ? '' : a}x^{${exTex}}=${rhs.tex}$$`,
+      hint: a !== 1 ? `Get $x^{${exTex}}$ on its own first, then raise both sides to the power $${recip}$.` : `Raise both sides to the power $${recip}$, the reciprocal of the exponent.`,
+      steps };
+  }
+
+  // ---- TOG-41 gap KPs. Each block below is a new KP appended to an existing
+  // topic (see extendGen after BRANCHED_COUNTS). Methods follow the NSC memos.
+
+  // histograms kp2: read an ogive (cumulative frequency graph).
+  function genOgive() {
+    const ctx = pick([
+      ['time (in minutes) learners took to finish a test', 'learners', 'minutes', 'took'],
+      ['mass (in kg) of the parcels a courier delivered', 'parcels', 'kg', 'weighed'],
+      ['speed (in km/h) of cars passing a camera', 'cars', 'km/h', 'were travelling at'],
+      ['marks learners scored in a quiz', 'learners', 'marks', 'scored'],
+    ]);
+    const [what, who, unit, verb] = ctx;
+    const w = unit === 'marks' ? 10 : pick([5, 10, 10, 20]), start = unit === 'marks' ? 10 * R(2, 4) : w * R(0, 3), m = 6;
+    let f;
+    do { f = Array.from({ length: m }, (_, i) => R(1, 6) + (i >= 1 && i <= 3 ? R(3, 10) : 0)); }
+    while (f.filter(v => v === Math.max(...f)).length > 1);
+    const cf = [0]; f.forEach(v => cf.push(cf[cf.length - 1] + v));
+    const n = cf[m], b = i => start + i * w;
+    const top = Math.ceil(n / 10) * 10, step = top > 80 ? 20 : 10;
+    const X = i => 50 + i * 50, Y = v => 200 - v * 170 / top;
+    let body = '';
+    for (let v = 0; v <= top; v += step) body += `<line x1="50" y1="${Y(v).toFixed(1)}" x2="350" y2="${Y(v).toFixed(1)}" stroke="currentColor" stroke-opacity="0.18"/>` + N(42, Y(v) + 4, v, 0).replace('middle', 'end');
+    for (let i = 0; i <= m; i++) body += `<line x1="${X(i)}" y1="25" x2="${X(i)}" y2="200" stroke="currentColor" stroke-opacity="0.18"/>` + N(X(i), 216, b(i), 0);
+    body += L(50, 200, 355, 200) + L(50, 200, 50, 20);
+    body += `<polyline points="${cf.map((v, i) => `${X(i)},${Y(v).toFixed(1)}`).join(' ')}" stroke="currentColor" stroke-width="2" fill="none"/>` + cf.map((v, i) => P(X(i), Y(v))).join('');
+    body += N(200, 236, unit, 0) + `<text x="56" y="14" font-size="12" fill="currentColor" text-anchor="start">cumulative frequency</text>`;
+    const fig = svg(370, 245, body, `Ogive of the ${what}`);
+    const intro = `The ogive shows the ${what}. ${fig}`;
+    const v = R(0, 4);
+    const at = j => `Go up from $${b(j)}$ ${unit} to the curve and across: $${cf[j]}$ ${who}.`;
+    if (v === 0) {
+      const j = R(2, 5);
+      return { type: 'num', val: n - cf[j], ans: `${n - cf[j]}`, ansTex: `${n - cf[j]}`,
+        prompt: `${intro} How many ${who} ${verb} more than $${b(j)}$ ${unit}?`,
+        hint: 'Read how many are below the value, then subtract from the total.',
+        steps: [`Total (top of the ogive): $${n}$ ${who}.`, at(j), `More than $${b(j)}$: $${n}-${cf[j]}=${n - cf[j]}$`] };
+    }
+    if (v === 1) {
+      const j = R(1, 3), k = R(j + 1, 5);
+      return { type: 'num', val: cf[k] - cf[j], ans: `${cf[k] - cf[j]}`, ansTex: `${cf[k] - cf[j]}`,
+        prompt: `${intro} How many ${who} ${verb} between $${b(j)}$ and $${b(k)}$ ${unit}?`,
+        hint: 'Read the cumulative frequency at both values and subtract.',
+        steps: [at(k), at(j), `Between: $${cf[k]}-${cf[j]}=${cf[k] - cf[j]}$`] };
+    }
+    if (v === 2) {
+      const mi = f.indexOf(Math.max(...f));
+      const cls = i => `${b(i)}<x\\le ${b(i + 1)}`;
+      const others = [0, 1, 2, 3, 4, 5].filter(i => i !== mi).sort(() => Math.random() - 0.5).slice(0, 3);
+      const opts = [{ tex: `$${cls(mi)}$`, ok: true }].concat(others.map(i => ({ tex: `$${cls(i)}$`, ok: false }))).sort(() => Math.random() - 0.5);
+      return { type: 'mc', options: opts, ans: cls(mi), ansTex: cls(mi),
+        prompt: `${intro} Write down the modal class.`,
+        hint: 'The modal class has the biggest jump in cumulative frequency: the steepest part of the ogive.',
+        steps: [`Class frequencies are the jumps: ${f.map((v2, i) => `$${cls(i)}$: $${cf[i + 1]}-${cf[i]}=${v2}$`).join('; ')}.`, `Biggest jump ($${f[mi]}$), so the modal class is $${cls(mi)}$.`] };
+    }
+    if (v === 3) {
+      const j = R(1, 5);
+      return { type: 'num', val: cf[j], ans: `${cf[j]}`, ansTex: `${cf[j]}`, prompt: `${intro} How many ${who} ${verb} at most $${b(j)}$ ${unit}?`,
+        hint: 'Plot points sit at the upper end of each class, so read straight up from the value.', steps: [at(j), `So $${cf[j]}$ of the $${n}$ ${who} ${verb} at most $${b(j)}$ ${unit}.`] };
+    }
+    const [lab, frac] = pick([['median', 0.5], ['lower quartile', 0.25], ['upper quartile', 0.75]]);
+    const pos = n * frac;
+    let i = 0; while (cf[i + 1] < pos) i++;
+    const val = b(i) + (pos - cf[i]) / f[i] * w;
+    const est = Math.round(val * 10) / 10;
+    return { type: 'num', val: est, tol: Math.max(1, w / 4), ans: `${est}`, ansTex: `${est}`,
+      prompt: `${intro} Use the ogive to estimate the ${lab}.`,
+      hint: `The ${lab} is the value at position $${frac}\\times n$ on the cumulative frequency axis.`,
+      steps: [`Position: $${frac}\\times${n}=${dec(pos)}$`, `Go across from $${dec(pos)}$ to the curve and down: between $${b(i)}$ and $${b(i + 1)}$.`, `Estimate: about $${est}$ ${unit} (a reading close to this is accepted).`] };
+  }
+
+  // ---- graph-ineq: inequalities read from drawn graphs.
+  // A plotted figure: f solid, g dashed, key x-values marked on the axis.
+  function plotFig(o) {
+    const [xa, xb] = o.xr, [ya, yb] = o.yr, W = 360, H = 240, m = 22;
+    const X = x => m + (x - xa) / (xb - xa) * (W - 2 * m), Y = y => H - m - (y - ya) / (yb - ya) * (H - 2 * m);
+    let b = '';
+    const y0 = Math.min(H - m, Math.max(m, Y(0))), x0 = Math.min(W - m, Math.max(m, X(0)));
+    b += L(m - 6, y0, W - m + 6, y0) + L(x0, H - m + 6, x0, m - 6) + N(W - m + 12, y0 + 4, 'x', 0) + N(x0 + 12, m - 2, 'y', 0);
+    for (const a of o.asym || []) b += `<line x1="${X(a).toFixed(1)}" y1="${m}" x2="${X(a).toFixed(1)}" y2="${H - m}" stroke="currentColor" stroke-width="1" stroke-dasharray="2 4"/>`;
+    o.fns.forEach((fn, k) => {
+      let d = '', pen = false, prev = null;
+      for (let i = 0; i <= 300; i++) {
+        const x = xa + (xb - xa) * i / 300, y = fn(x);
+        const ok = isFinite(y) && y >= ya - (yb - ya) && y <= yb + (yb - ya) && !(prev != null && Math.abs(y - prev) > (yb - ya));
+        if (ok) { d += `${pen ? 'L' : 'M'}${X(x).toFixed(1)},${Math.min(H + 40, Math.max(-40, Y(y))).toFixed(1)} `; pen = true; } else pen = false;
+        prev = isFinite(y) ? y : null;
+      }
+      b += `<path d="${d}" fill="none" stroke="currentColor" stroke-width="2"${k ? ' stroke-dasharray="7 5"' : ''}/>`;
+    });
+    b = `<defs><clipPath id="pc"><rect x="${m}" y="${m}" width="${W - 2 * m}" height="${H - 2 * m}"/></clipPath></defs>` + b.replace(/<path /g, '<path clip-path="url(#pc)" ');
+    for (const x of o.marks || []) if (Math.abs(X(x) - x0) > 8) b += L(X(x), y0 - 3, X(x), y0 + 3) + N(X(x) + ((o.asym || []).includes(x) ? 6 + 4 * String(x).length : 0), (o.dots || []).some(p => Math.abs(X(p[0]) - X(x)) < 12 && Y(p[1]) > y0 - 2 && Y(p[1]) < y0 + 26) ? y0 - 13 : y0 + 17, x, 0);
+    for (const p of o.dots || []) b += P(X(p[0]), Y(p[1]));
+    return svg(W, H, b, o.caption);
+  }
+  // The solution set of `sign(x) rel 0` from critical points: zeros (included
+  // when the inequality allows equality) and asymptotes (never included).
+  function solveSigns(h, crit, rel, lo = -Infinity, hi = Infinity) {
+    const cs = crit.slice().sort((a, b) => a.x - b.x), eq = rel === '\\ge' || rel === '\\le';
+    const want = v => rel === '>' || rel === '\\ge' ? v > 0 : v < 0;
+    const pts = [lo].concat(cs.map(c => c.x), [hi]);
+    const parts = [];
+    for (let i = 0; i + 1 < pts.length; i++) {
+      const a = pts[i], b = pts[i + 1];
+      const t = !isFinite(a) ? b - 1 : !isFinite(b) ? a + 1 : (a + b) / 2;
+      if (!want(h(t))) continue;
+      const inA = i > 0 ? cs[i - 1].kind === 'zero' && eq : isFinite(lo);
+      const inB = i + 1 < pts.length - 1 ? cs[i].kind === 'zero' && eq : isFinite(hi);
+      parts.push({ a, b, inA, inB });
+    }
+    return parts;
+  }
+  function setTex(parts, u = '') {
+    if (!parts.length) return '\\text{no } x';
+    return parts.map(({ a, b, inA, inB }) => {
+      const la = inA ? '\\le' : '<', lb = inB ? '\\le' : '<';
+      if (!isFinite(a)) return `x${lb} ${b}${u}`;
+      if (!isFinite(b)) return `x${inA ? '\\ge' : '>'} ${a}${u}`;
+      return `${a}${u}${la} x${lb} ${b}${u}`;
+    }).join('\\ \\text{or}\\ ');
+  }
+  const FLIP = { '>': '\\le', '\\ge': '<', '<': '\\ge', '\\le': '>' };
+  const LOOSE = { '>': '\\ge', '\\ge': '>', '<': '\\le', '\\le': '<' };
+  function ineqMC(h, crit, rel, lo, hi, u) {
+    const right = setTex(solveSigns(h, crit, rel, lo, hi), u);
+    const cands = [setTex(solveSigns(h, crit, FLIP[rel], lo, hi), u), setTex(solveSigns(h, crit, LOOSE[rel], lo, hi), u),
+      setTex(solveSigns(h, crit, FLIP[LOOSE[rel]], lo, hi), u), setTex(solveSigns(h, crit.map(c => ({ x: c.x, kind: 'zero' })), rel === '>' || rel === '<' ? LOOSE[rel] : rel, lo, hi), u)];
+    const seen = new Set([right]), wrong = [];
+    for (const c of cands) if (!seen.has(c)) { seen.add(c); wrong.push(c); }
+    const opts = [{ tex: `$${right}$`, ok: true }].concat(wrong.slice(0, 3).map(t => ({ tex: `$${t}$`, ok: false })));
+    return { opts: opts.sort(() => Math.random() - 0.5), right };
+  }
+  function genGraphIneq(kp) {
+    const k = wantKp(1, kp);
+    const rel = pick(['>', '\\ge', '<', '\\le']);
+    if (k === 0) {
+      const v = R(0, 3);
+      if (v === 0) {
+        // Parabola and a line meeting at x1 < x2.
+        const a = pick([1, -1]), r1 = R(-4, 0), r2 = R(r1 + 2, 5);
+        const f = x => a * (x - r1) * (x - r2);
+        let x1, x2; do { x1 = R(-4, 3); x2 = R(x1 + 2, 6); } while (x1 === r1 && x2 === r2);
+        const m = (f(x2) - f(x1)) / (x2 - x1), c = f(x1) - m * x1, g = x => m * x + c;
+        const h = x => f(x) - g(x), { opts, right } = ineqMC(h, [{ x: x1, kind: 'zero' }, { x: x2, kind: 'zero' }], rel);
+        const ys = [f(x1), f(x2), f((r1 + r2) / 2), 0];
+        const fig = plotFig({ xr: [Math.min(x1, r1) - 2, Math.max(x2, r2) + 2], yr: [Math.min(...ys) - 3, Math.max(...ys) + 3], fns: [f, g], marks: [x1, x2], dots: [[x1, f(x1)], [x2, f(x2)]], caption: `f (solid parabola) and g (dashed line) meet where x = ${x1} and x = ${x2}` });
+        return { type: 'mc', options: opts, ans: right, ansTex: right,
+          prompt: `The graphs of a parabola $f$ (opening ${a < 0 ? 'downward' : 'upward'}) and a straight line $g$ intersect where $x=${x1}$ and $x=${x2}$. ${fig} For which values of $x$ is $f(x)${rel} g(x)$?`,
+          hint: `$f(x)${rel} g(x)$ asks where the graph of $f$ is ${rel === '>' || rel === '\\ge' ? 'above' : 'below'} the graph of $g$. Read between or outside the intersections.`,
+          steps: [`The graphs meet at $x=${x1}$ and $x=${x2}$, so these are the boundaries.`, `$f$ is ${a < 0 ? 'above' : 'below'} $g$ between them and ${a < 0 ? 'below' : 'above'} $g$ outside them.`, `${rel === '\\ge' || rel === '\\le' ? 'Equality is allowed, so the intersections are included' : 'Strict inequality, so the intersections are left out'}: $${right}$`] };
+      }
+      if (v === 1) {
+        // f(x) > its y-intercept value: between 0 and the mirror point.
+        const a = pick([1, -1]), s = pick([2, 3, 4, 5, 6]), c = R(2, 8);
+        const f = x => -a * x * (x - s) + c, h = x => f(x) - c;
+        const { opts, right } = ineqMC(h, [{ x: 0, kind: 'zero' }, { x: s, kind: 'zero' }], rel);
+        const ys = [c, f(s / 2), 0];
+        const fig = plotFig({ xr: [-2, s + 2], yr: [Math.min(...ys) - 3, Math.max(...ys) + 3], fns: [f, () => c], marks: [s], dots: [[0, c], [s, c]], caption: `f, with turning point at x = ${s / 2}, and the line y = ${c}` });
+        return { type: 'mc', options: opts, ans: right, ansTex: right,
+          prompt: `The parabola $f$ (opening ${a > 0 ? 'downward' : 'upward'}) cuts the $y$-axis at $(0;\\,${c})$ and its axis of symmetry is $x=${dec(s / 2)}$. ${fig} For which values of $x$ is $f(x)${rel} ${c}$?`,
+          hint: `Draw the line $y=${c}$. By symmetry it meets $f$ again at $x=2\\times${dec(s / 2)}$.`,
+          steps: [`The line $y=${c}$ meets $f$ at $x=0$ and, by symmetry about $x=${dec(s / 2)}$, at $x=${s}$.`, `$f$ is ${a > 0 ? 'above' : 'below'} the line between $0$ and $${s}$.`, `$${right}$`] };
+      }
+      if (v === 2) {
+        // Hyperbola g(x) = a/(x - p) + q above or below the x-axis.
+        let A, p, q, x0;
+        do { q = Rnz(-3, 3); x0 = R(-4, 5); p = R(-3, 4); A = q * (p - x0); } while (A === 0 || p === x0);
+        const g = x => A / (x - p) + q, { opts, right } = ineqMC(g, [{ x: x0, kind: 'zero' }, { x: p, kind: 'asym' }], rel);
+        const fig = plotFig({ xr: [Math.min(p, x0) - 4, Math.max(p, x0) + 4], yr: [-6, 6], fns: [g], asym: [p], marks: [x0, p], dots: [[x0, 0]], caption: `g with asymptotes x = ${p} and y = ${q}, cutting the x-axis at x = ${x0}` });
+        return { type: 'mc', options: opts, ans: right, ansTex: right,
+          prompt: `The hyperbola $g(x)=\\frac{${A}}{x${sg(-p)}}${sg(q)}$ has asymptotes $x=${p}$ and $y=${q}$ and cuts the $x$-axis at $x=${x0}$. ${fig} For which values of $x$ is $g(x)${rel} 0$?`,
+          hint: 'Read where the graph is above (or below) the $x$-axis. The asymptote is a boundary that is never included.',
+          steps: [`Boundaries: the $x$-intercept $x=${x0}$ and the vertical asymptote $x=${p}$ (where $g$ is undefined).`, `Read the sign of $g$ on each side from the graph.`, `$${right}$` + (rel === '\\ge' || rel === '\\le' ? ` ($x=${p}$ is excluded, $x=${x0}$ is included)` : '')] };
+      }
+      // Trig: a sine or cosine graph against a horizontal line.
+      const [fn, name, k2, lo, hi, z] = pick([
+        [x => Math.sin(x * Math.PI / 180), '\\sin x', '\\tfrac{1}{2}', 0, 360, [30, 150]],
+        [x => Math.cos(x * Math.PI / 180), '\\cos x', '\\tfrac{1}{2}', 0, 360, [60, 300]],
+        [x => Math.sin(x * Math.PI / 180), '\\sin x', '-\\tfrac{1}{2}', 0, 360, [210, 330]],
+        [x => Math.cos(x * Math.PI / 180), '\\cos x', '-\\tfrac{1}{2}', -180, 180, [-120, 120]],
+      ]);
+      const kv = k2[0] === '-' ? -0.5 : 0.5, h = x => fn(x) - kv;
+      const parts = solveSigns(h, z.map(x => ({ x, kind: 'zero' })), rel, lo, hi);
+      const right = setTex(parts, '^\\circ');
+      const alt = [FLIP[rel], LOOSE[rel], FLIP[LOOSE[rel]]].map(r => setTex(solveSigns(h, z.map(x => ({ x, kind: 'zero' })), r, lo, hi), '^\\circ'));
+      const seen = new Set([right]), opts = [{ tex: `$${right}$`, ok: true }];
+      for (const t of alt) if (!seen.has(t)) { seen.add(t); opts.push({ tex: `$${t}$`, ok: false }); }
+      const fig = plotFig({ xr: [lo, hi], yr: [-1.4, 1.4], fns: [fn, () => kv], marks: z, dots: z.map(x => [x, kv]), caption: `y = ${name.replace('\\', '')} for x from ${lo}° to ${hi}° with the line y = ${kv}` });
+      return { type: 'mc', options: opts.sort(() => Math.random() - 0.5), ans: right, ansTex: right,
+        prompt: `The graph of $y=${name}$ is drawn for $x\\in[${lo}^\\circ;${hi}^\\circ]$ with the line $y=${k2}$. They meet at $x=${z[0]}^\\circ$ and $x=${z[1]}^\\circ$. ${fig} For which values of $x$ in this interval is $${name}${rel} ${k2}$?`,
+        hint: 'Read where the curve is above (or below) the line, inside the given interval only.',
+        steps: [`Boundaries: $x=${z[0]}^\\circ$ and $x=${z[1]}^\\circ$, and the ends of the interval.`, `Read where the curve is ${rel === '>' || rel === '\\ge' ? 'above' : 'below'} the line.`, `$${right}$`] };
+    }
+    // k === 1: the sign of a product f(x)·g(x).
+    const a = pick([1, -1]); let r1, r2, r3;
+    do { r1 = R(-5, 1); r2 = R(r1 + 2, 6); r3 = R(-5, 6); } while (r3 === r1 || r3 === r2);
+    const mg = pick([1, -1, 2, -2]);
+    const f = x => a * (x - r1) * (x - r2), g = x => mg * (x - r3), h = x => f(x) * g(x);
+    const crit = [r1, r2, r3].map(x => ({ x, kind: 'zero' }));
+    const { opts, right } = ineqMC(h, crit, rel);
+    const ys = [f((r1 + r2) / 2), g(r1 - 2), g(r2 + 2), 0];
+    const fig = plotFig({ xr: [Math.min(r1, r3) - 2, Math.max(r2, r3) + 2], yr: [Math.max(-14, Math.min(...ys) - 2), Math.min(14, Math.max(...ys) + 2)], fns: [f, g], marks: [r1, r2, r3], caption: `f (solid parabola) cuts the x-axis at ${r1} and ${r2}; g (dashed line) cuts it at ${r3}` });
+    const signs = [r1, r2, r3].sort((p, q) => p - q);
+    return { type: 'mc', options: opts, ans: right, ansTex: right,
+      prompt: `The parabola $f$ (opening ${a < 0 ? 'downward' : 'upward'}) cuts the $x$-axis at $x=${r1}$ and $x=${r2}$, and the line $g$ (${mg > 0 ? 'increasing' : 'decreasing'}) cuts it at $x=${r3}$. ${fig} For which values of $x$ is $f(x)\\cdot g(x)${rel} 0$?`,
+      hint: 'A product is positive when both factors have the same sign and negative when they differ. Use the $x$-intercepts of both graphs as boundaries.',
+      steps: [`Boundaries: $x=${signs.join(',\\ ')}$.`, `On each interval read the sign of $f$ (above or below the axis) and of $g$, then multiply the signs.`, `${rel === '>' || rel === '<' ? 'Strict, so the intercepts are left out' : 'Equality allowed, so the intercepts are included'}: $${right}$`] };
+  }
+
+  // derivative-graph kp2: concavity from f''. kp3: point of inflection, and f'' as a rate.
+  function cubicPick() {
+    let a, b, c, d;
+    do { a = pick([1, -1, 2, -2]); b = Rnz(-9, 9); c = R(-12, 12); d = R(-8, 8); } while ((2 * b) % (6 * a) !== 0 && R(0, 1));
+    return { a, b, c, d, tex: poly([a, b, c, d]), d2: [6 * a, 2 * b], pi: frac(-2 * b, 6 * a) };
+  }
+  function genConcavity() {
+    const v = R(0, 3), up = R(0, 1) === 1;
+    const word = up ? 'concave up' : 'concave down', rel = up ? '>' : '<';
+    const mcOf = (p, side) => {
+      const opts = [`x>${p.tex}`, `x<${p.tex}`, 'x\\in\\mathbb{R}', `x=${p.tex}`];
+      return opts.map((t, i) => ({ tex: `$${t}$`, ok: i === side })).sort(() => Math.random() - 0.5);
+    };
+    if (v === 0 || v === 1) {
+      const f = cubicPick();
+      const [A, B] = f.d2, p = f.pi;
+      const side = ((A > 0) === up) ? 0 : 1, right = side ? `x<${p.tex}` : `x>${p.tex}`;
+      const given = v === 0 ? `f(x)=${f.tex}` : `f'(x)=${poly([3 * f.a, 2 * f.b, f.c])}`;
+      return { type: 'mc', options: mcOf(p, side), ans: right, ansTex: right,
+        prompt: `Given: $${given}$. For which values of $x$ is $f$ ${word}?`,
+        hint: `$f$ is ${word} where $f''(x)${rel}0$.`,
+        steps: (v === 0 ? [`$f'(x)=${poly([3 * f.a, 2 * f.b, f.c])}$`] : []).concat([`$f''(x)=${poly([A, B])}$`, `${word}: $${poly([A, B])}${rel}0$`, `$${right}$` + (A < 0 ? ' (dividing by a negative number turns the sign round)' : '')]) };
+    }
+    if (v === 2) {
+      const a = Rnz(-3, 3), b = R(-6, 6), c = R(-9, 9);
+      const all = (a > 0) === up;
+      const opts = [{ tex: '$x\\in\\mathbb{R}$ (all $x$)', ok: all }, { tex: 'no values of $x$', ok: !all }, { tex: '$x>0$', ok: false }, { tex: `$x<0$`, ok: false }];
+      return { type: 'mc', options: opts.sort(() => Math.random() - 0.5), ans: all ? 'all x' : 'none', ansTex: all ? 'x\\in\\mathbb{R}' : '\\text{no }x',
+        prompt: `Given: $g(x)=${poly([a, b, c])}$. For which values of $x$ is $g''(x)${rel}0$?`,
+        hint: 'Differentiate twice. A parabola has a constant second derivative.',
+        steps: [`$g'(x)=${poly([2 * a, b])}$`, `$g''(x)=${2 * a}$ for every $x$.`, `$${2 * a}${rel}0$ is ${all ? 'always true, so all real $x$' : 'never true, so no values of $x$'}.`] };
+    }
+    // y = -f(x): concavity swaps.
+    const f = cubicPick(), [A, B] = f.d2, p = f.pi;
+    const side = ((A > 0) !== up) ? 0 : 1, right = side ? `x<${p.tex}` : `x>${p.tex}`;
+    return { type: 'mc', options: mcOf(p, side), ans: right, ansTex: right,
+      prompt: `Given: $f(x)=${f.tex}$. For which values of $x$ is $y=-f(x)$ ${word}?`,
+      hint: `Reflecting in the $x$-axis swaps concave up and concave down. Find where $f$ is ${up ? 'concave down' : 'concave up'}.`,
+      steps: [`$f''(x)=${poly([A, B])}$`, `$y=-f(x)$ is ${word} where $f$ is ${up ? 'concave down' : 'concave up'}: $${poly([A, B])}${up ? '<' : '>'}0$`, `$${right}$`] };
+  }
+  function genInflection() {
+    const v = R(0, 3);
+    if (v === 0) {
+      const f = cubicPick(), p = f.pi;
+      const ask = pick([['the $x$-coordinate of the point of inflection of $f$', 'inflection'], [`the $x$-coordinate of the point where $f'(x)$ is a ${f.a < 0 ? 'maximum' : 'minimum'}`, 'extreme']]);
+      return { type: 'num', val: p.v, ans: p.txt, ansTex: p.tex,
+        prompt: `Given: $f(x)=${f.tex}$. Determine ${ask[0]}.`,
+        hint: ask[1] === 'inflection' ? "At a point of inflection $f''(x)=0$ and the concavity changes." : "$f'$ is a quadratic; its turning point is where its own derivative, $f''$, is zero.",
+        steps: [`$f'(x)=${poly([3 * f.a, 2 * f.b, f.c])}$`, `$f''(x)=${poly(f.d2)}=0$`, `$x=${p.tex}$`] };
+    }
+    if (v === 1) {
+      let x1, x2; do { x1 = R(-5, 3); x2 = R(x1 + 1, 6); } while ((x1 + x2) === 0 && R(0, 1));
+      const p = frac(x1 + x2, 2);
+      return { type: 'num', val: p.v, ans: p.txt, ansTex: p.tex,
+        prompt: `A cubic graph $g$ has turning points at $x=${x1}$ and $x=${x2}$. Write down the $x$-coordinate of the point of inflection of $g$.`,
+        hint: "The point of inflection of a cubic lies halfway between its turning points: $g'$ is a parabola and its axis of symmetry is where $g''=0$.",
+        steps: [`$g'(x)=0$ at $x=${x1}$ and $x=${x2}$, so $g'$ is a parabola symmetric about their midpoint.`, `$x=\\frac{${x1}+${x2 < 0 ? `(${x2})` : x2}}{2}=${p.tex}$`] };
+    }
+    if (v === 2) {
+      // s(t) quadratic or cubic: rate of change of velocity is s''(t).
+      const a = Rnz(1, 4), b = R(-6, 9), c = R(0, 20), t = R(1, 5), cubic = R(0, 1) === 1;
+      const s = cubic ? poly([1, a, b, c], 't') : poly([a, b, c], 't');
+      const acc = cubic ? 6 * t + 2 * a : 2 * a;
+      return { type: 'num', val: acc, ans: `${acc}`, ansTex: `${acc}\\ \\text{m/s}^2`,
+        prompt: `A particle moves so that its distance in metres after $t$ seconds is $s(t)=${s}$. At what rate is its velocity changing when $t=${t}$? (in m/s²)`,
+        hint: "Velocity is $s'(t)$. The rate at which velocity changes is the derivative of that: $s''(t)$.",
+        steps: [`$v(t)=s'(t)=${cubic ? poly([3, 2 * a, b], 't') : poly([2 * a, b], 't')}$`, `$s''(t)=${cubic ? poly([6, 2 * a], 't') : 2 * a}$`, `$s''(${t})=${acc}$ m/s²`] };
+    }
+    // Maximum rate of change: M''(t) = 0 for M(t) = -t^3 + 3k t^2 + c t.
+    const kk = R(1, 4), c = R(20, 80);
+    return { type: 'num', val: kk, ans: `${kk}`, ansTex: `${kk}`,
+      prompt: `The amount of a substance after $t$ hours is $M(t)=${poly([-1, 3 * kk, c, 0], 't')}$. After how many hours is the rate at which $M$ changes a maximum?`,
+      hint: "The rate of change is $M'(t)$. It is largest where its own derivative $M''(t)$ is zero.",
+      steps: [`$M'(t)=${poly([-3, 6 * kk, c], 't')}$`, `$M''(t)=${poly([-6, 6 * kk], 't')}=0$`, `$t=${kk}$ hours ($M''$ changes from $+$ to $-$, so it is a maximum of $M'$)`] };
+  }
+
+  // seq-arithmetic kp3: terms picked out of an arithmetic sequence (every
+  // second term, multiples of m, the negative terms, interleaved patterns, a
+  // series shifted by one term).
+  function genSeqSubsequence() {
+    const v = R(0, 5);
+    const num = (val, prompt, hint, steps) => ({ type: 'num', val, ans: `${val}`, ansTex: `${val}`, prompt, hint, steps });
+    const list = (a, d, k) => Array.from({ length: k }, (_, i) => a + i * d).join(';\\,');
+    if (v === 0) {
+      const a = 2 * R(2, 12) + 1, d = 2 * R(0, 3) + 1, N = R(10, 40);
+      const e = a + d, D = 2 * d, S = N / 2 * (2 * e + (N - 1) * D);
+      return num(S, `Given the arithmetic sequence $${list(a, d, 4)};\\ldots$ Calculate the sum of the first $${N}$ even terms of the sequence.`,
+        'The common difference is odd, so the terms alternate odd, even, odd, even. The even terms form a new arithmetic sequence.',
+        [`Even terms: $${list(e, D, 3)};\\ldots$ with $a=${e}$ and $d=${D}$.`, `$S_{${N}}=\\frac{${N}}{2}[2(${e})+(${N - 1})(${D})]$`, `$S_{${N}}=${S}$`]);
+    }
+    if (v === 1 || v === 2) {
+      const m = pick([3, 4, 5]); let a, d;
+      do { a = R(-6, 9); d = R(2, 9); } while (gcd(d, m) !== 1);
+      const n = R(40, 260), L = a + (n - 1) * d;
+      const terms = Array.from({ length: n }, (_, i) => a + i * d).filter(t => t % m === 0);
+      const f = terms[0], D = d * m, cnt = terms.length, last = terms[cnt - 1];
+      if (v === 1) return num(cnt, `Given the arithmetic sequence $${list(a, d, 3)};\\ldots;\\,${L}$. How many terms of the sequence are divisible by $${m}$?`,
+        `Find the first term divisible by $${m}$. After it, every $${m}$th term is divisible by $${m}$, so the new common difference is $${m}\\times${d}$.`,
+        [`Terms divisible by $${m}$: $${list(f, D, 3)};\\ldots$ with $d=${D}$.`, `The last one is $${last}$ (the largest term $\\le ${L}$ in this pattern).`, `$${f}+(n-1)(${D})=${last}\\Rightarrow n-1=${(last - f) / D}$`, `$n=${cnt}$`]);
+      const S = cnt / 2 * (f + last);
+      return num(S, `Given the arithmetic sequence $${list(a, d, 3)};\\ldots;\\,${L}$. Calculate the sum of the terms of the sequence that are divisible by $${m}$.`,
+        `The terms divisible by $${m}$ form a new arithmetic sequence with $d=${m}\\times${d}$. Find how many there are, then use $S_n=\\frac{n}{2}(a+l)$.`,
+        [`Terms divisible by $${m}$: $${list(f, D, 3)};\\ldots;\\,${last}$`, `$${f}+(n-1)(${D})=${last}\\Rightarrow n=${cnt}$`, `$S_{${cnt}}=\\frac{${cnt}}{2}(${f}${sg(last)})=${S}$`]);
+    }
+    if (v === 3) {
+      const a = R(3, 20), d = -R(2, 6), n = R(15, 40), L = a + (n - 1) * d;
+      const neg = Array.from({ length: n }, (_, i) => a + i * d).filter(t => t < 0);
+      const f = neg[0], c = neg.length, S = c / 2 * (f + L);
+      return num(S, `Given the finite arithmetic sequence $${list(a, d, 3)};\\ldots;\\,${L}$. Calculate the sum of all the negative terms in the sequence.`,
+        'Find the first negative term. The negative terms are an arithmetic sequence from there to the last term.',
+        [`Negative terms: $${list(f, d, 2)};\\ldots;\\,${L}$`, `$${f}+(n-1)(${d})=${L}\\Rightarrow n=${c}$`, `$S_{${c}}=\\frac{${c}}{2}(${f}${sg(L)})=${S}$`]);
+    }
+    if (v === 4) {
+      // c ; b ; c ; b+e ; c ; b+2e ; ...
+      const c = R(-3, 3), b = R(-5, 5), e = Rnz(-3, 4), M = R(20, 120);
+      const seq = []; for (let i = 0; i < 4; i++) seq.push(c, b + i * e);
+      if (R(0, 1)) {
+        const odd = R(0, 1) === 1, pos = odd ? 2 * R(30, 150) + 1 : 2 * R(30, 150), val = odd ? c : b + (pos / 2 - 1) * e;
+        return num(val, `The pattern $${seq.join(';\\,')};\\ldots$ continues in the same way. Write down the value of term number $${pos}$.`,
+          'Split the pattern into odd-positioned and even-positioned terms. Each is a simple sequence of its own.',
+          odd ? [`Odd positions: $${c};\\,${c};\\,${c};\\ldots$ (constant).`, `Term $${pos}$ is in an odd position, so it is $${c}$.`]
+            : [`Even positions: $${list(b, e, 3)};\\ldots$, arithmetic with $d=${e}$.`, `Term $${pos}$ is term number $${pos / 2}$ of that sequence.`, `$${b}+(${pos / 2}-1)(${e})=${val}$`]);
+      }
+      const S = M * c + M / 2 * (2 * b + (M - 1) * e);
+      return num(S, `The pattern $${seq.join(';\\,')};\\ldots$ continues in the same way. Calculate the sum of the first $${2 * M}$ terms.`,
+        'Half the terms are in odd positions and half in even positions. Add the two sums.',
+        [`$${M}$ odd-positioned terms, each $${c}$: sum $${M * c}$.`, `$${M}$ even-positioned terms: $${list(b, e, 3)};\\ldots$`, `$S_{${M}}=\\frac{${M}}{2}[2(${b})+(${M - 1})(${e})]=${S - M * c}$`, `Total: $${S}$`]);
+    }
+    // Q_1 = c, Q_n = c + (first n-1 terms of the series).
+    const c = Rnz(-9, 9), a = R(-5, 6), d = R(2, 8), k = R(30, 150);
+    const n = k - 1, S = n / 2 * (2 * a + (n - 1) * d), Q = c + S;
+    return num(Q, `A series is $${a}${sg(a + d)}${sg(a + 2 * d)}${sg(a + 3 * d)}+\\ldots$ Another sequence is defined by $Q_1=${c}$, $Q_2=${c}${sg(a)}$, $Q_3=${c}${sg(a)}${sg(a + d)}$, and so on. Calculate $Q_{${k}}$.`,
+      `$Q_n$ is $${c}$ plus the first $n-1$ terms of the series, so $Q_{${k}}=${c}+S_{${n}}$.`,
+      [`$Q_{${k}}=${c}+S_{${n}}$`, `$S_{${n}}=\\frac{${n}}{2}[2(${a})+(${n - 1})(${d})]=${S}$`, `$Q_{${k}}=${c}${sg(S)}=${Q}$`]);
+  }
+
+  // reduction kp2: trig ratios from a point P(x; y) on the terminal arm.
+  function pointFig(x, y, th) {
+    const s = 70 / Math.max(Math.abs(x), Math.abs(y)), O = { x: 120, y: 100 };
+    const Pp = { x: O.x + x * s, y: O.y - y * s };
+    const spec = { P: { O, P: Pp, A: { x: 215, y: 100 }, B: { x: 25, y: 100 }, C: { x: 120, y: 15 }, D: { x: 120, y: 185 } }, hide: ['A', 'B', 'C', 'D'],
+      segs: ['AB', 'CD', 'OP'], dashed: [], text: [[222, 92, 'x'], [130, 12, 'y']], away: { O: { x: O.x - (x > 0 ? -1 : 1) * 0 + (x > 0 ? -10 : 10), y: O.y - 10 * (y > 0 ? -1 : 1) } } };
+    if (th < 180) spec.arcs = [['AOP', 'θ', { r: 16 }]];
+    return scene(spec);
+  }
+  function genRatioFromPoint() {
+    const [p, q, r0] = pick([[3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25], [6, 8, 10], [3, 5, 0], [1, 2, 0], [2, 3, 0]]);
+    const r2 = p * p + q * q, r = r0 || Math.sqrt(r2), rT = r0 ? `${r0}` : `\\sqrt{${r2}}`;
+    const swap = R(0, 1), quad = R(1, 4);
+    const sx = quad === 1 || quad === 4 ? 1 : -1, sy = quad <= 2 ? 1 : -1;
+    const x = sx * (swap ? q : p), y = sy * (swap ? p : q);
+    const th = (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
+    const thWord = th < 180 ? (th > 90 ? 'obtuse ' : '') : 'reflex ';
+    const fig = pointFig(x, y, th);
+    const v = R(0, 3);
+    const ratio = (name) => name === 'sin' ? frac(y, r) : name === 'cos' ? frac(x, r) : frac(y, x);
+    const pickName = () => r0 ? 'tan' : pick(['sin', 'cos', 'tan']);
+    if (v === 0) {
+      const name = pickName(), f = ratio(name);
+      return { type: 'num', val: f.v, ans: f.txt, ansTex: f.tex,
+        prompt: `$P(${x};${y})$ is a point in the Cartesian plane and ${thWord}$\\theta$ is the angle from the positive $x$-axis to $OP$. ${fig} Without a calculator, determine the value of $\\${name}\\theta$.`,
+        hint: 'Find $r=OP$ with Pythagoras. Then $\\sin\\theta=\\frac{y}{r}$, $\\cos\\theta=\\frac{x}{r}$, $\\tan\\theta=\\frac{y}{x}$, keeping the signs of $x$ and $y$.',
+        steps: [`$r^2=(${x})^2+(${y})^2=${r2}$, so $r=${rT}$`, `$\\${name}\\theta=${name === 'sin' ? `\\frac{y}{r}=\\frac{${y}}{${r}}` : name === 'cos' ? `\\frac{x}{r}=\\frac{${x}}{${r}}` : `\\frac{y}{x}=\\frac{${y}}{${x}}`}` + (name !== 'tan' && y > 0 && name === 'sin' || name === 'cos' && x > 0 ? '$' : `=${f.tex}$`)] };
+    }
+    if (v === 1 || v === 2) {
+      // One coordinate unknown: OP given (possibly as a root), quadrant fixes the sign.
+      const hideX = R(0, 1) === 1, known = hideX ? y : x, unk = hideX ? x : y;
+      const rTex = rT;
+      const ptTex = hideX ? `P(k;${y})` : `P(${x};t)`, letter = hideX ? 'k' : 't';
+      const qWord = ['', '1st', '2nd', '3rd', '4th'][quad];
+      if (v === 1) return { type: 'num', val: unk, ans: `${unk}`, ansTex: `${letter}=${unk}`,
+        prompt: `$${ptTex}$ is a point in the ${qWord} quadrant and $OP=${rTex}$. ${fig} Calculate the value of $${letter}$.`,
+        hint: `Use $x^2+y^2=r^2$, then choose the sign the ${qWord} quadrant needs.`,
+        steps: [`$${letter}^2=(${rTex})^2-(${known})^2=${r2}-${known * known}=${unk * unk}$`, `$${letter}=\\pm${Math.abs(unk)}$`, `In the ${qWord} quadrant ${hideX ? '$x$' : '$y$'} is ${unk > 0 ? 'positive' : 'negative'}, so $${letter}=${unk}$`] };
+      const name = pickName(), f = ratio(name);
+      return { type: 'num', val: f.v, ans: f.txt, ansTex: f.tex,
+        prompt: `$${ptTex}$ is a point in the ${qWord} quadrant, $OP=${rTex}$ and ${thWord}$\\theta$ is the angle from the positive $x$-axis to $OP$. ${fig} Without a calculator, determine $\\${name}\\theta$.`,
+        hint: 'First find the missing coordinate (with its sign), then use the definition of the ratio.',
+        steps: [`$${letter}^2=${r2}-${known * known}=${unk * unk}$, and in the ${qWord} quadrant $${letter}=${unk}$`, `$\\${name}\\theta=${f.tex}$`] };
+    }
+    const t2 = Math.round(th * 100) / 100;
+    const ref = Math.round(Math.atan(Math.abs(y / x)) * 180 / Math.PI * 100) / 100;
+    return { type: 'num', val: t2, tol: 0.02, ans: `${t2}`, ansTex: `${t2}^\\circ`,
+      prompt: `$P(${x};${y})$ is a point in the Cartesian plane and ${thWord}$\\theta$ is the angle from the positive $x$-axis to $OP$, with $0^\\circ<\\theta<360^\\circ$. ${fig} Calculate $\\theta$, correct to two decimal places.`,
+      hint: 'Find the acute reference angle from $\\tan$ of the positive values, then place it in the right quadrant.',
+      steps: [`Reference angle: $\\tan^{-1}\\frac{${Math.abs(y)}}{${Math.abs(x)}}=${ref}^\\circ$`, `$P$ is in quadrant ${quad}, so $\\theta=${quad === 1 ? `${ref}^\\circ` : quad === 2 ? `180^\\circ-${ref}^\\circ` : quad === 3 ? `180^\\circ+${ref}^\\circ` : `360^\\circ-${ref}^\\circ`}=${t2}^\\circ$`] };
+  }
+
+  // inclination kp2: the angle between two lines from their inclinations.
+  function genAngleBetweenLines() {
+    const incl = m => { const t = Math.atan(m) * 180 / Math.PI; return t < 0 ? t + 180 : t; };
+    const r2d = x => Math.round(x * 100) / 100;
+    const mTex = m => frac(Math.round(m * 6), 6).tex;
+    const posM = [frac(1, 2), frac(2, 1), frac(3, 1), frac(1, 3), frac(3, 2), frac(2, 3), frac(4, 1), frac(3, 4)];
+    const negM = posM.map(f => frac(-f.n, f.d)).concat([frac(-1, 1)]);
+    const v = R(0, 2);
+    // Pick gradients (and, for the triangle, integer vertices) that fit together.
+    let m1, m2, tri = [];
+    do {
+      m1 = pick(posM.concat([frac(1, 1)])); m2 = pick(negM); tri = [];
+      for (let B = -6; B <= -1; B++) for (let C = 1; C <= 7; C++) {
+        const x = (m2.v * C - m1.v * B) / (m2.v - m1.v), y = m1.v * (x - B);
+        if (Math.abs(x - Math.round(x)) < 1e-9 && Math.abs(y - Math.round(y)) < 1e-9 && y <= 14) tri.push([B, C, Math.round(x), Math.round(y)]);
+      }
+    } while (v > 0 && !tri.length);
+    const t1 = incl(m1.v), t2 = incl(m2.v), apex = t2 - t1;
+    const stepsIncl = [`$\\tan\\alpha=${m1.tex}\\Rightarrow\\alpha=${r2d(t1)}^\\circ$`, `$\\tan\\beta=${m2.tex}\\Rightarrow\\beta=180^\\circ-${r2d(180 - t2)}^\\circ=${r2d(t2)}^\\circ$`];
+    if (v === 0) {
+      const acute = apex > 90 ? 180 - apex : apex, val = r2d(acute);
+      const fig = plotFig({ xr: [-6, 6], yr: [-6, 6], fns: [x => m1.v * x, x => m2.v * (x - 2) + 2 * m1.v], caption: `Two lines with gradients ${m1.txt} and ${m2.txt}` });
+      return { type: 'num', val, tol: 0.02, ans: `${val}`, ansTex: `${val}^\\circ`,
+        prompt: `Line $\\ell_1$ has gradient $${m1.tex}$ and line $\\ell_2$ has gradient $${m2.tex}$. ${fig} Calculate the acute angle between the two lines, correct to two decimal places.`,
+        hint: 'Find each inclination from $\\tan\\theta=m$. The angle between the lines is the difference of the inclinations (use the exterior angle of the triangle they make with the $x$-axis).',
+        steps: stepsIncl.concat([`Angle between the lines: $${r2d(t2)}^\\circ-${r2d(t1)}^\\circ=${r2d(apex)}^\\circ$ (ext. $\\angle$ of $\\Delta$)`].concat(apex > 90 ? [`The acute angle is $180^\\circ-${r2d(apex)}^\\circ=${val}^\\circ$ ($\\angle$s on a str line)`] : [])) };
+    }
+    // A triangle ABC with B and C on the x-axis and A above: angle BAC.
+    const [B, C, ax, ay] = pick(tri), A = { x: ax, y: ay };
+    const val = r2d(apex);
+    const fig = plotFig({ xr: [B - 2, C + 2], yr: [-2, A.y + 2], fns: [x => m1.v * (x - B), x => m2.v * (x - C)], marks: [B, C], dots: [[B, 0], [C, 0], [A.x, A.y]], caption: `Triangle ABC with B(${B}; 0) and C(${C}; 0) on the x-axis and A(${A.x}; ${A.y})` });
+    const given = v === 1 ? `The line $AB$ has gradient $${m1.tex}$ and the line $AC$ has gradient $${m2.tex}$.` : `$A(${A.x};${A.y})$, $B(${B};0)$ and $C(${C};0)$ are the vertices of $\\triangle ABC$.`;
+    const gsteps = v === 2 ? [`$m_{AB}=\\frac{${A.y}-0}{${A.x}-(${B})}=${m1.tex}$`, `$m_{AC}=\\frac{${A.y}-0}{${A.x}-${C}}=${m2.tex}$`] : [];
+    return { type: 'num', val, tol: 0.02, ans: `${val}`, ansTex: `${val}^\\circ`,
+      prompt: `${given} $B$ and $C$ lie on the $x$-axis and $A$ lies above it. ${fig} Calculate the size of $B\\hat{A}C$, correct to two decimal places.`,
+      hint: `The inclination of $AC$ is an exterior angle of $\\triangle ABC$ at $C$, so it equals $B\\hat{A}C$ plus the inclination of $AB$.`,
+      steps: gsteps.concat([`Inclination of $AB$: $\\tan\\alpha=${m1.tex}$, $\\alpha=${r2d(t1)}^\\circ$`, `Inclination of $AC$: $\\tan\\beta=${m2.tex}$, $\\beta=180^\\circ-${r2d(180 - t2)}^\\circ=${r2d(t2)}^\\circ$`, `$B\\hat{A}C=\\beta-\\alpha=${r2d(t2)}^\\circ-${r2d(t1)}^\\circ=${val}^\\circ$ (ext. $\\angle$ of $\\Delta$)`]) };
+  }
+
+  // word-arrangements kp2: arrangements with restrictions (blocks, fixed ends, codes).
+  function genRestricted() {
+    const fact = n => n <= 1 ? 1 : n * fact(n - 1);
+    const P = (n, r) => fact(n) / fact(n - r);
+    const prod = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => b - i).join('\\times ');
+    const num = (val, prompt, hint, steps) => ({ type: 'num', val, ans: `${val}`, ansTex: `${val}`, prompt, hint, steps });
+    const v = R(0, 3);
+    if (v === 0) {
+      const [thing, sp] = pick([['books', 'maths books'], ['learners', 'learners from the same class'], ['cars', 'red cars'], ['flags', 'striped flags']]);
+      const n = R(6, 9), k = R(2, 4), units = n - k + 1, val = fact(k) * fact(units);
+      return num(val, `${n} different ${thing}, of which ${k} are ${sp}, are arranged in a row. In how many ways can this be done if the ${k} ${sp} must stand next to each other?`,
+        `Tie the ${k} together as one block. Arrange the block with the other items, then arrange the items inside the block.`,
+        [`Block + ${n - k} others $=${units}$ units: $${units}!$ ways.`, `Inside the block: $${k}!$ ways.`, `$${k}!\\times ${units}!=${fact(k)}\\times ${fact(units)}=${val}$`]);
+    }
+    if (v === 1) {
+      const [w, vow] = pick([['PLANETS', 'AE'], ['NUMBERS', 'UE'], ['FRACTION', 'AIO'], ['TRIANGLE', 'IAE'], ['BRIGHTEN', 'IE'], ['CUSTOMER', 'UOE']]);
+      const n = w.length, vv = vow.length, c = n - vv;
+      if (R(0, 1)) {
+        const val = vv * c * fact(n - 2);
+        return num(val, `The letters of the word ${w} are arranged to form new 'words' (no letter repeated). How many 'words' start with a vowel and end with a consonant?`,
+          'Fill the restricted positions first, then arrange the rest.',
+          [`First letter: $${vv}$ vowels. Last letter: $${c}$ consonants.`, `The other $${n - 2}$ letters fill the middle: $${n - 2}!$ ways.`, `$${vv}\\times ${fact(n - 2)}\\times ${c}=${val}$`]);
+      }
+      const val = c * (c - 1) * fact(n - 2);
+      return num(val, `The letters of the word ${w} are arranged to form new 'words' (no letter repeated). How many 'words' start and end with a consonant?`,
+        'Fill the first and last positions first; the last has one consonant fewer to choose from.',
+        [`First: $${c}$ consonants; last: $${c - 1}$ remaining consonants.`, `Middle: $${n - 2}!$ ways.`, `$${c}\\times ${fact(n - 2)}\\times ${c - 1}=${val}$`]);
+    }
+    if (v === 2) {
+      const L = R(4, 6), [a, b] = pick([['B', 'K'], ['M', 'Z'], ['T', 'R'], ['G', 'P']]), val = P(24, L - 2);
+      return num(val, `A password is made of ${L} different letters of the 26-letter alphabet. How many passwords start with ${a} and end with ${b}?`,
+        `The first and last letters are fixed. Fill the middle from the 24 letters left, with no repeats.`,
+        [`First and last: $1$ way each.`, `Middle $${L - 2}$ letters from $24$: $${prod(24 - L + 3, 24)}$`, `$=${val}$`]);
+    }
+    // Codes from a set of digits: first digit restricted (a range), last digit restricted.
+    const digits = pick([[1, 2, 3, 4, 5, 6, 7], [3, 4, 5, 6, 7, 8, 9], [1, 2, 3, 4, 5, 6, 7, 8, 9]]);
+    const k = R(3, 4), rep = R(0, 1) === 1, lo = pick([3, 4, 5]), hi = lo + 2;
+    const first = digits.filter(d => d >= lo && d < hi);
+    const [lastName, lastOk] = pick([['even', d => d % 2 === 0], ['divisible by 5', d => d % 5 === 0]]);
+    const last = digits.filter(lastOk);
+    const n = digits.length, bound = `${lo}${'0'.repeat(k - 1)}`, top = `${hi}${'0'.repeat(k - 1)}`;
+    const both = first.filter(lastOk), only = first.filter(d => !lastOk(d));
+    let val, steps;
+    if (rep) {
+      const mid = n ** (k - 2); val = first.length * mid * last.length;
+      steps = [`First digit from $${lo}$ up to below $${hi}$: $${first.join(',')}$, so $${first.length}$ choices.`, `Last digit ${lastName}: $${last.join(',')}$, so $${last.length}$.`, `Middle $${k - 2}$ digit${k > 3 ? 's' : ''}, repeats allowed: $${n}^{${k - 2}}=${mid}$`, `$${first.length}\times ${mid}\times ${last.length}=${val}$`];
+    } else {
+      const mid = P(n - 2, k - 2);
+      const c1 = only.length * last.length * mid, c2 = both.length * (last.length - 1) * mid;
+      val = c1 + c2;
+      steps = both.length
+        ? [`The first digit can itself be ${lastName}, so split into cases.`, `Case 1, first digit $${only.join(',') || '–'}$: $${only.length}\times ${last.length}$ last digits $\times ${mid}$ for the middle $=${c1}$`, `Case 2, first digit $${both.join(',')}$: $${both.length}\times ${last.length - 1}$ last digits (one is used) $\times ${mid}=${c2}$`, `Total: $${c1}+${c2}=${val}$`]
+        : [`First digit: $${first.join(',')}$, so $${first.length}$. Last digit ${lastName}: $${last.join(',')}$, so $${last.length}$.`, `Middle $${k - 2}$ digit${k > 3 ? 's' : ''} from the $${n - 2}$ left: $${mid}$`, `$${first.length}\times ${mid}\times ${last.length}=${val}$`];
+    }
+    if (!val) return genRestricted();
+    return num(val, `Codes of ${k} digits are made from the digits $${digits.join(';')}$${rep ? ' (digits may be repeated)' : ' (no digit may be repeated)'}. How many codes are numbers greater than ${bound} but less than ${top} and ${lastName}?`,
+      'Fill the restricted first and last positions first, then the middle. Without repetition, check whether one digit could be needed in both places.', steps);
+  }
+
+  // optimisation kp2: set up a model in one variable, differentiate, solve.
+  function genOptModel() {
+    const r2x = x => Math.round(x * 100) / 100;
+    const v = R(0, 3);
+    if (v === 0) {
+      // Open box: squares of side x cut from an a by b sheet.
+      const a = pick([20, 24, 30, 36, 40]), b = a + pick([0, 6, 10, 16, 20]);
+      // V = x(a-2x)(b-2x) = 4x^3 - 2(a+b)x^2 + ab x ; V' = 12x^2 - 4(a+b)x + ab
+      const A = 12, B = -4 * (a + b), Cc = a * b, D = B * B - 4 * A * Cc;
+      const x = (-B - Math.sqrt(D)) / (2 * A), x2 = (-B + Math.sqrt(D)) / (2 * A), val = r2x(x);
+      return { type: 'num', val, tol: 0.02, ans: `${val}`, ansTex: `${val}\\text{ cm}`,
+        prompt: `An open box is made from a rectangular sheet of cardboard $${a}$ cm by $${b}$ cm by cutting a square of side $x$ cm from each corner and folding up the sides. Find the value of $x$ that gives the largest volume, correct to two decimal places.`,
+        hint: 'Write the volume as length × breadth × height in terms of $x$, expand, then set $V\'(x)=0$.',
+        steps: [`$V=x(${a}-2x)(${b}-2x)=4x^3-${2 * (a + b)}x^2+${a * b}x$`, `$V'(x)=12x^2-${4 * (a + b)}x+${a * b}=0$`, `$x=\\frac{${-B}\\pm\\sqrt{${D}}}{24}$, so $x\\approx${r2x(x)}$ or $x\\approx${r2x(x2)}$`, `$x<${Math.min(a, b) / 2}$ (the sheet must stay positive), so $x\\approx${val}$ cm`] };
+    }
+    if (v === 1) {
+      // Point on y = m x + c closest to the origin.
+      const m = Rnz(-3, 3), c = Rnz(-8, 8);
+      const x = -m * c / (1 + m * m), y = m * x + c, d = Math.hypot(x, y), val = r2x(d);
+      return { type: 'num', val, tol: 0.02, ans: `${val}`, ansTex: `${val}`,
+        prompt: `$P(x;y)$ is a point on the line $y=${poly([m, c])}$. Use calculus to find the shortest distance from the origin to $P$, correct to two decimal places.`,
+        hint: 'Minimise $OP^2$ instead of $OP$: it is smallest at the same $x$ and has no square root.',
+        steps: [`$OP^2=x^2+(${poly([m, c])})^2=${poly([1 + m * m, 2 * m * c, c * c])}$`, `$\\frac{d}{dx}(OP^2)=${poly([2 * (1 + m * m), 2 * m * c])}=0\\Rightarrow x=${frac(-m * c, 1 + m * m).tex}$`, `$OP=\\sqrt{${r2x(d * d)}}\\approx${val}$`] };
+    }
+    if (v === 2) {
+      // Cost C(x) = k/x + p x for x > 0.
+      const k = pick([32, 50, 72, 98, 128, 200]), p = pick([2, 0.5, 8, 0.02]);
+      const x = Math.sqrt(k / p), val = r2x(x);
+      return { type: 'num', val, tol: 0.02, ans: `${val}`, ansTex: `${val}`,
+        prompt: `The cost (in rand) of a trip at an average speed of $x$ km/h is $C(x)=\\frac{${k}}{x}+${p}x$. Find the speed that keeps the cost as low as possible (correct to two decimal places where needed).`,
+        hint: 'Write $\\frac{k}{x}$ as $kx^{-1}$, differentiate, set $C\'(x)=0$ and solve for $x>0$.',
+        steps: [`$C(x)=${k}x^{-1}+${p}x$`, `$C'(x)=-${k}x^{-2}+${p}=0$`, `$x^2=\\frac{${k}}{${p}}$, so $x=${val}$ km/h ($x>0$)`] };
+    }
+    // Vertical distance between a parabola above a line.
+    const a = R(1, 3), b = R(-4, 4), c = R(4, 12), m = R(-3, 3), q = R(-4, 2);
+    // L(x) = (-a x^2 + b x + c) - (m x + q) = -a x^2 + (b - m) x + (c - q)
+    const x = (b - m) / (2 * a), Lmax = -a * x * x + (b - m) * x + (c - q), val = r2x(Lmax);
+    return { type: 'num', val, tol: 0.02, ans: `${val}`, ansTex: `${val}`,
+      prompt: `$f(x)=${poly([-a, b, c])}$ and $g(x)=${poly([m, q])}$. A vertical line cuts $f$ at $Q$ and $g$ at $T$, between the points where the graphs intersect. Calculate the maximum length of $QT$ (to two decimal places where needed).`,
+      hint: 'Between the intersections $f$ is above $g$, so $QT=f(x)-g(x)$. Differentiate and set it to zero.',
+      steps: [`$QT=f(x)-g(x)=${poly([-a, b - m, c - q])}$`, `$\\frac{d}{dx}QT=${poly([-2 * a, b - m])}=0\\Rightarrow x=${frac(b - m, 2 * a).tex}$`, `$QT_{\\max}\\approx${val}$`] };
+  }
+
+  // general-solution kp2: factorise (after a double-angle or square identity), then solve each factor.
+  function genTrigFactor() {
+    const half = v => v === 0.5 ? '\\tfrac{1}{2}' : v === -0.5 ? '-\\tfrac{1}{2}' : `${v}`;
+    const [lo, hi] = pick([[0, 360], [-180, 180]]);
+    const sols = (fn, v) => {
+      if (Math.abs(v) > 1) return [];
+      const out = [];
+      for (let x = lo; x <= hi; x++) { const y = fn === 'sin' ? Math.sin(x * Math.PI / 180) : Math.cos(x * Math.PI / 180); if (Math.abs(y - v) < 1e-9) out.push(x); }
+      return out;
+    };
+    const v = R(0, 3), s = pick([1, -1]);
+    let eq, roots, steps;
+    if (v === 0) {
+      eq = `\\sin 2x=${s < 0 ? '-' : ''}\\cos x`;
+      roots = [['cos', 0], ['sin', s / 2]];
+      steps = [`$2\\sin x\\cos x${s < 0 ? '+' : '-'}\\cos x=0$ (double angle)`, `$\\cos x(2\\sin x${s < 0 ? '+' : '-'}1)=0$`, `$\\cos x=0$ or $\\sin x=${half(s / 2)}$`];
+    } else if (v === 1) {
+      eq = `\\sin 2x=${s < 0 ? '-' : ''}\\sin x`;
+      roots = [['sin', 0], ['cos', s / 2]];
+      steps = [`$2\\sin x\\cos x${s < 0 ? '+' : '-'}\\sin x=0$ (double angle)`, `$\\sin x(2\\cos x${s < 0 ? '+' : '-'}1)=0$`, `$\\sin x=0$ or $\\cos x=${half(s / 2)}$`];
+    } else {
+      const r1 = pick([0.5, -0.5]), r2 = pick([1, -1, 0, 2, -2]);
+      const p = 2 * (r1 + r2);
+      const fn = v === 2 ? 'sin' : 'cos';
+      const q = v === 2 ? -1 - 2 * r1 * r2 : -2 - 2 * r1 * r2;
+      eq = v === 2 ? `\\cos 2x${p ? (p > 0 ? '+' : '-') + (Math.abs(p) === 1 ? '' : Math.abs(p)) + '\\sin x' : ''}${q ? sg(q) : ''}=0` : `2\\sin^2 x${p ? (p > 0 ? '+' : '-') + (Math.abs(p) === 1 ? '' : Math.abs(p)) + '\\cos x' : ''}${q ? sg(q) : ''}=0`;
+      roots = [[fn, r1], [fn, r2]];
+      const f2 = `${fn} x`, b = -p, c = v === 2 ? -(1 + q) : -(2 + q);
+      const fac = r => r === 0 ? `\\${f2}` : Number.isInteger(r) ? `(\\${f2}${sg(-r)})` : `(2\\${f2}${sg(-2 * r)})`;
+      steps = [v === 2 ? `$1-2\\sin^2 x${p ? (p > 0 ? '+' : '-') + (Math.abs(p) === 1 ? '' : Math.abs(p)) + '\\sin x' : ''}${q ? sg(q) : ''}=0$ (double angle)` : `$2(1-\\cos^2 x)${p ? (p > 0 ? '+' : '-') + (Math.abs(p) === 1 ? '' : Math.abs(p)) + '\\cos x' : ''}${q ? sg(q) : ''}=0$ ($\\sin^2x=1-\\cos^2x$)`,
+        `$2\\${f2}^{2}${b ? (b > 0 ? '+' : '-') + (Math.abs(b) === 1 ? '' : Math.abs(b)) + `\\${f2}` : ''}${c ? sg(c) : ''}=0$`.replace(/\\(sin|cos) x\^\{2\}/, '\\$1^{2} x'),
+        `$${fac(r1)}${fac(r2)}=0$`, `$\\${f2}=${half(r1)}$ or $\\${f2}=${half(r2)}$` + (Math.abs(r2) > 1 ? ` (no solution: $-1\\le\\${f2}\\le 1$)` : '')];
+    }
+    const vals = [...new Set(roots.flatMap(([fn, val]) => sols(fn, val)))].sort((a, b) => a - b);
+    const list = vals.join(';\\ ');
+    return { type: 'set', exact: true, vals, ans: vals.join(', '), ansTex: `x=${list}`,
+      prompt: `Solve for $x$ without a calculator, for $x\\in[${lo}^\\circ;${hi}^\\circ]$: $$${eq}$$ Give all the solutions in degrees, separated by commas.`,
+      hint: 'Use an identity so every term has the same angle $x$, bring everything to one side, factorise, and set each factor equal to zero.',
+      steps: steps.concat([`In $[${lo}^\\circ;${hi}^\\circ]$: $x=${list}$ (all in degrees)`]) };
+  }
+
+  // cubic-derivative kp2: unknown coefficients from derivative facts.
+  function genCoefficients() {
+    const cf = (c, v) => `${c === 1 ? '' : c === -1 ? '-' : c}${v}`, cfs = (c, v) => (c < 0 ? '-' : '+') + cf(Math.abs(c), v);
+    const v = R(0, 2);
+    if (v === 0) {
+      const a = Rnz(-3, 3), b = R(-6, 6), c = R(-12, 12), d = R(-20, 20);
+      return { type: 'fields', fields: [{ label: 'a', name: 'a', ans: a }, { label: 'b', name: 'b', ans: b }, { label: 'c', name: 'c', ans: c }],
+        prompt: `$f(x)=ax^3+bx^2+cx${d === 0 ? '' : '+d'}$ and $f'(x)=${poly([3 * a, 2 * b, c])}$${d === 0 ? '' : `, with $f(0)=${d}$`}. Determine $a$, $b$ and $c$.`,
+        hint: "Differentiate $f$ with the letters, then compare the coefficients of $x^2$, $x$ and the constant.",
+        steps: [`$f'(x)=3ax^2+2bx+c$`, `Compare with $${poly([3 * a, 2 * b, c])}$: $3a=${3 * a}$, $2b=${2 * b}$, $c=${c}$`, `$a=${a}$, $b=${b}$, $c=${c}$` + (d === 0 ? '' : `; and $d=f(0)=${d}$, so $f(x)=${poly([a, b, c, d])}$`)],
+        ans: `${a}, ${b}, ${c}`, ansTex: `a=${a},\\;b=${b},\\;c=${c}` };
+    }
+    let a, b, p, k;
+    do { a = R(-6, 6); b = R(-12, 12); p = Rnz(-3, 3); k = R(-10, 10); } while (v === 1 && 3 * p * p + 2 * a * p + b !== 0 && R(0, 6));
+    if (v === 1) {
+      // Force a turning point at x = p: b = -3p^2 - 2ap.
+      b = -3 * p * p - 2 * a * p;
+      if (-2 * a / 3 - p === p) return genCoefficients();
+      const q = p ** 3 + a * p * p + b * p + k;
+      return { type: 'fields', fields: [{ label: 'a', name: 'a', ans: a }, { label: 'b', name: 'b', ans: b }],
+        prompt: `$f(x)=x^3+ax^2+bx${sg(k)}$ has a turning point at $(${p};\\,${q})$. Determine $a$ and $b$.`,
+        hint: "A turning point gives two facts: the point is on the graph, and $f'=0$ there. Solve the two equations simultaneously.",
+        steps: [`On the graph: $${p ** 3}${cfs(p * p, 'a')}${cfs(p, 'b')}${sg(k)}=${q}$, so $${cf(p * p, 'a')}${cfs(p, 'b')}=${q - p ** 3 - k}$ ...(1)`, `$f'(x)=3x^2+2ax+b$ and $f'(${p})=0$: $${3 * p * p}${cfs(2 * p, 'a')}+b=0$ ...(2)`, `Solving (1) and (2): $a=${a}$, $b=${b}$`],
+        ans: `${a}, ${b}`, ansTex: `a=${a},\\;b=${b}` };
+    }
+    const m = 3 * p * p + 2 * a * p + b, fp = p ** 3 + a * p * p + b * p + k, c = fp - m * p;
+    return { type: 'fields', fields: [{ label: 'a', name: 'a', ans: a }, { label: 'b', name: 'b', ans: b }],
+      prompt: `The line $y=${poly([m, c])}$ is a tangent to $f(x)=x^3+ax^2+bx${sg(k)}$ at $x=${p}$. Determine $a$ and $b$.`,
+      hint: "The tangent gives the gradient, $f'(" + p + ")=" + m + "$, and the point of contact, which lies on both the line and the curve.",
+      steps: [`$f'(x)=3x^2+2ax+b$, so $f'(${p})=${3 * p * p}${p < 0 ? '-' : '+'}${Math.abs(2 * p)}a+b=${m}$ ...(1)`, `Point of contact: $y=${m}(${p})${c ? sg(c) : ''}=${fp}$, so $f(${p})=${fp}$: $${p ** 3}${cfs(p * p, 'a')}${cfs(p, 'b')}${sg(k)}=${fp}$ ...(2)`, `Solving (1) and (2): $a=${a}$, $b=${b}$`],
+      ans: `${a}, ${b}`, ansTex: `a=${a},\\;b=${b}` };
+  }
+
+  // midpoint-distance kp2: area of a triangle or parallelogram from coordinates (half base times perpendicular height).
+  function genCoordArea() {
+    const pr = n => n < 0 ? `(${n})` : `${n}`;
+    const pt = (n, x, y) => `${n}(${x};\\,${y})`;
+    const num = (val, prompt, hint, steps) => ({ type: 'num', val, ans: `${val}`, ansTex: `${val}\\text{ square units}`, prompt, hint, steps });
+    const half = x => Math.round(x * 50) / 100;
+    const v = R(0, 2);
+    if (v === 0) {
+      // Base on a horizontal or vertical line; the height is a straight difference of coordinates.
+      const horiz = R(0, 1), c = R(-3, 3), p1 = R(-7, -1), p2 = R(1, 7);
+      let t; do t = R(-8, 8); while (Math.abs(t - c) < 2);
+      const s = R(-5, 5), base = p2 - p1, h = Math.abs(t - c), val = half(base * h);
+      const [P, Q, S] = horiz ? [[p1, c], [p2, c], [s, t]] : [[c, p1], [c, p2], [t, s]];
+      const line = horiz ? `y=${c}` : `x=${c}`, coord = horiz ? 'x' : 'y', other = horiz ? 'y' : 'x';
+      return num(val, `$${pt('P', ...P)}$, $${pt('Q', ...Q)}$ and $${pt('S', ...S)}$ are the vertices of $\\triangle PQS$. Calculate the area of $\\triangle PQS$.`,
+        `$PQ$ lies on the line $${line}$, so use it as the base. The perpendicular height is the ${other}-distance from $S$ to that line.`,
+        [`$PQ$ lies on $${line}$: $PQ=${p2}-${pr(p1)}=${base}$ units (difference in ${coord})`, `$\\perp h$ from $S$ to $PQ$: $|${t}-${pr(c)}|=${h}$ units`, `Area $\\triangle PQS=\\tfrac12(PQ)(\\perp h)=\\tfrac12(${base})(${h})=${val}$ square units`]);
+    }
+    if (v === 1) {
+      // Right angle at B: show it with gradients, then half the product of the two legs.
+      const dirs = [[1, 2], [2, 1], [1, 3], [3, 1], [1, 1], [2, 3], [3, 2], [1, -2], [2, -1], [1, -3], [3, -1]];
+      const [p, q] = pick(dirs), k = R(1, 2), sgn = pick([1, -1]);
+      const B = [R(-3, 3), R(-3, 3)], A = [B[0] + p, B[1] + q], C = [B[0] - sgn * k * q, B[1] + sgn * k * p];
+      const ab2 = p * p + q * q, bc2 = k * k * ab2, val = half(k * ab2);
+      const rt = n => { const s = sqrtSimp(n); return s.inn === 1 ? `${s.out}` : `${s.out === 1 ? '' : s.out}\\sqrt{${s.inn}}`; };
+      const mAB = frac(q, p), mBC = frac(sgn * k * p, -sgn * k * q);
+      return num(val, `$${pt('A', ...A)}$, $${pt('B', ...B)}$ and $${pt('C', ...C)}$ are the vertices of $\\triangle ABC$. Show that $A\\hat{B}C=90^\\circ$ and hence calculate the area of $\\triangle ABC$.`,
+        'If $m_{AB}\\times m_{BC}=-1$ the two sides are perpendicular, so one is the base and the other the perpendicular height.',
+        [`$m_{AB}=\\frac{${A[1]}-${pr(B[1])}}{${A[0]}-${pr(B[0])}}=${mAB.tex}$ and $m_{BC}=\\frac{${C[1]}-${pr(B[1])}}{${C[0]}-${pr(B[0])}}=${mBC.tex}$`, `$m_{AB}\\times m_{BC}=-1$, so $AB\\perp BC$`, `$AB=\\sqrt{${p * p}+${q * q}}=${rt(ab2)}$ and $BC=\\sqrt{${(k * q) ** 2}+${(k * p) ** 2}}=${rt(bc2)}$`, `Area $=\\tfrac12(AB)(BC)=\\tfrac12(${rt(ab2)})(${rt(bc2)})=${val}$ square units`]);
+    }
+    // Parallelogram ABCD with AB horizontal: area = base x perpendicular height = 2 x area of triangle ABD.
+    const ax = R(-6, -1), ay = R(-5, 0), w = R(3, 7), h = R(2, 6), s = R(-2, 3);
+    const A = [ax, ay], B = [ax + w, ay], D = [ax + s, ay + h], C = [B[0] + s, ay + h], val = w * h;
+    return num(val, `$${pt('A', ...A)}$, $${pt('B', ...B)}$ and $${pt('D', ...D)}$ are three vertices of parallelogram $ABCD$. Determine the coordinates of $C$ and calculate the area of $ABCD$.`,
+      'The diagonals of a parallelogram bisect each other, or translate $D$ by the same move as $A\\to B$. The diagonal $BD$ cuts $ABCD$ into two triangles of equal area.',
+      [`$A\\to B$: $x$ increases by $${w}$, $y$ stays the same. So $C=(${D[0]}+${w};\\,${D[1]})=(${C[0]};\\,${C[1]})$`, `$AB$ is horizontal: $AB=${w}$ units and $\\perp h$ from $D$ to $AB$ $=${D[1]}-${pr(ay)}=${h}$ units`, `Area $\\triangle ABD=\\tfrac12(${w})(${h})=${half(w * h)}$`, `Area $ABCD=2\\times${half(w * h)}=${val}$ square units`]);
+  }
+  // euc-mixed kp2: prove a prescribed theorem (tan-chord, cyclic quad, proportionality) as a statement-reason chain.
+  function genTheoremProof() {
+    const v = R(0, 2);
+    if (v === 0) {
+      let s, b; do { s = R(28, 58); b = R(100 - s, 140 - s); } while (s + b === 90);
+      return tag(chainQ(FIG.tanChord(s, b, { centre: true, diam: true }),
+        'QS is a tangent to the circle with centre O at T, and A and B lie on the circle. Prove the theorem which states that $S\\hat TA=T\\hat BA$. Use the construction: draw diameter TR and join RA.',
+        [['Draw diameter TR and join RA', 'construction'], ['∠RTS = 90°', 'tan ⊥ radius'], ['∠TAR = 90°', '∠ in semi-circle'],
+          ['∠TRA = 90° − ∠RTA', 'sum of ∠s in Δ'], ['∠STA = 90° − ∠RTA = ∠TRA', 'tan ⊥ radius'], ['∠TRA = ∠TBA, so ∠STA = ∠TBA', '∠s in the same seg']],
+        '∠TAR = ∠STA', 'opp ∠s of cyclic quad', '∠STA = ∠TBA', 'S\\hat TA=T\\hat BA',
+        'The diameter makes two right angles: the radius on the tangent, and the angle in the semi-circle. Both leave 90° − ∠RTA. Then move ∠TRA to B in the same segment.'));
+    }
+    if (v === 1) {
+      const a = R(55, 85);
+      return tag(chainQ(FIG.cyclic(a, { centre: true, arcs: [['BOD', '1', { r: 16 }]] }),
+        'ABCD is a cyclic quadrilateral in the circle with centre O. Prove the theorem which states that $\\hat A+\\hat C=180^\\circ$. Use the construction: join OB and OD. Let $\\hat O_1$ be the angle BOD facing C and $\\hat O_2$ the reflex angle BOD.',
+        [['Join OB and OD', 'construction'], ['Ô₁ = 2∠A', '∠ at centre = 2 × ∠ at circum'], ['Ô₂ = 2∠C', '∠ at centre = 2 × ∠ at circum'],
+          ['Ô₁ + Ô₂ = 360°', '∠s round a pt'], ['2∠A + 2∠C = 360°, so ∠A + ∠C = 180°', 'substitution']],
+        'Ô₁ = ∠A', 'tan chord theorem', '∠A + ∠C = 180°', '\\hat A+\\hat C=180^\\circ',
+        'Both angles of the quadrilateral stand on arcs whose centre angles together make a full turn.'));
+    }
+    const b = R(55, 75), c = R(50, 70), k = pick([0.4, 0.45, 0.5, 0.55, 0.6]);
+    return tag(chainQ(FIG.simNested(b, c, k, { joins: ['DC', 'EB'] }),
+      'In $\\triangle ABC$, D lies on AB and E on AC with DE ∥ BC. Prove the theorem which states that $\\dfrac{AD}{DB}=\\dfrac{AE}{EC}$. Use the construction: join DC and EB, and compare areas.',
+      [['Join DC and EB', 'construction'], ['area ΔADE ÷ area ΔBDE = AD ÷ DB', 'same height'], ['area ΔADE ÷ area ΔCED = AE ÷ EC', 'same height'],
+        ['area ΔBDE = area ΔCED', 'same base, between ∥ lines'], ['AD ÷ DB = AE ÷ EC', 'substitution']],
+      'AD ÷ DB = DE ÷ BC', '||| Δs', 'AD/DB = AE/EC', '\\frac{AD}{DB}=\\frac{AE}{EC}',
+      'Triangles with the same height have areas in the ratio of their bases. ΔBDE and ΔCED share base DE and lie between the parallel lines.'));
+  }
+  // euc-similar-riders kp2: chain two similar pairs (or similarity and proportion) into an identity.
+  function genSimIdentity() {
+    const b = R(30, 58), v = R(0, 5), fig = o => FIG.rightAltitude(b, o);
+    const intro = 'In $\\triangle ABC$, $B\\hat AC=90^\\circ$ and $AD\\perp BC$ with $D$ on $BC$.';
+    const rev = q => { q.genRev = SIMRID_REV; q.recap = SIM_RECAP; return q; };
+    const num = (val, prompt, hint, steps) => rev({ type: 'num', val, ans: String(val), ansTex: String(val), prompt, hint, steps });
+    if (v === 0) return rev(chainQ(fig(), `${intro} Prove that $AD^2=BD\\cdot DC$.`,
+      [['In ΔABD and ΔCAD: ∠ADB = ∠CDA = 90°', 'given AD ⊥ BC'], ['∠B = 90° − ∠BAD = ∠DAC', 'sum of ∠s in Δ'], ['ΔABD ||| ΔCAD', '∠∠∠'], ['BD/AD = AD/DC', '|||△s'], ['AD² = BD·DC', 'cross-multiply']],
+      'ΔABD ≡ ΔCAD', 'tan chord theorem', 'AD² = BD·DC', 'AD^2=BD\\cdot DC',
+      'Use the two small triangles on either side of $AD$. Each shares $AD$, so $AD$ appears twice in the ratio.'));
+    if (v === 1) return rev(chainQ(fig(), `${intro} Prove that $AB^2=BD\\cdot BC$.`,
+      [['In ΔABD and ΔCBA: ∠B is common', 'common'], ['∠ADB = ∠CAB = 90°', 'given'], ['ΔABD ||| ΔCBA', '∠∠∠'], ['AB/CB = BD/BA', '|||△s'], ['AB² = BD·BC', 'cross-multiply']],
+      'AB/BC = AD/DC', 'midpt theorem', 'AB² = BD·BC', 'AB^2=BD\\cdot BC',
+      '$AB$ is a side of the small triangle $ABD$ and of the big triangle $ABC$. Match them with the common angle $\\hat B$.'));
+    if (v === 2) return rev(chainQ(fig(), `${intro} Prove that $\\dfrac{AB^2}{AC^2}=\\dfrac{BD}{DC}$.`,
+      [['AB² = BD·BC', 'ΔABD ||| ΔCBA'], ['AC² = DC·BC', 'ΔACD ||| ΔBCA'], ['AB²/AC² = (BD·BC)/(DC·BC)', 'divide'], ['AB²/AC² = BD/DC', 'BC cancels']],
+      'AB² = AD·DC', '∠s in the same seg', 'AB²/AC² = BD/DC', '\\dfrac{AB^2}{AC^2}=\\dfrac{BD}{DC}',
+      'Two similar pairs each give a product with the same factor $BC$. Divide one result by the other.'));
+    if (v === 3) {
+      const [p, q, r] = pick([[4, 9, 6], [2, 8, 4], [3, 12, 6], [4, 16, 8], [1, 9, 3], [9, 16, 12], [5, 20, 10], [8, 18, 12], [3, 27, 9], [2, 18, 6], [4, 25, 10], [9, 25, 15], [1, 4, 2], [4, 36, 12]]);
+      return num(r, fig({ lens: [['BD', `${p}`], ['DC', `${q}`], ['AD', '?']] }) + `${intro} $BD=${p}$ and $DC=${q}$. Calculate $AD$.`,
+        '$\\triangle ABD\\,|||\\,\\triangle CAD$, so $\\dfrac{BD}{AD}=\\dfrac{AD}{DC}$.',
+        ['$\\triangle ABD\\,|||\\,\\triangle CAD$ (∠∠∠).', `$\\dfrac{BD}{AD}=\\dfrac{AD}{DC}$, so $AD^2=BD\\cdot DC=${p}\\times${q}=${p * q}$ (|||△s).`, `$AD=${r}$.`]);
+    }
+    if (v === 4) {
+      const [p, c, r] = pick([[4, 9, 6], [2, 8, 4], [3, 12, 6], [1, 16, 4], [8, 18, 12], [9, 16, 12], [5, 20, 10], [4, 25, 10], [9, 25, 15], [16, 25, 20], [12, 27, 18], [9, 36, 18]]);
+      return num(r, fig({ lens: [['BD', `${p}`], ['DC', `${c - p}`], ['AB', '?']] }) + `${intro} $BD=${p}$ and $DC=${c - p}$. Calculate $AB$.`,
+        '$\\triangle ABD\\,|||\\,\\triangle CBA$ (common $\\hat B$), so $\\dfrac{AB}{CB}=\\dfrac{BD}{BA}$.',
+        [`$BC=${p}+${c - p}=${c}$.`, '$\\triangle ABD\\,|||\\,\\triangle CBA$ (∠∠∠).', `$AB^2=BD\\cdot BC=${p}\\times${c}=${p * c}$ (|||△s).`, `$AB=${r}$.`]);
+    }
+    const [x, y, z] = pick([[3, 4, 5], [6, 8, 10], [5, 12, 13], [9, 12, 15], [8, 15, 17]]), k = z, AB = x * k, AC = y * k, BC = z * k, BD = x * x, DC = y * y;
+    const askDC = R(0, 1);
+    return num(askDC ? DC : BD, fig({ lens: [['AB', `${AB}`], ['AC', `${AC}`]] }) + `${intro} $AB=${AB}$ and $AC=${AC}$. Calculate $${askDC ? 'DC' : 'BD'}$.`,
+      'First find $BC$ with Pythagoras, then use the similar pair that contains the side you need.',
+      [`$BC=\\sqrt{${AB}^2+${AC}^2}=${BC}$ (Pythagoras).`, askDC ? `$AC^2=DC\\cdot BC$ (|||△s), so $DC=\\dfrac{${AC * AC}}{${BC}}=${DC}$.` : `$AB^2=BD\\cdot BC$ (|||△s), so $BD=\\dfrac{${AB * AB}}{${BC}}=${BD}$.`]);
+  }
   const GENERATORS = {
+    'exp-solve': genExpSolve,
+    'graph-ineq': genGraphIneq,
+    'exp-rat-eq': genExpRatEq,
     'seq-linear': genSeqLinear,
     'seq-quadratic': genSeqQuadratic,
     'seq-arithmetic': genSeqArithmetic,
@@ -2811,11 +3682,12 @@
     return [id, 2];
   }));
   const BRANCHED_COUNTS = {
+    'exp-solve': 3, 'exp-rat-eq': 2, 'graph-ineq': 2,
     'seq-linear': 3, 'seq-quadratic': 2, 'seq-arithmetic': 3, 'seq-geometric': 3,
     'seq-infinite': 2, 'seq-sum-proof': 2, 'seq-mixed': 2,
     'quad-k': 2, 'nature-of-roots': 3, 'simultaneous-nonlinear': 2,
     'growth-decay': 3, 'nominal-effective': 2, 'annuity-fv': 2, 'annuity-pv': 2, 'finance-n': 2,
-    'hyperbola': 2, 'exp-graph': 2, 'log-graph': 2, 'cubic-graph': 2,
+    'hyperbola': 2, 'exp-graph': 3, 'log-graph': 2, 'cubic-graph': 2,
     'avg-gradient': 2, 'first-principles': 3, 'power-rule': 2, 'tangent-calc': 2,
     'cubic-derivative': 2, 'derivative-graph': 2, 'optimisation': 2,
     'venn': 2, 'dep-indep': 2, 'trees-tables': 2, 'counting': 2, 'word-arrangements': 2, 'count-prob': 2,
@@ -2828,6 +3700,26 @@
   };
   Object.assign(BRANCHED, BRANCHED_COUNTS);
 
+  // TOG-41: new KPs appended to existing topics keep the old branches as they were.
+  function extendGen(id, oldN, extras) {
+    const base = GENERATORS[id];
+    GENERATORS[id] = kp => { const k = wantKp(oldN - 1 + extras.length, kp); return k < oldN ? base(k) : extras[k - oldN](); };
+    BRANCHED[id] = oldN + extras.length;
+  }
+  extendGen('histograms', 2, [genOgive]);
+  extendGen('derivative-graph', 2, [genConcavity, genInflection]);
+  extendGen('seq-arithmetic', 3, [genSeqSubsequence]);
+  extendGen('reduction', 2, [genRatioFromPoint]);
+  extendGen('inclination', 2, [genAngleBetweenLines]);
+  extendGen('word-arrangements', 2, [genRestricted]);
+  extendGen('optimisation', 2, [genOptModel]);
+  extendGen('general-solution', 2, [genTrigFactor]);
+  extendGen('cubic-derivative', 2, [genCoefficients]);
+  extendGen('midpoint-distance', 2, [genCoordArea]);
+  extendGen('euc-mixed', 2, [genTheoremProof]);
+  extendGen('euc-similar-riders', 2, [genSimIdentity]);
+  // END TOG-41 extends
+
 
   function attach(skm) {
     if (!skm) return;
@@ -2837,7 +3729,7 @@
     }
   }
 
-  const CapsGen = { GENERATORS, BRANCHED, attach, wantKp, FIG, GF, LAY, scene };
+  const CapsGen = { GENERATORS, BRANCHED, attach, wantKp, FIG, GF, LAY, scene, plotFig };
   if (typeof module !== 'undefined' && module.exports) module.exports = CapsGen;
   root.CapsGen = CapsGen;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

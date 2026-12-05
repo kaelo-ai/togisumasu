@@ -13,6 +13,7 @@ const path = require('node:path');
 const core = require('./public/core.js');
 const nsc = require('./nsc.js');
 const figures = require('./exam-style-figures.js');
+const examCoverage = require('./coverage.js');
 
 const DIR = path.join(__dirname, 'data', 'exam-style');
 const MIN_PER_TOPIC = 3;
@@ -102,23 +103,53 @@ function topicOfCourse(db, courseId) {
   } catch (err) { return []; }
 }
 
-// Pre-2022 memo-keyed practice parts tagged to a topic, scaffolded.
+// The topic's prerequisites, all the way down, in the Grade 12 course.
+function prereqClosure(db, topicId) {
+  let topics = [];
+  try { topics = require('./catalog.js').learner(db, 'gr12-caps').topics; } catch (err) { topics = []; }
+  const preOf = new Map(topics.map(t => [t.id, t.pre || []]));
+  const out = new Set();
+  const stack = [...(preOf.get(topicId) || [])];
+  while (stack.length) {
+    const id = stack.pop();
+    if (out.has(id)) continue;
+    out.add(id);
+    stack.push(...(preOf.get(id) || []));
+  }
+  return out;
+}
+
+// A part belongs to a topic when that topic teaches it first (its primary cover), or
+// when everything else it needs sits below the topic in the graph.
+// A part belongs to a topic only when every other topic it needs comes before that topic:
+// exam-style is not gated on mastery, so it must never assume a lesson from elsewhere.
+function belongsTo(cov, topicId, below) {
+  return cov.covers.includes(topicId) && cov.covers.every(id => id === topicId || below.has(id));
+}
+
+// Pre-2022 memo-keyed practice parts that this topic teaches, scaffolded. A part belongs
+// to a topic only when it is checked, covered, and every other topic it needs comes
+// before that topic, never to a topic it only touches: a derivative question
+// that rewrites a root is not an integer-exponents question. Held-back parts never show.
 function paperItems(db, topicId) {
+  const index = examCoverage.primaryIndex(db);
+  const below = prereqClosure(db, topicId);
   const rows = db.prepare(`
     SELECT n.id, n.number, n.marks, n.paper_id, p.year, p.paper, p.pool, k.answer_json
     FROM nsc_practice_leaves n
     JOIN nsc_papers p ON p.id = n.paper_id
     JOIN nsc_answer_keys k ON k.node_id = n.id
-    JOIN nsc_node_skills s ON s.node_id = n.id
-    JOIN bank_skill_map b ON b.bank_code = s.bank_code
-    WHERE b.topic_id = ? AND k.provenance = 'memo' AND p.pool = 'practice' AND p.year < ?
+    WHERE k.provenance = 'memo' AND p.pool = 'practice' AND p.year < ?
       AND COALESCE(n.on_syllabus, 1) != 0 AND COALESCE(n.marks, 0) >= 2
-    GROUP BY n.id ORDER BY n.marks DESC, n.id
-  `).all(topicId, nsc.EXAM_FROM_YEAR);
+    ORDER BY n.marks DESC, n.id
+  `).all(nsc.EXAM_FROM_YEAR);
   const out = [];
   for (const row of rows) {
     if (row.year >= nsc.EXAM_FROM_YEAR || row.pool !== 'practice') continue;
-    if (!nsc.topicsForNode(db, row.id).includes(topicId)) continue;
+    const cov = index.get(row.id);
+    if (!cov || cov.held || !cov.covers.includes(topicId)) continue;
+    // Only checked, covered parts reach here; a part belongs to the topics that teach it.
+    if (!belongsTo(cov, topicId, below)) continue;
     let spec;
     try { spec = JSON.parse(row.answer_json); } catch (err) { continue; }
     if (!spec || spec.type === 'memo' || spec.checkable === false) continue;
@@ -141,9 +172,8 @@ function paperItems(db, topicId) {
         memo: MEMO_LICENCE,
       },
     });
-    if (out.length >= MAX_PAPER_PER_TOPIC) break;
   }
-  return out;
+  return out.slice(0, MAX_PAPER_PER_TOPIC);
 }
 
 function originalItems(topicId) {
@@ -186,7 +216,7 @@ function findItem(db, id, topicHint) {
     const nodeId = value.slice(4);
     const row = db.prepare('SELECT p.year, p.pool FROM nsc_nodes n JOIN nsc_papers p ON p.id = n.paper_id WHERE n.id = ?').get(nodeId);
     if (!row || row.year >= nsc.EXAM_FROM_YEAR || row.pool !== 'practice') return null;
-    const topics = nsc.topicsForNode(db, nodeId);
+    const topics = examCoverage.coversFor(db, nodeId);
     if (topicHint && topics.includes(topicHint)) topics.unshift(topicHint);
     for (const topic of topics) {
       const found = paperItems(db, topic).find(x => x.id === value);

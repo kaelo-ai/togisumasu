@@ -3,6 +3,15 @@
 // Seeded idempotently with ALGEBRA_KPS. Names follow CAPS / Siyavula (CC BY).
 
 const CAPS_KPS = {
+  'exp-solve': [
+    { name: 'Same-base exponential equations', keyPrereq: 'exp-int' },
+    { name: 'Take out the smallest power', keyPrereq: 'exp-int' },
+    { name: 'Solve by taking out a common power', keyPrereq: 'exp-int' },
+  ],
+  'exp-rat-eq': [
+    { name: 'Solve $x^{p/q}=c$ with the reciprocal power', keyPrereq: 'exp-rat' },
+    { name: 'Divide first: $a\\,x^{\\pm p/q}=c$', keyPrereq: 'exp-rat' },
+  ],
   'seq-linear': [
     { name: 'Next terms from a common difference', keyPrereq: null },
     { name: 'The general term $T_n=a+(n-1)d$', keyPrereq: null },
@@ -16,6 +25,7 @@ const CAPS_KPS = {
     { name: 'The $n$th term of an arithmetic sequence', keyPrereq: 'seq-linear' },
     { name: 'The sum $S_n$', keyPrereq: 'seq-linear' },
     { name: 'How many terms make a given sum', keyPrereq: 'seq-linear' },
+    { name: 'Terms picked out of an arithmetic sequence', keyPrereq: 'seq-linear' },
   ],
   'seq-geometric': [
     { name: 'The $n$th term of a geometric sequence', keyPrereq: 'exp-int' },
@@ -75,6 +85,7 @@ const CAPS_KPS = {
   'exp-graph': [
     { name: 'The horizontal asymptote $y=q$', keyPrereq: 'exp-int' },
     { name: 'The $y$-intercept', keyPrereq: 'exp-int' },
+    { name: 'A parameter from a point on the graph', keyPrereq: 'exp-int' },
   ],
   'log-graph': [
     { name: 'The vertical asymptote', keyPrereq: 'log-eval' },
@@ -104,14 +115,18 @@ const CAPS_KPS = {
   'cubic-derivative': [
     { name: 'Stationary points from $f\'=0$', keyPrereq: 'power-rule' },
     { name: 'A local maximum or minimum', keyPrereq: 'power-rule' },
+    { name: 'Unknown coefficients from derivative facts', keyPrereq: 'power-rule' },
   ],
   'derivative-graph': [
     { name: 'Where $f\'$ cuts the $x$-axis', keyPrereq: 'cubic-derivative' },
     { name: 'The sign of $f\'$', keyPrereq: 'cubic-derivative' },
+    { name: 'Concave up or down from $f\'\'$', keyPrereq: 'cubic-derivative' },
+    { name: 'Point of inflection, and $f\'\'$ as a rate', keyPrereq: 'cubic-derivative' },
   ],
   'optimisation': [
     { name: 'Maximum area of a rectangle with fixed perimeter', keyPrereq: 'cubic-derivative' },
     { name: 'Maximum product of two numbers with a fixed sum', keyPrereq: 'cubic-derivative' },
+    { name: 'Build the model, then optimise it', keyPrereq: 'cubic-derivative' },
   ],
   'venn': [
     { name: 'The addition rule', keyPrereq: null },
@@ -132,6 +147,7 @@ const CAPS_KPS = {
   'word-arrangements': [
     { name: 'Distinct letters', keyPrereq: 'counting' },
     { name: 'Arrangements with repeated letters', keyPrereq: 'counting' },
+    { name: 'Arrangements with restrictions', keyPrereq: 'counting' },
   ],
   'count-prob': [
     { name: 'Two particular people standing together', keyPrereq: 'counting' },
@@ -141,9 +157,14 @@ const CAPS_KPS = {
     { name: 'The five-number summary', keyPrereq: null },
     { name: 'The interquartile range', keyPrereq: null },
   ],
+  'graph-ineq': [
+    { name: 'One graph above another', keyPrereq: 'poly-ineq' },
+    { name: 'The sign of a product $f(x)\\cdot g(x)$', keyPrereq: 'poly-ineq' },
+  ],
   'histograms': [
     { name: 'Read a frequency from a histogram', keyPrereq: 'five-number' },
     { name: 'Skewness from a five-number summary', keyPrereq: 'five-number' },
+    { name: 'Read an ogive (cumulative frequency graph)', keyPrereq: 'five-number' },
   ],
   'variance-sd': [
     { name: 'The population variance', keyPrereq: 'five-number' },
@@ -160,10 +181,12 @@ const CAPS_KPS = {
   'midpoint-distance': [
     { name: 'The midpoint of a segment', keyPrereq: 'lines' },
     { name: 'The distance between two points', keyPrereq: 'lines' },
+    { name: 'Area of a triangle or parallelogram from coordinates', keyPrereq: 'lines' },
   ],
   'inclination': [
     { name: 'Inclination from a gradient', keyPrereq: 'lines' },
     { name: 'Parallel and perpendicular gradients', keyPrereq: 'lines' },
+    { name: 'The angle between two lines', keyPrereq: 'lines' },
   ],
   'tangents-circle': [
     { name: 'A point on $x^2+y^2=r^2$', keyPrereq: 'circles' },
@@ -188,10 +211,12 @@ const CAPS_KPS = {
   'reduction': [
     { name: 'Reduction to an acute angle', keyPrereq: 'special-angles' },
     { name: 'Sine and cosine of a negative angle', keyPrereq: 'special-angles' },
+    { name: 'Ratios from a point $P(x;y)$', keyPrereq: 'special-angles' },
   ],
   'general-solution': [
     { name: 'General solution of a basic trig equation', keyPrereq: 'reduction' },
     { name: 'A cosine equation in the second and third quadrants', keyPrereq: 'reduction' },
+    { name: 'Factorise, then solve each factor', keyPrereq: 'reduction' },
   ],
   'graph-intersections': [
     { name: 'Where $y=\\sin x$ meets a horizontal line', keyPrereq: 'general-solution' },
@@ -237,10 +262,12 @@ const CAPS_KPS = {
   'euc-similar-riders': [
     { name: 'Similar triangles with a parallel line', keyPrereq: 'euc-similar' },
     { name: 'Find a side from a scale factor', keyPrereq: 'euc-similar' },
+    { name: 'Prove an identity from two similar pairs', keyPrereq: 'euc-similar' },
   ],
   'euc-mixed': [
     { name: 'Tan-chord with the angle at the centre', keyPrereq: 'euc-circle-riders' },
     { name: 'Midpoint theorem in a mixed rider', keyPrereq: 'euc-similar-riders' },
+    { name: 'Prove a prescribed theorem', keyPrereq: 'euc-similar-riders' },
   ],
 };
 

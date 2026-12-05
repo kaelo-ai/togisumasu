@@ -1,7 +1,8 @@
 // Bookshelf, finish-date estimate and daily goal: node test/shelf.test.js  (uses a throwaway data directory)
 'use strict';
+const tmpDir = require('./tmpdir.js');
 const os = require('node:os'), fs = require('node:fs'), path = require('node:path'), assert = require('node:assert/strict');
-process.env.DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'togisumasu-shelf-'));
+process.env.DATA_DIR = tmpDir('togisumasu-shelf-');
 const Mastery = require('../public/mastery.js');
 const Pace = require('../public/pace.js');
 const ShelfLayout = require('../public/shelf-layout.js');

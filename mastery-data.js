@@ -201,6 +201,9 @@ const ALGEBRA_KPS = {
 const TOPIC_KEY_PREREQS = {
   'exp-rat': ['exp-int'],
   'radicals': ['exp-rat'],
+  'exp-solve': ['exp-int'],
+  'graph-ineq': ['poly-ineq'],
+  'exp-rat-eq': ['exp-rat'],
   'poly-mult': ['exp-int'],
   'factoring': ['poly-mult'],
   'rational-expr': ['factoring'],

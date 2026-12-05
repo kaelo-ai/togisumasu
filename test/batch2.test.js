@@ -1,4 +1,5 @@
 'use strict';
+const tmpDir = require('./tmpdir.js');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -413,7 +414,7 @@ t('fluency is not picked for unmastered topics or topics in repair', () => {
 });
 
 // ---------- live CAPS catalog wiring ----------
-const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'togisumasu-batch2-'));
+const dir = tmpDir('togisumasu-batch2-');
 const db = new DatabaseSync(path.join(dir, 't.sqlite'));
 catalog.init(db);
 

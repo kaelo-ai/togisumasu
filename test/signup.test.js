@@ -2,8 +2,9 @@
 // Resend's test address, which never reaches anyone but the account owner, so a required
 // verification link could never arrive. Sign-up must work without that email.
 'use strict';
+const tmpDir = require('./tmpdir.js');
 const os = require('node:os'), fs = require('node:fs'), path = require('node:path'), assert = require('node:assert/strict');
-process.env.DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'togisumasu-signup-'));
+process.env.DATA_DIR = tmpDir('togisumasu-signup-');
 process.env.QUESTION_SEED_PER_SKILL = '1';
 process.env.RESEND_API_KEY = 're_test_not_real';
 process.env.EMAIL_FROM = 'Togisumasu <onboarding@resend.dev>';

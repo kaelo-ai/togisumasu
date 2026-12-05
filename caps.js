@@ -54,6 +54,23 @@ const TOPICS = [
   // Unit 0 — always taught, not a placement test.
   { id: 'exp-int', unit: 'c0', existing: true },
   { id: 'exp-rat', unit: 'c0', existing: true },
+  { id: 'exp-solve', unit: 'c0', name: 'Exponential equations and common powers', pre: ['exp-int'],
+    notes: '<section class="nscreen" data-title="The key idea">' +
+      p('An exponential equation has the unknown in the exponent, like $4^{x+1}=8^{x}$. The key idea: <b>if two powers of the same base are equal, their exponents are equal</b>. So write both sides as powers of one prime, then solve the equation the exponents make.') +
+      p('When two powers of the same base are added or subtracted, the laws of exponents do not combine them: $2^{x+2}+2^{x}$ is not $2^{2x+2}$. Instead, <b>take out the smallest power as a common factor</b>, just as you would take out $x$ from $x^3+x$.') +
+      '</section><section class="nscreen" data-title="What you will practise" hidden>' +
+      p('Three short parts:') +
+      '<ol><li><b>Same base.</b> Solve $8^{x+1}=4^{x}$ by writing both sides as powers of $2$.</li><li><b>Take out the smallest power.</b> Simplify $\\dfrac{3^{2015}+3^{2013}}{9^{1006}}$ without a calculator.</li><li><b>Solve with a common factor.</b> Solve $2^{x+2}+2^{x}=20$.</li></ol>' +
+      p('These are the exponent questions at the start of Paper 1, worth 3 to 4 marks each.') +
+      '</section>' },
+  { id: 'exp-rat-eq', unit: 'c0', name: 'Equations with rational exponents', pre: ['exp-rat'],
+    notes: '<section class="nscreen" data-title="The key idea">' +
+      p('An equation like $2x^{-\\frac{5}{3}}=64$ has the unknown in the <b>base</b> and a fraction in the exponent. The key idea: <b>undo the exponent by raising both sides to its reciprocal</b>. Since $\\frac{p}{q}\\times\\frac{q}{p}=1$, we get $\\left(x^{\\frac{p}{q}}\\right)^{\\frac{q}{p}}=x^1=x$.') +
+      p('Two habits make it work without a calculator: get the power of $x$ on its own first (divide by the number in front), and write the other side as a power of a prime so the roots come out exactly.') +
+      '</section><section class="nscreen" data-title="What you will practise" hidden>' +
+      '<ol><li><b>The reciprocal power.</b> Solve $x^{\\frac{3}{2}}=27$ and $x^{-\\frac{2}{3}}=\\frac{1}{9}$.</li><li><b>Divide first.</b> Solve $2x^{-\\frac{5}{3}}=64$, the Paper 1 form.</li></ol>' +
+      p('This builds on rational exponents: there you worked out $8^{\\frac{2}{3}}$. Here you work backwards from the answer to the base.') +
+      '</section>' },
   { id: 'radicals', unit: 'c0', existing: true },
   { id: 'poly-mult', unit: 'c0', existing: true },
   { id: 'factoring', unit: 'c0', existing: true },
@@ -128,6 +145,8 @@ const TOPICS = [
   { id: 'inverse', unit: 'c3', existing: true },
   { id: 'cubic-graph', unit: 'c3', name: 'Cubic graphs', pre: ['zeros', 'transform'],
     notes: p('Read a cubic from its intercepts and turning points. $y=a(x-s)(x-t)(x-u)$ has $x$-intercepts at $s$, $t$ and $u$. The sign of $a$ tells you which way the arms go.') },
+  { id: 'graph-ineq', unit: 'c3', name: 'Inequalities read from graphs', pre: ['poly-ineq', 'vertex', 'hyperbola'],
+    notes: '<section class="nscreen" data-title="The key idea">' + p('$f(x)>g(x)$ asks where the graph of $f$ is <b>above</b> the graph of $g$, and $f(x)>0$ where it is above the $x$-axis. The boundaries are the $x$-values where the graphs meet (or cut the axis) and any vertical asymptote. Include a boundary only when equality is allowed, and never include an asymptote.') + '</section><section class="nscreen" data-title="What you will practise" hidden>' + p('Reading $f(x)\\ge g(x)$ and $g(x)<0$ from a drawn parabola, line, hyperbola or trig graph, and the sign of a product $f(x)\\cdot g(x)$ from the signs of its factors.') + '</section>' },
 
   // Unit 4
   { id: 'nominal-effective', unit: 'c4', name: 'Nominal and effective rates', pre: ['growth-decay'],
@@ -272,7 +291,7 @@ const SKILL_TOPIC = {
   'fn.hyperbola-asymptotes': 'hyperbola',
   'fn.hyperbola-equation-from-conditions': 'hyperbola',
   'fn.hyperbola-axes-of-symmetry': 'hyperbola',
-  'fn.inequality-from-graph': 'poly-ineq',
+  'fn.inequality-from-graph': 'graph-ineq',
   'fn.translate-graph': 'transform',
   'fn.reflect-in-axes': 'transform',
   'fn.log-definition': 'log-eval',

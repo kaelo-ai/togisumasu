@@ -17,7 +17,7 @@ const KP_NAMES = {
   'euc-tan-chord': ['A tangent is perpendicular to the radius', 'The tan-chord theorem'],
   'euc-similar': ['AAA similarity', 'Corresponding sides of similar triangles'],
   'euc-circle-riders': ['A rider step with the angle at the centre', 'A cyclic-quadrilateral rider'],
-  'euc-mixed': ['Tan-chord with the angle at the centre', 'Midpoint theorem in a mixed rider'],
+  'euc-mixed': ['Tan-chord with the angle at the centre', 'Midpoint theorem in a mixed rider', 'Prove a prescribed theorem'],
 };
 const results = [];
 function t(name, fn) { try { fn(); results.push(['ok', name]); } catch (err) { results.push(['FAIL', name, err.message]); } }
@@ -31,7 +31,7 @@ const stepReason = s => { const m = String(s).match(/\(([^()$]+)\)\.?$/); return
 t('the six topics keep their knowledge points, and each has a lesson with the same title', () => {
   for (const id of TOPICS) {
     assert.deepEqual(CAPS_KPS[id].map(k => k.name), KP_NAMES[id], id);
-    assert.equal(CapsGen.BRANCHED[id], 2, id);
+    assert.equal(CapsGen.BRANCHED[id], KP_NAMES[id].length, id);
     assert.deepEqual(KpLessons.LESSONS[id].map(l => l.title), KP_NAMES[id], id);
   }
 });
@@ -61,7 +61,7 @@ t('every reason in a worked example is explained in that lesson, an earlier one 
 
 t('practice items use only reasons the lessons explain, carry a figure, and check out', () => {
   let n = 0;
-  for (const id of TOPICS) for (let kp = 0; kp < 2; kp++) {
+  for (const id of TOPICS) for (let kp = 0; kp < KP_NAMES[id].length; kp++) {
     const ok = known(id, kp);
     for (let i = 0; i < 150; i++) {
       const q = CapsGen.GENERATORS[id](kp);
@@ -79,15 +79,18 @@ t('practice items use only reasons the lessons explain, carry a figure, and chec
 });
 
 t('each knowledge point offers plenty of different practice', () => {
-  for (const id of TOPICS) for (let kp = 0; kp < 2; kp++) {
+  for (const id of TOPICS) for (let kp = 0; kp < KP_NAMES[id].length; kp++) {
     const prompts = new Set(), kinds = new Set();
     for (let i = 0; i < 400; i++) {
       const q = CapsGen.GENERATORS[id](kp);
       prompts.add(q.prompt.replace(/<figure[\s\S]*?<\/figure>/g, ''));
       kinds.add(q.type + ':' + String(q.hint).replace(/[\d.]+/g, '#').slice(0, 40));
     }
-    assert.ok(prompts.size >= 80, `${id} kp${kp}: only ${prompts.size} different items`);
-    assert.ok(kinds.size >= 4, `${id} kp${kp}: only ${kinds.size} kinds of item`);
+    // A prescribed theorem proof is the same statement every time (as in the exam);
+    // it must still rotate through the three examinable theorems.
+    const proof = id === 'euc-mixed' && kp === 2;
+    assert.ok(prompts.size >= (proof ? 3 : 80), `${id} kp${kp}: only ${prompts.size} different items`);
+    assert.ok(kinds.size >= (proof ? 3 : 4), `${id} kp${kp}: only ${kinds.size} kinds of item`);
   }
 });
 

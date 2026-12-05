@@ -1,7 +1,8 @@
 // Quiz results show a worked solution for past-paper questions, from the marking guideline's own working.
 'use strict';
+const tmpDir = require('./tmpdir.js');
 const os = require('node:os'), fs = require('node:fs'), path = require('node:path'), assert = require('node:assert/strict');
-process.env.DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'togisumasu-memosol-'));
+process.env.DATA_DIR = tmpDir('togisumasu-memosol-');
 process.env.QUESTION_SEED_PER_SKILL = '1';
 const { mailbox, registerVerified } = require('./helpers.js');
 const sent = mailbox();

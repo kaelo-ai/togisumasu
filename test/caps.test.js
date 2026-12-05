@@ -1,7 +1,8 @@
 // Master graph, CAPS course slice, and NSC import.
 'use strict';
+const tmpDir = require('./tmpdir.js');
 const os = require('node:os'), fs = require('node:fs'), path = require('node:path'), assert = require('node:assert/strict');
-process.env.DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'togisumasu-caps-'));
+process.env.DATA_DIR = tmpDir('togisumasu-caps-');
 process.env.QUESTION_SEED_PER_SKILL = '1';
 const { mailbox, registerVerified } = require('./helpers.js');
 const sent = mailbox();
@@ -159,7 +160,7 @@ t('CAPS Units 0, 1 and 3 follow the intended teaching order', () => {
   ]);
   assert.deepEqual(idsIn('c1').slice(0, 4), ['quad-factor', 'complete-square', 'quad-formula', 'nature-of-roots']);
   assert.deepEqual(idsIn('c3'), [
-    'transform', 'vertex', 'hyperbola', 'exp-graph', 'log-eval', 'log-graph', 'inverse', 'cubic-graph',
+    'transform', 'vertex', 'hyperbola', 'exp-graph', 'log-eval', 'log-graph', 'inverse', 'cubic-graph', 'graph-ineq',
   ]);
 });
 
@@ -168,7 +169,7 @@ t('re-seeding CAPS updates stored topic positions', () => {
   caps.seed(db);
   const ids = catalog.learner(db, 'gr12-caps').topics.filter(topic => topic.unit === 'c3').map(topic => topic.id);
   assert.deepEqual(ids, [
-    'transform', 'vertex', 'hyperbola', 'exp-graph', 'log-eval', 'log-graph', 'inverse', 'cubic-graph',
+    'transform', 'vertex', 'hyperbola', 'exp-graph', 'log-eval', 'log-graph', 'inverse', 'cubic-graph', 'graph-ineq',
   ]);
 });
 

@@ -1,7 +1,8 @@
 // API tests: node test/api.test.js  (uses a throwaway data directory)
 'use strict';
+const tmpDir = require('./tmpdir.js');
 const os = require('node:os'), fs = require('node:fs'), path = require('node:path'), assert = require('node:assert/strict');
-process.env.DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'togisumasu-test-'));
+process.env.DATA_DIR = tmpDir('togisumasu-test-');
 const { mailbox, lastMail, tokenFrom, registerVerified } = require('./helpers.js');
 const sent = mailbox();
 const { server, db } = require('../server.js');

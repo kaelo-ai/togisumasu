@@ -1,7 +1,8 @@
 // Mock exam redesign: grouped papers, attempt persistence, timer expiry into review, results by topic.
 'use strict';
+const tmpDir = require('./tmpdir.js');
 const os = require('node:os'), fs = require('node:fs'), path = require('node:path'), assert = require('node:assert/strict');
-process.env.DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'togisumasu-exam-'));
+process.env.DATA_DIR = tmpDir('togisumasu-exam-');
 process.env.QUESTION_SEED_PER_SKILL = '1';
 const { mailbox, registerVerified } = require('./helpers.js');
 const sent = mailbox();

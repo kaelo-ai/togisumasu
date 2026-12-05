@@ -1,7 +1,8 @@
 // Account email flows and the Resend mailer: node test/email.test.js
 'use strict';
+const tmpDir = require('./tmpdir.js');
 const os = require('node:os'), fs = require('node:fs'), path = require('node:path'), assert = require('node:assert/strict');
-process.env.DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'togisumasu-email-'));
+process.env.DATA_DIR = tmpDir('togisumasu-email-');
 process.env.APP_BASE_URL = 'http://app.example.test';
 delete process.env.RESEND_API_KEY;
 const email = require('../email.js');

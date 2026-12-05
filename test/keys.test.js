@@ -1,7 +1,8 @@
 // Answer keys: two offline solves, flag on disagreement, memos replace them, flagged questions are not served.
 'use strict';
+const tmpDir = require('./tmpdir.js');
 const os = require('node:os'), fs = require('node:fs'), path = require('node:path'), assert = require('node:assert/strict');
-process.env.DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'togisumasu-keys-'));
+process.env.DATA_DIR = tmpDir('togisumasu-keys-');
 process.env.QUESTION_SEED_PER_SKILL = '1';
 delete process.env.LLM_PROVIDER;
 const { server, db } = require('../server.js');
@@ -17,7 +18,8 @@ async function t(name, fn) {
 }
 
 const capsIds = catalog.learner(db, 'gr12-caps').topics.map(topic => topic.id);
-const leaves = db.prepare('SELECT id FROM nsc_nodes WHERE is_leaf = 1 ORDER BY id LIMIT 2').all();
+// Two parts already checked and covered (exam-coverage.json), so only the key decides whether they are served.
+const leaves = ['2016-nov-p1-1.1.4', '2016-nov-p1-4.2'].map(id => db.prepare('SELECT id FROM nsc_nodes WHERE id = ? AND is_leaf = 1').get(id));
 // Every paper now ships with a memo. Clear two keys so these leaves behave like a paper whose memo has not arrived.
 for (const leaf of leaves) db.prepare('DELETE FROM nsc_answer_keys WHERE node_id = ?').run(leaf.id);
 const agree = JSON.stringify({ type: 'num', ans: '7', ansTex: '7', val: 7, steps: ['zero product'] });
@@ -56,7 +58,7 @@ const other = JSON.stringify({ type: 'num', ans: '4', ansTex: '4', val: 4, steps
   });
 
   await t('a memo replaces an LLM key and is idempotent', async () => {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'memos-'));
+    const dir = tmpDir('memos-');
     const answer = { type: 'num', ans: '0', ansTex: '0', val: 0, steps: ['from the memo'] };
     fs.writeFileSync(path.join(dir, '2016-nov-p1.json'), JSON.stringify({
       paper_id: '2016-nov-p1',

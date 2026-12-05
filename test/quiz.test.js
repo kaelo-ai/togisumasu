@@ -1,12 +1,14 @@
 // Quiz assembly must include a gated pre-2022 past-paper question, never a 2022+ paper.
 'use strict';
+const tmpDir = require('./tmpdir.js');
 const os = require('node:os'), fs = require('node:fs'), path = require('node:path'), assert = require('node:assert/strict');
-process.env.DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'togisumasu-quiz-'));
+process.env.DATA_DIR = tmpDir('togisumasu-quiz-');
 process.env.QUESTION_SEED_PER_SKILL = '1';
 const { mailbox, registerVerified } = require('./helpers.js');
 const sent = mailbox();
 const { server, db } = require('../server.js');
 const quiz = require('../quiz.js');
+const coverage = require('../coverage.js');
 const nsc = require('../nsc.js');
 const catalog = require('../catalog.js');
 const keys = require('../keys.js');
@@ -31,10 +33,11 @@ function t(name, fn) {
 const capsIds = catalog.learner(db, 'gr12-caps').topics.map(topic => topic.id);
 
 t('a past-paper question is locked until its topics and prerequisites are mastered', () => {
-  const blocked = quiz.eligibleLeaves(db, ['quad-factor'], 'gr12-caps');
-  assert.ok(!blocked.some(leaf => leaf.id === '2016-nov-p1-1.1.1'));
-  const open = quiz.eligibleLeaves(db, ['quad-factor', 'factoring', 'poly-mult'], 'gr12-caps');
-  assert.ok(open.some(leaf => leaf.id === '2016-nov-p1-1.1.1'));
+  // 2013 P1 Q4.2: x-intercepts of a parabola, checked and covered by func-eval + quad-factor.
+  const blocked = quiz.eligibleLeaves(db, ['quad-factor', 'factoring', 'poly-mult'], 'gr12-caps');
+  assert.ok(!blocked.some(leaf => leaf.id === '2013-nov-p1-4.2'));
+  const open = quiz.eligibleLeaves(db, ['quad-factor', 'factoring', 'poly-mult', 'func-eval'], 'gr12-caps');
+  assert.ok(open.some(leaf => leaf.id === '2013-nov-p1-4.2'));
   const none = quiz.assembleQuiz(db, { mastered: ['quad-factor'], courseId: 'gr12-caps', shuffle: false });
   assert.equal(none.ok, true, 'the quiz still runs on generated questions');
   assert.equal(none.paper, false);
@@ -75,13 +78,15 @@ t('a proportionality diagram part waits for proportionality and similar triangle
 t('memo extras: a part needs the topic its memo method uses even when the tags miss it', () => {
   assert.ok(quiz.requiredTopics(db, '2019-nov-p2-8.1.3').all.includes('euc-cyclic'));
   assert.ok(!open(closure(['exp-int'])).has('2015-nov-p1-1.1.3'), 'x^(-5/3) needs rational exponents');
-  assert.ok(open(closure(['exp-int', 'exp-rat'])).has('2015-nov-p1-1.1.3'));
-  assert.ok(!open(closure(['exp-int', 'exp-rat'])).has('2018-nov-p1-1.3'), 'sqrt(5^sqrt p) needs surds');
+  // TOG-41: evaluating rational exponents is not solving with them; the equation lesson must come first.
+  assert.ok(!open(closure(['exp-int', 'exp-rat'])).has('2015-nov-p1-1.1.3'), 'solving 2x^(-5/3)=64 needs exp-rat-eq');
+  assert.ok(open(closure(['exp-rat-eq'])).has('2015-nov-p1-1.1.3'));
+  assert.ok(!open(capsIds).has('2018-nov-p1-1.3'), 'no knowledge point teaches it yet, so it is held back');
 });
 
 t('stand-alone parts under "Solve for x:" do not inherit their siblings\' topics', () => {
   assert.equal(quiz.contextRoot(db, '2014-nov-p1-1.1.3'), null);
-  assert.ok(open(closure(['exp-int'])).has('2014-nov-p1-1.1.3'));
+  assert.ok(open(closure(['exp-solve'])).has('2014-nov-p1-1.1.3'));
 });
 
 t('Kaelo\'s progress: no Euclidean rider parts open on triangles revision alone', () => {
@@ -97,14 +102,14 @@ t('Kaelo\'s progress: no Euclidean rider parts open on triangles revision alone'
 });
 
 t('with levels, a raw paper part waits until its topics have passed two reviews', () => {
-  const mastered = closure(['exp-int']);
+  const mastered = closure(['exp-solve']);
   const levels = Object.fromEntries(mastered.map(id => [id, 1]));
   assert.ok(open(mastered).has('2014-nov-p1-1.1.3'));
   assert.ok(!open(mastered, { levels }).has('2014-nov-p1-1.1.3'));
   assert.equal(quiz.PAPER_MIN_LEVEL, 3, 'mastered (1) plus two passed reviews');
-  levels['exp-int'] = 2;
+  levels['exp-solve'] = 2;
   assert.ok(!open(mastered, { levels }).has('2014-nov-p1-1.1.3'), 'one review is not enough');
-  levels['exp-int'] = 3;
+  levels['exp-solve'] = 3;
   assert.ok(open(mastered, { levels }).has('2014-nov-p1-1.1.3'));
   const built = quiz.assembleQuiz(db, { mastered, levels: Object.fromEntries(mastered.map(id => [id, 1])), courseId: 'gr12-caps' });
   assert.equal(built.ok, true);
@@ -138,7 +143,8 @@ t('a question tagged with two topics waits for both', () => {
   const leaves = nsc.practiceLeaves(db);
   let multi = null;
   for (const leaf of leaves) {
-    const topics = nsc.topicsForNode(db, leaf.id);
+    if (coverage.isHeld(leaf.id)) continue;
+    const topics = coverage.coversFor(db, leaf.id);
     if (new Set(topics).size >= 2) { multi = { id: leaf.id, topics }; break; }
   }
   assert.ok(multi, 'expected a practice leaf tagged with two topics');

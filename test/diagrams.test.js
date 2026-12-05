@@ -1,10 +1,11 @@
 // Figures are drawn from specs. Cropped paper images are not served.
 'use strict';
+const tmpDir = require('./tmpdir.js');
 const fs = require('node:fs'), os = require('node:os'), path = require('node:path'), assert = require('node:assert/strict');
 const diagrams = require('../diagrams.js');
 const euclid = require('../euclid.js');
 
-process.env.DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'togisumasu-fig-'));
+process.env.DATA_DIR = tmpDir('togisumasu-fig-');
 process.env.QUESTION_SEED_PER_SKILL = '1';
 
 const results = [];
