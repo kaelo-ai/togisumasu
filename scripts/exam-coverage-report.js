@@ -261,8 +261,8 @@ ${audited.map(r => `| ${r.id} | ${r.text.replace(/\|/g, '\\|')} | ${r.typeName} 
 
 ## Plan for the rest
 
-1. Check the remaining parts in batches of about 100 (topics nearest the learner's frontier first, then the heaviest gaps), moving each into \`data/nsc/taxonomy/exam-coverage.json\` with the batch recorded. The coverage test then pins each one and its floor of servable parts rises.
-2. For each partial or missing type, add a knowledge point with a worked lesson and a generator, then flip the type to covered. Next up by size: concavity and inflection, reading inequalities off two graphs, ratios from a point and CAST, circle-geometry riders that chain theorems, intercepts and range of drawn graphs, ogives.
+1. ${audited.length === rows.length ? "Every part is checked. Re-check a part when its memo, its covers list or the knowledge point it relies on changes, and record that as a new batch." : "Check the remaining parts in batches of about 100 (topics nearest the learner's frontier first, then the heaviest gaps), moving each into \`data/nsc/taxonomy/exam-coverage.json\` with the batch recorded. The coverage test then pins each one and its floor of servable parts rises."}
+2. For each partial or missing type, add a knowledge point with a worked lesson and a generator, then flip the type to covered. Work down the Top gaps table above, largest first.
 3. Topics already mastered get new knowledge points appended at the end: a mastered topic stays mastered, and its reviews start drawing the new part. Where the new skill is big enough, it becomes its own small topic (as exp-solve and exp-rat-eq did), which simply opens as new work.
 
 ## Sources
