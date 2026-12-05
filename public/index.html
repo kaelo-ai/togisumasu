@@ -221,11 +221,14 @@ details.help ul{margin:6px 0 0;padding-left:18px}
 .keyidea{margin-top:8px;padding:18px 18px 20px;background:var(--accent-soft);border-radius:12px}
 .keyidea h1{margin:4px 0 8px;font-size:1.65rem;line-height:1.2}
 .keyidea-topic{margin:0 0 14px;font-weight:600}
-.keyidea .notes{margin-top:0;max-width:65ch}
+.keyidea .notes{margin-top:0;max-width:65ch;overflow-wrap:break-word}
+.keyidea .ganims{margin:14px 0 4px;max-width:20rem}
+.keyidea .ga-svg{max-height:280px}
 .keyidea-act{margin-top:18px}
 @media (max-width:640px){
-  .keyidea{padding:16px 14px 18px}
+  .keyidea{padding:16px 14px 18px;min-width:0}
   .keyidea h1{font-size:1.4rem}
+  .keyidea .notes,.keyidea .notes p{max-width:100%;overflow-wrap:break-word;white-space:normal}
   .keyidea-act{margin-top:16px}
   .keyidea-act .btn{flex:1 1 auto;width:100%;min-height:46px}
 }
@@ -1226,7 +1229,7 @@ async function sessionStep(){if(sessBusy)return;qReviewI=-1;if(sess){sess.onKeyI
   const s=SKM[it.id],[lab,cls]=KIND[it.kind];
   host.innerHTML=`<div class="sbar"><button class="btn ghost sm" type="button" data-act="home">End session</button><button class="btn ghost sm" type="button" id="qPrev" hidden title="Previous question (←)" aria-keyshortcuts="ArrowLeft">← Previous</button><div class="meter"><i style="width:${Math.min(100,sess.n/sess.max*100)}%"></i></div><span class="tnum" style="font-size:.85rem;color:var(--muted)">${SessionPlan.counter(sess)}</span></div><div id="qReview" hidden></div><div id="sq"><div class="boot">Loading question…</div></div>`;syncPrevBtn();
   const noteBox=(title,extra)=>`<details class="newtopic${it.kind==='repair'?' rep':''}" open><summary>${title}</summary>${extra||''}<div class="notes">${s.notes}</div>${s.paul?`<p style="margin:6px 0 0;font-size:.88rem"><a href="${s.paul}" target="_blank" rel="noopener">Full notes on Paul's Online Notes</a></p>`:''}</details>`;
-  const keyIdeaHTML=()=>`<section class="keyidea" id="keyIdeaPage"><div class="eyebrow">New topic</div><h1>The key idea</h1><p class="keyidea-topic">${esc(s.name)}</p><div class="notes">${s.notes}</div>${s.paul?`<p style="margin:6px 0 0;font-size:.88rem"><a href="${s.paul}" target="_blank" rel="noopener">Full notes on Paul's Online Notes</a></p>`:''}<div class="row keyidea-act"><button class="btn primary" type="button" id="keyIdeaContinue">Continue</button></div></section>`;
+  const keyIdeaHTML=()=>`<section class="keyidea" id="keyIdeaPage"><div class="eyebrow">New topic</div><h1>The key idea</h1><p class="keyidea-topic">${esc(s.name)}</p><div class="notes">${s.notes}</div>${window.GeoAnim?GeoAnim.lessonFigure(s):''}${s.paul?`<p style="margin:6px 0 0;font-size:.88rem"><a href="${s.paul}" target="_blank" rel="noopener">Full notes on Paul's Online Notes</a></p>`:''}<div class="row keyidea-act"><button class="btn primary" type="button" id="keyIdeaContinue">Continue</button></div></section>`;
   const failQuestion=e=>{
     /* a topic with no question must not end the session: skip it for this session and move to the next due item */
     sess.noQ=[...(sess.noQ||[]),it.id];sess.skips=(sess.skips||0)+1;console.warn('[session] no question for',it.id,'('+it.kind+'), skipping:',e&&e.message);

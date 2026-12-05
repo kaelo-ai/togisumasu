@@ -487,6 +487,48 @@ t('chord-perp: the Pythagoras readout says ≈ when the rounded lengths do not s
   assert.match(CP.say(CP.state(0.7, { a1: 240, a2: 300 })), /^∠OMB = 90° · AM = 2\.5 · MB = 2\.5$/);
 });
 
+
+t('graph-transform: the parent stays put while g shifts right, up, then reflects and stretches', () => {
+  const sc = G.SCENES['graph-transform'];
+  assert.ok(sc);
+  const s0 = sc.state(0);
+  assert.equal(s0.h, 0); assert.equal(s0.k, 0); assert.equal(s0.a, 1);
+  const midH = sc.state(0.26);
+  assert.ok(midH.h > 0.5 && midH.h < 3 && midH.k === 0 && midH.a === 1, 'shifts right first');
+  const afterH = sc.state(0.39);
+  assert.ok(Math.abs(afterH.h - 3) < 1e-6 && afterH.k === 0 && afterH.a === 1);
+  const midK = sc.state(0.48);
+  assert.ok(Math.abs(midK.h - 3) < 1e-6 && midK.k > 0.3 && midK.k < 2 && midK.a === 1, 'then up');
+  const midR = sc.state(0.66);
+  assert.ok(Math.abs(midR.h - 3) < 1e-6 && Math.abs(midR.k - 2) < 1e-6 && midR.a < 0.9 && midR.a > -1.01, 'then reflects');
+  const midS = sc.state(0.83);
+  assert.ok(midS.a < -1.05 && midS.a > -2, 'then stretches');
+  const end = sc.state(1);
+  assert.ok(Math.abs(end.h - 3) < 1e-6 && Math.abs(end.k - 2) < 1e-6 && Math.abs(end.a + 2) < 1e-6);
+  // The vertex of g is always (h, k), and f(x-3) is described as a move to the right.
+  assert.match(sc.steps[1].text, /right/);
+  assert.match(sc.steps[1].text, /opposite/);
+  const d0 = sc.draw(s0), d1 = sc.draw(end);
+  assert.match(d0, /f\(x\)/);
+  assert.match(d1, /y = −2f\(x − 3\) \+ 2/);
+  assert.match(d1, /h = 3/);
+  assert.match(d1, /k = 2/);
+  assert.match(d1, /a = −2/);
+  for (const svg of [d0, sc.draw(midH), sc.draw(midK), d1]) {
+    assert.doesNotMatch(svg, /text-anchor="(start|end)"/);
+    assert.ok(!/NaN|undefined|Infinity/.test(svg));
+  }
+});
+
+t('the transform key-idea uses the graph-transform animation', () => {
+  const core = require('../public/core.js');
+  const s = core.SKM.transform;
+  assert.deepEqual(s.anims, ['graph-transform']);
+  const html = G.lessonFigure(s);
+  assert.match(html, /data-geo-anim="graph-transform"/);
+  assert.match(html, /class="ganims"/);
+});
+
 t('a lesson step with animations shows them instead of the static figure and its note', () => {
   const chord = KpLessons.get('euc-chords', 0).steps[0];
   const html = G.lessonFigure(chord);

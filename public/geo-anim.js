@@ -1,4 +1,4 @@
-/* Geometry animations for the Unit 0 lessons. Dependency-free: each scene is a
+/* Animations for the Unit 0 geometry lessons and the graph-transform key-idea card. Dependency-free: each scene is a
    pure state(t) -> numbers function plus a draw(state) -> SVG string, so the
    maths can be tested in Node and the browser just repaints an <svg> per frame.
    Conventions match the static figures (caps-gen.js FIG): angles in degrees,
@@ -751,6 +751,84 @@
       g += name(A, 'A', { x: A.x, y: A.y + 40 }, 13) + name(B, 'B', { x: B.x + 20, y: B.y - 20 }) + name(C, 'C', { x: C.x - 20, y: C.y - 20 });
       g += name(D, 'D', { x: D.x + 30, y: D.y + 6 }, 13) + name(E, 'E', { x: E.x - 30, y: E.y + 6 }, 13);
       g += readout(s.locked ? `DE ∥ BC, so AE = EC = ${(s.ae / CM).toFixed(1)}` : `AE = ${(s.ae / CM).toFixed(1)}   EC = ${(s.ec / CM).toFixed(1)}`, 160, 206);
+      return g;
+    },
+  };
+
+
+  // Key-idea card for `transform`. The faded parent f(x)=x² stays put while
+  // g(x)=a f(x-h)+k is built one move at a time. The horizontal shift is the
+  // one learners often get backwards: f(x-3) moves right, opposite the sign.
+  SCENES['graph-transform'] = {
+    title: 'Transformations of graphs',
+    view: '0 -6 300 258', dur: 10000,
+    alt: 'A faded parabola y = x². It shifts 3 units to the right, 2 units up, then reflects across the x-axis and stretches to become y = −2(x − 3)² + 2.',
+    steps: [
+      { t: 0, text: 'Start with the parent graph y = f(x). Here f(x) = x².' },
+      { t: 0.16, text: 'h = 3: f(x − 3) shifts the graph right by 3, opposite to the sign you see.' },
+      { t: 0.40, text: 'k = 2: adding k shifts the graph up.' },
+      { t: 0.58, text: 'a < 0 reflects the graph across the x-axis.' },
+      { t: 0.76, text: '|a| > 1 stretches the graph vertically. Here a = −2.' },
+      { t: 0.92, text: 'Together: g(x) = a f(x − h) + k, here g(x) = −2f(x − 3) + 2.' },
+    ],
+    state(t) {
+      const h = sample([[0, 0], [0.16, 0], [0.36, 3], [1, 3]], t);
+      const k = sample([[0, 0], [0.40, 0], [0.56, 2], [1, 2]], t);
+      const sgn = sample([[0, 1], [0.58, 1], [0.74, -1], [1, -1]], t);
+      const mag = sample([[0, 1], [0.76, 1], [0.90, 2], [1, 2]], t);
+      return { t, h, k, a: sgn * mag, sgn, mag };
+    },
+    draw(s) {
+      const OX = 108, OY = 148, U = 24;
+      const P = (x, y) => ({ x: OX + x * U, y: OY - y * U });
+      const yMin = -3.25, yMax = 5.05;
+      const curve = (h, k, a) => {
+        const x0 = -3.2, x1 = 6.15, n = 80;
+        let d = '', pen = false;
+        for (let i = 0; i <= n; i++) {
+          const x = x0 + (x1 - x0) * i / n, y = a * (x - h) * (x - h) + k;
+          if (y < yMin || y > yMax) { pen = false; continue; }
+          const p = P(x, y);
+          d += (pen ? ' L' : 'M') + f(p.x) + ',' + f(p.y);
+          pen = true;
+        }
+        return d;
+      };
+      const arr = (p, q, cls) => {
+        const L = Math.hypot(q.x - p.x, q.y - p.y) || 1;
+        const u = { x: (q.x - p.x) / L, y: (q.y - p.y) / L }, nr = { x: -u.y, y: u.x };
+        const back = { x: q.x - u.x * 6, y: q.y - u.y * 6 };
+        return seg(p, q, cls) + `<polyline class="${cls}" fill="none" points="${f(back.x + nr.x * 4)},${f(back.y + nr.y * 4)} ${f(q.x)},${f(q.y)} ${f(back.x - nr.x * 4)},${f(back.y - nr.y * 4)}"/>`;
+      };
+      const x0 = P(-3.2, 0), x1 = P(6.25, 0), y0 = P(0, -3.35), y1 = P(0, 5.2);
+      let g = arr(x0, x1, 'ga-ln') + arr(y0, y1, 'ga-ln');
+      for (let i = -3; i <= 6; i++) if (i) g += seg(P(i, -0.14), P(i, 0.14), 'ga-mk');
+      for (let i = -3; i <= 5; i++) if (i) g += seg(P(-0.14, i), P(0.14, i), 'ga-mk');
+      g += txt(P(6.55, 0.45), 'x') + txt(P(0.4, 5.45), 'y') + txt(P(-0.4, -0.45), '0');
+      const moving = s.h > 0.05 || s.k > 0.05 || s.a < 0.95;
+      if (moving) g += `<path class="ga-ln ga-dash" fill="none" opacity=".4" d="${curve(0, 0, 1)}"/>`;
+      g += `<path class="ga-ln ga-k2" fill="none" d="${curve(s.h, s.k, s.a)}"/>`;
+      g += txt(P(-2.55, 2.85), 'f(x)');
+      const V = P(s.h, s.k);
+      g += `<circle class="ga-dot ga-c2" cx="${f(V.x)}" cy="${f(V.y)}" r="2.6"/>`;
+      if (s.h > 0.12) {
+        g += arr(P(0, -0.55), P(s.h, -0.55), 'ga-ln ga-k1');
+        g += txt(P(s.h, -1.15), s.h > 2.85 ? 'h = 3' : 'h');
+      }
+      if (s.k > 0.12) {
+        g += arr(P(s.h, 0), P(s.h, s.k), 'ga-ln ga-k3');
+        g += txt(P(s.h - 1.15, Math.max(s.k / 2, 0.7)), s.k > 1.85 ? 'k = 2' : 'k');
+      }
+      if (s.mag > 1.85 && s.sgn < 0) g += txt(P(s.h + 2.15, 1.15), 'a = −2');
+      else if (s.mag > 1.15 && s.sgn < 0) g += txt(P(s.h + 2.15, 1.15), '|a| &gt; 1');
+      else if (s.sgn < -0.15) g += txt(P(s.h + 2.15, 1.15), 'a &lt; 0');
+      if (moving) g += txt(P(s.h + 2.15, s.k + 0.9), 'g(x)');
+      const eq = s.t >= 0.76 ? 'y = −2f(x − 3) + 2'
+        : s.t >= 0.58 ? 'y = −f(x − 3) + 2'
+        : s.t >= 0.40 ? 'y = f(x − 3) + 2'
+        : s.t >= 0.16 ? 'y = f(x − 3)'
+        : 'y = f(x)';
+      g += readout(eq, 150, 244);
       return g;
     },
   };
