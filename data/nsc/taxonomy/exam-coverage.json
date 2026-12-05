@@ -158,12 +158,12 @@
    "status": "covered"
   },
   "fn.read-value-context": {
-   "name": "Read a value off a described graph",
+   "name": "Evaluate a context function at a given input (e.g. t = 0)",
    "covers": [
     "func-eval"
    ],
    "kps": [
-    "func-eval.kp2"
+    "func-eval.kp0"
    ],
    "status": "covered"
   },
@@ -488,6 +488,519 @@
     "poly-ineq.kp0"
    ],
    "status": "covered"
+  },
+  "fin.reducing-balance-value": {
+   "name": "Book value by reducing-balance depreciation (annual)",
+   "covers": [
+    "growth-decay"
+   ],
+   "kps": [
+    "growth-decay.kp2"
+   ],
+   "status": "covered"
+  },
+  "fin.compound-amount": {
+   "name": "Compound growth amount, or read P off a value graph (annual)",
+   "covers": [
+    "growth-decay"
+   ],
+   "kps": [
+    "growth-decay.kp1"
+   ],
+   "status": "covered"
+  },
+  "fin.compound-amount-periods": {
+   "name": "Compound growth with monthly/quarterly compounding",
+   "covers": [
+    "growth-decay",
+    "nominal-effective"
+   ],
+   "kps": [
+    "growth-decay.kp1",
+    "nominal-effective.kp0"
+   ],
+   "status": "covered"
+  },
+  "fin.percentage": {
+   "name": "A percentage of an amount",
+   "covers": [
+    "growth-decay"
+   ],
+   "kps": [
+    "growth-decay.kp0"
+   ],
+   "status": "covered"
+  },
+  "fin.rate-from-values": {
+   "name": "Solve for the interest or depreciation rate from P, A and n",
+   "covers": [
+    "growth-decay"
+   ],
+   "kps": [],
+   "status": "partial",
+   "gap": "No KP solves A=P(1±i)^n for i (an nth root)."
+  },
+  "fin.solve-n": {
+   "name": "Solve for n with logs (growth or depreciation)",
+   "covers": [
+    "finance-n"
+   ],
+   "kps": [
+    "finance-n.kp0"
+   ],
+   "status": "covered"
+  },
+  "fin.solve-n-periods": {
+   "name": "Solve for n with logs, compounding monthly/quarterly",
+   "covers": [
+    "finance-n",
+    "nominal-effective"
+   ],
+   "kps": [
+    "finance-n.kp0",
+    "nominal-effective.kp0"
+   ],
+   "status": "covered"
+  },
+  "fin.loan-instalment": {
+   "name": "Loan instalment from the present-value formula",
+   "covers": [
+    "annuity-pv",
+    "nominal-effective"
+   ],
+   "kps": [
+    "annuity-pv.kp0",
+    "annuity-fv.kp1"
+   ],
+   "status": "covered"
+  },
+  "fin.annuity-with-withdrawal": {
+   "name": "Future value of an annuity less a withdrawal grown at compound interest",
+   "covers": [
+    "annuity-fv"
+   ],
+   "kps": [],
+   "status": "partial",
+   "gap": "annuity-fv never combines an annuity with a separately compounded withdrawal or deposit."
+  },
+  "trig.evaluate-special": {
+   "name": "Evaluate trig functions at special or related angles",
+   "covers": [
+    "reduction"
+   ],
+   "kps": [
+    "special-angles.kp0",
+    "reduction.kp0"
+   ],
+   "status": "covered"
+  },
+  "trig.area-rule-angle": {
+   "name": "An angle from a given area (parallelogram = two triangles)",
+   "covers": [
+    "area-rule"
+   ],
+   "kps": [
+    "area-rule.kp1"
+   ],
+   "status": "partial",
+   "gap": "area-rule.kp1 finds a side from the area, never an angle, and never a parallelogram."
+  },
+  "trig.reduction-simplify": {
+   "name": "Simplify an expression of several reduction terms with identities",
+   "covers": [
+    "reduction",
+    "basic-identities"
+   ],
+   "kps": [
+    "reduction.kp0"
+   ],
+   "status": "partial",
+   "gap": "reduction KPs rewrite one ratio at a time; no multi-term simplification with identities."
+  },
+  "trig.reduction-double-simplify": {
+   "name": "Evaluate without a calculator by reduction, co-functions and double angles",
+   "covers": [
+    "double-angle",
+    "reduction"
+   ],
+   "kps": [
+    "double-angle.kp0"
+   ],
+   "status": "partial",
+   "gap": "double-angle KPs start from a given ratio; none compress sin²−cos² or 2sin cos back into one ratio."
+  },
+  "trig.ratio-from-point": {
+   "name": "A trig ratio from a point P(x;y) and r²=x²+y²",
+   "covers": [
+    "special-angles"
+   ],
+   "kps": [
+    "special-angles.kp1"
+   ],
+   "status": "partial",
+   "gap": "No KP finds r from a point and reads sin, cos or tan with its quadrant sign."
+  },
+  "trig.compound-with-point": {
+   "name": "Compound-angle value where the ratios come from a point or a double angle",
+   "covers": [
+    "sum-diff"
+   ],
+   "kps": [
+    "sum-diff.kp0"
+   ],
+   "status": "partial",
+   "gap": "sum-diff only evaluates special-angle sums; never with ratios read from a point or a given cos 2B."
+  },
+  "trig.reduction-in-terms-of-p": {
+   "name": "Write a reduced ratio in terms of p = sin of an acute angle (no root)",
+   "covers": [
+    "reduction"
+   ],
+   "kps": [
+    "reduction.kp0"
+   ],
+   "status": "covered"
+  },
+  "trig.cofunction-sum": {
+   "name": "A sum of squares paired by co-functions",
+   "covers": [
+    "reduction",
+    "basic-identities"
+   ],
+   "kps": [],
+   "status": "partial",
+   "gap": "No KP pairs complementary angles in a sum to use sin²+cos²=1."
+  },
+  "trig.general-solution-coefficient": {
+   "name": "General solution of tan(bx)=c (coefficient inside the ratio)",
+   "covers": [
+    "general-solution"
+   ],
+   "kps": [
+    "general-solution.kp0"
+   ],
+   "status": "partial",
+   "gap": "general-solution KPs solve tan θ = c and cos θ = c only; no coefficient on the angle."
+  },
+  "trig.right-triangle-angle": {
+   "name": "Angle or side in a right triangle with special angles",
+   "covers": [
+    "right-tri"
+   ],
+   "kps": [
+    "right-tri.kp0",
+    "special-angles.kp0"
+   ],
+   "status": "covered"
+  },
+  "stat.range": {
+   "name": "Range of a data set",
+   "covers": [
+    "five-number"
+   ],
+   "kps": [
+    "five-number.kp0"
+   ],
+   "status": "covered"
+  },
+  "stat.iqr": {
+   "name": "Five-number summary / interquartile range from data or a summary",
+   "covers": [
+    "five-number"
+   ],
+   "kps": [
+    "five-number.kp0",
+    "five-number.kp1"
+   ],
+   "status": "covered"
+  },
+  "stat.quartile-interpretation": {
+   "name": "Interpret a quartile as a percentage of the data to count learners",
+   "covers": [
+    "five-number"
+   ],
+   "kps": [
+    "five-number.kp0"
+   ],
+   "status": "partial",
+   "gap": "No KP turns a quartile into a count (75% below Q3)."
+  },
+  "stat.ogive-read": {
+   "name": "Read an ogive: median, percentile, quartiles, frequency above a value, modal class",
+   "covers": [
+    "histograms"
+   ],
+   "kps": [],
+   "status": "missing",
+   "gap": "No KP draws or reads a cumulative-frequency curve."
+  },
+  "stat.median-frequency-table": {
+   "name": "Median from a frequency table",
+   "covers": [
+    "five-number"
+   ],
+   "kps": [
+    "five-number.kp0"
+   ],
+   "status": "partial",
+   "gap": "five-number generators give a raw list, never a frequency table."
+  },
+  "stat.outlier-identify": {
+   "name": "Identify an outlier in a data set or scatter plot",
+   "covers": [
+    "histograms"
+   ],
+   "kps": [],
+   "status": "partial",
+   "gap": "No KP identifies outliers (1.5×IQR rule or by eye on a scatter plot)."
+  },
+  "prob.addition-rule": {
+   "name": "Addition rule, mutually exclusive events",
+   "covers": [
+    "venn"
+   ],
+   "kps": [
+    "venn.kp0"
+   ],
+   "status": "covered"
+  },
+  "prob.independent-combined": {
+   "name": "Independent events with the addition rule and complements",
+   "covers": [
+    "dep-indep"
+   ],
+   "kps": [
+    "dep-indep.kp0",
+    "venn.kp0",
+    "venn.kp1"
+   ],
+   "status": "covered"
+  },
+  "prob.venn-three-sets": {
+   "name": "Three-set Venn diagram from survey counts",
+   "covers": [
+    "venn"
+   ],
+   "kps": [
+    "venn.kp0"
+   ],
+   "status": "partial",
+   "gap": "venn KPs use the two-event formula; no three-set diagram with unknown regions."
+  },
+  "prob.tree-unknown": {
+   "name": "Tree diagram with an unknown count leading to a quadratic",
+   "covers": [
+    "trees-tables",
+    "quad-factor"
+   ],
+   "kps": [
+    "trees-tables.kp0"
+   ],
+   "status": "partial",
+   "gap": "trees-tables multiplies given probabilities; never sets up an equation in an unknown count."
+  },
+  "alg.quadratic-factor": {
+   "name": "Solve a quadratic by factoring (including a context)",
+   "covers": [
+    "quad-factor"
+   ],
+   "kps": [
+    "quad-factor.kp0"
+   ],
+   "status": "covered"
+  },
+  "alg.cubic-common-factor-formula": {
+   "name": "Take out x, then the quadratic formula",
+   "covers": [
+    "zeros",
+    "quad-formula"
+   ],
+   "kps": [
+    "zeros.kp1",
+    "quad-formula.kp0"
+   ],
+   "status": "covered"
+  },
+  "fn.inverse-exp-log": {
+   "name": "Inverse of an exponential (log), its domain after a shift",
+   "covers": [
+    "inverse",
+    "log-graph"
+   ],
+   "kps": [],
+   "status": "partial",
+   "gap": "inverse KPs cover linear, cubic and rational functions; none swap an exponential for a log."
+  },
+  "fn.transform-point": {
+   "name": "Image of a point (turning point) under f(x−a)+q or 2f(x)−4",
+   "covers": [
+    "transform"
+   ],
+   "kps": [
+    "transform.kp0"
+   ],
+   "status": "partial",
+   "gap": "transform describes shifts of a whole graph; no KP maps a given point."
+  },
+  "fn.transform-asymptote": {
+   "name": "Asymptote after a horizontal shift of a hyperbola",
+   "covers": [
+    "hyperbola",
+    "transform"
+   ],
+   "kps": [
+    "hyperbola.kp0",
+    "transform.kp0"
+   ],
+   "status": "covered"
+  },
+  "fn.reflect-equation": {
+   "name": "Equation of a graph reflected in an axis",
+   "covers": [
+    "transform"
+   ],
+   "kps": [
+    "transform.kp0"
+   ],
+   "status": "covered"
+  },
+  "fn.log-base-from-point": {
+   "name": "Base of a log graph from a point on it",
+   "covers": [
+    "log-graph"
+   ],
+   "kps": [],
+   "status": "partial",
+   "gap": "exp-graph.kp2 finds k from a point for k^x, but no log-graph item does."
+  },
+  "fn.log-definition-solve": {
+   "name": "Solve log_a x = c (or read a point) from the definition",
+   "covers": [
+    "log-graph"
+   ],
+   "kps": [
+    "log-graph.kp1"
+   ],
+   "status": "covered"
+  },
+  "fn.log-inequality": {
+   "name": "Values of x for which a log function lies in a range",
+   "covers": [
+    "log-graph"
+   ],
+   "kps": [],
+   "status": "partial",
+   "gap": "No KP reads or solves log inequalities."
+  },
+  "fn.exp-equation-point": {
+   "name": "A point on an exponential graph by same bases",
+   "covers": [
+    "exp-solve"
+   ],
+   "kps": [
+    "exp-solve.kp0"
+   ],
+   "status": "covered"
+  },
+  "fn.exp-inequality": {
+   "name": "Exponential inequality from a function",
+   "covers": [
+    "exp-solve"
+   ],
+   "kps": [],
+   "status": "partial",
+   "gap": "exp-solve solves equations only; no inequalities."
+  },
+  "fn.graph-root-condition": {
+   "name": "Values of k for which a shifted graph has roots of a given kind",
+   "covers": [
+    "transform"
+   ],
+   "kps": [],
+   "status": "partial",
+   "gap": "No KP reads root conditions off a shifted graph."
+  },
+  "fn.hyperbola-symmetry": {
+   "name": "Axis of symmetry of a hyperbola",
+   "covers": [
+    "hyperbola"
+   ],
+   "kps": [],
+   "status": "partial",
+   "gap": "hyperbola KPs cover asymptotes and intercepts only."
+  },
+  "calc.turning-points": {
+   "name": "Turning points of a cubic from f'(x)=0",
+   "covers": [
+    "cubic-derivative"
+   ],
+   "kps": [
+    "cubic-derivative.kp0"
+   ],
+   "status": "covered"
+  },
+  "calc.simplify-then-differentiate": {
+   "name": "Factorise (difference of cubes) then differentiate",
+   "covers": [
+    "power-rule",
+    "factoring"
+   ],
+   "kps": [
+    "power-rule.kp0"
+   ],
+   "status": "partial",
+   "gap": "factoring KPs have no sum/difference of cubes."
+  },
+  "calc.tangent-given-gradient": {
+   "name": "Point where the tangent has a given gradient: solve f'(x)=m",
+   "covers": [
+    "tangent-calc",
+    "cubic-derivative"
+   ],
+   "kps": [
+    "tangent-calc.kp0",
+    "cubic-derivative.kp0"
+   ],
+   "status": "covered"
+  },
+  "calc.optimisation-model-setup": {
+   "name": "Set up a cost/area model from a 3D box description",
+   "covers": [
+    "optimisation"
+   ],
+   "kps": [],
+   "status": "partial",
+   "gap": "optimisation KPs use fixed rectangle/product models; none derive a model from a box."
+  },
+  "ageo.line-parallel-midpoint": {
+   "name": "Equation of a line parallel to another (via the midpoint theorem)",
+   "covers": [
+    "lines",
+    "euc-revision"
+   ],
+   "kps": [
+    "lines.kp1",
+    "euc-revision.kp2"
+   ],
+   "status": "covered"
+  },
+  "ageo.translation-rectangle": {
+   "name": "New centre after a circle is translated along a tangent",
+   "covers": [
+    "midpoint-distance"
+   ],
+   "kps": [],
+   "status": "partial",
+   "gap": "No KP translates a figure by a vector in analytical geometry."
+  },
+  "euc.converse-tan-chord": {
+   "name": "Prove a line is a tangent by the converse of the tan-chord theorem",
+   "covers": [
+    "euc-circle-riders"
+   ],
+   "kps": [],
+   "status": "partial",
+   "gap": "No KP practises the converse of the tan-chord theorem."
   }
  },
  "leaves": {
@@ -616,7 +1129,107 @@
   "2015-nov-p2-3.3": "euc.midpoint-length",
   "2016-nov-p2-8.2.2": "euc.chord-pythagoras",
   "2021-nov-p2-10.4": "euc.mixed-midpoint-pythagoras",
-  "2021-nov-p1-1.1.3": "alg.quadratic-inequality-factor"
+  "2021-nov-p1-1.1.3": "alg.quadratic-inequality-factor",
+  "2012-nov-p1-7.1.1": "fin.reducing-balance-value",
+  "2021-nov-p1-8.1": "fin.reducing-balance-value",
+  "2012-nov-p1-7.1.2": "fin.compound-amount",
+  "2015-nov-p1-7.1": "fin.compound-amount",
+  "2015-nov-p1-7.3": "fin.compound-amount",
+  "2016-nov-p1-7.1": "fin.compound-amount-periods",
+  "2020-nov-p1-6.1.2": "fin.compound-amount-periods",
+  "2013-nov-p1-7.2.1": "fin.percentage",
+  "2014-nov-p1-7.1": "fin.rate-from-values",
+  "2015-nov-p1-7.2": "fin.rate-from-values",
+  "2017-nov-p1-6.1": "fin.rate-from-values",
+  "2020-nov-p1-6.2": "fin.solve-n",
+  "2013-nov-p1-7.1.2": "fin.solve-n-periods",
+  "2021-nov-p1-8.2": "fin.solve-n-periods",
+  "2016-nov-p1-7.2": "fin.loan-instalment",
+  "2018-nov-p1-7.1.2": "fin.annuity-with-withdrawal",
+  "2012-nov-p2-10.1": "trig.evaluate-special",
+  "2020-nov-p2-5.3": "trig.evaluate-special",
+  "2012-nov-p2-11.2": "trig.area-rule-angle",
+  "2012-nov-p2-9.1": "trig.reduction-simplify",
+  "2012-nov-p2-9.2": "trig.reduction-double-simplify",
+  "2019-nov-p2-5.2": "trig.reduction-double-simplify",
+  "2013-nov-p2-10.1": "trig.ratio-from-point",
+  "2017-nov-p2-5.2.2": "trig.ratio-from-point",
+  "2018-nov-p2-5.1.2.1": "trig.ratio-from-point",
+  "2020-nov-p2-6.1.2": "trig.ratio-from-point",
+  "2013-nov-p2-10.3": "trig.compound-with-point",
+  "2016-nov-p2-5.4.3": "trig.compound-with-point",
+  "2018-nov-p2-5.1.2.3": "trig.compound-with-point",
+  "2016-nov-p2-5.1.1": "trig.reduction-in-terms-of-p",
+  "2018-nov-p2-5.3": "trig.cofunction-sum",
+  "2018-nov-p2-6.2": "trig.general-solution-coefficient",
+  "2014-nov-p2-5.1": "trig.right-triangle-angle",
+  "2015-nov-p1-10.1": "trig.right-triangle-angle",
+  "2019-nov-p2-7.1": "trig.right-triangle-angle",
+  "2020-nov-p2-7.1": "trig.right-triangle-angle",
+  "2012-nov-p2-3.1": "stat.range",
+  "2016-nov-p2-2.2": "stat.range",
+  "2013-nov-p2-1.1": "stat.iqr",
+  "2017-nov-p2-2.1.2": "stat.iqr",
+  "2012-nov-p2-3.3": "stat.quartile-interpretation",
+  "2012-nov-p2-4.1": "stat.ogive-read",
+  "2012-nov-p2-4.2": "stat.ogive-read",
+  "2012-nov-p2-4.3": "stat.ogive-read",
+  "2018-nov-p2-1.1.5": "stat.ogive-read",
+  "2018-nov-p2-1.1.6": "stat.ogive-read",
+  "2015-nov-p2-2.2": "stat.median-frequency-table",
+  "2014-nov-p2-1.6": "stat.outlier-identify",
+  "2015-nov-p2-1.3": "stat.outlier-identify",
+  "2018-nov-p1-12.1": "prob.addition-rule",
+  "2019-nov-p1-11.1.2": "prob.independent-combined",
+  "2021-nov-p1-12.1.2.1": "prob.independent-combined",
+  "2021-nov-p1-12.1.2.2": "prob.independent-combined",
+  "2017-nov-p1-10.2": "prob.venn-three-sets",
+  "2017-nov-p1-10.3": "prob.venn-three-sets",
+  "2015-nov-p1-11.3": "prob.tree-unknown",
+  "2013-nov-p1-1.1.1": "alg.quadratic-factor",
+  "2013-nov-p1-10.2": "alg.quadratic-factor",
+  "2015-nov-p1-1.1.1": "alg.quadratic-factor",
+  "2016-nov-p1-1.2.1": "alg.quadratic-factor",
+  "2017-nov-p1-1.1.1": "alg.quadratic-factor",
+  "2021-nov-p1-1.1.1": "alg.quadratic-factor",
+  "2013-nov-p1-1.1.2.2": "alg.cubic-common-factor-formula",
+  "2013-nov-p1-5.1.4": "fn.inverse-exp-log",
+  "2013-nov-p1-9.3": "fn.transform-point",
+  "2017-nov-p1-8.4.1": "fn.transform-point",
+  "2014-nov-p1-4.3": "fn.transform-asymptote",
+  "2016-nov-p1-5.4": "fn.transform-asymptote",
+  "2015-nov-p1-4.3": "fn.reflect-equation",
+  "2014-nov-p1-5.1": "fn.log-base-from-point",
+  "2017-nov-p1-5.3": "fn.log-definition-solve",
+  "2021-nov-p1-6.1": "fn.log-definition-solve",
+  "2014-nov-p1-5.5": "fn.log-inequality",
+  "2021-nov-p1-6.2": "fn.log-inequality",
+  "2020-nov-p1-5.2": "fn.exp-equation-point",
+  "2020-nov-p1-5.5": "fn.exp-inequality",
+  "2016-nov-p1-4.5": "fn.graph-root-condition",
+  "2021-nov-p1-10.4": "fn.graph-root-condition",
+  "2017-nov-p1-5.6": "fn.hyperbola-symmetry",
+  "2014-nov-p1-9.1": "calc.turning-points",
+  "2015-nov-p1-8.2.2": "calc.simplify-then-differentiate",
+  "2015-nov-p1-9.5": "calc.tangent-given-gradient",
+  "2020-nov-p1-9.1": "calc.optimisation-model-setup",
+  "2015-nov-p2-3.2": "ageo.line-parallel-midpoint",
+  "2019-nov-p2-4.5": "ageo.translation-rectangle",
+  "2017-nov-p2-11.1": "euc.prove-theorem",
+  "2018-nov-p2-9.1": "euc.prove-theorem",
+  "2019-nov-p2-10.1": "euc.prove-theorem",
+  "2020-nov-p2-9.1": "euc.prove-theorem",
+  "2021-nov-p2-11.1": "euc.prove-theorem",
+  "2019-nov-p2-9": "euc.circle-rider-proof",
+  "2020-nov-p2-8.2.1": "euc.circle-rider-proof",
+  "2021-nov-p2-10.3": "euc.converse-tan-chord",
+  "2021-nov-p2-11.2.1.2": "euc.converse-cyclic-opp",
+  "2021-nov-p2-10.1": "euc.angle-reason-chord",
+  "2021-nov-p2-10.2": "euc.angle-reason-cyclic",
+  "2021-nov-p2-9.2.2": "euc.angle-reason-cyclic",
+  "2021-nov-p2-11.2.1.1": "euc.angle-reason-tangent",
+  "2021-nov-p2-9.1": "euc.angle-reason-tangent",
+  "2021-nov-p2-9.2.1": "euc.angle-reason-tangent"
  },
  "batches": [
   {
@@ -759,6 +1372,113 @@
     "2021-nov-p2-11.2.4"
    ],
    "note": "plus 2021-nov-p1-1.1.3, checked early because the memo-import test uses it as its region-form fixture"
+  },
+  {
+   "batch": 2,
+   "checked": "2026-12-05",
+   "scope": "leftovers in Kaelo's mastered topics, then his frontier topics",
+   "ids": [
+    "2012-nov-p1-7.1.1",
+    "2012-nov-p1-7.1.2",
+    "2012-nov-p2-10.1",
+    "2012-nov-p2-11.2",
+    "2012-nov-p2-3.1",
+    "2012-nov-p2-3.3",
+    "2012-nov-p2-4.1",
+    "2012-nov-p2-4.2",
+    "2012-nov-p2-4.3",
+    "2012-nov-p2-9.1",
+    "2012-nov-p2-9.2",
+    "2013-nov-p1-1.1.1",
+    "2013-nov-p1-1.1.2.2",
+    "2013-nov-p1-10.2",
+    "2013-nov-p1-5.1.4",
+    "2013-nov-p1-7.1.2",
+    "2013-nov-p1-7.2.1",
+    "2013-nov-p1-9.3",
+    "2013-nov-p2-1.1",
+    "2013-nov-p2-10.1",
+    "2013-nov-p2-10.3",
+    "2014-nov-p1-4.3",
+    "2014-nov-p1-5.1",
+    "2014-nov-p1-5.5",
+    "2014-nov-p1-7.1",
+    "2014-nov-p1-9.1",
+    "2014-nov-p2-1.6",
+    "2014-nov-p2-5.1",
+    "2015-nov-p1-1.1.1",
+    "2015-nov-p1-10.1",
+    "2015-nov-p1-11.3",
+    "2015-nov-p1-4.3",
+    "2015-nov-p1-7.1",
+    "2015-nov-p1-7.2",
+    "2015-nov-p1-7.3",
+    "2015-nov-p1-8.2.2",
+    "2015-nov-p1-9.5",
+    "2015-nov-p2-1.3",
+    "2015-nov-p2-2.2",
+    "2015-nov-p2-3.2",
+    "2016-nov-p1-1.2.1",
+    "2016-nov-p1-4.5",
+    "2016-nov-p1-5.4",
+    "2016-nov-p1-7.1",
+    "2016-nov-p1-7.2",
+    "2016-nov-p2-2.2",
+    "2016-nov-p2-5.1.1",
+    "2016-nov-p2-5.4.3",
+    "2017-nov-p1-1.1.1",
+    "2017-nov-p1-10.2",
+    "2017-nov-p1-10.3",
+    "2017-nov-p1-5.3",
+    "2017-nov-p1-5.6",
+    "2017-nov-p1-6.1",
+    "2017-nov-p1-8.4.1",
+    "2017-nov-p2-11.1",
+    "2017-nov-p2-2.1.2",
+    "2017-nov-p2-5.2.2",
+    "2018-nov-p1-12.1",
+    "2018-nov-p1-7.1.2",
+    "2018-nov-p2-1.1.5",
+    "2018-nov-p2-1.1.6",
+    "2018-nov-p2-5.1.2.1",
+    "2018-nov-p2-5.1.2.3",
+    "2018-nov-p2-5.3",
+    "2018-nov-p2-6.2",
+    "2018-nov-p2-9.1",
+    "2019-nov-p1-11.1.2",
+    "2019-nov-p2-10.1",
+    "2019-nov-p2-4.5",
+    "2019-nov-p2-5.2",
+    "2019-nov-p2-7.1",
+    "2019-nov-p2-9",
+    "2020-nov-p1-5.2",
+    "2020-nov-p1-5.5",
+    "2020-nov-p1-6.1.2",
+    "2020-nov-p1-6.2",
+    "2020-nov-p1-9.1",
+    "2020-nov-p2-5.3",
+    "2020-nov-p2-6.1.2",
+    "2020-nov-p2-7.1",
+    "2020-nov-p2-8.2.1",
+    "2020-nov-p2-9.1",
+    "2021-nov-p1-1.1.1",
+    "2021-nov-p1-10.4",
+    "2021-nov-p1-12.1.2.1",
+    "2021-nov-p1-12.1.2.2",
+    "2021-nov-p1-6.1",
+    "2021-nov-p1-6.2",
+    "2021-nov-p1-8.1",
+    "2021-nov-p1-8.2",
+    "2021-nov-p2-10.1",
+    "2021-nov-p2-10.2",
+    "2021-nov-p2-10.3",
+    "2021-nov-p2-11.1",
+    "2021-nov-p2-11.2.1.1",
+    "2021-nov-p2-11.2.1.2",
+    "2021-nov-p2-9.1",
+    "2021-nov-p2-9.2.1",
+    "2021-nov-p2-9.2.2"
+   ]
   }
  ]
 }
