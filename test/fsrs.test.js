@@ -64,15 +64,16 @@ test('migration keeps every due date, the mastered list, XP and everything else 
   assert.equal(M.migrateProgress(after), after, 'and returns the same object');
 });
 
-test('a migrated card starts from the old interval: stability = interval, recall 0.9 at the due date', () => {
+test('a migrated card starts from the old interval: stability = interval / intervalPerStability, recall = target at the due date', () => {
   const after = M.migrateProgress(legacyDoc());
   const s = after.skills['exp-int'];
-  assert.equal(s.fs.s, Math.round(M.intervalMs(4, 1.08) / DAY * 1e4) / 1e4);
+  assert.equal(M.FSRS_CFG.retention, 0.85, 'target retention is one named constant');
+  assert.equal(s.fs.s, Math.round(M.intervalMs(4, 1.08) / DAY / M.intervalPerStability * 1e4) / 1e4);
   assert.equal(s.fs.lr, s.due - M.intervalMs(4, 1.08));
   assert.equal(s.fs.st, M.FSTATE.review);
   assert.ok(s.fs.d > 0 && s.fs.d < 5, 'a higher ease reads as an easier card');
-  assert.ok(Math.abs(M.retrievability(s, s.due) - 0.9) < 0.02, 'about 0.9 at the due date');
-  assert.ok(M.retrievability(s, NOW) > 0.9, 'higher before it');
+  assert.ok(Math.abs(M.retrievability(s, s.due) - M.FSRS_CFG.retention) < 0.01, 'about 0.85 at the existing due date');
+  assert.ok(M.retrievability(s, NOW) > M.FSRS_CFG.retention, 'higher before it');
 });
 
 test('XP is the same whether or not the progress was migrated', () => {
@@ -118,7 +119,7 @@ test('first mastery starts an FSRS card with a Good review; due reviews follow F
   assert.equal(s.fs.st, M.FSTATE.review);
   assert.equal(s.fs.lr, NOW);
   assert.equal(s.due, NOW + out.event.d * DAY);
-  assert.ok(out.event.d >= 2 && out.event.d <= 3, 'FSRS-6 default first Good interval');
+  assert.ok(out.event.d >= 4 && out.event.d <= 5, 'FSRS-6 default first Good interval at 0.85 target recall');
   const r = M.applyAnswer(out.progress, { id: 'poly-mult', ok: true, mode: 'review', now: s.due, ms: 30_000 }, CAT);
   const s2 = r.progress.skills['poly-mult'];
   assert.equal(r.event.k, 'reviewed');
@@ -270,4 +271,19 @@ test('the migration dry-run reports counts only, and passes on a realistic docum
   const out = check(legacyDoc());
   assert.deepEqual(out, { skills: 7, mastered: 5, masteredUnchanged: true, cardsCreated: 6, missingCards: 0, maxDueShiftMs: 0, otherFieldsChanged: [], idempotent: true });
   assert.ok(!JSON.stringify(out).includes('exp-'), 'no topic ids in the report');
+});
+
+test('a 0.85 target gives longer intervals than 0.9 from the same card, and legacy due dates do not move', () => {
+  const F = require('../public/vendor/ts-fsrs.umd.js');
+  const gap = r => {
+    const f = F.fsrs(F.generatorParameters({ request_retention: r, maximum_interval: M.FSRS_CFG.maxIntervalDays, enable_fuzz: false, enable_short_term: false }));
+    let card = F.createEmptyCard(new Date(NOW)), t = NOW; const out = [];
+    for (let i = 0; i < 4; i++) { card = f.next(card, new Date(t), F.Rating.Good).card; out.push(card.scheduled_days); t = +card.due; }
+    return out;
+  };
+  const a = gap(0.9), b = gap(0.85);
+  assert.ok(b.every((d, i) => d > a[i]), `0.85 ${b} longer than 0.9 ${a}`);
+  assert.equal(M.FSRS_CFG.retention, 0.85);
+  const before = legacyDoc(), after = M.migrateProgress(legacyDoc());
+  for (const id of Object.keys(before.skills)) assert.equal(after.skills[id].due, before.skills[id].due, id);
 });

@@ -166,8 +166,8 @@ t('older progress without ease or rec still records a review on the original int
   p.skills.b = { a: 4, c: 4, lv: 2, due: now };
   const out = review(p, 'b', true, now);
   assert.equal(out.event.k, 'reviewed');
-  // The old level-2 interval (3 days) becomes the card's stability; FSRS schedules from there.
-  assert.equal(Mastery.fsOf(p.skills.b).s, INT[2]);
+  // The old level-2 interval (3 days) is the card's interval at the target retention, so stability = 3 / intervalPerStability.
+  assert.ok(Math.abs(Mastery.fsOf(p.skills.b).s - INT[2] / Mastery.intervalPerStability) < 1e-3);
   const want = Mastery.fsrsReview(p.skills.b, Mastery.RATING.good, now).due;
   assert.equal(out.progress.skills.b.due, want);
   assert.ok(want > now + INT[2] * DAY, 'a passed review spaces it further than before');
@@ -189,7 +189,8 @@ t('FIRe credit scales with the learner\'s current eased interval', () => {
   const sched = F.fsrs(Mastery.FSRS_PARAMS);
   const card = Mastery.fsOf(p.skills.a);
   const good = sched.next(Mastery.toCard(card, p.skills.a.due, now), new Date(now), F.Rating.Good).card;
-  const memDue = card.lr + card.s * DAY, goodDue = now + good.stability * DAY;
+  const IVF = Mastery.intervalPerStability;
+  const memDue = card.lr + card.s * IVF * DAY, goodDue = now + good.stability * IVF * DAY;
   const expected = Math.min(due + weight * FIRE.creditScale * (goodDue - memDue), Math.max(due, goodDue));
   assert.ok(Math.abs(next - expected) < 1, `got ${next - due}, want ${expected - due}`);
   // A higher legacy ease means a longer interval, so a larger starting stability.

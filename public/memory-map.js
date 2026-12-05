@@ -14,9 +14,9 @@
 const M = root.Mastery || (typeof require === 'function' ? require('./mastery.js') : null);
 
 const MEMORY = {
-  // Recall at or below this shows an empty node; 1 shows full. At the due date (R = 0.9) a
-  // node is half full, so "half empty = time to review" and the drain is easy to see.
-  fillFloor: 0.8,
+  // Recall at or below this shows an empty node; 1 shows full. At the due date (R = the target retention) a
+  // node is half full, so "half empty = time to review" and the drain is easy to see. 0.7 at a 0.85 target.
+  fillFloor: 2 * M.FSRS_CFG.retention - 1,
   minFill: 0.04,
   repairFill: 0.1,
   // Smallest fill rise worth showing as a refill.

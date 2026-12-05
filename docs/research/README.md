@@ -7,11 +7,12 @@ This folder holds the research behind Togisumasu ("Togi") and the PhD it feeds i
 | File | What it is | Use it when |
 |---|---|---|
 | [reading-list.md](reading-list.md) | A prioritised, verified reading list: 13 *Start here* items, then 14 themes, plus open textbooks and an assessment of algebrica.org | Planning what to read next, or writing the literature review |
-| [references.bib](references.bib) | BibTeX for every item in the reading list | Importing into Zotero (*File → Import*), or citing in LaTeX or Word via Zotero |
+| [references.bib](references.bib) | BibTeX for every item in the reading list, plus the references in xp-design, knowledge-map-design, fsrs-design and review-system | Importing into Zotero (*File → Import*), or citing in LaTeX or Word via Zotero |
 | [phd-kg-aware-ai-explanations.md](phd-kg-aware-ai-explanations.md) | The PhD idea: research question, study designs, measures and interventions | Shaping a proposal, or deciding what Togi should log |
 | [tutor-prompt-research.md](tutor-prompt-research.md) | The literature synthesis behind the current "Explain my mistake" prompt | Changing the tutor prompt |
 | [skills-misconceptions-exam-evidence.md](skills-misconceptions-exam-evidence.md) | Skill review, NSC examiner misconceptions and exam evidence in Togi (from PR #35) | Working on the skill graph, tutor misconceptions or exam-driven reviews |
 | [xp-design.md](xp-design.md) | How the XP system works (TOG-38): per-task XP at completion, the XP table, scaling, perfect bonus, guess penalty, the "All caught up" review stop, and how XP relates to mastery, with references | Changing XP, daily goals, the pace estimate or session stopping rules |
+| [review-system.md](review-system.md) | **Start here for reviews.** How Togi's whole review system works in plain language: FSRS memory, ratings, FIRe, repair, the memory map, goal path, review order, the review log, defaults and fitting thresholds, XP, and a trade-off table for each choice | Understanding or explaining how reviews work, or deciding what to change |
 | [fsrs-design.md](fsrs-design.md) | FSRS scheduling (TOG-40): why FSRS, the rating mapping, FIRe as partial reviews, the migration, the review log, the export, optimizer and benchmark scripts, and how much data fitting needs, with checked references | Changing review spacing, ratings, FIRe, the review log, or fitting FSRS weights |
 | [knowledge-map-design.md](knowledge-map-design.md) | The knowledge map (TOG-39): memory fill from a forgetting curve, visible FIRe refills, shortest path to a topic, goals, and lowest-memory-first reviews, with what was skipped and checked references | Changing the course map, goals, review order or how memory is shown |
 

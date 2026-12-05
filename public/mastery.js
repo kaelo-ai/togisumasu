@@ -187,11 +187,13 @@ function intervalMs(lv, ease) {
    skill.due stays Togi's scheduling truth: a direct review sets it from FSRS, FIRe moves it, and repairs,
    shore-ups and exam evidence can pull it in. Retrievability always comes from the card.
    A topic mastered before TOG-40 has no card; fsOf() derives one from its old interval (stability = that
-   interval, last review = due - interval), so its due date is unchanged and recall at the due date is 0.9.
+   interval / intervalPerStability, last review = due - interval), so its due date is unchanged and recall at the due date equals the target retention (FSRS_CFG.retention).
    The old level ladder (INT) and ease survive only for that conversion and the level shown in the UI.
    Design note: docs/research/fsrs-design.md */
 const FSRS_CFG = {
-  retention: 0.9,
+  // Target recall at the moment a review comes due (the "desired retention" dial). 0.85 means about 15% of
+  // reviews are expected to be forgotten, for fewer reviews than 0.9. Change only this number to move the dial.
+  retention: 0.85,
   // A school-year ceiling. FSRS's own default is 100 years.
   maxIntervalDays: 365,
   // A correct answer faster than this may be a lucky guess, so it is never rated Easy.
@@ -205,6 +207,15 @@ const RATING = { again: 1, hard: 2, good: 3, easy: 4 };
 const FSTATE = { new: 0, learning: 1, review: 2, relearning: 3 };
 const FSRS_PARAMS = TSFSRS ? TSFSRS.generatorParameters({ request_retention: FSRS_CFG.retention, maximum_interval: FSRS_CFG.maxIntervalDays, enable_fuzz: false, enable_short_term: false }) : null;
 const FS = TSFSRS ? TSFSRS.fsrs(FSRS_PARAMS) : null;
+// FSRS stability S is the time for recall to fall to 90%. A review is due when recall falls to FSRS_CFG.retention,
+// which is intervalPerStability x S days later (1 at 0.9, about 1.9 at 0.85). Used to keep legacy due dates and FIRe
+// shifts in the same units as the library's own intervals.
+const intervalPerStability = (() => {
+  if (!FSRS_PARAMS) return 1;
+  const decay = -FSRS_PARAMS.w[20];
+  const factor = Math.pow(0.9, 1 / decay) - 1;
+  return (Math.pow(FSRS_CFG.retention, 1 / decay) - 1) / factor;
+})();
 const r4 = x => Math.round(x * 1e4) / 1e4;
 const r2 = x => Math.round(x * 100) / 100;
 
@@ -217,8 +228,8 @@ function fsOf(raw) {
   const s = asSkill(raw);
   if (s.lv <= 0) return null;
   if (s.fs && s.fs.s > 0 && Number.isFinite(s.fs.lr)) return s.fs;
-  const S = intervalMs(s.lv, s.ease) / DAY;
-  const lr = s.due ? s.due - S * DAY : (s.last || 0);
+  const S = intervalMs(s.lv, s.ease) / DAY / intervalPerStability;
+  const lr = s.due ? s.due - S * intervalPerStability * DAY : (s.last || 0);
   return { s: r4(S), d: legacyDifficulty(s.ease), lr, n: s.lv, l: 0, st: FSTATE.review };
 }
 
@@ -287,22 +298,22 @@ function partialReview(raw, w, now, dir) {
   const fsc = fsOf(s);
   if (!fsc || !FS || !(w > 0)) return null;
   const lr = Math.min(fsc.lr, now);
-  const memDue = lr + fsc.s * DAY;
+  const memDue = lr + fsc.s * intervalPerStability * DAY;
   const card = toCard(fsc, s.due || now, now);
   if (dir === 'credit') {
     const good = FS.next(card, new Date(now), RATING.good).card;
-    const goodDue = now + good.stability * DAY;
+    const goodDue = now + good.stability * intervalPerStability * DAY;
     if (goodDue <= memDue) return null;
     const shift = Math.min(1, w) * (goodDue - memDue);
     const base = Math.max(s.due || 0, now);
     const due = Math.min(base + shift, Math.max(base, goodDue));
-    return { fs: { ...fsc, lr, s: r4((memDue + shift - lr) / DAY) }, due };
+    return { fs: { ...fsc, lr, s: r4((memDue + shift - lr) / DAY / intervalPerStability) }, due };
   }
   const again = FS.next(card, new Date(now), RATING.again).card;
-  const againDue = now + again.stability * DAY;
+  const againDue = now + again.stability * intervalPerStability * DAY;
   if (againDue >= memDue) return null;
   const shift = Math.min(1, w) * (memDue - againDue);
-  const S = Math.max(FSRS_CFG.minStability, (memDue - shift - lr) / DAY);
+  const S = Math.max(FSRS_CFG.minStability, (memDue - shift - lr) / DAY / intervalPerStability);
   return { fs: { ...fsc, lr, s: r4(S) }, due: Math.max(now, (s.due || 0) - shift) };
 }
 
@@ -1006,7 +1017,7 @@ function mustTakeQuiz(progress, now, due, courseId) {
 function overdueRatio(skill, now) {
   const s = asSkill(skill);
   if (s.lv <= 0) return 0;
-  return (now - (s.due || 0)) / (Math.max(FSRS_CFG.minStability, stabilityOf(s)) * DAY);
+  return (now - (s.due || 0)) / (Math.max(FSRS_CFG.minStability, stabilityOf(s)) * intervalPerStability * DAY);
 }
 
 function byRisk(progress, now) {
@@ -1675,7 +1686,7 @@ const Mastery = {
   QUIZ_COURSE_DEFAULT, emptyQuiz, quizState, writeQuizState, markQuizRecent, quizIsDue,
   missingCoursePrereqs, isCourseMastered, courseMasteredIds, courseAnswerStats, holdingPrereqIds,
   easeOf, clampEase, adjustEase, recentRate, rateBelow, pushRecent,
-  FSRS_CFG, FSRS_PARAMS, RATING, FSTATE, REVLOG_FIELDS, REVLOG_KIND, fsOf, toCard, fromCard, retrievability, stabilityOf, fsrsReview, ratingFor, partialReview, logReview, revlogRow, revlogObject, migrateProgress, legacyDifficulty,
+  FSRS_CFG, FSRS_PARAMS, intervalPerStability, RATING, FSTATE, REVLOG_FIELDS, REVLOG_KIND, fsOf, toCard, fromCard, retrievability, stabilityOf, fsrsReview, ratingFor, partialReview, logReview, revlogRow, revlogObject, migrateProgress, legacyDifficulty,
   startPlacement, nextPlacementTopic, applyPlacementAnswer, finalizePlacement, classifyPlacement, placementState, unit0Graph,
   isFluencyTopic, fluencyDueTopics, pickFluencySet,
   EXAM_EVIDENCE, applyExamEvidence, examEvidenceFor,

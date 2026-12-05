@@ -52,7 +52,8 @@ t('FIRe success on an advanced topic pushes a mastered ancestor later', () => {
   const sched = F.fsrs(Mastery.FSRS_PARAMS);
   const card = Mastery.fsOf(p.skills.a);
   const good = sched.next(Mastery.toCard(card, p.skills.a.due, now), new Date(now), F.Rating.Good).card;
-  const memDue = card.lr + card.s * DAY, goodDue = now + good.stability * DAY;
+  const IVF = Mastery.intervalPerStability;
+  const memDue = card.lr + card.s * IVF * DAY, goodDue = now + good.stability * IVF * DAY;
   const expected = Math.min(due + weight * FIRE.creditScale * (goodDue - memDue), Math.max(due, goodDue));
   assert.ok(Math.abs(next - expected) < 1, `got ${next - due}, want ${expected - due}`);
   assert.ok(out.progress.skills.a.fs.s > card.s, 'implicit credit raises the ancestor\'s FSRS stability');

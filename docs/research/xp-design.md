@@ -1,6 +1,6 @@
 # How XP works in Togi (TOG-38)
 
-*Research note, December 2026. Code: `public/mastery.js` (`Mastery.DAILY.xp`, `taskXp`, `completeTask`), `public/session-plan.js` (`reviewItem`, `afterReviews`), `public/index.html` (feedback and the "All caught up" panel). Tests: `test/xp.test.js`, `test/session-plan.test.js`.*
+*Research note, December 2026. Overview of the whole review system: [review-system.md](review-system.md). Code: `public/mastery.js` (`Mastery.DAILY.xp`, `taskXp`, `completeTask`), `public/session-plan.js` (`reviewItem`, `afterReviews`), `public/index.html` (feedback and the "All caught up" panel). Tests: `test/xp.test.js`, `test/session-plan.test.js`.*
 
 ## In one paragraph
 
