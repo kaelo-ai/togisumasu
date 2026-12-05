@@ -3613,6 +3613,29 @@
       'First find $BC$ with Pythagoras, then use the similar pair that contains the side you need.',
       [`$BC=\\sqrt{${AB}^2+${AC}^2}=${BC}$ (Pythagoras).`, askDC ? `$AC^2=DC\\cdot BC$ (|||△s), so $DC=\\dfrac{${AC * AC}}{${BC}}=${DC}$.` : `$AB^2=BD\\cdot BC$ (|||△s), so $BD=\\dfrac{${AB * AB}}{${BC}}=${BD}$.`]);
   }
+  function genBasicGraphs(kp){const k=wantKp(2,kp);
+ if(k===0){const rules=[
+  ()=>{const m=Rnz(-3,3),c=R(-5,5);return {tex:poly([m,c]),xs:[-2,-1,0,1,2,3],f:x=>m*x+c,sub:x=>`${m}(${x})${c?sg(c):''}`}},
+  ()=>{const a=Rnz(-2,2),c=R(-6,6);return {tex:poly([a,0,c]),xs:[-3,-2,-1,0,1,2,3],f:x=>a*x*x+c,sub:x=>`${a}(${x})^2${c?sg(c):''}`}},
+  ()=>{const a=pick([6,8,12]),c=R(-3,3);return {tex:`\\frac{${a}}{x}${c?sg(c):''}`,xs:[-a,-2,-1,1,2,a/2,a].filter(v=>a%v===0),f:x=>a/x+c,sub:x=>`\\frac{${a}}{${x}}${c?sg(c):''}`}},
+  ()=>{const b=pick([2,3,5]);return {tex:`${b}^{x}`,xs:[0,1,2,3,4],f:x=>b**x,sub:x=>`${b}^{${x}}`}}];
+  const r=pick(rules)(),x=pick(r.xs),y=r.f(x),at=x<0?`(${x})`:`${x}`;
+  if(Math.random()<.5)return {type:'num',val:y,ans:String(y),ansTex:String(y),prompt:`A table of values is being made for $y=${r.tex}$. Find the missing $y$-value when $x=${x}$.`,hint:'Substitute the $x$-value into the rule and work out $y$.',steps:[`Substitute $x=${x}$: $y=${r.sub(at)}$`,`$y=${y}$, so the point is $(${x}\\,;${y})$`]};
+  const wrong=shuffle([y+1,y-1,y+2,y-2,-y,2*y].filter((v,i,a)=>v!==y&&a.indexOf(v)===i)).slice(0,3);
+  return {type:'mc',prompt:`Which point lies on the graph of $y=${r.tex}$?`,options:shuffle([[y,1]].concat(wrong.map(v=>[v,0])).map(([v,ok])=>({tex:`$(${x}\\,;${v})$`,ok:!!ok}))),ansTex:`(${x}\\,;${y})`,hint:'Substitute the $x$-value and see which $y$-value comes out.',steps:[`Substitute $x=${x}$: $y=${r.sub(at)}=${y}$`,`The point is $(${x}\\,;${y})$`]}}
+ const G={x:{tex:'x',xi:1,as:0,tp:0,why:'a straight line crossing the $x$-axis once, with no turning point and no asymptotes'},x2:{tex:'x^2',xi:1,as:0,tp:1,why:'a parabola that touches the $x$-axis once, at its turning point $(0\\,;0)$'},inv:{tex:'\\frac{1}{x}',xi:0,as:2,tp:0,why:'a hyperbola that never meets the axes: they are its two asymptotes'}};
+ if(k===1){const f=pick(Object.keys(G)),g=G[f];
+  if(Math.random()<.5){const FACTS=[['is a straight line',['x']],['has its turning point at $(0\\,;0)$',['x2']],['is symmetric about the $y$-axis',['x2']],['has the $y$-axis as a vertical asymptote',['inv']],['never cuts or touches either axis',['inv']],['passes through the origin',['x','x2']],['is never below the $x$-axis',['x2']],['has the $x$-axis as a horizontal asymptote',['inv']]];
+   const good=pick(FACTS.filter(q=>q[1].includes(f))),bad=shuffle(FACTS.filter(q=>!q[1].includes(f))).slice(0,3);
+   return {type:'mc',prompt:`Which statement is true for the graph of $y=${g.tex}$?`,options:shuffle([[good,1]].concat(bad.map(b=>[b,0])).map(([q,ok])=>({tex:`The graph ${q[0]}`,ok:!!ok}))),ansTex:`\\text{The graph ${good[0].replace(/\$/g,'')}}`,hint:'Picture the basic shape and its features: intercepts, turning point, asymptotes.',steps:[`$y=${g.tex}$ is ${g.why}`,`Only one of the statements matches that shape`]}}
+  const w=pick([['$x$-intercepts','xi'],['asymptotes','as'],['turning points','tp']]);
+  return {type:'num',val:g[w[1]],ans:String(g[w[1]]),ansTex:String(g[w[1]]),prompt:`How many ${w[0]} does the graph of $y=${g.tex}$ have?`,hint:'Picture the basic shape and count.',steps:[`$y=${g.tex}$ is ${g.why}`,`Number of ${w[0]}: $${g[w[1]]}$`]}}
+ if(Math.random()<.5){let b,x0;do{b=R(2,5);x0=R(1,3)}while(b**x0>130);const y0=b**x0;
+  return {type:'num',val:b,ans:String(b),ansTex:String(b),prompt:`The graph of $y=a^{x}$, with $a>0$, passes through the point $(${x0}\\,;${y0})$. Find $a$.`,hint:'Substitute the point: the $x$-value is the exponent and the $y$-value is the answer.',steps:[`$${y0}=a^{${x0}}$ (substitute the point)`,`$${b}^{${x0}}=${y0}$ and $a>0$, so $a=${b}$`]}}
+ const a=pick([2,3,4,[1,2],[1,3],[1,4]]),up=!Array.isArray(a),aTex=up?String(a):`\\frac{${a[0]}}{${a[1]}}`;
+ const combos=[[1,1],[0,1],[1,0],[0,0]],txt=([u,p])=>`It is ${u?'increasing':'decreasing'} for all $x$ and passes through ${p?'$(0\\,;1)$':'$(1\\,;0)$'}`;
+ return {type:'mc',prompt:`Which statement is true for the graph of $y=\\left(${aTex}\\right)^{x}$?`,options:shuffle(combos.map(c=>({tex:txt(c),ok:c[0]===(up?1:0)&&c[1]===1}))),ansTex:'\\text{'+txt([up?1:0,1]).replace(/\$/g,'')+'}',hint:'$a^0=1$ for every base. Is the base bigger or smaller than 1?',steps:[`$a^0=1$, so the graph passes through $(0\\,;1)$`,up?`The base ${a} is bigger than 1, so the graph is increasing`:`The base is between 0 and 1, so the graph is decreasing`]}}
+
   const GENERATORS = {
     'exp-solve': genExpSolve,
     'graph-ineq': genGraphIneq,
@@ -3634,6 +3657,7 @@
     'finance-n': genFinanceN,
     'hyperbola': genHyperbola,
     'exp-graph': genExpGraph,
+    'basic-graphs': genBasicGraphs,
     'log-graph': genLogGraph,
     'cubic-graph': genCubicGraph,
     'avg-gradient': genAvgGradient,
@@ -3687,7 +3711,7 @@
     'seq-infinite': 2, 'seq-sum-proof': 2, 'seq-mixed': 2,
     'quad-k': 2, 'nature-of-roots': 3, 'simultaneous-nonlinear': 2,
     'growth-decay': 3, 'nominal-effective': 2, 'annuity-fv': 2, 'annuity-pv': 2, 'finance-n': 2,
-    'hyperbola': 2, 'exp-graph': 3, 'log-graph': 2, 'cubic-graph': 2,
+    'basic-graphs': 3, 'hyperbola': 2, 'exp-graph': 3, 'log-graph': 2, 'cubic-graph': 2,
     'avg-gradient': 2, 'first-principles': 3, 'power-rule': 2, 'tangent-calc': 2,
     'cubic-derivative': 2, 'derivative-graph': 2, 'optimisation': 2,
     'venn': 2, 'dep-indep': 2, 'trees-tables': 2, 'counting': 2, 'word-arrangements': 2, 'count-prob': 2,

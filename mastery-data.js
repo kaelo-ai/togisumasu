@@ -109,7 +109,7 @@ const ALGEBRA_KPS = {
     { name: 'Vertex form and the turning point', keyPrereq: 'complete-square' },
   ],
   'transform': [
-    { name: 'Shift, stretch and reflect a graph', keyPrereq: 'func-eval' },
+    { name: 'Shift, stretch and reflect a graph', keyPrereq: 'basic-graphs' },
   ],
   'asymptotes': [
     { name: 'Identify asymptotes', keyPrereq: 'rational-expr' },
@@ -224,7 +224,8 @@ const TOPIC_KEY_PREREQS = {
   'composition': ['func-eval'],
   'inverse': ['literal'],
   'vertex': ['complete-square'],
-  'transform': ['func-eval'],
+  'basic-graphs': ['func-eval', 'lines'],
+  'transform': ['basic-graphs'],
   'asymptotes': ['rational-expr'],
   'remainder': ['poly-mult'],
   'zeros': ['factoring'],
@@ -317,6 +318,7 @@ const ENCOMPASSING = [
   { from: 'identities', to: 'basic-identities', weight: 0.95, source: 'manual' },
   { from: 'double-angle', to: 'sum-diff', weight: 0.85, source: 'manual' },
   { from: 'trig-eq', to: 'special-angles', weight: 0.8, source: 'manual' },
+  { from: 'transform', to: 'basic-graphs', weight: 0.7, source: 'manual' },
   { from: 'zeros', to: 'factoring', weight: 0.85, source: 'manual' },
   { from: 'poly-ineq', to: 'quad-factor', weight: 0.8, source: 'manual' },
   { from: 'radical-eq', to: 'quad-factor', weight: 0.7, source: 'manual' },

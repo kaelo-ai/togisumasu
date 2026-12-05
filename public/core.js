@@ -346,7 +346,11 @@ gen(){const a=pick([1,-1,2,-2,3]),h=R(-5,5),k=R(-9,9);const cs=[a,-2*a*h,a*h*h+k
  return {type:'fields',prompt:`Find the vertex $(h,k)$ of $f(x)=${poly(cs)}$.`,fields:[{label:'h',name:'h',ans:h},{label:'k',name:'k',ans:k}],ansTex:`(${h},${k})`,hint:'$h=-\\frac{b}{2a}$, then $k=f(h)$.',
   steps:[`$h=-\\frac{${cs[1]}}{2(${a})}=${h}$`,`$k=f(${h})=${k}$`,`Since $a${a>0?'>':'<'}0$, the vertex is a ${mm}`]}}});
 
-S({id:'transform',unit:'D',name:'Transformations of graphs',pre:['func-eval'],paul:P+'Transformations.aspx',os:['Precalculus 1.5',OSP+'1-5-transformation-of-functions'],
+S({id:'basic-graphs',unit:'D',name:'Graphs of basic functions',pre:['func-eval','lines'],paul:P+'CommonGraphs.aspx',os:['Precalculus 1.2',OSP+'1-2-domain-and-range'],
+notes:`<p>A graph is a picture of a rule. Put an $x$-value into the function, get a $y$-value out, and plot the point $(x\\,;y)$. To sketch a new graph, make a <b>table of values</b>, plot the points and join them smoothly.</p><p>Four basic graphs are worth knowing by sight, because every later graph is one of these moved or stretched:</p><ul><li>$y=x$: a straight line through the origin, always rising.</li><li>$y=x^2$: a parabola with its turning point at the origin. It falls for $x<0$ and rises for $x>0$.</li><li>$y=\\frac{1}{x}$: a hyperbola in two pieces. The axes are asymptotes, so there are no intercepts.</li><li>$y=a^x$ (with $a>1$): always passes through $(0\\,;1)$, rises for all $x$, and never reaches the $x$-axis.</li></ul>`,
+anims:['basic-shapes']});
+
+S({id:'transform',unit:'D',name:'Transformations of graphs',pre:['func-eval','lines','basic-graphs'],paul:P+'Transformations.aspx',os:['Precalculus 1.5',OSP+'1-5-transformation-of-functions'],
 notes:`$$g(x)=a\\,f(x-h)+k$$<p>$h$ shifts right (left if negative), $k$ shifts up (down if negative), $a<0$ reflects across the $x$-axis, and $|a|>1$ stretches vertically. The horizontal shift runs opposite to the sign you see: $f(x-3)$ moves right.</p>`,
 anims:['graph-transform'],
 gen(){const bases=[['x^2',u=>`(${u})^2`],['\\sqrt{x}',u=>`\\sqrt{${u}}`],['|x|',u=>`|${u}|`],['x^3',u=>`(${u})^3`]];const [bn,bf]=pick(bases);const h=Rnz(-5,5),k=Rnz(-6,6),a=pick([1,-1,2,-1]);

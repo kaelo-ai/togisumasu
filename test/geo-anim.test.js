@@ -529,6 +529,65 @@ t('the transform key-idea uses the graph-transform animation', () => {
   assert.match(html, /class="ganims"/);
 });
 
+t('graph-transform: the k label sits beside its arrow, and clear of the curve once reflected', () => {
+  const sc = G.SCENES['graph-transform'];
+  const label = (svg, text) => { const m = svg.match(new RegExp(`<text[^>]* x="([\\d.]+)" y="([\\d.]+)"[^>]*>${text}</text>`)); return m && { x: +m[1], y: +m[2] }; };
+  const arrowX = 108 + 3 * 24;
+  const mid = label(sc.draw(sc.state(0.5)), 'k');
+  assert.ok(mid && mid.x > arrowX && mid.x - arrowX < 24, `mid-frame k label is within a unit of the arrow (x=${mid && mid.x})`);
+  const end = sc.state(1), endK = label(sc.draw(end), 'k = 2'), endA = label(sc.draw(end), 'a = −2');
+  assert.ok(endK && endA);
+  // The curve g(x) = -2(x-3)^2 + 2 is at x = 3 + sqrt(1/2) where y = 1 (the label's height).
+  const crossPx = 108 + (3 + Math.sqrt(0.5)) * 24;
+  assert.ok(endK.x - 16 > crossPx, 'k label is right of the curve');
+  assert.ok(Math.abs(endK.y - (148 - 24)) < 1, 'k label is at the arrow mid-height');
+  assert.ok(endA.y > 148, 'a label is below the axis, away from the k label');
+  for (let i = 0; i <= 100; i++) assert.ok(!/NaN|undefined|Infinity/.test(sc.draw(sc.state(i / 100))));
+});
+
+t('basic-graphs scenes: the four shapes, the table of values and the base of y = a^x', () => {
+  const shapes = G.SCENES['basic-shapes'];
+  assert.deepEqual(shapes.steps.map(s => s.t), [0, 0.25, 0.5, 0.75]);
+  // At each step exactly one graph is showing, so its readout names it.
+  ['y = x', 'y = x²', 'y = 1/x', 'y = 2ˣ'].forEach((name, i) => {
+    const svg = shapes.draw(shapes.state(shapes.steps[i].t));
+    assert.ok(svg.includes(name), name);
+    assert.equal((svg.match(/<g opacity=/g) || []).length, 1, `${name}: one graph at a time`);
+  });
+  const hyper = shapes.draw(shapes.state(0.5)), expo = shapes.draw(shapes.state(0.75)), par = shapes.draw(shapes.state(0.25));
+  assert.ok(hyper.includes('x = 0') && hyper.includes('y = 0'), 'asymptotes are labelled');
+  assert.ok(expo.includes('(0 ; 1)'), 'the exponential shows its y-intercept');
+  assert.ok(par.includes('turning point'), 'the parabola names its turning point');
+  const table = G.SCENES['plot-table'];
+  assert.equal(table.state(0).n, 0);
+  assert.equal(table.state(0.5).n, 4);
+  assert.equal(table.state(0.7).n, 5);
+  assert.match(table.draw(table.state(0.3)), /x = −1:  y = \(−1\)² − 1 = 0/);
+  assert.equal((table.draw(table.state(1)).match(/class="ga-dot"/g) || []).length, 5, 'five plotted points');
+  const exp = G.SCENES['exp-shape'];
+  assert.ok(Math.abs(exp.state(0).a - 2) < 1e-9 && Math.abs(exp.state(0.48).a - 1) < 1e-9 && Math.abs(exp.state(1).a - 0.5) < 1e-9);
+  assert.match(exp.draw(exp.state(0.48)), /a = 1\.00/);
+  for (const id of ['basic-shapes', 'plot-table', 'exp-shape']) {
+    const sc = G.SCENES[id];
+    for (let i = 0; i <= 100; i++) assert.ok(!/NaN|undefined|Infinity/.test(sc.draw(sc.state(i / 100))), `${id} at ${i}`);
+    assert.doesNotMatch(sc.draw(sc.state(1)), /text-anchor="(start|end)"/);
+  }
+});
+
+t('the basic-graphs key idea and its three lessons use the new scenes', () => {
+  const core = require('../public/core.js');
+  assert.deepEqual(core.SKM['basic-graphs'].anims, ['basic-shapes']);
+  assert.match(G.lessonFigure(core.SKM['basic-graphs']), /data-geo-anim="basic-shapes"/);
+  const want = ['plot-table', 'basic-shapes', 'exp-shape'];
+  want.forEach((id, pos) => {
+    const step = KpLessons.get('basic-graphs', pos).steps[0];
+    assert.deepEqual(step.anims, [id]);
+    const html = G.lessonFigure(step);
+    assert.match(html, new RegExp(`data-geo-anim="${id}"`));
+    assert.ok(!html.includes(step.fig()), 'the animation replaces the static figure');
+  });
+});
+
 t('a lesson step with animations shows them instead of the static figure and its note', () => {
   const chord = KpLessons.get('euc-chords', 0).steps[0];
   const html = G.lessonFigure(chord);

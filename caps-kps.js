@@ -78,6 +78,11 @@ const CAPS_KPS = {
     { name: 'Solve for $n$ with logarithms', keyPrereq: 'log-eval' },
     { name: 'Compare two investment options', keyPrereq: 'growth-decay' },
   ],
+  'basic-graphs': [
+    { name: 'Plot a function from a table of values', keyPrereq: 'func-eval' },
+    { name: 'Shapes and features of $y=x$, $y=x^2$ and $y=\\frac{1}{x}$', keyPrereq: 'lines' },
+    { name: 'The exponential graph $y=a^x$', keyPrereq: 'func-eval' },
+  ],
   'hyperbola': [
     { name: 'Asymptotes $x=-p$ and $y=q$', keyPrereq: 'transform' },
     { name: 'Intercepts of a hyperbola', keyPrereq: 'transform' },

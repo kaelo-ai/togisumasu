@@ -648,6 +648,131 @@ $$\\text{angle between the lines}=\\beta-\\alpha$$
     sources: ['Siyavula Everything Maths Grade 12, Euclidean geometry (CC BY)', GAP, MEMO],
   }] });
 
+  // ---- basic-graphs: the graphs every later graph starts from ----------------
+  const BG_SRC = ['Siyavula Everything Maths Grade 10, functions and graphs (CC BY)', "Paul's Online Notes, Algebra: Common Graphs (order of ideas only)", GAP, MEMO];
+  add('basic-graphs', 0, { title: 'Plot a function from a table of values', steps: [{
+    title: 'Make a table, plot the points, join them',
+    words: [
+      ['table of values', 'a list of $x$-values with the $y$-value the rule gives for each one.'],
+      ['plot a point', 'mark $(x\\,;y)$: go across by $x$ on the horizontal axis, then up (or down) by $y$.'],
+      ['smooth curve', 'a curve through the points with no corners and no gaps, unless the rule breaks down at some $x$.'],
+    ],
+    explain: `<p>A graph is a picture of a rule. Every point on it is a pair $(x\\,;y)$ where $y$ is what the rule gives for that $x$. To draw a graph you have not seen before, build it from a few of its points:</p>
+<ul><li><b>Choose</b> $x$-values. Use negative values, $0$ and positive values, so you can see how the graph behaves on both sides. Five or more is a good start.</li>
+<li><b>Substitute</b> each $x$-value into the rule to find $y$. This is function notation at work: $y=f(x)$.</li>
+<li><b>Plot</b> each point $(x\\,;y)$.</li>
+<li><b>Join</b> the points with a smooth curve, not with ruler-straight pieces (unless the rule is linear).</li></ul>
+<p>$x=0$ is always worth including, because it gives the $y$-intercept. If the rule is undefined for some $x$ (for example $\\frac{6}{x}$ at $x=0$), leave that value out: there is no point there.</p>`,
+    fig: () => plot({ xr: [-3, 3], yr: [-2, 4], fns: [x => x * x - 1], marks: [-2, -1, 1, 2], dots: [[-2, 3], [-1, 0], [0, -1], [1, 0], [2, 3]], caption: 'y = x² − 1 from a table of values' }),
+    anims: ['plot-table'],
+    figNote: 'The five points $(-2\\,;3)$, $(-1\\,;0)$, $(0\\,;-1)$, $(1\\,;0)$ and $(2\\,;3)$ are joined by one smooth curve.',
+    reasons: [
+      ['substitute', 'Replace $x$ in the rule by the chosen value and work out $y$.'],
+      ['plot $(x\\,;y)$', 'Across by $x$ first, then up or down by $y$.'],
+      ['join smoothly', 'These graphs have no breaks or corners, so the points are joined by one smooth curve.'],
+      ['not defined', 'Division by zero has no answer, so there is no point (and no graph) at that $x$.'],
+    ],
+    examples: [
+      { level: 'Start here', fig: none,
+        q: 'Complete a table of values for $y=2x-1$ with $x=-1;\\,0;\\,1;\\,2$.',
+        rows: [['x=-1:\\ y=2(-1)-1=-3', 'substitute'], ['x=0:\\ y=2(0)-1=-1', 'substitute'], ['x=1:\\ y=2(1)-1=1', 'substitute'], ['x=2:\\ y=2(2)-1=3', 'substitute']],
+        answer: 'Points $(-1\\,;-3)$, $(0\\,;-1)$, $(1\\,;1)$, $(2\\,;3)$', note: 'The $y$-values go up by $2$ each time $x$ goes up by $1$: the points lie on a straight line.' },
+      { level: 'A step up', fig: none,
+        q: 'Complete a table of values for $y=x^2-2$ with $x=-2;\\,-1;\\,0;\\,1;\\,2$. What do you notice?',
+        rows: [['x=-2:\\ y=(-2)^2-2=2', 'substitute'], ['x=-1:\\ y=(-1)^2-2=-1', 'substitute'], ['x=0:\\ y=0^2-2=-2', 'substitute'], ['x=1:\\ y=1^2-2=-1', 'substitute'], ['x=2:\\ y=2^2-2=2', 'substitute']],
+        answer: '$y=2;\\,-1;\\,-2;\\,-1;\\,2$', note: 'The $y$-values repeat in reverse around $x=0$, so the graph is symmetric about the $y$-axis with its lowest point at $(0\\,;-2)$.' },
+      { level: 'Exam form', fig: none,
+        q: 'Complete a table of values for $y=\\dfrac{6}{x}$ with $x=-3;\\,-2;\\,-1;\\,1;\\,2;\\,3$. Why is there no value for $x=0$?',
+        rows: [['x=-3:\\ y=\\tfrac{6}{-3}=-2', 'substitute'], ['x=-2:\\ y=-3;\\quad x=-1:\\ y=-6', 'substitute'], ['x=1:\\ y=6;\\quad x=2:\\ y=3;\\quad x=3:\\ y=2', 'substitute'], ['x=0:\\ \\tfrac{6}{0}\\text{ has no value}', 'not defined']],
+        answer: '$y=-2;\\,-3;\\,-6;\\,6;\\,3;\\,2$. At $x=0$ the rule is not defined, so there is no point.', note: 'Join the points on each side of $x=0$ separately. They never cross the $y$-axis.' },
+    ],
+    tip: 'Choose, substitute, plot, join. Always try $x=0$, and always check the rule is defined at each $x$ you choose.',
+    sources: BG_SRC,
+  }] });
+
+  add('basic-graphs', 1, { title: 'Shapes and features of $y=x$, $y=x^2$ and $y=\\frac{1}{x}$', steps: [{
+    title: 'Know the shape, then read its features',
+    words: [
+      ['turning point', 'the point where a graph stops falling and starts rising (a minimum), or the reverse (a maximum).'],
+      ['asymptote', 'a line that a graph gets closer and closer to but never touches.'],
+      ['intercept', 'a point where the graph cuts an axis: the $y$-intercept has $x=0$, the $x$-intercept has $y=0$.'],
+      ['increasing / decreasing', 'the graph rises (or falls) as you move from left to right.'],
+    ],
+    explain: `<p>Three graphs come up again and again. Learn the shape of each, and the features that identify it:</p>
+<ul><li><b>$y=x$</b> is a <b>straight line</b> through the origin. It is increasing everywhere, with no turning point and no asymptotes. Its only intercept is $(0\\,;0)$.</li>
+<li><b>$y=x^2$</b> is a <b>parabola</b>. Its turning point is the origin $(0\\,;0)$, which is a minimum. It is decreasing for $x<0$ and increasing for $x>0$, symmetric about the $y$-axis, and never below the $x$-axis, so $y\\ge 0$.</li>
+<li><b>$y=\\frac{1}{x}$</b> is a <b>hyperbola</b> in two pieces, one in the first quadrant and one in the third. The two axes are its <b>asymptotes</b>: $x=0$ (the $y$-axis) and $y=0$ (the $x$-axis). It is not defined at $x=0$ and $y$ is never $0$, so it has no intercepts. It is decreasing on each piece.</li></ul>
+<p>To check a feature, go back to the rule. Put $x=0$ in to find the $y$-intercept, and put $y=0$ in to find the $x$-intercept.</p>`,
+    fig: () => plot({ xr: [-3, 3], yr: [-1, 5], fns: [x => x * x, x => x], marks: [-2, 2], caption: 'y = x² (solid) and y = x (dashed)' }),
+    anims: ['basic-shapes'],
+    figNote: 'Both graphs pass through the origin. The parabola turns there; the line carries straight on.',
+    reasons: [
+      ['$x=0$ for the $y$-intercept', 'Substitute $x=0$ to find where the graph cuts the $y$-axis.'],
+      ['$y=0$ for the $x$-intercept', 'Substitute $y=0$ and solve to find where the graph cuts the $x$-axis.'],
+      ['turning point', 'Where the graph changes from falling to rising (or the reverse).'],
+      ['not defined', 'Division by zero has no answer, so the graph of $\\frac{1}{x}$ has no point at $x=0$.'],
+      ['asymptote', 'A line the graph approaches but never touches.'],
+    ],
+    examples: [
+      { level: 'Start here', fig: none,
+        q: 'State the intercepts and the turning point of $y=x^2$.',
+        rows: [['x=0\\Rightarrow y=0', '$x=0$ for the $y$-intercept'], ['y=0\\Rightarrow x^2=0\\Rightarrow x=0', '$y=0$ for the $x$-intercept'], ['\\text{lowest point }(0\\,;0)\\text{, a minimum}', 'turning point']],
+        answer: 'Both intercepts and the turning point are $(0\\,;0)$', note: 'The graph touches the $x$-axis at the turning point but does not cross it.' },
+      { level: 'A step up', fig: () => plot({ xr: [-4, 4], yr: [-4, 4], fns: [x => 1 / x], asym: [0], marks: [-2, 2], caption: 'y = 1/x' }),
+        q: 'Does $y=\\dfrac{1}{x}$ have any intercepts? Write down its asymptotes.',
+        rows: [['x=0:\\ \\tfrac{1}{0}\\text{ has no value}', 'not defined'], ['y=0:\\ \\tfrac{1}{x}=0\\text{ has no solution}', '$y=0$ for the $x$-intercept'], ['\\text{no intercepts}', ''], ['x=0\\text{ and }y=0', 'asymptote']],
+        answer: 'No intercepts. The asymptotes are $x=0$ and $y=0$.', note: 'The graph gets as close as you like to each axis but never touches it.' },
+      { level: 'Exam form', fig: none,
+        q: 'For $y=x^2$, state the values of $x$ for which the graph is increasing, and write down the range.',
+        rows: [['\\text{turning point at }x=0', 'turning point'], ['\\text{decreasing for }x<0;\\ \\text{increasing for }x>0', ''], ['x^2\\ge 0\\text{ for every }x', 'a square is never negative'], ['\\text{range: }y\\ge 0', '']],
+        answer: 'Increasing for $x>0$; range $y\\ge 0$', note: 'The turning point splits the graph into a falling part and a rising part. Say which is which.' },
+    ],
+    tip: 'Line, parabola, hyperbola. For each, ask three things: where does it cut the axes, where does it turn, and which lines does it never touch?',
+    sources: BG_SRC,
+  }] });
+
+  add('basic-graphs', 2, { title: 'The exponential graph $y=a^x$', steps: [{
+    title: 'Every $y=a^x$ passes through $(0\\,;1)$',
+    words: [
+      ['base', 'the number $a$ in $y=a^x$. It must be positive and not $1$.'],
+      ['growth and decay', 'when $a>1$ the graph rises (growth); when $0<a<1$ it falls (decay).'],
+      ['horizontal asymptote', 'a horizontal line the graph gets close to but never touches. For $y=a^x$ it is the $x$-axis, $y=0$.'],
+    ],
+    explain: `<p>In $y=a^x$ the variable is the <b>exponent</b>, and the base $a$ is a fixed positive number (not $1$). Four facts describe every graph of this kind:</p>
+<ul><li><b>It passes through $(0\\,;1)$</b>, because $a^0=1$ for every base. That point is the $y$-intercept.</li>
+<li><b>If $a>1$ it is increasing</b>: each step to the right multiplies $y$ by $a$ again. <b>If $0<a<1$ it is decreasing</b>: each step multiplies by a number less than $1$.</li>
+<li><b>It is always above the $x$-axis</b>: a positive base to any power is positive. So there is no $x$-intercept, and the range is $y>0$.</li>
+<li><b>The $x$-axis is the horizontal asymptote</b>: the graph gets close to $y=0$ on one side but never reaches it.</li></ul>
+<p>The point with $x=1$ reads off the base: $y=a^1=a$. So the graph of $y=a^x$ passes through $(1\\,;a)$ as well as $(0\\,;1)$.</p>`,
+    fig: () => plot({ xr: [-3, 3], yr: [-1, 5], fns: [x => Math.pow(2, x), x => Math.pow(0.5, x)], marks: [-2, 2], dots: [[0, 1]], caption: 'y = 2ˣ (solid) and y = (½)ˣ (dashed) both pass through (0 ; 1)' }),
+    anims: ['exp-shape'],
+    figNote: 'The two graphs are mirror images in the $y$-axis. Both pass through $(0\\,;1)$ and neither reaches the $x$-axis.',
+    reasons: [
+      ['$a^0=1$', 'Any positive base to the power $0$ is $1$, so every $y=a^x$ passes through $(0\\,;1)$.'],
+      ['$a>1$: increasing', 'Each step to the right multiplies $y$ by $a>1$, so $y$ rises.'],
+      ['$0<a<1$: decreasing', 'Each step to the right multiplies $y$ by a number below $1$, so $y$ falls towards $0$.'],
+      ['$a^x>0$', 'A positive base to any power is positive, so the graph stays above the $x$-axis.'],
+      ['substitute the point', 'Put the $x$ and $y$ of a point on the graph into the equation.'],
+      ['negative exponent', 'A negative exponent flips the base: $\\left(\\frac{1}{2}\\right)^{-3}=2^3$.'],
+    ],
+    examples: [
+      { level: 'Start here', fig: none,
+        q: 'State the $y$-intercept and the horizontal asymptote of $y=3^x$.',
+        rows: [['x=0:\\ y=3^0=1', '$a^0=1$'], ['y\\text{-intercept }(0\\,;1)', ''], ['3^x>0\\text{ for every }x', '$a^x>0$'], ['\\text{asymptote }y=0', '']],
+        answer: '$y$-intercept $(0\\,;1)$; asymptote $y=0$' },
+      { level: 'A step up', fig: none,
+        q: 'The graph of $y=a^x$, with $a>0$, passes through $(2\\,;25)$. Find $a$.',
+        rows: [['25=a^2', 'substitute the point'], ['a=5\\quad(a>0)', ''], ['y=5^x', '']],
+        answer: '$a=5$', note: 'Because $5>1$, the graph is increasing. You can check: $5^2=25$.' },
+      { level: 'Exam form', fig: none,
+        q: 'Is the graph of $y=\\left(\\dfrac{1}{2}\\right)^x$ increasing or decreasing? Find $y$ when $x=-3$.',
+        rows: [['0<\\tfrac{1}{2}<1', '$0<a<1$: decreasing'], ['\\text{the graph is decreasing}', ''], ['x=-3:\\ y=\\left(\\tfrac{1}{2}\\right)^{-3}=2^3', 'negative exponent'], ['y=8', '']],
+        answer: 'Decreasing; $y=8$', note: 'On the left of the $y$-axis a decreasing graph is high up, so a large $y$-value at a negative $x$ is what you expect.' },
+    ],
+    tip: 'Whatever the base, $y=a^x$ goes through $(0\\,;1)$ and never touches the $x$-axis. Big base: up. Small base (between $0$ and $1$): down.',
+    sources: BG_SRC,
+  }] });
+
   // END LESSONS
   const KpLessonsGaps = G;
   if (typeof module !== 'undefined' && module.exports) module.exports = KpLessonsGaps;

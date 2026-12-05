@@ -164,6 +164,7 @@ function ensureGraph(db) {
     ['right-tri', '["unit-circle"]', '["special-angles"]'],
     ['sum-diff', '["identities"]', '["basic-identities","special-angles"]'],
     ['identities', '["unit-circle"]', '["unit-circle","basic-identities"]'],
+    ['transform', '["func-eval"]', '["func-eval","lines","basic-graphs"]'],
   ];
   const readPre = db.prepare('SELECT pre FROM topics WHERE id = ?');
   const writePre = db.prepare('UPDATE topics SET pre = ?, updated_at = ? WHERE id = ?');
