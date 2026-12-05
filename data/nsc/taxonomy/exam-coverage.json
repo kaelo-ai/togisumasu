@@ -1492,6 +1492,288 @@
    "kps": [],
    "status": "partial",
    "gap": "double-angle items go from θ to 2θ only."
+  },
+  "fn.turning-point": {
+   "name": "Turning point of a parabola",
+   "covers": [
+    "vertex"
+   ],
+   "kps": [
+    "vertex.kp0"
+   ],
+   "status": "covered"
+  },
+  "fn.parabola-equation": {
+   "name": "Parabola equation from x-intercepts and a point",
+   "covers": [
+    "vertex",
+    "quad-factor"
+   ],
+   "kps": [],
+   "status": "partial",
+   "gap": "No KP builds y = a(x − x1)(x − x2) from intercepts."
+  },
+  "fn.parameter-from-point": {
+   "name": "A parameter from a point on a graph (substitute and solve)",
+   "covers": [
+    "func-eval",
+    "linear-eq"
+   ],
+   "kps": [
+    "func-eval.kp0"
+   ],
+   "status": "covered"
+  },
+  "fn.parabola-symmetry": {
+   "name": "Use the axis of symmetry to find a symmetric point",
+   "covers": [
+    "vertex"
+   ],
+   "kps": [],
+   "status": "partial",
+   "gap": "vertex items find the vertex only; none use symmetry to locate other points."
+  },
+  "fn.turning-point-then-evaluate": {
+   "name": "Turning-point x-value, then evaluate another function there",
+   "covers": [
+    "vertex",
+    "func-eval"
+   ],
+   "kps": [
+    "vertex.kp0",
+    "func-eval.kp0"
+   ],
+   "status": "covered"
+  },
+  "fin.annuity-fv": {
+   "name": "Future value or payment of a monthly/quarterly future-value annuity (incl. sinking fund)",
+   "covers": [
+    "annuity-fv",
+    "nominal-effective"
+   ],
+   "kps": [
+    "annuity-fv.kp0",
+    "annuity-fv.kp1"
+   ],
+   "status": "covered"
+  },
+  "fin.annuity-solve-n": {
+   "name": "Number of payments of an annuity using logs",
+   "covers": [
+    "annuity-pv",
+    "finance-n"
+   ],
+   "kps": [],
+   "status": "partial",
+   "gap": "finance-n solves n only for a lump sum, not an annuity."
+  },
+  "stat.mean-sd": {
+   "name": "Mean and standard deviation of a data set",
+   "covers": [
+    "variance-sd"
+   ],
+   "kps": [
+    "variance-sd.kp0"
+   ],
+   "status": "covered"
+  },
+  "stat.within-one-sd": {
+   "name": "Count data within one standard deviation of the mean",
+   "covers": [
+    "variance-sd"
+   ],
+   "kps": [
+    "variance-sd.kp1"
+   ],
+   "status": "covered"
+  },
+  "stat.mean-reverse": {
+   "name": "Work back from a mean to a total or a required average",
+   "covers": [
+    "variance-sd"
+   ],
+   "kps": [],
+   "status": "partial",
+   "gap": "No KP works backwards from a mean."
+  },
+  "stat.regression-line": {
+   "name": "Least-squares regression line (calculator)",
+   "covers": [
+    "scatter-ls"
+   ],
+   "kps": [
+    "scatter-ls.kp0"
+   ],
+   "status": "covered"
+  },
+  "stat.regression-predict": {
+   "name": "Predict with the regression line",
+   "covers": [
+    "scatter-ls"
+   ],
+   "kps": [
+    "scatter-ls.kp1"
+   ],
+   "status": "covered"
+  },
+  "stat.scatter-read": {
+   "name": "Read values or a rate off a scatter plot or curve",
+   "covers": [
+    "scatter-ls"
+   ],
+   "kps": [],
+   "status": "partial",
+   "gap": "No KP reads values off a drawn scatter plot."
+  },
+  "stat.correlation-calc": {
+   "name": "Calculate the correlation coefficient r",
+   "covers": [
+    "correlation"
+   ],
+   "kps": [],
+   "status": "partial",
+   "gap": "correlation KPs only interpret r; none calculate it."
+  },
+  "stat.correlation-choose": {
+   "name": "Choose the likely r for a scatter plot",
+   "covers": [
+    "correlation"
+   ],
+   "kps": [
+    "correlation.kp0",
+    "correlation.kp1"
+   ],
+   "status": "covered"
+  },
+  "stat.modal-class": {
+   "name": "Modal class from a frequency table or histogram",
+   "covers": [
+    "histograms"
+   ],
+   "kps": [
+    "histograms.kp0"
+   ],
+   "status": "covered"
+  },
+  "stat.grouped-mean": {
+   "name": "Estimated mean from grouped data (incl. unknown frequencies)",
+   "covers": [
+    "histograms",
+    "variance-sd"
+   ],
+   "kps": [],
+   "status": "partial",
+   "gap": "No KP estimates a mean from grouped data."
+  },
+  "count.arrangements-restricted": {
+   "name": "Arrangements with restrictions (items together, fixed first/last, codes)",
+   "covers": [
+    "counting",
+    "word-arrangements"
+   ],
+   "kps": [],
+   "status": "partial",
+   "gap": "counting and word-arrangements have no restrictions."
+  },
+  "trig.graph-period-amplitude": {
+   "name": "Period or amplitude of a trig graph",
+   "covers": [
+    "trig-graphs-deg"
+   ],
+   "kps": [
+    "trig-graphs-deg.kp0",
+    "trig-graphs-deg.kp1"
+   ],
+   "status": "covered"
+  },
+  "trig.graph-range": {
+   "name": "Range or maximum of a shifted/scaled trig function",
+   "covers": [
+    "trig-graphs-deg"
+   ],
+   "kps": [],
+   "status": "partial",
+   "gap": "trig-graphs-deg asks amplitude and period only; no ranges with a vertical shift."
+  },
+  "trig.graph-params": {
+   "name": "Find p and q of trig graphs from a sketch",
+   "covers": [
+    "trig-graphs-deg"
+   ],
+   "kps": [],
+   "status": "partial",
+   "gap": "No KP reads parameters off a trig sketch."
+  },
+  "trig.graph-read": {
+   "name": "Read intersections, shifted intersections or increasing/decreasing intervals off trig graphs",
+   "covers": [
+    "trig-graphs-deg",
+    "graph-intersections"
+   ],
+   "kps": [],
+   "status": "partial",
+   "gap": "graph-intersections solves sin x = c algebraically; no reading or shifting from a sketch."
+  },
+  "trig.equation-factor": {
+   "name": "Trig equation solved by double angle and factorising",
+   "covers": [
+    "general-solution",
+    "double-angle"
+   ],
+   "kps": [],
+   "status": "partial",
+   "gap": "general-solution items are single-ratio equations; none factorise."
+  },
+  "trig.area-rule": {
+   "name": "Area of a triangle with the area rule",
+   "covers": [
+    "area-rule"
+   ],
+   "kps": [
+    "area-rule.kp0"
+   ],
+   "status": "covered"
+  },
+  "trig.area-rule-max": {
+   "name": "Maximum area using sin θ ≤ 1",
+   "covers": [
+    "area-rule"
+   ],
+   "kps": [],
+   "status": "partial",
+   "gap": "No KP asks when the area is a maximum."
+  },
+  "ageo.parallelogram-vertex": {
+   "name": "Fourth vertex of a parallelogram (diagonals bisect, or opposite sides)",
+   "covers": [
+    "collinear-proof",
+    "midpoint-distance"
+   ],
+   "kps": [
+    "collinear-proof.kp1",
+    "midpoint-distance.kp0"
+   ],
+   "status": "covered"
+  },
+  "ageo.area-polygon": {
+   "name": "Area of a triangle or parallelogram from coordinates",
+   "covers": [
+    "midpoint-distance",
+    "lines"
+   ],
+   "kps": [],
+   "status": "partial",
+   "gap": "No analytic-geometry KP asks for an area."
+  },
+  "trig.max-after-identity": {
+   "name": "Maximum of an expression after simplifying with identities",
+   "covers": [
+    "basic-identities",
+    "trig-graphs-deg"
+   ],
+   "kps": [],
+   "status": "partial",
+   "gap": "No KP simplifies then finds an extreme value."
   }
  },
  "leaves": {
@@ -1920,7 +2202,107 @@
   "2016-nov-p2-5.1.2": "trig.express-in-terms-of-p",
   "2016-nov-p2-5.3": "trig.reduction-double-simplify",
   "2016-nov-p2-5.4.2": "trig.double-angle-reverse",
-  "2019-nov-p2-5.1": "trig.reduction-simplify"
+  "2019-nov-p2-5.1": "trig.reduction-simplify",
+  "2012-nov-p1-4.2.3": "fn.turning-point",
+  "2013-nov-p1-4.3": "fn.turning-point",
+  "2014-nov-p1-6.2": "fn.turning-point",
+  "2016-nov-p1-5.1": "fn.turning-point",
+  "2019-nov-p1-4.3": "fn.turning-point",
+  "2020-nov-p1-4.2.1": "fn.turning-point",
+  "2021-nov-p1-7.2": "fn.turning-point",
+  "2012-nov-p1-4.2.2": "fn.parabola-equation",
+  "2018-nov-p1-4.3": "fn.parameter-from-point",
+  "2015-nov-p1-6.1.3": "fn.parabola-symmetry",
+  "2020-nov-p1-4.2.3": "fn.turning-point-then-evaluate",
+  "2012-nov-p1-7.1.3": "fin.annuity-fv",
+  "2018-nov-p1-7.1.1": "fin.annuity-fv",
+  "2020-nov-p1-6.1.1": "fin.annuity-fv",
+  "2021-nov-p1-8.3.1": "fin.annuity-fv",
+  "2015-nov-p1-7.4": "fin.annuity-fv",
+  "2019-nov-p1-6.2.2": "fin.annuity-with-withdrawal",
+  "2013-nov-p1-7.2.2": "fin.loan-instalment",
+  "2014-nov-p1-7.2.1": "fin.loan-instalment",
+  "2017-nov-p1-6.2.1": "fin.loan-instalment",
+  "2018-nov-p1-7.2.1": "fin.loan-instalment",
+  "2020-nov-p1-6.3.1": "fin.loan-instalment",
+  "2012-nov-p1-7.2": "fin.annuity-solve-n",
+  "2014-nov-p1-7.2.2": "fin.annuity-solve-n",
+  "2019-nov-p1-6.2.1": "fin.annuity-solve-n",
+  "2012-nov-p2-2.1": "stat.mean-sd",
+  "2012-nov-p2-2.2": "stat.mean-sd",
+  "2014-nov-p2-1.1": "stat.mean-sd",
+  "2014-nov-p2-1.2": "stat.mean-sd",
+  "2015-nov-p2-2.1": "stat.mean-sd",
+  "2015-nov-p2-2.3": "stat.mean-sd",
+  "2017-nov-p2-2.1.1": "stat.mean-sd",
+  "2018-nov-p2-1.2.1.1": "stat.mean-sd",
+  "2018-nov-p2-1.2.1.2": "stat.mean-sd",
+  "2020-nov-p2-2.2": "stat.mean-sd",
+  "2020-nov-p2-2.3": "stat.mean-sd",
+  "2021-nov-p2-1.1.1": "stat.mean-sd",
+  "2021-nov-p2-1.1.2": "stat.mean-sd",
+  "2014-nov-p2-1.3": "stat.within-one-sd",
+  "2015-nov-p2-2.4": "stat.within-one-sd",
+  "2017-nov-p2-2.2": "stat.within-one-sd",
+  "2020-nov-p2-2.4": "stat.within-one-sd",
+  "2021-nov-p2-1.1.3": "stat.within-one-sd",
+  "2012-nov-p2-2.4": "stat.mean-reverse",
+  "2021-nov-p2-1.2": "stat.mean-reverse",
+  "2014-nov-p2-1.4": "stat.regression-line",
+  "2016-nov-p2-1.3": "stat.regression-line",
+  "2017-nov-p2-1.1": "stat.regression-line",
+  "2019-nov-p2-1.1": "stat.regression-line",
+  "2020-nov-p2-1.1": "stat.regression-line",
+  "2021-nov-p2-2.2": "stat.regression-line",
+  "2014-nov-p2-1.5": "stat.regression-predict",
+  "2015-nov-p2-1.2.1": "stat.regression-predict",
+  "2016-nov-p2-1.4": "stat.regression-predict",
+  "2017-nov-p2-1.2": "stat.regression-predict",
+  "2019-nov-p2-1.2": "stat.regression-predict",
+  "2020-nov-p2-1.3": "stat.regression-predict",
+  "2021-nov-p2-2.3": "stat.regression-predict",
+  "2013-nov-p2-2.4": "stat.scatter-read",
+  "2012-nov-p2-1.1": "stat.scatter-read",
+  "2018-nov-p2-2.1": "stat.scatter-read",
+  "2012-nov-p2-1.3": "stat.scatter-read",
+  "2015-nov-p2-1.4": "stat.correlation-calc",
+  "2016-nov-p2-1.2": "stat.correlation-calc",
+  "2018-nov-p2-2.2.1": "stat.correlation-choose",
+  "2014-nov-p2-2.1": "stat.modal-class",
+  "2019-nov-p2-2.3": "stat.modal-class",
+  "2019-nov-p2-2.2": "stat.grouped-mean",
+  "2014-nov-p1-12.2.2": "count.arrangements-restricted",
+  "2015-nov-p1-11.2.3": "count.arrangements-restricted",
+  "2016-nov-p1-12": "count.arrangements-restricted",
+  "2013-nov-p2-12.2": "trig.graph-period-amplitude",
+  "2018-nov-p2-6.1": "trig.graph-period-amplitude",
+  "2020-nov-p2-5.1": "trig.graph-period-amplitude",
+  "2020-nov-p2-5.2": "trig.graph-period-amplitude",
+  "2021-nov-p2-7.2": "trig.graph-period-amplitude",
+  "2014-nov-p2-7.1": "trig.graph-range",
+  "2016-nov-p2-6.2": "trig.graph-range",
+  "2019-nov-p2-6.1": "trig.graph-range",
+  "2021-nov-p2-7.4": "trig.graph-range",
+  "2013-nov-p2-11.3.2": "trig.max-after-identity",
+  "2015-nov-p2-6.1": "trig.graph-params",
+  "2014-nov-p2-7.5": "trig.graph-read",
+  "2020-nov-p2-5.4.1": "trig.graph-read",
+  "2021-nov-p2-7.3": "trig.graph-read",
+  "2019-nov-p2-6.2": "trig.graph-read",
+  "2012-nov-p2-8.2.2": "trig.equation-factor",
+  "2021-nov-p2-8.3": "trig.area-rule",
+  "2012-nov-p2-11.3": "trig.area-rule-max",
+  "2015-nov-p2-3.5": "ageo.parallelogram-vertex",
+  "2017-nov-p2-3.4": "ageo.parallelogram-vertex",
+  "2018-nov-p2-3.5.2": "ageo.parallelogram-vertex",
+  "2021-nov-p2-4.2.2": "ageo.parallelogram-vertex",
+  "2015-nov-p2-3.4": "ageo.parallelogram-vertex",
+  "2019-nov-p2-3.4": "ageo.translation-rectangle",
+  "2020-nov-p2-3.6": "ageo.area-polygon",
+  "2020-nov-p1-2.2.4": "seq.arith-quadratic-combined",
+  "2021-nov-p1-4.1": "seq.arith-term",
+  "2021-nov-p1-4.2": "seq.arith-sum",
+  "2021-nov-p1-4.4": "seq.sigma"
  },
  "batches": [
   {
@@ -2383,6 +2765,113 @@
     "2021-nov-p1-7.4.2",
     "2021-nov-p2-3.4.2.1",
     "2021-nov-p2-4.1"
+   ]
+  },
+  {
+   "batch": 5,
+   "checked": "2026-12-05",
+   "scope": "turning points, annuities, statistics (mean/SD, regression), trig graphs, counting, parallelograms",
+   "ids": [
+    "2012-nov-p1-4.2.2",
+    "2012-nov-p1-4.2.3",
+    "2012-nov-p1-7.1.3",
+    "2012-nov-p1-7.2",
+    "2012-nov-p2-1.1",
+    "2012-nov-p2-1.3",
+    "2012-nov-p2-11.3",
+    "2012-nov-p2-2.1",
+    "2012-nov-p2-2.2",
+    "2012-nov-p2-2.4",
+    "2012-nov-p2-8.2.2",
+    "2013-nov-p1-4.3",
+    "2013-nov-p1-7.2.2",
+    "2013-nov-p2-11.3.2",
+    "2013-nov-p2-12.2",
+    "2013-nov-p2-2.4",
+    "2014-nov-p1-12.2.2",
+    "2014-nov-p1-6.2",
+    "2014-nov-p1-7.2.1",
+    "2014-nov-p1-7.2.2",
+    "2014-nov-p2-1.1",
+    "2014-nov-p2-1.2",
+    "2014-nov-p2-1.3",
+    "2014-nov-p2-1.4",
+    "2014-nov-p2-1.5",
+    "2014-nov-p2-2.1",
+    "2014-nov-p2-7.1",
+    "2014-nov-p2-7.5",
+    "2015-nov-p1-11.2.3",
+    "2015-nov-p1-6.1.3",
+    "2015-nov-p1-7.4",
+    "2015-nov-p2-1.2.1",
+    "2015-nov-p2-1.4",
+    "2015-nov-p2-2.1",
+    "2015-nov-p2-2.3",
+    "2015-nov-p2-2.4",
+    "2015-nov-p2-3.4",
+    "2015-nov-p2-3.5",
+    "2015-nov-p2-6.1",
+    "2016-nov-p1-12",
+    "2016-nov-p1-5.1",
+    "2016-nov-p2-1.2",
+    "2016-nov-p2-1.3",
+    "2016-nov-p2-1.4",
+    "2016-nov-p2-6.2",
+    "2017-nov-p1-6.2.1",
+    "2017-nov-p2-1.1",
+    "2017-nov-p2-1.2",
+    "2017-nov-p2-2.1.1",
+    "2017-nov-p2-2.2",
+    "2017-nov-p2-3.4",
+    "2018-nov-p1-4.3",
+    "2018-nov-p1-7.1.1",
+    "2018-nov-p1-7.2.1",
+    "2018-nov-p2-1.2.1.1",
+    "2018-nov-p2-1.2.1.2",
+    "2018-nov-p2-2.1",
+    "2018-nov-p2-2.2.1",
+    "2018-nov-p2-3.5.2",
+    "2018-nov-p2-6.1",
+    "2019-nov-p1-4.3",
+    "2019-nov-p1-6.2.1",
+    "2019-nov-p1-6.2.2",
+    "2019-nov-p2-1.1",
+    "2019-nov-p2-1.2",
+    "2019-nov-p2-2.2",
+    "2019-nov-p2-2.3",
+    "2019-nov-p2-3.4",
+    "2019-nov-p2-6.1",
+    "2019-nov-p2-6.2",
+    "2020-nov-p1-2.2.4",
+    "2020-nov-p1-4.2.1",
+    "2020-nov-p1-4.2.3",
+    "2020-nov-p1-6.1.1",
+    "2020-nov-p1-6.3.1",
+    "2020-nov-p2-1.1",
+    "2020-nov-p2-1.3",
+    "2020-nov-p2-2.2",
+    "2020-nov-p2-2.3",
+    "2020-nov-p2-2.4",
+    "2020-nov-p2-3.6",
+    "2020-nov-p2-5.1",
+    "2020-nov-p2-5.2",
+    "2020-nov-p2-5.4.1",
+    "2021-nov-p1-4.1",
+    "2021-nov-p1-4.2",
+    "2021-nov-p1-4.4",
+    "2021-nov-p1-7.2",
+    "2021-nov-p1-8.3.1",
+    "2021-nov-p2-1.1.1",
+    "2021-nov-p2-1.1.2",
+    "2021-nov-p2-1.1.3",
+    "2021-nov-p2-1.2",
+    "2021-nov-p2-2.2",
+    "2021-nov-p2-2.3",
+    "2021-nov-p2-4.2.2",
+    "2021-nov-p2-7.2",
+    "2021-nov-p2-7.3",
+    "2021-nov-p2-7.4",
+    "2021-nov-p2-8.3"
    ]
   }
  ]
