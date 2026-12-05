@@ -1269,13 +1269,14 @@
    "gap": "seq-arithmetic items give T1 and d as numbers; none have algebraic terms."
   },
   "seq.arith-subsequence": {
-   "name": "Sub-sequence of an arithmetic sequence (even terms, multiples of k, interleaved or modified series)",
+   "name": "Sub-sequences of an arithmetic sequence: every k-th term, multiples of m, negative terms, interleaved and shifted series",
    "covers": [
     "seq-arithmetic"
    ],
-   "kps": [],
-   "status": "partial",
-   "gap": "No KP extracts a sub-sequence or works with an interleaved or modified series."
+   "kps": [
+    "seq-arithmetic.kp3"
+   ],
+   "status": "covered"
   },
   "seq.sigma": {
    "name": "Sigma notation (first term, evaluate, rewrite, telescoping)",

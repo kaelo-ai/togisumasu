@@ -3174,6 +3174,66 @@
       steps: [`$M'(t)=${poly([-3, 6 * kk, c], 't')}$`, `$M''(t)=${poly([-6, 6 * kk], 't')}=0$`, `$t=${kk}$ hours ($M''$ changes from $+$ to $-$, so it is a maximum of $M'$)`] };
   }
 
+  // seq-arithmetic kp3: terms picked out of an arithmetic sequence (every
+  // second term, multiples of m, the negative terms, interleaved patterns, a
+  // series shifted by one term).
+  function genSeqSubsequence() {
+    const v = R(0, 5);
+    const num = (val, prompt, hint, steps) => ({ type: 'num', val, ans: `${val}`, ansTex: `${val}`, prompt, hint, steps });
+    const list = (a, d, k) => Array.from({ length: k }, (_, i) => a + i * d).join(';\\,');
+    if (v === 0) {
+      const a = 2 * R(2, 12) + 1, d = 2 * R(0, 3) + 1, N = R(10, 40);
+      const e = a + d, D = 2 * d, S = N / 2 * (2 * e + (N - 1) * D);
+      return num(S, `Given the arithmetic sequence $${list(a, d, 4)};\\ldots$ Calculate the sum of the first $${N}$ even terms of the sequence.`,
+        'The common difference is odd, so the terms alternate odd, even, odd, even. The even terms form a new arithmetic sequence.',
+        [`Even terms: $${list(e, D, 3)};\\ldots$ with $a=${e}$ and $d=${D}$.`, `$S_{${N}}=\\frac{${N}}{2}[2(${e})+(${N - 1})(${D})]$`, `$S_{${N}}=${S}$`]);
+    }
+    if (v === 1 || v === 2) {
+      const m = pick([3, 4, 5]); let a, d;
+      do { a = R(-6, 9); d = R(2, 9); } while (gcd(d, m) !== 1);
+      const n = R(40, 260), L = a + (n - 1) * d;
+      const terms = Array.from({ length: n }, (_, i) => a + i * d).filter(t => t % m === 0);
+      const f = terms[0], D = d * m, cnt = terms.length, last = terms[cnt - 1];
+      if (v === 1) return num(cnt, `Given the arithmetic sequence $${list(a, d, 3)};\\ldots;\\,${L}$. How many terms of the sequence are divisible by $${m}$?`,
+        `Find the first term divisible by $${m}$. After it, every $${m}$th term is divisible by $${m}$, so the new common difference is $${m}\\times${d}$.`,
+        [`Terms divisible by $${m}$: $${list(f, D, 3)};\\ldots$ with $d=${D}$.`, `The last one is $${last}$ (the largest term $\\le ${L}$ in this pattern).`, `$${f}+(n-1)(${D})=${last}\\Rightarrow n-1=${(last - f) / D}$`, `$n=${cnt}$`]);
+      const S = cnt / 2 * (f + last);
+      return num(S, `Given the arithmetic sequence $${list(a, d, 3)};\\ldots;\\,${L}$. Calculate the sum of the terms of the sequence that are divisible by $${m}$.`,
+        `The terms divisible by $${m}$ form a new arithmetic sequence with $d=${m}\\times${d}$. Find how many there are, then use $S_n=\\frac{n}{2}(a+l)$.`,
+        [`Terms divisible by $${m}$: $${list(f, D, 3)};\\ldots;\\,${last}$`, `$${f}+(n-1)(${D})=${last}\\Rightarrow n=${cnt}$`, `$S_{${cnt}}=\\frac{${cnt}}{2}(${f}${sg(last)})=${S}$`]);
+    }
+    if (v === 3) {
+      const a = R(3, 20), d = -R(2, 6), n = R(15, 40), L = a + (n - 1) * d;
+      const neg = Array.from({ length: n }, (_, i) => a + i * d).filter(t => t < 0);
+      const f = neg[0], c = neg.length, S = c / 2 * (f + L);
+      return num(S, `Given the finite arithmetic sequence $${list(a, d, 3)};\\ldots;\\,${L}$. Calculate the sum of all the negative terms in the sequence.`,
+        'Find the first negative term. The negative terms are an arithmetic sequence from there to the last term.',
+        [`Negative terms: $${list(f, d, 2)};\\ldots;\\,${L}$`, `$${f}+(n-1)(${d})=${L}\\Rightarrow n=${c}$`, `$S_{${c}}=\\frac{${c}}{2}(${f}${sg(L)})=${S}$`]);
+    }
+    if (v === 4) {
+      // c ; b ; c ; b+e ; c ; b+2e ; ...
+      const c = R(-3, 3), b = R(-5, 5), e = Rnz(-3, 4), M = R(20, 120);
+      const seq = []; for (let i = 0; i < 4; i++) seq.push(c, b + i * e);
+      if (R(0, 1)) {
+        const odd = R(0, 1) === 1, pos = odd ? 2 * R(30, 150) + 1 : 2 * R(30, 150), val = odd ? c : b + (pos / 2 - 1) * e;
+        return num(val, `The pattern $${seq.join(';\\,')};\\ldots$ continues in the same way. Write down the value of term number $${pos}$.`,
+          'Split the pattern into odd-positioned and even-positioned terms. Each is a simple sequence of its own.',
+          odd ? [`Odd positions: $${c};\\,${c};\\,${c};\\ldots$ (constant).`, `Term $${pos}$ is in an odd position, so it is $${c}$.`]
+            : [`Even positions: $${list(b, e, 3)};\\ldots$, arithmetic with $d=${e}$.`, `Term $${pos}$ is term number $${pos / 2}$ of that sequence.`, `$${b}+(${pos / 2}-1)(${e})=${val}$`]);
+      }
+      const S = M * c + M / 2 * (2 * b + (M - 1) * e);
+      return num(S, `The pattern $${seq.join(';\\,')};\\ldots$ continues in the same way. Calculate the sum of the first $${2 * M}$ terms.`,
+        'Half the terms are in odd positions and half in even positions. Add the two sums.',
+        [`$${M}$ odd-positioned terms, each $${c}$: sum $${M * c}$.`, `$${M}$ even-positioned terms: $${list(b, e, 3)};\\ldots$`, `$S_{${M}}=\\frac{${M}}{2}[2(${b})+(${M - 1})(${e})]=${S - M * c}$`, `Total: $${S}$`]);
+    }
+    // Q_1 = c, Q_n = c + (first n-1 terms of the series).
+    const c = Rnz(-9, 9), a = R(-5, 6), d = R(2, 8), k = R(30, 150);
+    const n = k - 1, S = n / 2 * (2 * a + (n - 1) * d), Q = c + S;
+    return num(Q, `A series is $${a}${sg(a + d)}${sg(a + 2 * d)}${sg(a + 3 * d)}+\\ldots$ Another sequence is defined by $Q_1=${c}$, $Q_2=${c}${sg(a)}$, $Q_3=${c}${sg(a)}${sg(a + d)}$, and so on. Calculate $Q_{${k}}$.`,
+      `$Q_n$ is $${c}$ plus the first $n-1$ terms of the series, so $Q_{${k}}=${c}+S_{${n}}$.`,
+      [`$Q_{${k}}=${c}+S_{${n}}$`, `$S_{${n}}=\\frac{${n}}{2}[2(${a})+(${n - 1})(${d})]=${S}$`, `$Q_{${k}}=${c}${sg(S)}=${Q}$`]);
+  }
+
   const GENERATORS = {
     'exp-solve': genExpSolve,
     'graph-ineq': genGraphIneq,
@@ -3269,6 +3329,7 @@
   }
   extendGen('histograms', 2, [genOgive]);
   extendGen('derivative-graph', 2, [genConcavity, genInflection]);
+  extendGen('seq-arithmetic', 3, [genSeqSubsequence]);
   // END TOG-41 extends
 
 

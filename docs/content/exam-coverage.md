@@ -31,11 +31,11 @@ The question was **Nov 2015 Paper 1 Q1.1.3**, solve $2x^{-\frac{5}{3}}=64$, 4 ma
 
 | | parts | covered | partial | missing |
 |---|---|---|---|---|
-| All (checked + first-pass estimate) | 824 | 537 | 271 | 16 |
-| Checked (gates quizzes) | 824 | 537 | 271 | 16 |
+| All (checked + first-pass estimate) | 824 | 547 | 261 | 16 |
+| Checked (gates quizzes) | 824 | 547 | 261 | 16 |
 | Unchecked (estimate only, held) | 0 | 0 | 0 | 0 |
 
-Served now: 537 parts. Held back: 287 (0 unchecked, 287 checked with a gap).
+Served now: 547 parts. Held back: 277 (0 unchecked, 277 checked with a gap).
 
 ## Batches
 
@@ -45,7 +45,7 @@ Served now: 537 parts. Held back: 287 (0 unchecked, 287 checked with a gap).
 | 1 | parts tagged with Kaelo's mastered topics | 101 | 85 | 15 | 1 |
 | 2 | leftovers in Kaelo's mastered topics, then his frontier topics | 100 | 57 | 38 | 5 |
 | 3 | frontier and next topics: inequalities, inverses, domain/range, concavity, ogives, 3D trig, optimisation | 100 | 61 | 39 | 0 |
-| 4 | next topics: arithmetic sequences, hyperbola, tangents/rates, analytic circles, cubic-graph distances, cyclic quads, identities | 100 | 58 | 39 | 3 |
+| 4 | next topics: arithmetic sequences, hyperbola, tangents/rates, analytic circles, cubic-graph distances, cyclic quads, identities | 100 | 68 | 29 | 3 |
 | 5 | turning points, annuities, statistics (mean/SD, regression), trig graphs, counting, parallelograms | 100 | 66 | 33 | 1 |
 | 6 | lines and inclination, first principles, stationary points, trig equations, counting, loan balances | 100 | 53 | 47 | 0 |
 | 7 | quadratic equations and roots, analytic geometry basics, power rule, sine/cosine rule | 100 | 72 | 28 | 0 |
@@ -56,12 +56,12 @@ Served now: 537 parts. Held back: 287 (0 unchecked, 287 checked with a gap).
 | Unit | parts | covered | partial | missing |
 |---|---|---|---|---|
 | M1 Exponents & surds | 17 | 12 | 2 | 3 |
-| M2 Algebra | 57 | 46 | 11 | 0 |
-| M3 Sequences & series | 72 | 44 | 22 | 6 |
+| M2 Algebra | 57 | 47 | 10 | 0 |
+| M3 Sequences & series | 72 | 51 | 15 | 6 |
 | M4 Functions | 87 | 53 | 33 | 1 |
 | M5 Trig functions | 33 | 19 | 14 | 0 |
 | M6 Finance | 43 | 30 | 13 | 0 |
-| M7 Calculus | 89 | 52 | 37 | 0 |
+| M7 Calculus | 89 | 54 | 35 | 0 |
 | M8 Probability | 75 | 54 | 18 | 3 |
 | M9 Analytical geometry | 131 | 96 | 35 | 0 |
 | M10 Trigonometry | 69 | 18 | 51 | 0 |
@@ -73,7 +73,6 @@ Served now: 537 parts. Held back: 287 (0 unchecked, 287 checked with a gap).
 
 | Skill type | parts | marks | status | taught by now | what's missing |
 |---|---|---|---|---|---|
-| Sub-sequence of an arithmetic sequence (even terms, multiples of k, interleaved or modified series) | 10 | 32 | partial | Arithmetic sequences and series | No KP extracts a sub-sequence or works with an interleaved or modified series. |
 | A trig ratio from a point P(x;y) and r²=x²+y² | 10 | 19 | partial | Special angles and CAST | No KP finds r from a point and reads sin, cos or tan with its quadrant sign. |
 | Angle between two lines or inside a triangle via inclinations | 9 | 32 | partial | Inclination, parallel and perpendicular lines, Triangles, congruence and the midpoint theorem | inclination items convert gradient ↔ angle only; none combine two inclinations with an exterior-angle step. |
 | Arrangements with restrictions (items together, fixed first/last, codes) | 8 | 27 | partial | Counting principle and factorials, Arrangements of letters | counting and word-arrangements have no restrictions. |
@@ -103,6 +102,7 @@ Served now: 537 parts. Held back: 287 (0 unchecked, 287 checked with a gap).
 | Range or maximum of a shifted/scaled trig function | 4 | 8 | partial | Trigonometric graphs, including tangent | trig-graphs-deg asks amplitude and period only; no ranges with a vertical shift. |
 | Read values or a rate off a scatter plot or curve | 4 | 7 | partial | Scatter plots and least-squares lines | No KP reads values off a drawn scatter plot. |
 | Read intersections, shifted intersections or increasing/decreasing intervals off trig graphs | 4 | 7 | partial | Trigonometric graphs, including tangent, Where trig graphs meet | graph-intersections solves sin x = c algebraically; no reading or shifting from a sketch. |
+| Calculate the correlation coefficient r | 4 | 5 | partial | Correlation | correlation KPs only interpret r; none calculate it. |
 
 ## Checked parts
 
@@ -188,14 +188,14 @@ Served now: 537 parts. Held back: 287 (0 unchecked, 287 checked with a gap).
 | 2013-nov-p1-2.1 | Determine the possible values of $x$. | Common ratio, or a missing term, of a geometric sequence | seq-geometric.kp2 | covered |
 | 2013-nov-p1-2.2.1 | $\mathrm{T}_{10}$ | Term or general term of a geometric sequence | seq-geometric.kp0 | covered |
 | 2013-nov-p1-2.2.2 | $\mathrm{S}_{9}$ | Sum of n terms of a geometric series | seq-geometric.kp1 | covered |
-| 2013-nov-p1-2.3.1 | Write down the value of the $191^{\text{st}}$ term of this sequence. | Sub-sequence of an arithmetic sequence (even terms, multiples of k, interleaved or modified series) | seq-arithmetic | partial |
-| 2013-nov-p1-2.3.2 | Determine the sum of the first $500$ terms of this sequence. | Sub-sequence of an arithmetic sequence (even terms, multiples of k, interleaved or modified series) | seq-arithmetic | partial |
+| 2013-nov-p1-2.3.1 | Write down the value of the $191^{\text{st}}$ term of this sequence. | Sub-sequences of an arithmetic sequence: every k-th term, multiples of m, negative terms, interleaved and shifted series | seq-arithmetic.kp3 | covered |
+| 2013-nov-p1-2.3.2 | Determine the sum of the first $500$ terms of this sequence. | Sub-sequences of an arithmetic sequence: every k-th term, multiples of m, negative terms, interleaved and shifted series | seq-arithmetic.kp3 | covered |
 | 2013-nov-p1-2.4.1 | Calculate the first term of the series $\displaystyle\sum_{k=2}^{20}(4x-1)^{k}$ if $x=1$. | Sigma notation (first term, evaluate, rewrite, telescoping) | seq-arithmetic seq-geometric | missing |
 | 2013-nov-p1-2.4.2 | For which values of $x$ will $\displaystyle\sum_{k=1}^{\infty}(4x-1)^{k}$ exist? | Values of x for which a geometric series converges | seq-infinite.kp1 | covered |
 | 2013-nov-p1-3.1.1 | Determine a formula for the $n^{\text{th}}$ term of the sequence. | Term or general term of an arithmetic sequence (or which term has a value) | seq-arithmetic.kp0 | covered |
 | 2013-nov-p1-3.1.2 | Write down the $4^{\text{th}}$, $5^{\text{th}}$, $6^{\text{th}}$ and $7^{\text{th}}$ terms of the sequence. | Term or general term of an arithmetic sequence (or which term has a value) | seq-arithmetic.kp0 | covered |
-| 2013-nov-p1-3.1.3 | Write down the remainders when each of the first seven terms of the sequence is divided by $3$. | Sub-sequence of an arithmetic sequence (even terms, multiples of k, interleaved or modified series) | seq-arithmetic | partial |
-| 2013-nov-p1-3.1.4 | Calculate the sum of the terms in the arithmetic sequence that are divisible by $3$. | Sub-sequence of an arithmetic sequence (even terms, multiples of k, interleaved or modified series) | seq-arithmetic | partial |
+| 2013-nov-p1-3.1.3 | Write down the remainders when each of the first seven terms of the sequence is divided by $3$. | Sub-sequences of an arithmetic sequence: every k-th term, multiples of m, negative terms, interleaved and shifted series | seq-arithmetic.kp3 | covered |
+| 2013-nov-p1-3.1.4 | Calculate the sum of the terms in the arithmetic sequence that are divisible by $3$. | Sub-sequences of an arithmetic sequence: every k-th term, multiples of m, negative terms, interleaved and shifted series | seq-arithmetic.kp3 | covered |
 | 2013-nov-p1-3.2.1 | $T_{5}$ | Second difference or next terms of a quadratic sequence | seq-quadratic.kp0 | covered |
 | 2013-nov-p1-3.2.2 | $T_{50}$ | Quadratic pattern from a diagram (dots) | seq-quadratic | partial |
 | 2013-nov-p1-4.1 | Write down the coordinates of the $y$-intercept of $f$. | y-intercept: evaluate f(0) | func-eval.kp0 func-eval.kp1 | covered |
@@ -257,7 +257,7 @@ Served now: 537 parts. Held back: 287 (0 unchecked, 287 checked with a gap).
 | 2014-nov-p1-2.1 | Write down the fourth term of the series. | Term or general term of an arithmetic sequence (or which term has a value) | seq-arithmetic.kp0 | covered |
 | 2014-nov-p1-2.2 | Calculate the $251^{\text{st}}$ term of the series. | Term or general term of an arithmetic sequence (or which term has a value) | seq-arithmetic.kp0 | covered |
 | 2014-nov-p1-2.4 | Calculate the sum of the series. | Sum of an arithmetic series, or n from a sum | seq-arithmetic.kp1 seq-arithmetic.kp2 | covered |
-| 2014-nov-p1-2.5 | How many terms in the series are divisible by $4$? | Sub-sequence of an arithmetic sequence (even terms, multiples of k, interleaved or modified series) | seq-arithmetic | partial |
+| 2014-nov-p1-2.5 | How many terms in the series are divisible by $4$? | Sub-sequences of an arithmetic sequence: every k-th term, multiples of m, negative terms, interleaved and shifted series | seq-arithmetic.kp3 | covered |
 | 2014-nov-p1-3.1.1 | Write down the value of $p$. | Second difference or next terms of a quadratic sequence | seq-quadratic.kp0 | covered |
 | 2014-nov-p1-3.1.2 | Determine the $n^{\text{th}}$ term of the sequence. | General term of a quadratic sequence (and evaluate it) | seq-quadratic.kp1 | covered |
 | 2014-nov-p1-3.1.3 | The first difference between two consecutive terms of the sequence is $96$. Calculate the values of these two terms. | Arithmetic sum set equal to a quadratic sequence term | seq-arithmetic seq-quadratic | partial |
@@ -346,8 +346,8 @@ Served now: 537 parts. Held back: 287 (0 unchecked, 287 checked with a gap).
 | 2015-nov-p1-2.4 | Determine $S_{\infty}-S_{n}$ in the form $ab^{n}$, where $S_{n}$ is the sum of the first $n$ terms of the sequence. | Write S∞ − Sn of a geometric series in the form ab^n | seq-infinite seq-geometric | partial |
 | 2015-nov-p1-3.1 | Determine the general term of the series in the form $T_{k}=bk+c$. | Term or general term of an arithmetic sequence (or which term has a value) | seq-arithmetic.kp0 | covered |
 | 2015-nov-p1-3.3 | Show that $S_{n}=4n^{2}-7n$. | Show that S_n equals a given expression in n | seq-arithmetic.kp1 seq-sum-proof.kp0 | covered |
-| 2015-nov-p1-3.4.1 | Write down a numerical expression for $\mathrm{Q}_{6}$. | Sub-sequence of an arithmetic sequence (even terms, multiples of k, interleaved or modified series) | seq-arithmetic | partial |
-| 2015-nov-p1-3.4.2 | Calculate the value of $\mathrm{Q}_{129}$. | Sub-sequence of an arithmetic sequence (even terms, multiples of k, interleaved or modified series) | seq-arithmetic | partial |
+| 2015-nov-p1-3.4.1 | Write down a numerical expression for $\mathrm{Q}_{6}$. | Sub-sequences of an arithmetic sequence: every k-th term, multiples of m, negative terms, interleaved and shifted series | seq-arithmetic.kp3 | covered |
+| 2015-nov-p1-3.4.2 | Calculate the value of $\mathrm{Q}_{129}$. | Sub-sequences of an arithmetic sequence: every k-th term, multiples of m, negative terms, interleaved and shifted series | seq-arithmetic.kp3 | covered |
 | 2015-nov-p1-4.1 | Write down the equation of the asymptote of $f$. | Asymptote of an exponential graph | exp-graph.kp0 | covered |
 | 2015-nov-p1-4.3 | The graph of $g$ is obtained by reflecting the graph of $f$ in the $y$-axis. Write down the equation of $g$. | Equation of a graph reflected in an axis | transform.kp0 | covered |
 | 2015-nov-p1-5.1 | Determine the coordinates of Q. | x-intercept of a line: solve f(x)=0 | func-eval.kp0 linear-eq.kp0 | covered |
@@ -419,8 +419,8 @@ Served now: 537 parts. Held back: 287 (0 unchecked, 287 checked with a gap).
 | 2016-nov-p1-1.2.3 | Determine the values of $x$ for which $f'(x)\geq 0$ | Where f′(x) ≥ 0 for a quadratic f | power-rule.kp0 | covered |
 | 2016-nov-p1-2.1 | Write down the fourth term ($\mathrm{T}_{4}$) of the sequence. | Term or general term of an arithmetic sequence (or which term has a value) | seq-arithmetic.kp0 | covered |
 | 2016-nov-p1-2.2 | Calculate the number of terms in the sequence. | Term or general term of an arithmetic sequence (or which term has a value) | seq-arithmetic.kp0 | covered |
-| 2016-nov-p1-2.3 | Calculate the sum of all the negative numbers in the sequence. | Sub-sequence of an arithmetic sequence (even terms, multiples of k, interleaved or modified series) | seq-arithmetic | partial |
-| 2016-nov-p1-2.4 | Consider the sequence: $5\,;\,1\,;\,-3\,;\,\ldots\,;\,-83\,;\,-87\,;\,\ldots\,;\,-4\,187$ Determine the number of terms  | Sub-sequence of an arithmetic sequence (even terms, multiples of k, interleaved or modified series) | seq-arithmetic | partial |
+| 2016-nov-p1-2.3 | Calculate the sum of all the negative numbers in the sequence. | Sub-sequences of an arithmetic sequence: every k-th term, multiples of m, negative terms, interleaved and shifted series | seq-arithmetic.kp3 | covered |
+| 2016-nov-p1-2.4 | Consider the sequence: $5\,;\,1\,;\,-3\,;\,\ldots\,;\,-83\,;\,-87\,;\,\ldots\,;\,-4\,187$ Determine the number of terms  | Sub-sequences of an arithmetic sequence: every k-th term, multiples of m, negative terms, interleaved and shifted series | seq-arithmetic.kp3 | covered |
 | 2016-nov-p1-3.1.1 | Calculate the value(s) of $x$. | Unknown x when quadratic-sequence terms are expressions | seq-quadratic | partial |
 | 2016-nov-p1-3.1.2 | If $x=0$, determine the position of the first term in the quadratic number pattern for which the sum of the first $n$ fi | Arithmetic sum set equal to a quadratic sequence term | seq-arithmetic seq-quadratic | partial |
 | 2016-nov-p1-3.2.1 | Calculate the length of the $10^{\text{th}}$ rectangle. | Geometric sequence in a context (lengths, areas, percentages) | seq-geometric | partial |
@@ -515,7 +515,7 @@ Served now: 537 parts. Held back: 287 (0 unchecked, 287 checked with a gap).
 | 2017-nov-p1-2.1.1 | Determine the constant second difference of the sequence. | Second difference or next terms of a quadratic sequence | seq-quadratic.kp0 | covered |
 | 2017-nov-p1-2.1.2 | Determine the $n^{\mathrm{th}}$ term ($T_{n}$) of the pattern. | General term of a quadratic sequence (and evaluate it) | seq-quadratic.kp1 | covered |
 | 2017-nov-p1-2.2.1 | Calculate the value of the $15^{\mathrm{th}}$ term of the sequence. | Find x when terms are given as expressions (T2 − T1 = T3 − T2) | seq-arithmetic | partial |
-| 2017-nov-p1-2.2.2 | Calculate the sum of the first $30$ even terms of the sequence. | Sub-sequence of an arithmetic sequence (even terms, multiples of k, interleaved or modified series) | seq-arithmetic | partial |
+| 2017-nov-p1-2.2.2 | Calculate the sum of the first $30$ even terms of the sequence. | Sub-sequences of an arithmetic sequence: every k-th term, multiples of m, negative terms, interleaved and shifted series | seq-arithmetic.kp3 | covered |
 | 2017-nov-p1-3.1 | If $T_{1}+T_{2}=2$, write down an expression for $a$ in terms of $r$. | Find a and r from algebraic conditions (T1 + T2, S∞ minus terms) | seq-geometric seq-infinite | partial |
 | 2017-nov-p1-3.2 | Calculate the values of $a$ and $r$. | Find a and r from algebraic conditions (T1 + T2, S∞ minus terms) | seq-geometric seq-infinite | partial |
 | 2017-nov-p1-4.1 | The gradient of the tangent to the graph of $f$ at the point $\left(-1\,;\,\dfrac{7}{2}\right)$ is $3$. Show that $a=\df | Find a cubic by matching coefficients of its derivative | power-rule.kp0 | partial |

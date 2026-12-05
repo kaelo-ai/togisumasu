@@ -25,6 +25,7 @@ const CAPS_KPS = {
     { name: 'The $n$th term of an arithmetic sequence', keyPrereq: 'seq-linear' },
     { name: 'The sum $S_n$', keyPrereq: 'seq-linear' },
     { name: 'How many terms make a given sum', keyPrereq: 'seq-linear' },
+    { name: 'Terms picked out of an arithmetic sequence', keyPrereq: 'seq-linear' },
   ],
   'seq-geometric': [
     { name: 'The $n$th term of a geometric sequence', keyPrereq: 'exp-int' },

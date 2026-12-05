@@ -231,6 +231,56 @@
     sources: ['Siyavula Everything Maths Grade 12, differential calculus (CC BY)', 'OpenStax Calculus Volume 1, 4.5 (ideas only)', GAP, MEMO],
   }] });
 
+  // ---- seq-arithmetic kp3: sub-sequences -------------------------------------
+  // The sequence 3; 7; 11; ... with every term divisible by 5 ringed.
+  function ringFig() {
+    let b = '';
+    for (let i = 0; i < 10; i++) {
+      const t = 3 + 4 * i, x = 24 + i * 38;
+      b += T(x, 46, t, 'middle', 14);
+      if (t % 5 === 0) b += `<circle cx="${x}" cy="41" r="15" fill="none" stroke="currentColor" stroke-width="2"/>`;
+    }
+    b += T(214, 84, 'divisible by 5: 15, 35, … (every 5th term, d = 5 × 4 = 20)', 'middle', 12);
+    return fig(400, 96, b, 'In 3; 7; 11; … the multiples of 5 come every fifth term');
+  }
+  const SUB = [
+    ['new sequence', 'The picked-out terms are themselves arithmetic: write down their first term and common difference.'],
+    ['every k-th term: d × k', 'Taking every k-th term of a sequence with difference d gives a sequence with difference k·d.'],
+    ['Tₙ = a + (n − 1)d', 'Use the general term to find how many picked-out terms there are.'],
+    ['Sₙ = n/2 (a + l)', 'Sum of an arithmetic series from its first term a and last term l.'],
+  ];
+  add('seq-arithmetic', 3, { title: 'Terms picked out of an arithmetic sequence', steps: [{
+    title: 'Pick out the terms you need: they form a new arithmetic sequence',
+    words: [
+      ['sub-sequence', 'some of the terms of a sequence, taken in order, such as every second term or the negative terms.'],
+      ['even-positioned term', 'term number 2, 4, 6, … of a sequence. Not the same as a term whose value is even.'],
+      ['interleaved pattern', 'two sequences woven together: one in the odd positions and one in the even positions.'],
+    ],
+    explain: `<p>Many exam questions do not ask about the whole sequence, only some of its terms: every second term, the terms divisible by $3$, the negative terms. The key fact is that <b>these picked-out terms form a new arithmetic sequence</b>. So the method is always:</p>
+<ol><li>Write down the first few picked-out terms. Their first term is your new $a$.</li>
+<li>Find the new common difference. Taking every $k$th term multiplies the difference by $k$. Terms divisible by $m$ come every $m$th term when $d$ and $m$ share no factor, so the new difference is $m\times d$. You can see why by writing the <b>remainders</b> when the terms are divided by $m$: for $3;7;11;15;19;23;\ldots$ divided by $5$ they are $3;2;1;0;4;3;\ldots$, a cycle of length $5$, and the remainder is $0$ once in every cycle.</li>
+<li>Find the last picked-out term and use $T_n=a+(n-1)d$ to count them.</li>
+<li>Add them with $S_n=\frac{n}{2}(a+l)$ or $S_n=\frac{n}{2}[2a+(n-1)d]$.</li></ol>
+<p>For an <b>interleaved</b> pattern like $1;2;1;5;1;8;\ldots$, split it into the odd-positioned terms and the even-positioned terms and treat each one separately. For a series that is <b>shifted</b> by one term, such as $Q_n=c+S_{n-1}$, write it in terms of a sum you know.</p>`,
+    fig: ringFig,
+    figNote: 'In $3;7;11;\\ldots$ the multiples of $5$ are $15;35;55;\\ldots$: every fifth term, so the new common difference is $5\\times 4=20$.',
+    reasons: SUB,
+    examples: [
+      { level: 'Start here', fig: none, q: 'Given $11;14;17;20;\\ldots$ Calculate the sum of the first $20$ even terms.',
+        rows: [['14;\\,20;\\,26;\\ldots', 'new sequence'], ['a=14,\\ d=2\\times 3=6', 'every k-th term: d × k'], ['S_{20}=\\tfrac{20}{2}[2(14)+19(6)]=1420', 'Sₙ = n/2 (a + l)']], answer: '$1420$' },
+      { level: 'A step up', fig: none, q: 'Given $3;7;11;\\ldots;399$. How many terms are divisible by $5$, and what is their sum?',
+        rows: [['15;\\,35;\\,55;\\ldots', 'new sequence'], ['d=5\\times 4=20', 'every k-th term: d × k'], ['\\text{last: }395', ''], ['15+(n-1)(20)=395\\Rightarrow n=20', 'Tₙ = a + (n − 1)d'], ['S_{20}=\\tfrac{20}{2}(15+395)=4100', 'Sₙ = n/2 (a + l)']], answer: '$20$ terms; sum $4100$', note: '$399$ is not a multiple of $5$, so the last picked-out term is the largest one below it: $395$.' },
+      { level: 'A step up', fig: none, q: 'Given $14;11;8;\\ldots;-40$. Calculate the sum of all the negative terms.',
+        rows: [['-1;\\,-4;\\,\\ldots;\\,-40', 'new sequence'], ['-1+(n-1)(-3)=-40\\Rightarrow n=14', 'Tₙ = a + (n − 1)d'], ['S_{14}=\\tfrac{14}{2}(-1-40)=-287', 'Sₙ = n/2 (a + l)']], answer: '$-287$' },
+      { level: 'Exam form', fig: none, q: 'The pattern $1;2;1;5;1;8;\\ldots$ continues. Find term $100$ and the sum of the first $100$ terms.',
+        rows: [['\\text{odd positions: }1;1;1;\\ldots', 'new sequence'], ['\\text{even positions: }2;5;8;\\ldots,\\ d=3', 'new sequence'], ['T_{100}=\\text{50th even-positioned term}=2+49(3)=149', 'Tₙ = a + (n − 1)d'], ['S=50(1)+\\tfrac{50}{2}[2(2)+49(3)]=50+3775=3825', 'Sₙ = n/2 (a + l)']], answer: '$T_{100}=149$; sum $3825$' },
+      { level: 'Exam form', fig: none, q: '$Q_1=4$, $Q_2=4+1$, $Q_3=4+1+3$, $Q_4=4+1+3+5$, … Calculate $Q_{21}$.',
+        rows: [['Q_{21}=4+S_{20}\\text{ of }1+3+5+\\ldots', 'new sequence'], ['S_{20}=\\tfrac{20}{2}[2(1)+19(2)]=400', 'Sₙ = n/2 (a + l)'], ['Q_{21}=404', '']], answer: '$404$', note: '$Q_n$ uses one term fewer of the series than its number: $Q_{21}$ has $20$ of them.' },
+    ],
+    tip: 'Write the first three picked-out terms before anything else. Then it is an ordinary arithmetic sequence: new a, new d, count, add.',
+    sources: ['Siyavula Everything Maths Grade 12, sequences and series (CC BY)', GAP, MEMO],
+  }] });
+
   // END LESSONS
   const KpLessonsGaps = G;
   if (typeof module !== 'undefined' && module.exports) module.exports = KpLessonsGaps;
