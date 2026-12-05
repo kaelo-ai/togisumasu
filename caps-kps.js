@@ -182,6 +182,7 @@ const CAPS_KPS = {
   'inclination': [
     { name: 'Inclination from a gradient', keyPrereq: 'lines' },
     { name: 'Parallel and perpendicular gradients', keyPrereq: 'lines' },
+    { name: 'The angle between two lines', keyPrereq: 'lines' },
   ],
   'tangents-circle': [
     { name: 'A point on $x^2+y^2=r^2$', keyPrereq: 'circles' },

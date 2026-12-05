@@ -1836,14 +1836,14 @@
    "status": "covered"
   },
   "ageo.angle-between-lines": {
-   "name": "Angle between two lines or inside a triangle via inclinations",
+   "name": "Angle between two lines from their inclinations (exterior angle of a triangle)",
    "covers": [
-    "inclination",
-    "euc-revision"
+    "inclination"
    ],
-   "kps": [],
-   "status": "partial",
-   "gap": "inclination items convert gradient ↔ angle only; none combine two inclinations with an exterior-angle step."
+   "kps": [
+    "inclination.kp2"
+   ],
+   "status": "covered"
   },
   "euc.tangent-radius-pythagoras": {
    "name": "Tangent ⊥ radius, then Pythagoras",
@@ -3033,7 +3033,7 @@
   "2021-nov-p1-7.4.1": "ageo.inclination",
   "2014-nov-p2-4.3": "ageo.inclination-line",
   "2012-nov-p2-5.4": "ageo.angle-between-lines",
-  "2012-nov-p2-6.9": "ageo.angle-between-lines",
+  "2012-nov-p2-6.9": "ageo.circle-geometry-reasoning",
   "2014-nov-p2-4.2": "ageo.angle-between-lines",
   "2016-nov-p2-3.6": "ageo.angle-between-lines",
   "2017-nov-p2-4.1.4": "ageo.angle-between-lines",

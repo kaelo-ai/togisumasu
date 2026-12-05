@@ -3286,6 +3286,45 @@
       steps: [`Reference angle: $\\tan^{-1}\\frac{${Math.abs(y)}}{${Math.abs(x)}}=${ref}^\\circ$`, `$P$ is in quadrant ${quad}, so $\\theta=${quad === 1 ? `${ref}^\\circ` : quad === 2 ? `180^\\circ-${ref}^\\circ` : quad === 3 ? `180^\\circ+${ref}^\\circ` : `360^\\circ-${ref}^\\circ`}=${t2}^\\circ$`] };
   }
 
+  // inclination kp2: the angle between two lines from their inclinations.
+  function genAngleBetweenLines() {
+    const incl = m => { const t = Math.atan(m) * 180 / Math.PI; return t < 0 ? t + 180 : t; };
+    const r2d = x => Math.round(x * 100) / 100;
+    const mTex = m => frac(Math.round(m * 6), 6).tex;
+    const posM = [frac(1, 2), frac(2, 1), frac(3, 1), frac(1, 3), frac(3, 2), frac(2, 3), frac(4, 1), frac(3, 4)];
+    const negM = posM.map(f => frac(-f.n, f.d)).concat([frac(-1, 1)]);
+    const v = R(0, 2);
+    // Pick gradients (and, for the triangle, integer vertices) that fit together.
+    let m1, m2, tri = [];
+    do {
+      m1 = pick(posM.concat([frac(1, 1)])); m2 = pick(negM); tri = [];
+      for (let B = -6; B <= -1; B++) for (let C = 1; C <= 7; C++) {
+        const x = (m2.v * C - m1.v * B) / (m2.v - m1.v), y = m1.v * (x - B);
+        if (Math.abs(x - Math.round(x)) < 1e-9 && Math.abs(y - Math.round(y)) < 1e-9 && y <= 14) tri.push([B, C, Math.round(x), Math.round(y)]);
+      }
+    } while (v > 0 && !tri.length);
+    const t1 = incl(m1.v), t2 = incl(m2.v), apex = t2 - t1;
+    const stepsIncl = [`$\\tan\\alpha=${m1.tex}\\Rightarrow\\alpha=${r2d(t1)}^\\circ$`, `$\\tan\\beta=${m2.tex}\\Rightarrow\\beta=180^\\circ-${r2d(180 - t2)}^\\circ=${r2d(t2)}^\\circ$`];
+    if (v === 0) {
+      const acute = apex > 90 ? 180 - apex : apex, val = r2d(acute);
+      const fig = plotFig({ xr: [-6, 6], yr: [-6, 6], fns: [x => m1.v * x, x => m2.v * (x - 2) + 2 * m1.v], caption: `Two lines with gradients ${m1.txt} and ${m2.txt}` });
+      return { type: 'num', val, tol: 0.02, ans: `${val}`, ansTex: `${val}^\\circ`,
+        prompt: `Line $\\ell_1$ has gradient $${m1.tex}$ and line $\\ell_2$ has gradient $${m2.tex}$. ${fig} Calculate the acute angle between the two lines, correct to two decimal places.`,
+        hint: 'Find each inclination from $\\tan\\theta=m$. The angle between the lines is the difference of the inclinations (use the exterior angle of the triangle they make with the $x$-axis).',
+        steps: stepsIncl.concat([`Angle between the lines: $${r2d(t2)}^\\circ-${r2d(t1)}^\\circ=${r2d(apex)}^\\circ$ (ext. $\\angle$ of $\\Delta$)`].concat(apex > 90 ? [`The acute angle is $180^\\circ-${r2d(apex)}^\\circ=${val}^\\circ$ ($\\angle$s on a str line)`] : [])) };
+    }
+    // A triangle ABC with B and C on the x-axis and A above: angle BAC.
+    const [B, C, ax, ay] = pick(tri), A = { x: ax, y: ay };
+    const val = r2d(apex);
+    const fig = plotFig({ xr: [B - 2, C + 2], yr: [-2, A.y + 2], fns: [x => m1.v * (x - B), x => m2.v * (x - C)], marks: [B, C], dots: [[B, 0], [C, 0], [A.x, A.y]], caption: `Triangle ABC with B(${B}; 0) and C(${C}; 0) on the x-axis and A(${A.x}; ${A.y})` });
+    const given = v === 1 ? `The line $AB$ has gradient $${m1.tex}$ and the line $AC$ has gradient $${m2.tex}$.` : `$A(${A.x};${A.y})$, $B(${B};0)$ and $C(${C};0)$ are the vertices of $\\triangle ABC$.`;
+    const gsteps = v === 2 ? [`$m_{AB}=\\frac{${A.y}-0}{${A.x}-(${B})}=${m1.tex}$`, `$m_{AC}=\\frac{${A.y}-0}{${A.x}-${C}}=${m2.tex}$`] : [];
+    return { type: 'num', val, tol: 0.02, ans: `${val}`, ansTex: `${val}^\\circ`,
+      prompt: `${given} $B$ and $C$ lie on the $x$-axis and $A$ lies above it. ${fig} Calculate the size of $B\\hat{A}C$, correct to two decimal places.`,
+      hint: `The inclination of $AC$ is an exterior angle of $\\triangle ABC$ at $C$, so it equals $B\\hat{A}C$ plus the inclination of $AB$.`,
+      steps: gsteps.concat([`Inclination of $AB$: $\\tan\\alpha=${m1.tex}$, $\\alpha=${r2d(t1)}^\\circ$`, `Inclination of $AC$: $\\tan\\beta=${m2.tex}$, $\\beta=180^\\circ-${r2d(180 - t2)}^\\circ=${r2d(t2)}^\\circ$`, `$B\\hat{A}C=\\beta-\\alpha=${r2d(t2)}^\\circ-${r2d(t1)}^\\circ=${val}^\\circ$ (ext. $\\angle$ of $\\Delta$)`]) };
+  }
+
   const GENERATORS = {
     'exp-solve': genExpSolve,
     'graph-ineq': genGraphIneq,
@@ -3383,6 +3422,7 @@
   extendGen('derivative-graph', 2, [genConcavity, genInflection]);
   extendGen('seq-arithmetic', 3, [genSeqSubsequence]);
   extendGen('reduction', 2, [genRatioFromPoint]);
+  extendGen('inclination', 2, [genAngleBetweenLines]);
   // END TOG-41 extends
 
 

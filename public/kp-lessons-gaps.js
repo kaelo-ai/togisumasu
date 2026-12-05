@@ -325,6 +325,41 @@ $$\sin\theta=\frac{y}{r},\qquad \cos\theta=\frac{x}{r},\qquad \tan\theta=\frac{y
     sources: ['Siyavula Everything Maths Grade 10–11, trigonometry: the Cartesian plane (CC BY)', 'OpenStax Algebra and Trigonometry 2e, 7.4 (ideas only)', GAP, MEMO],
   }] });
 
+  // ---- inclination kp2: the angle between two lines ---------------------------
+  const ABL = [
+    ['tan θ = m', 'The inclination θ of a line (0° ≤ θ < 180°) satisfies tan θ = m. For a negative gradient θ = 180° − the reference angle.'],
+    ['ext. ∠ of Δ', 'An exterior angle of a triangle equals the sum of the two interior opposite angles.'],
+    ['∠s on a str line', 'Angles on a straight line add up to 180°; use this to turn an obtuse angle into the acute one.'],
+    ['sum of ∠s in Δ', 'The angles of a triangle add up to 180°.'],
+  ];
+  add('inclination', 2, { title: 'The angle between two lines', steps: [{
+    title: 'Two inclinations and an exterior angle',
+    words: [
+      ['inclination', 'the angle a line makes with the positive $x$-axis, measured anticlockwise, between $0^\\circ$ and $180^\\circ$.'],
+      ['exterior angle', 'the angle between one side of a triangle and the extension of the next side.'],
+    ],
+    explain: `<p>Analytic geometry cannot measure an angle between two lines directly, but it can find each line's <b>inclination</b> from its gradient, using $\\tan\\theta=m$. The angle between the lines then comes from a triangle.</p>
+<p>Two lines that cross the $x$-axis make a triangle with it. The larger inclination is an <b>exterior angle</b> of that triangle, so it equals the angle between the lines plus the smaller inclination:</p>
+$$\\text{angle between the lines}=\\beta-\\alpha$$
+<p>where $\\beta$ is the larger inclination and $\\alpha$ the smaller. If the answer is obtuse and you want the acute angle, subtract it from $180^\\circ$.</p>
+<p>The same idea works backwards (find an inclination from a known angle, then its gradient with $m=\\tan\\theta$) and with the $y$-axis (a line meeting the $y$-axis makes an angle of $\\theta-90^\\circ$ with it, by the exterior angle in the triangle with both axes). Keep unrounded values in the calculator until the last line.</p>`,
+    fig: () => plot({ xr: [-5, 6], yr: [-1.5, 6], fns: [x => x + 3, x => -4 / 3 * (x - 4)], marks: [-3, 4], dots: [[-3, 0], [4, 0], [1, 4]], caption: 'A(1; 4), B(−3; 0) and C(4; 0): the inclination of AC is an exterior angle of triangle ABC' }),
+    figNote: 'The inclination of $AC$ ($126{,}87^\\circ$) is an exterior angle at $C$, so $B\\hat{A}C=126{,}87^\\circ-45^\\circ=81{,}87^\\circ$.',
+    reasons: ABL,
+    examples: [
+      { level: 'Start here', fig: none, q: '$A(1;4)$, $B(-3;0)$ and $C(4;0)$ (see the picture). Calculate $B\\hat{A}C$.',
+        rows: [['m_{AB}=\\tfrac{4-0}{1+3}=1,\\ \\alpha=45^\\circ', 'tan θ = m'], ['m_{AC}=\\tfrac{4-0}{1-4}=-\\tfrac{4}{3},\\ \\beta=180^\\circ-53{,}13^\\circ=126{,}87^\\circ', 'tan θ = m'], ['B\\hat{A}C=126{,}87^\\circ-45^\\circ=81{,}87^\\circ', 'ext. ∠ of Δ']], answer: '$81{,}87^\\circ$' },
+      { level: 'A step up', fig: none, q: 'Calculate the acute angle between $y=3x-1$ and $y=-x+5$.',
+        rows: [['\\tan\\alpha=3,\\ \\alpha=71{,}57^\\circ', 'tan θ = m'], ['\\tan\\beta=-1,\\ \\beta=135^\\circ', 'tan θ = m'], ['\\beta-\\alpha=63{,}43^\\circ', 'ext. ∠ of Δ']], answer: '$63{,}43^\\circ$', note: 'It is already acute. If it were obtuse, the acute angle would be $180^\\circ$ minus it.' },
+      { level: 'Working backwards', fig: none, q: '$PQ$ has gradient $-2$. $PR$ also meets the $x$-axis, and $Q\\hat{P}R=71{,}57^\\circ$ in the triangle they make with the $x$-axis. Find the gradient of $PR$.',
+        rows: [['\\text{inclination of }PQ=180^\\circ-63{,}43^\\circ=116{,}57^\\circ', 'tan θ = m'], ['\\text{inclination of }PR=116{,}57^\\circ-71{,}57^\\circ=45^\\circ', 'ext. ∠ of Δ'], ['m_{PR}=\\tan 45^\\circ=1', 'tan θ = m']], answer: '$m_{PR}=1$' },
+      { level: 'Exam form', fig: none, q: 'A line with gradient $-3$ cuts the positive $y$-axis at $K$ and the positive $x$-axis at $R$. Find the acute angle between the line and the $y$-axis.',
+        rows: [['\\tan\\theta=-3,\\ \\theta=180^\\circ-71{,}57^\\circ=108{,}43^\\circ', 'tan θ = m'], ['\\text{angle with the }y\\text{-axis}=108{,}43^\\circ-90^\\circ=18{,}43^\\circ', 'ext. ∠ of Δ']], answer: '$18{,}43^\\circ$', note: 'In the triangle with the two axes, the inclination is an exterior angle at the $x$-axis and the right angle at the origin is one interior angle.' },
+    ],
+    tip: 'Inclinations first, then a triangle: the bigger inclination is the exterior angle. Difference = angle between the lines.',
+    sources: ['Siyavula Everything Maths Grade 11–12, analytical geometry: inclination (CC BY)', GAP, MEMO],
+  }] });
+
   // END LESSONS
   const KpLessonsGaps = G;
   if (typeof module !== 'undefined' && module.exports) module.exports = KpLessonsGaps;
