@@ -1221,6 +1221,277 @@
     "systems.kp0"
    ],
    "status": "covered"
+  },
+  "seq.arith-term": {
+   "name": "Term or general term of an arithmetic sequence (or which term has a value)",
+   "covers": [
+    "seq-arithmetic"
+   ],
+   "kps": [
+    "seq-arithmetic.kp0"
+   ],
+   "status": "covered"
+  },
+  "seq.arith-sum": {
+   "name": "Sum of an arithmetic series, or n from a sum",
+   "covers": [
+    "seq-arithmetic"
+   ],
+   "kps": [
+    "seq-arithmetic.kp1",
+    "seq-arithmetic.kp2"
+   ],
+   "status": "covered"
+  },
+  "seq.arith-sum-symbolic": {
+   "name": "Show that S_n equals a given expression in n",
+   "covers": [
+    "seq-arithmetic",
+    "seq-sum-proof"
+   ],
+   "kps": [
+    "seq-arithmetic.kp1",
+    "seq-sum-proof.kp0"
+   ],
+   "status": "covered"
+  },
+  "seq.arith-unknown-terms": {
+   "name": "Find x when terms are given as expressions (T2 − T1 = T3 − T2)",
+   "covers": [
+    "seq-arithmetic"
+   ],
+   "kps": [],
+   "status": "partial",
+   "gap": "seq-arithmetic items give T1 and d as numbers; none have algebraic terms."
+  },
+  "seq.arith-subsequence": {
+   "name": "Sub-sequence of an arithmetic sequence (even terms, multiples of k, interleaved or modified series)",
+   "covers": [
+    "seq-arithmetic"
+   ],
+   "kps": [],
+   "status": "partial",
+   "gap": "No KP extracts a sub-sequence or works with an interleaved or modified series."
+  },
+  "seq.sigma": {
+   "name": "Sigma notation (first term, evaluate, rewrite, telescoping)",
+   "covers": [
+    "seq-arithmetic",
+    "seq-geometric"
+   ],
+   "kps": [],
+   "status": "missing",
+   "gap": "No KP uses Σ notation."
+  },
+  "seq.arith-quadratic-combined": {
+   "name": "Arithmetic sum set equal to a quadratic sequence term",
+   "covers": [
+    "seq-arithmetic",
+    "seq-quadratic"
+   ],
+   "kps": [],
+   "status": "partial",
+   "gap": "No KP combines sequence types."
+  },
+  "seq.arith-context": {
+   "name": "Arithmetic series in a word or diagram context",
+   "covers": [
+    "seq-arithmetic"
+   ],
+   "kps": [],
+   "status": "partial",
+   "gap": "seq-arithmetic items are bare numbers; no context problems."
+  },
+  "fn.hyperbola-asymptotes": {
+   "name": "Asymptotes (p and q) of a hyperbola",
+   "covers": [
+    "hyperbola"
+   ],
+   "kps": [
+    "hyperbola.kp0"
+   ],
+   "status": "covered"
+  },
+  "fn.hyperbola-rewrite": {
+   "name": "Rewrite (x − d)/(x − p) in the form a/(x − p) + q",
+   "covers": [
+    "hyperbola"
+   ],
+   "kps": [],
+   "status": "partial",
+   "gap": "No KP rewrites a rational function into standard hyperbola form."
+  },
+  "calc.tangent-equation": {
+   "name": "Equation or gradient of the tangent at a point",
+   "covers": [
+    "tangent-calc"
+   ],
+   "kps": [
+    "tangent-calc.kp0",
+    "tangent-calc.kp1"
+   ],
+   "status": "covered"
+  },
+  "calc.tangent-normal": {
+   "name": "Line perpendicular to the tangent (after rewriting a power)",
+   "covers": [
+    "tangent-calc",
+    "power-rule",
+    "lines"
+   ],
+   "kps": [
+    "tangent-calc.kp1",
+    "power-rule.kp1",
+    "lines.kp1"
+   ],
+   "status": "covered"
+  },
+  "calc.rate-of-change": {
+   "name": "Instantaneous rate of change (velocity, rate at time t) from a given formula",
+   "covers": [
+    "tangent-calc"
+   ],
+   "kps": [
+    "tangent-calc.kp0"
+   ],
+   "status": "covered"
+  },
+  "calc.second-derivative-rate": {
+   "name": "Second derivative as a rate (acceleration, maximum rate of change, f″ − f′)",
+   "covers": [
+    "cubic-derivative"
+   ],
+   "kps": [],
+   "status": "missing",
+   "gap": "No KP uses the second derivative."
+  },
+  "calc.average-gradient": {
+   "name": "Average gradient between two points on a curve",
+   "covers": [
+    "tangent-calc",
+    "first-principles"
+   ],
+   "kps": [],
+   "status": "partial",
+   "gap": "No KP asks for an average gradient."
+  },
+  "calc.rate-of-change-model": {
+   "name": "Rate of change after building a formula from geometry (cone volume)",
+   "covers": [
+    "tangent-calc",
+    "power-rule"
+   ],
+   "kps": [],
+   "status": "partial",
+   "gap": "Rate items give the formula; none build it from a shape."
+  },
+  "ageo.circle-centre-radius": {
+   "name": "Centre and radius from the equation of a circle",
+   "covers": [
+    "circles"
+   ],
+   "kps": [
+    "circles.kp0"
+   ],
+   "status": "covered"
+  },
+  "ageo.circle-equation": {
+   "name": "Equation of a circle from its centre and radius or a point on it",
+   "covers": [
+    "circles",
+    "tangents-circle"
+   ],
+   "kps": [
+    "circles.kp0",
+    "tangents-circle.kp0"
+   ],
+   "status": "covered"
+  },
+  "ageo.circle-equation-midpoint": {
+   "name": "Circle equation with centre from a midpoint and radius from a distance",
+   "covers": [
+    "circles",
+    "midpoint-distance"
+   ],
+   "kps": [
+    "circles.kp0",
+    "midpoint-distance.kp0",
+    "midpoint-distance.kp1"
+   ],
+   "status": "covered"
+  },
+  "ageo.circle-geometry-reasoning": {
+   "name": "Circle equation needing Euclidean reasons (∠ in semicircle, tangent ⊥ radius)",
+   "covers": [
+    "circles",
+    "midpoint-distance",
+    "euc-tan-chord"
+   ],
+   "kps": [],
+   "status": "partial",
+   "gap": "No analytic-geometry KP mixes in circle-geometry reasons."
+  },
+  "ageo.circle-intercepts": {
+   "name": "Intercepts or unknown coordinates of a point on a circle (substitute and solve a quadratic)",
+   "covers": [
+    "circles",
+    "quad-factor"
+   ],
+   "kps": [
+    "circles.kp0",
+    "quad-factor.kp0"
+   ],
+   "status": "covered"
+  },
+  "ageo.circle-line-condition": {
+   "name": "Values of t for which a line cuts or misses a circle",
+   "covers": [
+    "circles",
+    "tangents-circle"
+   ],
+   "kps": [],
+   "status": "partial",
+   "gap": "No KP asks when a line cuts, touches or misses a circle."
+  },
+  "ageo.circles-touching": {
+   "name": "Circles touching internally or externally (distance between centres)",
+   "covers": [
+    "circles",
+    "midpoint-distance"
+   ],
+   "kps": [],
+   "status": "partial",
+   "gap": "No KP covers touching circles."
+  },
+  "ageo.midpoint-reverse": {
+   "name": "Endpoint from a midpoint",
+   "covers": [
+    "midpoint-distance"
+   ],
+   "kps": [
+    "midpoint-distance.kp0"
+   ],
+   "status": "covered"
+  },
+  "fn.vertical-distance": {
+   "name": "Vertical distance between two graphs as an expression (and solve or maximise it)",
+   "covers": [
+    "cubic-graph",
+    "func-eval"
+   ],
+   "kps": [],
+   "status": "partial",
+   "gap": "No KP writes the vertical distance between two graphs."
+  },
+  "trig.double-angle-reverse": {
+   "name": "A single-angle ratio from a given cos 2B",
+   "covers": [
+    "double-angle",
+    "basic-identities"
+   ],
+   "kps": [],
+   "status": "partial",
+   "gap": "double-angle items go from θ to 2θ only."
   }
  },
  "leaves": {
@@ -1549,7 +1820,107 @@
   "2021-nov-p1-11": "calc.optimisation-applied",
   "2020-nov-p1-4.2.6": "calc.tangent-parallel-inverse",
   "2021-nov-p2-4.3.1": "ageo.reflect-distance",
-  "2021-nov-p2-4.3.2": "ageo.line-intersection-midpoint"
+  "2021-nov-p2-4.3.2": "ageo.line-intersection-midpoint",
+  "2012-nov-p1-2.2.1": "seq.arith-term",
+  "2014-nov-p1-2.1": "seq.arith-term",
+  "2014-nov-p1-2.2": "seq.arith-term",
+  "2016-nov-p1-2.1": "seq.arith-term",
+  "2013-nov-p1-3.1.1": "seq.arith-term",
+  "2013-nov-p1-3.1.2": "seq.arith-term",
+  "2015-nov-p1-3.1": "seq.arith-term",
+  "2016-nov-p1-2.2": "seq.arith-term",
+  "2018-nov-p1-2.2": "seq.arith-term",
+  "2012-nov-p1-2.2.2": "seq.arith-sum",
+  "2014-nov-p1-2.4": "seq.arith-sum",
+  "2015-nov-p1-3.3": "seq.arith-sum-symbolic",
+  "2020-nov-p1-2.2.3": "seq.arith-sum-symbolic",
+  "2012-nov-p1-2.1": "seq.arith-unknown-terms",
+  "2017-nov-p1-2.2.1": "seq.arith-unknown-terms",
+  "2020-nov-p1-2.1": "seq.arith-unknown-terms",
+  "2013-nov-p1-2.3.1": "seq.arith-subsequence",
+  "2013-nov-p1-2.3.2": "seq.arith-subsequence",
+  "2013-nov-p1-3.1.3": "seq.arith-subsequence",
+  "2013-nov-p1-3.1.4": "seq.arith-subsequence",
+  "2014-nov-p1-2.5": "seq.arith-subsequence",
+  "2016-nov-p1-2.3": "seq.arith-subsequence",
+  "2016-nov-p1-2.4": "seq.arith-subsequence",
+  "2017-nov-p1-2.2.2": "seq.arith-subsequence",
+  "2015-nov-p1-3.4.1": "seq.arith-subsequence",
+  "2015-nov-p1-3.4.2": "seq.arith-subsequence",
+  "2013-nov-p1-2.4.1": "seq.sigma",
+  "2019-nov-p1-3.1": "seq.sigma",
+  "2018-nov-p1-3.4": "seq.sigma",
+  "2018-nov-p1-2.3": "seq.arith-quadratic-combined",
+  "2019-nov-p1-3.2": "seq.arith-context",
+  "2013-nov-p1-6.1.3": "fn.hyperbola-asymptotes",
+  "2014-nov-p1-4.1": "fn.hyperbola-asymptotes",
+  "2018-nov-p1-5.2": "fn.hyperbola-asymptotes",
+  "2019-nov-p1-4.1": "fn.hyperbola-asymptotes",
+  "2020-nov-p1-4.1.1": "fn.hyperbola-asymptotes",
+  "2021-nov-p1-5.1": "fn.hyperbola-asymptotes",
+  "2012-nov-p1-6": "fn.hyperbola-params-from-points",
+  "2013-nov-p1-6.1.1": "fn.hyperbola-params-from-points",
+  "2016-nov-p1-5.5": "fn.hyperbola-params-from-points",
+  "2013-nov-p1-6.1.2": "fn.hyperbola-rewrite",
+  "2013-nov-p1-6.1.4": "fn.hyperbola-symmetry",
+  "2020-nov-p1-4.1.2": "fn.hyperbola-symmetry",
+  "2012-nov-p1-9.2.1": "calc.tangent-equation",
+  "2015-nov-p1-5.6.2": "calc.tangent-equation",
+  "2018-nov-p1-6.5": "calc.tangent-given-gradient",
+  "2021-nov-p1-7.4.2": "calc.tangent-given-gradient",
+  "2016-nov-p1-8.4": "calc.coefficients-from-derivative",
+  "2017-nov-p1-4.1": "calc.coefficients-from-derivative",
+  "2019-nov-p1-7.4": "calc.tangent-normal",
+  "2020-nov-p1-8.5": "calc.concavity",
+  "2012-nov-p1-10.1": "calc.rate-of-change",
+  "2016-nov-p1-10.2": "calc.rate-of-change",
+  "2012-nov-p1-10.2": "calc.second-derivative-rate",
+  "2016-nov-p1-10.3": "calc.second-derivative-rate",
+  "2019-nov-p1-9.3": "calc.second-derivative-rate",
+  "2016-nov-p1-10.1": "fn.read-value-context",
+  "2013-nov-p1-8.1.2": "calc.average-gradient",
+  "2015-nov-p1-10.2": "calc.rate-of-change-model",
+  "2013-nov-p2-6.1": "ageo.circle-centre-radius",
+  "2018-nov-p2-4.1": "ageo.circle-centre-radius",
+  "2012-nov-p2-6.2": "ageo.circle-equation",
+  "2012-nov-p2-6.3": "ageo.circle-equation",
+  "2014-nov-p2-3.1": "ageo.circle-equation",
+  "2014-nov-p2-3.2": "ageo.circle-equation",
+  "2015-nov-p2-4.1": "ageo.circle-equation",
+  "2019-nov-p2-4.1": "ageo.circle-equation",
+  "2020-nov-p2-4.1": "ageo.circle-equation",
+  "2021-nov-p2-3.4.2.1": "ageo.circle-equation",
+  "2018-nov-p2-4.5.2": "ageo.circle-equation",
+  "2021-nov-p2-4.1": "ageo.circle-equation",
+  "2013-nov-p2-6.5": "ageo.circle-equation",
+  "2016-nov-p2-3.7": "ageo.circle-equation-midpoint",
+  "2017-nov-p2-4.1.3": "ageo.circle-equation-midpoint",
+  "2014-nov-p2-3.8": "ageo.circle-geometry-reasoning",
+  "2020-nov-p2-4.2": "ageo.circle-geometry-reasoning",
+  "2014-nov-p2-3.3": "ageo.circle-intercepts",
+  "2015-nov-p2-4.2": "ageo.circle-intercepts",
+  "2013-nov-p2-6.4": "ageo.circle-intercepts",
+  "2017-nov-p2-4.2": "ageo.circle-line-condition",
+  "2019-nov-p2-4.4": "ageo.circle-line-condition",
+  "2018-nov-p2-4.3": "ageo.circles-touching",
+  "2020-nov-p2-4.5": "ageo.circles-touching",
+  "2019-nov-p2-4.2": "ageo.midpoint-reverse",
+  "2014-nov-p1-6.3.1": "fn.vertical-distance",
+  "2018-nov-p1-6.4.1": "fn.vertical-distance",
+  "2019-nov-p2-6.3": "fn.vertical-distance",
+  "2014-nov-p1-6.3.2": "calc.optimisation-applied",
+  "2015-nov-p2-10.1": "euc.chord-pythagoras",
+  "2016-nov-p2-4.1": "euc.angle-reason-cyclic",
+  "2016-nov-p2-9.3": "euc.angle-reason-cyclic",
+  "2016-nov-p2-8.2.1": "euc.angle-reason-chord",
+  "2016-nov-p2-9.2": "euc.converse-cyclic-opp",
+  "2017-nov-p2-10.2.2": "euc.converse-cyclic-opp",
+  "2017-nov-p2-11.2.1.2": "euc.converse-cyclic-opp",
+  "2018-nov-p2-9.2.2": "euc.converse-cyclic-opp",
+  "2016-nov-p2-5.1.2": "trig.express-in-terms-of-p",
+  "2016-nov-p2-5.3": "trig.reduction-double-simplify",
+  "2016-nov-p2-5.4.2": "trig.double-angle-reverse",
+  "2019-nov-p2-5.1": "trig.reduction-simplify"
  },
  "batches": [
   {
@@ -1905,6 +2276,113 @@
     "2021-nov-p2-4.3.2",
     "2021-nov-p2-5.3.1",
     "2021-nov-p2-8.2"
+   ]
+  },
+  {
+   "batch": 4,
+   "checked": "2026-12-05",
+   "scope": "next topics: arithmetic sequences, hyperbola, tangents/rates, analytic circles, cubic-graph distances, cyclic quads, identities",
+   "ids": [
+    "2012-nov-p1-10.1",
+    "2012-nov-p1-10.2",
+    "2012-nov-p1-2.1",
+    "2012-nov-p1-2.2.1",
+    "2012-nov-p1-2.2.2",
+    "2012-nov-p1-6",
+    "2012-nov-p1-9.2.1",
+    "2012-nov-p2-6.2",
+    "2012-nov-p2-6.3",
+    "2013-nov-p1-2.3.1",
+    "2013-nov-p1-2.3.2",
+    "2013-nov-p1-2.4.1",
+    "2013-nov-p1-3.1.1",
+    "2013-nov-p1-3.1.2",
+    "2013-nov-p1-3.1.3",
+    "2013-nov-p1-3.1.4",
+    "2013-nov-p1-6.1.1",
+    "2013-nov-p1-6.1.2",
+    "2013-nov-p1-6.1.3",
+    "2013-nov-p1-6.1.4",
+    "2013-nov-p1-8.1.2",
+    "2013-nov-p2-6.1",
+    "2013-nov-p2-6.4",
+    "2013-nov-p2-6.5",
+    "2014-nov-p1-2.1",
+    "2014-nov-p1-2.2",
+    "2014-nov-p1-2.4",
+    "2014-nov-p1-2.5",
+    "2014-nov-p1-4.1",
+    "2014-nov-p1-6.3.1",
+    "2014-nov-p1-6.3.2",
+    "2014-nov-p2-3.1",
+    "2014-nov-p2-3.2",
+    "2014-nov-p2-3.3",
+    "2014-nov-p2-3.8",
+    "2015-nov-p1-10.2",
+    "2015-nov-p1-3.1",
+    "2015-nov-p1-3.3",
+    "2015-nov-p1-3.4.1",
+    "2015-nov-p1-3.4.2",
+    "2015-nov-p1-5.6.2",
+    "2015-nov-p2-10.1",
+    "2015-nov-p2-4.1",
+    "2015-nov-p2-4.2",
+    "2016-nov-p1-10.1",
+    "2016-nov-p1-10.2",
+    "2016-nov-p1-10.3",
+    "2016-nov-p1-2.1",
+    "2016-nov-p1-2.2",
+    "2016-nov-p1-2.3",
+    "2016-nov-p1-2.4",
+    "2016-nov-p1-5.5",
+    "2016-nov-p1-8.4",
+    "2016-nov-p2-3.7",
+    "2016-nov-p2-4.1",
+    "2016-nov-p2-5.1.2",
+    "2016-nov-p2-5.3",
+    "2016-nov-p2-5.4.2",
+    "2016-nov-p2-8.2.1",
+    "2016-nov-p2-9.2",
+    "2016-nov-p2-9.3",
+    "2017-nov-p1-2.2.1",
+    "2017-nov-p1-2.2.2",
+    "2017-nov-p1-4.1",
+    "2017-nov-p2-10.2.2",
+    "2017-nov-p2-11.2.1.2",
+    "2017-nov-p2-4.1.3",
+    "2017-nov-p2-4.2",
+    "2018-nov-p1-2.2",
+    "2018-nov-p1-2.3",
+    "2018-nov-p1-3.4",
+    "2018-nov-p1-5.2",
+    "2018-nov-p1-6.4.1",
+    "2018-nov-p1-6.5",
+    "2018-nov-p2-4.1",
+    "2018-nov-p2-4.3",
+    "2018-nov-p2-4.5.2",
+    "2018-nov-p2-9.2.2",
+    "2019-nov-p1-3.1",
+    "2019-nov-p1-3.2",
+    "2019-nov-p1-4.1",
+    "2019-nov-p1-7.4",
+    "2019-nov-p1-9.3",
+    "2019-nov-p2-4.1",
+    "2019-nov-p2-4.2",
+    "2019-nov-p2-4.4",
+    "2019-nov-p2-5.1",
+    "2019-nov-p2-6.3",
+    "2020-nov-p1-2.1",
+    "2020-nov-p1-2.2.3",
+    "2020-nov-p1-4.1.1",
+    "2020-nov-p1-4.1.2",
+    "2020-nov-p1-8.5",
+    "2020-nov-p2-4.1",
+    "2020-nov-p2-4.2",
+    "2020-nov-p2-4.5",
+    "2021-nov-p1-5.1",
+    "2021-nov-p1-7.4.2",
+    "2021-nov-p2-3.4.2.1",
+    "2021-nov-p2-4.1"
    ]
   }
  ]

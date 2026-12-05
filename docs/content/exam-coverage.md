@@ -25,17 +25,17 @@ The question was **Nov 2015 Paper 1 Q1.1.3**, solve $2x^{-\frac{5}{3}}=64$, 4 ma
 - **covered**: a knowledge point has a worked example and a practice generator for this type at about this difficulty.
 - **partial**: a knowledge point teaches the idea, but the exam part adds a step or a form the lessons never practise.
 - **missing**: nothing in the course practises it.
-- **checked** parts (326) were classified one by one from the question and the memo working. The other 498 are **unchecked** and held back; the tables give them a first-pass estimate from their first skill tag, only to plan the next batches.
+- **checked** parts (426) were classified one by one from the question and the memo working. The other 398 are **unchecked** and held back; the tables give them a first-pass estimate from their first skill tag, only to plan the next batches.
 
 ## Totals
 
 | | parts | covered | partial | missing |
 |---|---|---|---|---|
-| All (checked + first-pass estimate) | 824 | 640 | 129 | 55 |
-| Checked (gates quizzes) | 326 | 187 | 104 | 35 |
-| Unchecked (estimate only, held) | 498 | 453 | 25 | 20 |
+| All (checked + first-pass estimate) | 824 | 625 | 150 | 49 |
+| Checked (gates quizzes) | 426 | 241 | 143 | 42 |
+| Unchecked (estimate only, held) | 398 | 384 | 7 | 7 |
 
-Served now: 187 parts. Held back: 637 (498 unchecked, 139 checked with a gap).
+Served now: 241 parts. Held back: 583 (398 unchecked, 185 checked with a gap).
 
 ## Batches
 
@@ -45,23 +45,24 @@ Served now: 187 parts. Held back: 637 (498 unchecked, 139 checked with a gap).
 | 1 | parts tagged with Kaelo's mastered topics | 101 | 85 | 15 | 1 |
 | 2 | leftovers in Kaelo's mastered topics, then his frontier topics | 100 | 52 | 38 | 10 |
 | 3 | frontier and next topics: inequalities, inverses, domain/range, concavity, ogives, 3D trig, optimisation | 100 | 31 | 49 | 20 |
+| 4 | next topics: arithmetic sequences, hyperbola, tangents/rates, analytic circles, cubic-graph distances, cyclic quads, identities | 100 | 54 | 39 | 7 |
 
 ## By CAPS unit
 
 | Unit | parts | covered | partial | missing |
 |---|---|---|---|---|
 | M1 Exponents & surds | 17 | 13 | 1 | 3 |
-| M2 Algebra | 57 | 50 | 7 | 0 |
-| M3 Sequences & series | 72 | 66 | 2 | 4 |
-| M4 Functions | 87 | 56 | 27 | 4 |
-| M5 Trig functions | 33 | 22 | 8 | 3 |
-| M6 Finance | 43 | 36 | 6 | 1 |
-| M7 Calculus | 89 | 61 | 16 | 12 |
-| M8 Probability | 75 | 63 | 9 | 3 |
-| M9 Analytical geometry | 131 | 124 | 4 | 3 |
+| M2 Algebra | 57 | 48 | 9 | 0 |
+| M3 Sequences & series | 72 | 55 | 13 | 4 |
+| M4 Functions | 87 | 54 | 32 | 1 |
+| M5 Trig functions | 33 | 22 | 9 | 2 |
+| M6 Finance | 43 | 37 | 4 | 2 |
+| M7 Calculus | 89 | 58 | 19 | 12 |
+| M8 Probability | 75 | 65 | 7 | 3 |
+| M9 Analytical geometry | 131 | 123 | 8 | 0 |
 | M10 Trigonometry | 69 | 43 | 25 | 1 |
 | M11 Sine, cosine & area rules | 24 | 18 | 6 | 0 |
-| M12 Euclidean geometry | 59 | 45 | 11 | 3 |
+| M12 Euclidean geometry | 59 | 46 | 10 | 3 |
 | M13 Statistics | 68 | 43 | 7 | 18 |
 
 ## Top gaps (partial or missing), most parts first
@@ -69,35 +70,35 @@ Served now: 187 parts. Held back: 637 (498 unchecked, 139 checked with a gap).
 | Skill type | parts | marks | status | taught by now | what's missing |
 |---|---|---|---|---|---|
 | Read an ogive: median, percentile, quartiles, frequency above a value, modal class | 15 | 24 | missing | Histograms, ogives, skewness and outliers | No KP draws or reads a cumulative-frequency curve. |
-| Concavity and point of inflection from f″ | 10 | 28 | missing | Cubic graphs from the derivative | No KP uses the second derivative (concave up/down, inflection). |
+| Concavity and point of inflection from f″ | 11 | 33 | missing | Cubic graphs from the derivative | No KP uses the second derivative (concave up/down, inflection). |
+| Sub-sequence of an arithmetic sequence (even terms, multiples of k, interleaved or modified series) | 10 | 32 | partial | Arithmetic sequences and series | No KP extracts a sub-sequence or works with an interleaved or modified series. |
 | Read where f(x) ≥ g(x), f(x)·g(x) ≤ 0 or f(x) > c from a sketch | 10 | 25 | partial | Polynomial inequalities | poly-ineq solves algebraic quadratic inequalities only; no KP reads inequalities off drawn graphs. |
 | A trig ratio from a point P(x;y) and r²=x²+y² | 9 | 16 | partial | Special angles and CAST | No KP finds r from a point and reads sin, cos or tan with its quadrant sign. |
-| calc.rate-of-change | 7 | 22 | partial (est.) | Equations of tangents, Rules of differentiation | tangent-calc finds gradients; rate of change in context is not drilled |
 | Inverse of an exponential (log), its domain after a shift | 7 | 12 | partial | Inverse functions, Logarithmic graphs | inverse KPs cover linear, cubic and rational functions; none swap an exponential for a log. |
 | Range of a parabola, hyperbola or exponential graph | 7 | 11 | partial | Domain of a function | No KP asks for a range; domain KPs only find domains of algebraic functions. |
+| Optimisation from a described model (box, distance, cost, area via similar triangles) | 6 | 36 | partial | Optimisation, Rules of differentiation | optimisation KPs maximise a fixed rectangle area or product; none set up and differentiate a cubic or 1/x model. |
 | Prove a prescribed theorem (proportionality by areas) | 6 | 32 | missing | Proportionality | No KP teaches the examinable theorem proofs. |
-| Optimisation from a described model (box, distance, cost, area via similar triangles) | 5 | 30 | partial | Optimisation, Rules of differentiation | optimisation KPs maximise a fixed rectangle area or product; none set up and differentiate a cubic or 1/x model. |
 | Prove a ratio/product identity combining two similar pairs or similarity with proportion | 5 | 25 | partial | Similarity riders | No KP chains two similar pairs (or similarity plus the proportion theorem) into an identity such as DC²=AB·MD. |
-| fn.vertical-distance-between-graphs | 5 | 22 | missing (est.) | Cubic graphs | no KP maximises the vertical distance between two graphs |
 | Values of x for which a log function lies in a range | 5 | 11 | partial | Logarithmic graphs | No KP reads or solves log inequalities. |
-| trig.identity-simplify | 4 | 14 | partial (est.) | Basic Pythagorean identities | basic-identities simplifies; multi-step proofs of identities are not drilled |
-| seq.sigma-notation | 4 | 12 | missing (est.) | Arithmetic sequences and series | no KP reads or writes sigma notation |
+| Find a and b of graphs from given points and asymptotes | 4 | 13 | partial | Hyperbolas $y=\frac{a}{x+p}+q$ | Hyperbola KPs read asymptotes and intercepts but never substitute a point to find a. |
+| Evaluate without a calculator by reduction, co-functions and double angles | 3 | 17 | partial | Double-angle formulas, Reduction formulae | double-angle KPs start from a given ratio; none compress sin²−cos² or 2sin cos back into one ratio. |
+| Find a cubic by matching coefficients of its derivative | 3 | 14 | partial | Rules of differentiation | No KP compares coefficients of a derivative with a given one. |
+| Vertical distance between two graphs as an expression (and solve or maximise it) | 3 | 13 | partial | Cubic graphs, Function notation | No KP writes the vertical distance between two graphs. |
 | Compound-angle value where the ratios come from a point or a double angle | 3 | 12 | partial | Sum & difference formulas | sum-diff only evaluates special-angle sums; never with ratios read from a point or a given cos 2B. |
 | Solve for the interest or depreciation rate from P, A and n | 3 | 12 | partial | Simple and compound growth and decay | No KP solves A=P(1±i)^n for i (an nth root). |
+| Find x when terms are given as expressions (T2 − T1 = T3 − T2) | 3 | 11 | partial | Arithmetic sequences and series | seq-arithmetic items give T1 and d as numbers; none have algebraic terms. |
 | Prove a line is a tangent by the converse of the tan-chord theorem | 3 | 11 | partial | Circle-geometry riders | No KP practises the converse of the tan-chord theorem. |
-| ageo.circles-touching | 3 | 9 | missing (est.) | Circles | no KP on circles touching (distance between centres) |
 | Values of k for which a shifted graph has roots of a given kind | 3 | 8 | partial | Transformations of graphs | No KP reads root conditions off a shifted graph. |
+| Sigma notation (first term, evaluate, rewrite, telescoping) | 3 | 8 | missing | Arithmetic sequences and series, Geometric sequences and series | No KP uses Σ notation. |
+| Express another ratio in terms of p when sin or cos of an angle is given | 3 | 8 | partial | Basic Pythagorean identities | basic-identities only matches identity forms; no item writes cos or tan in terms of a given sin = √k. |
+| Second derivative as a rate (acceleration, maximum rate of change, f″ − f′) | 3 | 7 | missing | Cubic graphs from the derivative | No KP uses the second derivative. |
+| Axis of symmetry of a hyperbola | 3 | 7 | partial | Hyperbolas $y=\frac{a}{x+p}+q$ | hyperbola KPs cover asymptotes and intercepts only. |
 | stat.grouped-data-mean | 3 | 7 | missing (est.) | Variance and standard deviation | no KP on the mean of grouped data |
 | Prove concyclic by the converse of ∠s in the same segment | 3 | 7 | partial | Circle-geometry riders | Only the opposite-angles converse is practised; no "converse ∠s in the same segment" item. |
-| euc.circle-angle-theorems | 3 | 6 | partial (est.) | Angle at the centre and cyclic quads, Right-triangle trig | KPs drill one theorem at a time; exam parts chain several in an unseen diagram |
 | stat.scatter-plot | 3 | 5 | partial (est.) | Scatter plots and least-squares lines | drawing a scatter plot is not practised |
-| Evaluate without a calculator by reduction, co-functions and double angles | 2 | 12 | partial | Double-angle formulas, Reduction formulae | double-angle KPs start from a given ratio; none compress sin²−cos² or 2sin cos back into one ratio. |
+| Simplify an expression of several reduction terms with identities | 2 | 10 | partial | Reduction formulae, Basic Pythagorean identities | reduction KPs rewrite one ratio at a time; no multi-term simplification with identities. |
 | Derive a symbolic expression in 3D with the sine/cosine rule (and double angles) | 2 | 10 | partial | Three-dimensional trig problems, Law of sines & cosines | trig-3d and oblique items are numeric; none derive a formula in terms of x or θ. |
 | Area of a region bounded by graphs and the axes | 2 | 9 | partial | Function notation, Slope & equations of lines | No KP finds the area of a triangle/trapezium whose vertices are intercepts and intersection points of graphs. |
-| count.arrangements-with-restrictions | 2 | 9 | partial (est.) | Arrangements of letters | repeated letters only; restrictions (ends, together) partly |
-| Set up a cost/area model from a 3D box description | 2 | 7 | partial | Optimisation | optimisation KPs use fixed rectangle/product models; none derive a model from a box. |
-| trig.horizontal-shift | 2 | 7 | missing (est.) | Trigonometric graphs, including tangent, General solution in degrees | no KP on horizontal shifts of trig graphs |
-| fn.parabola-equation-from-points | 2 | 6 | partial (est.) | Parabolas & the vertex | vertex form from the turning point only |
 
 ## Checked parts
 
@@ -105,19 +106,28 @@ Served now: 187 parts. Held back: 637 (498 unchecked, 139 checked with a gap).
 |---|---|---|---|---|
 | 2012-nov-p1-1.1.3 | $x^{2}+7x-8<0$ | Quadratic inequality: rearrange, factorise, critical values | poly-ineq.kp0 | covered |
 | 2012-nov-p1-1.2.2 | The graph of $4y-x=4$ is reflected across the line having equation $y=x$. What is the equation of the reflected line? | Inverse of a line (reflection in y = x), or where f = f⁻¹ | inverse.kp0 | covered |
+| 2012-nov-p1-2.1 | $3x+1\,;\,2x\,;\,3x-7$ are the first three terms of an arithmetic sequence. Calculate the value of $x$. | Find x when terms are given as expressions (T2 − T1 = T3 − T2) | seq-arithmetic | partial |
+| 2012-nov-p1-2.2.1 | Calculate the $11^{\text{th}}$ term of the sequence. | Term or general term of an arithmetic sequence (or which term has a value) | seq-arithmetic.kp0 | covered |
+| 2012-nov-p1-2.2.2 | The sum of the first $n$ terms of this sequence is $-560$. Calculate $n$. | Sum of an arithmetic series, or n from a sum | seq-arithmetic.kp1 seq-arithmetic.kp2 | covered |
 | 2012-nov-p1-4.1.1 | Calculate the coordinates of the $y$-intercept of the graph of $f$. | y-intercept of an exponential graph: f(0) with b^0=1 | func-eval.kp0 exp-int.kp0 | covered |
 | 2012-nov-p1-4.1.2 | Calculate the coordinates of the $x$-intercept of the graph of $f$. | x-intercept of a·b^x+q by same bases | exp-solve.kp0 | covered |
 | 2012-nov-p1-4.1.4 | Write down the range of $f$. | Range of a parabola, hyperbola or exponential graph | domain | partial |
 | 2012-nov-p1-4.2.4 | For which values of $k$ will $f(x)=k$ have two distinct roots? | Values of k for which a shifted graph has roots of a given kind | transform | partial |
 | 2012-nov-p1-5.1 | Use your graph to determine the values of $x$ for which $f(x)\geq -9$. | Read where f(x) ≥ g(x), f(x)·g(x) ≤ 0 or f(x) > c from a sketch | poly-ineq | partial |
+| 2012-nov-p1-6 | The graph of a hyperbola with equation $y=f(x)$ has the following properties: * Domain: $x\in\mathbf{R}$, $x\neq 5$ * Ra | Find a and b of graphs from given points and asymptotes | hyperbola.kp0 | partial |
 | 2012-nov-p1-7.1.1 | Determine the scrap value of the machine at the end of $5$ years. | Book value by reducing-balance depreciation (annual) | growth-decay.kp2 | covered |
 | 2012-nov-p1-7.1.2 | After five years the machine needs to be replaced. During this time, inflation remained constant at $7\%$ per annum. Det | Compound growth amount, or read P off a value graph (annual) | growth-decay.kp1 | covered |
 | 2012-nov-p1-9.1.2 | Calculate the $x$-coordinate of the point at which $f'(x)$ is a maximum. | Concavity and point of inflection from f″ | cubic-derivative | missing |
+| 2012-nov-p1-9.2.1 | Determine the equation of the tangent to the graph of $g$ at $x=-1$. | Equation or gradient of the tangent at a point | tangent-calc.kp0 tangent-calc.kp1 | covered |
+| 2012-nov-p1-10.1 | Calculate the particle's initial velocity. (Velocity is the rate of change of distance.) | Instantaneous rate of change (velocity, rate at time t) from a given formula | tangent-calc.kp0 | covered |
+| 2012-nov-p1-10.2 | Determine the rate at which the velocity of the particle is changing at $t$ seconds. | Second derivative as a rate (acceleration, maximum rate of change, f″ − f′) | cubic-derivative | missing |
 | 2012-nov-p2-3.1 | Write down the range of the marks scored in the Physical Sciences examination. | Range of a data set | five-number.kp0 | covered |
 | 2012-nov-p2-3.3 | How many learners scored less than $70\%$ in the Mathematics examination? | Interpret a quartile as a percentage of the data to count learners | five-number.kp0 | partial |
 | 2012-nov-p2-4.1 | Determine the modal class of the weight of the newspapers collected. | Read an ogive: median, percentile, quartiles, frequency above a value, modal class | histograms | missing |
 | 2012-nov-p2-4.2 | Determine the median weight of the newspapers collected by this group of learners. | Read an ogive: median, percentile, quartiles, frequency above a value, modal class | histograms | missing |
 | 2012-nov-p2-4.3 | How many learners collected more than $60$ kilograms of newspaper? | Read an ogive: median, percentile, quartiles, frequency above a value, modal class | histograms | missing |
+| 2012-nov-p2-6.2 | Determine the coordinates of $\mathrm{L}$. | Equation of a circle from its centre and radius or a point on it | circles.kp0 tangents-circle.kp0 | covered |
+| 2012-nov-p2-6.3 | Determine the equation of the circle with centre $\mathrm{N}$ in the form $(x-a)^{2}+(y-b)^{2}=r^{2}$. | Equation of a circle from its centre and radius or a point on it | circles.kp0 tangents-circle.kp0 | covered |
 | 2012-nov-p2-8.1.1 | Determine the value of $k$. | A trig ratio from a point P(x;y) and r²=x²+y² | special-angles.kp1 | partial |
 | 2012-nov-p2-8.1.2 | Write down the value of $\cos\alpha$. | A trig ratio from a point P(x;y) and r²=x²+y² | special-angles.kp1 | partial |
 | 2012-nov-p2-9.1 | Simplify as far as possible: $\dfrac{\sin^{2}\theta}{\sin(180^{\circ}-\theta)\cdot\cos(90^{\circ}+\theta)+\tan 45^{\circ | Simplify an expression of several reduction terms with identities | reduction.kp0 | partial |
@@ -131,25 +141,45 @@ Served now: 187 parts. Held back: 637 (498 unchecked, 139 checked with a gap).
 | 2013-nov-p1-1.1.2.2 | (b) $2x^{3}-5x^{2}-11x=0$ | Take out x, then the quadratic formula | zeros.kp1 quad-formula.kp0 | covered |
 | 2013-nov-p1-1.1.3 | $-3(x+7)(x-5)<0$ | Quadratic inequality: rearrange, factorise, critical values | poly-ineq.kp0 | covered |
 | 2013-nov-p1-1.3 | Simplify: $\dfrac{3^{2015}+3^{2013}}{9^{1006}}$ | Simplify a sum of powers by taking out the smallest power | exp-solve.kp1 | covered |
+| 2013-nov-p1-2.3.1 | Write down the value of the $191^{\text{st}}$ term of this sequence. | Sub-sequence of an arithmetic sequence (even terms, multiples of k, interleaved or modified series) | seq-arithmetic | partial |
+| 2013-nov-p1-2.3.2 | Determine the sum of the first $500$ terms of this sequence. | Sub-sequence of an arithmetic sequence (even terms, multiples of k, interleaved or modified series) | seq-arithmetic | partial |
+| 2013-nov-p1-2.4.1 | Calculate the first term of the series $\displaystyle\sum_{k=2}^{20}(4x-1)^{k}$ if $x=1$. | Sigma notation (first term, evaluate, rewrite, telescoping) | seq-arithmetic seq-geometric | missing |
+| 2013-nov-p1-3.1.1 | Determine a formula for the $n^{\text{th}}$ term of the sequence. | Term or general term of an arithmetic sequence (or which term has a value) | seq-arithmetic.kp0 | covered |
+| 2013-nov-p1-3.1.2 | Write down the $4^{\text{th}}$, $5^{\text{th}}$, $6^{\text{th}}$ and $7^{\text{th}}$ terms of the sequence. | Term or general term of an arithmetic sequence (or which term has a value) | seq-arithmetic.kp0 | covered |
+| 2013-nov-p1-3.1.3 | Write down the remainders when each of the first seven terms of the sequence is divided by $3$. | Sub-sequence of an arithmetic sequence (even terms, multiples of k, interleaved or modified series) | seq-arithmetic | partial |
+| 2013-nov-p1-3.1.4 | Calculate the sum of the terms in the arithmetic sequence that are divisible by $3$. | Sub-sequence of an arithmetic sequence (even terms, multiples of k, interleaved or modified series) | seq-arithmetic | partial |
 | 2013-nov-p1-4.1 | Write down the coordinates of the $y$-intercept of $f$. | y-intercept: evaluate f(0) | func-eval.kp0 func-eval.kp1 | covered |
 | 2013-nov-p1-4.2 | Determine the coordinates of the $x$-intercepts of $f$. | x-intercepts of a parabola by factoring | quad-factor.kp0 quad-factor.kp1 | covered |
 | 2013-nov-p1-5.1.1 | Determine the value of $k$. | Find the base or a parameter of an exponential graph from a point on it | exp-graph.kp2 | covered |
 | 2013-nov-p1-5.1.3 | For which value(s) of $x$ is $g^{-1}(x)\leq 0$? | Values of x for which a log function lies in a range | log-graph | partial |
 | 2013-nov-p1-5.1.4 | Write down the domain of $h$ if $h(x)=g^{-1}(x-3)$. | Inverse of an exponential (log), its domain after a shift | inverse log-graph | partial |
+| 2013-nov-p1-6.1.1 | Determine the values of $d$ and $p$. | Find a and b of graphs from given points and asymptotes | hyperbola.kp0 | partial |
+| 2013-nov-p1-6.1.2 | Show that the equation of $f$ can be written as $y=\dfrac{-3}{x+1}+1$. | Rewrite (x − d)/(x − p) in the form a/(x − p) + q | hyperbola | partial |
+| 2013-nov-p1-6.1.3 | Write down the coordinates of $\mathrm{P}$. | Asymptotes (p and q) of a hyperbola | hyperbola.kp0 | covered |
+| 2013-nov-p1-6.1.4 | Write down the coordinates of the image of $\mathrm{B}(2\,;\,0)$ if $\mathrm{B}$ is reflected about the axis of symmetry | Axis of symmetry of a hyperbola | hyperbola | partial |
 | 2013-nov-p1-6.2 | The exponential function, $g(x)=p.2^{x}+q$ has a horizontal asymptote at $y=1$ and passes through $(0\,;\,-2)$. Determin | Find the base or a parameter of an exponential graph from a point on it | exp-graph.kp2 | covered |
 | 2013-nov-p1-7.1.2 | Determine the value of $k$. | Solve for n with logs, compounding monthly/quarterly | finance-n.kp0 nominal-effective.kp0 | covered |
 | 2013-nov-p1-7.2.1 | Calculate the maximum amount that the bank will allow Darrel to spend each month on his bond repayments, if Darrel earns | A percentage of an amount | growth-decay.kp0 | covered |
+| 2013-nov-p1-8.1.2 | $\mathrm{A}(x\,;\,23)$, where $x>0$, and $\mathrm{B}(-2\,;\,y)$ are points on the graph of $f$. Calculate the numerical  | Average gradient between two points on a curve | tangent-calc first-principles | partial |
 | 2013-nov-p1-9.3 | Write down the coordinates of a turning point of $h$ if $h$ is defined by $h(x)=2f(x)-4$. | Image of a point (turning point) under f(x−a)+q or 2f(x)−4 | transform.kp0 | partial |
 | 2013-nov-p1-10.2 | After how many seconds does the water stop flowing? | Solve a quadratic by factoring (including a context) | quad-factor.kp0 | covered |
 | 2013-nov-p2-1.1 | Determine the interquartile range. | Five-number summary / interquartile range from data or a summary | five-number.kp0 five-number.kp1 | covered |
 | 2013-nov-p2-3.1 | Estimate the number of people who took more than $15$ minutes to leave the auditorium. | Read an ogive: median, percentile, quartiles, frequency above a value, modal class | histograms | missing |
 | 2013-nov-p2-3.2 | Estimate the number of people who took between $8$ and $12$ minutes to leave the auditorium. | Read an ogive: median, percentile, quartiles, frequency above a value, modal class | histograms | missing |
 | 2013-nov-p2-3.3 | Write down the modal class for the data. | Read an ogive: median, percentile, quartiles, frequency above a value, modal class | histograms | missing |
+| 2013-nov-p2-6.1 | Show that $\mathrm{M}$ is the point $(3\,;\,-1)$. | Centre and radius from the equation of a circle | circles.kp0 | covered |
+| 2013-nov-p2-6.4 | Determine the values of $p$ and $q$. | Intercepts or unknown coordinates of a point on a circle (substitute and solve a quadratic) | circles.kp0 quad-factor.kp0 | covered |
+| 2013-nov-p2-6.5 | Determine the equation of the circle having centre $\mathrm{O}$ and passing through $\mathrm{N}$. | Equation of a circle from its centre and radius or a point on it | circles.kp0 tangents-circle.kp0 | covered |
 | 2013-nov-p2-10.1 | $\cos\alpha$ | A trig ratio from a point P(x;y) and r²=x²+y² | special-angles.kp1 | partial |
 | 2013-nov-p2-10.3 | $\sin(30^{\circ}-\alpha)$ | Compound-angle value where the ratios come from a point or a double angle | sum-diff.kp0 | partial |
 | 2013-nov-p2-13.2 | Calculate the angle each face makes with the base (for example $\mathrm{E}\hat{\mathrm{F}}\mathrm{G}$, where $\mathrm{EF | 3D problem solved with right triangles and Pythagoras | trig-3d.kp0 trig-3d.kp1 | covered |
 | 2014-nov-p1-1.1.3 | $2^{x+2}+2^{x}=20$ | Solve p^(x+a) ± p^(x+b) = c by taking out a common power | exp-solve.kp2 | covered |
 | 2014-nov-p1-1.3 | Solve for $x$: $(x-1)(x-2)<6$ | Quadratic inequality: rearrange, factorise, critical values | poly-ineq.kp0 | covered |
+| 2014-nov-p1-2.1 | Write down the fourth term of the series. | Term or general term of an arithmetic sequence (or which term has a value) | seq-arithmetic.kp0 | covered |
+| 2014-nov-p1-2.2 | Calculate the $251^{\text{st}}$ term of the series. | Term or general term of an arithmetic sequence (or which term has a value) | seq-arithmetic.kp0 | covered |
+| 2014-nov-p1-2.4 | Calculate the sum of the series. | Sum of an arithmetic series, or n from a sum | seq-arithmetic.kp1 seq-arithmetic.kp2 | covered |
+| 2014-nov-p1-2.5 | How many terms in the series are divisible by $4$? | Sub-sequence of an arithmetic sequence (even terms, multiples of k, interleaved or modified series) | seq-arithmetic | partial |
+| 2014-nov-p1-4.1 | Write down the values of $p$ and $q$. | Asymptotes (p and q) of a hyperbola | hyperbola.kp0 | covered |
 | 2014-nov-p1-4.2 | Calculate the $x$-coordinate of $\mathrm{T}$. | x-intercept of a hyperbola | hyperbola.kp1 | covered |
 | 2014-nov-p1-4.3 | Write down the equation of the vertical asymptote of the graph of $h$, if $h(x)=g(x+5)$ | Asymptote after a horizontal shift of a hyperbola | hyperbola.kp0 transform.kp0 | covered |
 | 2014-nov-p1-5.1 | Prove that $a=3$. | Base of a log graph from a point on it | log-graph | partial |
@@ -157,6 +187,8 @@ Served now: 187 parts. Held back: 637 (498 unchecked, 139 checked with a gap).
 | 2014-nov-p1-5.4 | Write down the domain of $g$. | Domain of a log function | domain log-graph | partial |
 | 2014-nov-p1-5.5 | Determine the values of $x$ for which $f(x)\geq-3$. | Values of x for which a log function lies in a range | log-graph | partial |
 | 2014-nov-p1-6.1 | Determine the $x$-coordinate of $\mathrm{S}$, correct to TWO decimal places. | x-intercept of ax^2+c to two decimals | quad-formula.kp0 | covered |
+| 2014-nov-p1-6.3.1 | Write down the length of $\mathrm{QKT}$ in terms of $x$, where $x$ is the $x$-coordinate of $\mathrm{K}$. | Vertical distance between two graphs as an expression (and solve or maximise it) | cubic-graph func-eval | partial |
+| 2014-nov-p1-6.3.2 | Calculate the maximum length of $\mathrm{QT}$. | Optimisation from a described model (box, distance, cost, area via similar triangles) | optimisation power-rule | partial |
 | 2014-nov-p1-7.1 | Exactly five years ago Mpume bought a new car for R$145\,000$. The current book value of this car is R$72\,500$. If the  | Solve for the interest or depreciation rate from P, A and n | growth-decay | partial |
 | 2014-nov-p1-8.4 | Given: $f(x)=2x^{3}-2x^{2}+4x-1$. Determine the interval on which $f$ is concave up. | Concavity and point of inflection from f″ | cubic-derivative | missing |
 | 2014-nov-p1-9.1 | Calculate the coordinates of the turning points of the graph of $f$. | Turning points of a cubic from f'(x)=0 | cubic-derivative.kp0 | covered |
@@ -164,6 +196,10 @@ Served now: 187 parts. Held back: 637 (498 unchecked, 139 checked with a gap).
 | 2014-nov-p1-10.3 | For which value of $h$ will the volume of the box be a maximum? | Optimisation from a described model (box, distance, cost, area via similar triangles) | optimisation power-rule | partial |
 | 2014-nov-p2-1.6 | Use the scatter plot and identify any outlier(s) in the data. | Identify an outlier in a data set or scatter plot | histograms | partial |
 | 2014-nov-p2-2.3 | The traffic department sends speeding fines to all motorists whose speed exceeds $66$ km per hour. Estimate the number o | Read an ogive: median, percentile, quartiles, frequency above a value, modal class | histograms | missing |
+| 2014-nov-p2-3.1 | Write down the length of the radius of the circle having centre $\mathrm{M}$. | Equation of a circle from its centre and radius or a point on it | circles.kp0 tangents-circle.kp0 | covered |
+| 2014-nov-p2-3.2 | Write down the equation of the circle having centre $\mathrm{M}$, in the form $(x-a)^{2}+(y-b)^{2}=r^{2}$. | Equation of a circle from its centre and radius or a point on it | circles.kp0 tangents-circle.kp0 | covered |
+| 2014-nov-p2-3.3 | Calculate the coordinates of $\mathrm{A}$. | Intercepts or unknown coordinates of a point on a circle (substitute and solve a quadratic) | circles.kp0 quad-factor.kp0 | covered |
+| 2014-nov-p2-3.8 | Determine the equation of the circle passing through points $\mathrm{K}$, $\mathrm{L}$ and $\mathrm{M}$ in the form $(x- | Circle equation needing Euclidean reasons (∠ in semicircle, tangent ⊥ radius) | circles midpoint-distance euc-tan-chord | partial |
 | 2014-nov-p2-4.1 | Determine the coordinates of $\mathrm{E}$. | x-intercept of a line: solve f(x)=0 | func-eval.kp0 linear-eq.kp0 | covered |
 | 2014-nov-p2-4.5 | Calculate the area of quadrilateral $\mathrm{DMOE}$. | Area of a region bounded by graphs and the axes | func-eval lines | partial |
 | 2014-nov-p2-5.1 | Show, by calculation, that $x=60^{\circ}$. | Angle or side in a right triangle with special angles | right-tri.kp0 special-angles.kp0 | covered |
@@ -181,10 +217,15 @@ Served now: 187 parts. Held back: 637 (498 unchecked, 139 checked with a gap).
 | 2015-nov-p1-1.1.4 | $\sqrt{2-x}=x-2$ | Solve a radical equation by squaring, then check | radical-eq.kp0 | covered |
 | 2015-nov-p1-1.1.5 | $x^{2}+7x<0$ | Quadratic inequality: rearrange, factorise, critical values | poly-ineq.kp0 | covered |
 | 2015-nov-p1-2.4 | Determine $S_{\infty}-S_{n}$ in the form $ab^{n}$, where $S_{n}$ is the sum of the first $n$ terms of the sequence. | Write S∞ − Sn of a geometric series in the form ab^n | seq-infinite seq-geometric | partial |
+| 2015-nov-p1-3.1 | Determine the general term of the series in the form $T_{k}=bk+c$. | Term or general term of an arithmetic sequence (or which term has a value) | seq-arithmetic.kp0 | covered |
+| 2015-nov-p1-3.3 | Show that $S_{n}=4n^{2}-7n$. | Show that S_n equals a given expression in n | seq-arithmetic.kp1 seq-sum-proof.kp0 | covered |
+| 2015-nov-p1-3.4.1 | Write down a numerical expression for $\mathrm{Q}_{6}$. | Sub-sequence of an arithmetic sequence (even terms, multiples of k, interleaved or modified series) | seq-arithmetic | partial |
+| 2015-nov-p1-3.4.2 | Calculate the value of $\mathrm{Q}_{129}$. | Sub-sequence of an arithmetic sequence (even terms, multiples of k, interleaved or modified series) | seq-arithmetic | partial |
 | 2015-nov-p1-4.3 | The graph of $g$ is obtained by reflecting the graph of $f$ in the $y$-axis. Write down the equation of $g$. | Equation of a graph reflected in an axis | transform.kp0 | covered |
 | 2015-nov-p1-5.1 | Determine the coordinates of Q. | x-intercept of a line: solve f(x)=0 | func-eval.kp0 linear-eq.kp0 | covered |
 | 2015-nov-p1-5.2 | Write down the domain of $h^{-1}$. | Domain of an inverse from a restricted domain | inverse.kp1 | covered |
 | 2015-nov-p1-5.4 | For which value(s) of $x$ will $h(x)=h^{-1}(x)$? | Inverse of a line (reflection in y = x), or where f = f⁻¹ | inverse.kp0 | covered |
+| 2015-nov-p1-5.6.2 | Write down the value of the maximum gradient of the tangent to the graph of $f$. | Equation or gradient of the tangent at a point | tangent-calc.kp0 tangent-calc.kp1 | covered |
 | 2015-nov-p1-6.1.1 | Write down the coordinates of T. | y-intercept: evaluate f(0) | func-eval.kp0 func-eval.kp1 | covered |
 | 2015-nov-p1-6.1.2 | Determine the coordinates of Q. | x-intercepts of a parabola by factoring | quad-factor.kp0 quad-factor.kp1 | covered |
 | 2015-nov-p1-6.1.4 | Determine the value(s) of $x$ for which $g''(x)>0$. | Concavity and point of inflection from f″ | cubic-derivative | missing |
@@ -196,16 +237,20 @@ Served now: 187 parts. Held back: 637 (498 unchecked, 139 checked with a gap).
 | 2015-nov-p1-9.3 | Show that the concavity of $h$ changes at $x=\dfrac{1}{2}$. | Concavity and point of inflection from f″ | cubic-derivative | missing |
 | 2015-nov-p1-9.5 | Determine the value of $x$, given $x<0$, at which the tangent to $h$ is parallel to $g$. | Point where the tangent has a given gradient: solve f'(x)=m | tangent-calc.kp0 cubic-derivative.kp0 | covered |
 | 2015-nov-p1-10.1 | Determine $r$ in terms of $h$. Leave your answer in surd form. | Angle or side in a right triangle with special angles | right-tri.kp0 special-angles.kp0 | covered |
+| 2015-nov-p1-10.2 | Determine the derivative of the volume of water with respect to $h$ when $h$ is equal to $9$ cm. | Rate of change after building a formula from geometry (cone volume) | tangent-calc power-rule | partial |
 | 2015-nov-p1-11.3 | Calculate how many orange balls are in the bag. | Tree diagram with an unknown count leading to a quadratic | trees-tables.kp0 | partial |
 | 2015-nov-p2-1.3 | Identify an outlier in the data set. | Identify an outlier in a data set or scatter plot | histograms | partial |
 | 2015-nov-p2-2.2 | Determine the median of the data. | Median from a frequency table | five-number.kp0 | partial |
 | 2015-nov-p2-3.2 | The equation of MN in the form $y=mx+c$ and give reasons | Equation of a line parallel to another (via the midpoint theorem) | lines.kp1 euc-revision.kp2 | covered |
 | 2015-nov-p2-3.3 | The length of MN | Length from the midpoint theorem | euc-revision.kp2 | covered |
+| 2015-nov-p2-4.1 | Determine the equation of the circle in the form $(x-a)^{2}+(y-b)^{2}=r^{2}$. | Equation of a circle from its centre and radius or a point on it | circles.kp0 tangents-circle.kp0 | covered |
+| 2015-nov-p2-4.2 | Calculate the coordinates of S. | Intercepts or unknown coordinates of a point on a circle (substitute and solve a quadratic) | circles.kp0 quad-factor.kp0 | covered |
 | 2015-nov-p2-5.1.2 | $\cos 23^{\circ}$ | Express another ratio in terms of p when sin or cos of an angle is given | basic-identities | partial |
 | 2015-nov-p2-6.2 | Determine the values of $x$ in the interval $-240^{\circ}\leq x\leq 240^{\circ}$ for which $f(x)>g(x)$. | Read where f(x) ≥ g(x), f(x)·g(x) ≤ 0 or f(x) > c from a sketch | poly-ineq | partial |
 | 2015-nov-p2-7.1 | Determine an expression for $\mathrm{C}\hat{\mathrm{A}}\mathrm{D}$ in terms of $\theta$. | An angle from the angle sum of a triangle | euc-revision.kp0 | covered |
 | 2015-nov-p2-7.3 | If it is given that $x=2$, calculate AB, the height of the piece of wood. | 3D problem solved with right triangles and Pythagoras | trig-3d.kp0 trig-3d.kp1 | covered |
 | 2015-nov-p2-9.5 | S is a point in the circle such that the points A, S, K and B are concyclic. Explain why A, S, B and T are also concycli | Prove concyclic by the converse of ∠s in the same segment | euc-circle-riders | partial |
+| 2015-nov-p2-10.1 | Calculate, with reasons, the length of DC. | Perpendicular from centre bisects a chord, then Pythagoras with algebra | euc-chords.kp0 | covered |
 | 2015-nov-p2-10.2.1 | Calculate, with reasons, the length of CF. | A ratio or length from the proportionality theorem | euc-proportion.kp0 | covered |
 | 2015-nov-p2-10.2.3 | Calculate the length of AC. | A length from one pair of similar triangles | euc-similar.kp1 | covered |
 | 2015-nov-p2-10.2.4 | Write down, giving reasons, the radius of the circle passing through points A, B and C. | Converse of ∠ in a semicircle, or proving a chord is not a diameter | euc-circle-riders | partial |
@@ -214,6 +259,10 @@ Served now: 187 parts. Held back: 637 (498 unchecked, 139 checked with a gap).
 | 2016-nov-p1-1.1.4 | $3^{x+3}-3^{x+2}=486$ | Solve p^(x+a) ± p^(x+b) = c by taking out a common power | exp-solve.kp2 | covered |
 | 2016-nov-p1-1.2.1 | Solve for $x$ if $f(x)=0$ | Solve a quadratic by factoring (including a context) | quad-factor.kp0 | covered |
 | 2016-nov-p1-1.2.2 | Solve for $x$ if $f(x)<0$ | Quadratic inequality: rearrange, factorise, critical values | poly-ineq.kp0 | covered |
+| 2016-nov-p1-2.1 | Write down the fourth term ($\mathrm{T}_{4}$) of the sequence. | Term or general term of an arithmetic sequence (or which term has a value) | seq-arithmetic.kp0 | covered |
+| 2016-nov-p1-2.2 | Calculate the number of terms in the sequence. | Term or general term of an arithmetic sequence (or which term has a value) | seq-arithmetic.kp0 | covered |
+| 2016-nov-p1-2.3 | Calculate the sum of all the negative numbers in the sequence. | Sub-sequence of an arithmetic sequence (even terms, multiples of k, interleaved or modified series) | seq-arithmetic | partial |
+| 2016-nov-p1-2.4 | Consider the sequence: $5\,;\,1\,;\,-3\,;\,\ldots\,;\,-83\,;\,-87\,;\,\ldots\,;\,-4\,187$ Determine the number of terms  | Sub-sequence of an arithmetic sequence (even terms, multiples of k, interleaved or modified series) | seq-arithmetic | partial |
 | 2016-nov-p1-4.2 | Determine the coordinates of $\mathrm{R}$. | y-intercept of an exponential graph: f(0) with b^0=1 | func-eval.kp0 exp-int.kp0 | covered |
 | 2016-nov-p1-4.3 | Calculate the value of $a$. | Find the base or a parameter of an exponential graph from a point on it | exp-graph.kp2 | covered |
 | 2016-nov-p1-4.4 | $\mathrm{D}$ is a point such that $\mathrm{DQ}\parallel y$-axis and $\mathrm{DP}\parallel x$-axis. Calculate the length  | Read a point off an exponential graph, then solve a same-base equation | exp-graph.kp1 exp-solve.kp0 | covered |
@@ -221,16 +270,26 @@ Served now: 187 parts. Held back: 637 (498 unchecked, 139 checked with a gap).
 | 2016-nov-p1-5.2 | Write down the range of $f$. | Range of a parabola, hyperbola or exponential graph | domain | partial |
 | 2016-nov-p1-5.3 | For which value(s) of $x$ will $g(x)\geq 0$? | Read where f(x) ≥ g(x), f(x)·g(x) ≤ 0 or f(x) > c from a sketch | poly-ineq | partial |
 | 2016-nov-p1-5.4 | Determine the equation of the vertical asymptote of the graph of $h$ if $h(x)=g(x+4)$ | Asymptote after a horizontal shift of a hyperbola | hyperbola.kp0 transform.kp0 | covered |
+| 2016-nov-p1-5.5 | Determine the values of $p$ and $t$. | Find a and b of graphs from given points and asymptotes | hyperbola.kp0 | partial |
 | 2016-nov-p1-5.6 | Write down the values of $x$ for which $f(x)\cdot g'(x)\geq 0$ | Read where f(x) ≥ g(x), f(x)·g(x) ≤ 0 or f(x) > c from a sketch | poly-ineq | partial |
 | 2016-nov-p1-6.2 | Write down the equation of $g^{-1}(x)$, the inverse of $g$, in the form $y=\ldots$ | Inverse of an exponential (log), its domain after a shift | inverse log-graph | partial |
 | 2016-nov-p1-6.4 | Write down the solution to $\log_{2}(3-x)=x$. | Inverse of an exponential (log), its domain after a shift | inverse log-graph | partial |
 | 2016-nov-p1-7.1 | Calculate the amount Thabiso owed the bank on $1$ August $2016$, a month before he paid his first monthly instalment. | Compound growth with monthly/quarterly compounding | growth-decay.kp1 nominal-effective.kp0 | covered |
 | 2016-nov-p1-7.2 | Having paid the first monthly instalment on $1$ September $2016$, Thabiso will still pay his last monthly instalment on  | Loan instalment from the present-value formula | annuity-pv.kp0 annuity-fv.kp1 | covered |
+| 2016-nov-p1-8.4 | $g(x)=-8x+20$ is a tangent to $f(x)=x^{3}+ax^{2}+bx+18$ at $x=1$. Calculate the values of $a$ and $b$. | Find a cubic by matching coefficients of its derivative | power-rule.kp0 | partial |
 | 2016-nov-p1-9.2 | For which values of $x$ is $f$ concave down? | Concavity and point of inflection from f″ | cubic-derivative | missing |
+| 2016-nov-p1-10.1 | Determine the number of molecules of the drug in the bloodstream $3$ hours after the drug was taken. | Evaluate a context function at a given input (e.g. t = 0) | func-eval.kp0 | covered |
+| 2016-nov-p1-10.2 | Determine the rate at which the number of molecules of the drug in the bloodstream is changing at exactly $2$ hours afte | Instantaneous rate of change (velocity, rate at time t) from a given formula | tangent-calc.kp0 | covered |
+| 2016-nov-p1-10.3 | How many hours after taking the drug will the rate at which the number of molecules of the drug in the bloodstream is ch | Second derivative as a rate (acceleration, maximum rate of change, f″ − f′) | cubic-derivative | missing |
 | 2016-nov-p2-2.2 | Calculate the range of the heights. | Range of a data set | five-number.kp0 | covered |
 | 2016-nov-p2-2.5 | Eighty learners are less than $x$ metres in height. Estimate $x$. | Read an ogive: median, percentile, quartiles, frequency above a value, modal class | histograms | missing |
+| 2016-nov-p2-3.7 | Determine the equation of the circle passing through points $\mathrm{D}$, $\mathrm{B}$ and $\mathrm{C}$ in the form $(x- | Circle equation with centre from a midpoint and radius from a distance | circles.kp0 midpoint-distance.kp0 midpoint-distance.kp1 | covered |
+| 2016-nov-p2-4.1 | Give a reason why $\mathrm{T}\hat{\mathrm{S}}\mathrm{R}=90^{\circ}$. | Angle with reason: centre, same segment, semicircle, cyclic quad, isosceles radii | euc-cyclic.kp0 euc-cyclic.kp1 | covered |
 | 2016-nov-p2-4.4.3 | Calculate $\sin\mathrm{R}$. | A trig ratio from lengths found with the distance formula | right-tri.kp0 midpoint-distance.kp1 | covered |
 | 2016-nov-p2-5.1.1 | $\sin 196^{\circ}$ | Write a reduced ratio in terms of p = sin of an acute angle (no root) | reduction.kp0 | covered |
+| 2016-nov-p2-5.1.2 | $\cos 16^{\circ}$ | Express another ratio in terms of p when sin or cos of an angle is given | basic-identities | partial |
+| 2016-nov-p2-5.3 | Simplify $\dfrac{\sqrt{1-\cos^{2}2A}}{\cos(-A)\cdot\cos(90^{\circ}+A)}$ completely, given that $0^{\circ}<A<90^{\circ}$. | Evaluate without a calculator by reduction, co-functions and double angles | double-angle.kp0 | partial |
+| 2016-nov-p2-5.4.2 | $\sin B$ | A single-angle ratio from a given cos 2B | double-angle basic-identities | partial |
 | 2016-nov-p2-5.4.3 | $\cos(B+45^{\circ})$ | Compound-angle value where the ratios come from a point or a double angle | sum-diff.kp0 | partial |
 | 2016-nov-p2-7.1 | Calculate the length of $\mathrm{OB}$. | 3D problem solved with right triangles and Pythagoras | trig-3d.kp0 trig-3d.kp1 | covered |
 | 2016-nov-p2-7.2 | Show that $\cos\theta=\dfrac{3}{2\sqrt{x^{2}+\dfrac{9}{2}}}$. | Derive a symbolic expression in 3D with the sine/cosine rule (and double angles) | trig-3d oblique | partial |
@@ -238,9 +297,12 @@ Served now: 187 parts. Held back: 637 (498 unchecked, 139 checked with a gap).
 | 2016-nov-p2-8.1.1 | Give a reason why $\hat{\mathrm{P}}_{2}=70^{\circ}$. | Angle or parallel lines with reason: corresponding, alternate, co-interior, ext ∠ of △ | euc-revision.kp0 | covered |
 | 2016-nov-p2-8.1.2.1 | (a) $\hat{\mathrm{Q}}_{1}$ | Angle with reason: centre, same segment, semicircle, cyclic quad, isosceles radii | euc-cyclic.kp0 euc-cyclic.kp1 | covered |
 | 2016-nov-p2-8.1.2.2 | (b) $\hat{\mathrm{P}}_{1}$ | Angle with reason: tan-chord, tangent ⊥ radius, tangents from a point | euc-tan-chord.kp0 euc-tan-chord.kp1 | covered |
+| 2016-nov-p2-8.2.1 | Calculate $\mathrm{AT}$. | Reason: line from centre to midpoint of chord | euc-chords.kp1 | covered |
 | 2016-nov-p2-8.2.2 | If $\mathrm{OS}=\dfrac{7}{15}\mathrm{OT}$, calculate the radius $\mathrm{OA}$ of the circle. | Perpendicular from centre bisects a chord, then Pythagoras with algebra | euc-chords.kp0 | covered |
 | 2016-nov-p2-9.1.1 | $\hat{\mathrm{B}}_{1}=x$ | Angle with reason: tan-chord, tangent ⊥ radius, tangents from a point | euc-tan-chord.kp0 euc-tan-chord.kp1 | covered |
 | 2016-nov-p2-9.1.2 | $\mathrm{B}\hat{\mathrm{C}}\mathrm{D}=\hat{\mathrm{B}}_{1}$ | Angle or parallel lines with reason: corresponding, alternate, co-interior, ext ∠ of △ | euc-revision.kp0 | covered |
+| 2016-nov-p2-9.2 | Prove that $\mathrm{BCDE}$ is a cyclic quadrilateral. | Prove a quad is cyclic: opposite angles supplementary | euc-circle-riders.kp1 | covered |
+| 2016-nov-p2-9.3 | Which TWO other angles are each equal to $x$? | Angle with reason: centre, same segment, semicircle, cyclic quad, isosceles radii | euc-cyclic.kp0 euc-cyclic.kp1 | covered |
 | 2016-nov-p2-9.4 | Prove that $\hat{\mathrm{B}}_{2}=\hat{\mathrm{C}}_{1}$. | Multi-step circle angle chase or proof (equal sides, bisector) | euc-circle-riders.kp0 euc-circle-riders.kp1 | covered |
 | 2016-nov-p2-10.1 | Prove the theorem which states that $\dfrac{\mathrm{PS}}{\mathrm{SQ}}=\dfrac{\mathrm{PT}}{\mathrm{TR}}$. | Prove a prescribed theorem (proportionality by areas) | euc-proportion | missing |
 | 2016-nov-p2-10.2.1 | Give a reason why $\mathrm{G}\hat{\mathrm{F}}\mathrm{M}=\mathrm{L}\hat{\mathrm{K}}\mathrm{M}$. | Angle or parallel lines with reason: corresponding, alternate, co-interior, ext ∠ of △ | euc-revision.kp0 | covered |
@@ -251,6 +313,9 @@ Served now: 187 parts. Held back: 637 (498 unchecked, 139 checked with a gap).
 | 2017-nov-p1-1.1.1 | $x^{2}+9x+14=0$ | Solve a quadratic by factoring (including a context) | quad-factor.kp0 | covered |
 | 2017-nov-p1-1.1.3 | $\sqrt{x^{2}-5}=2\sqrt{x}$ | Solve a radical equation by squaring, then check | radical-eq.kp0 | covered |
 | 2017-nov-p1-1.3.1 | Solve for $x$ if $f(x)>0$. | Quadratic inequality: rearrange, factorise, critical values | poly-ineq.kp0 | covered |
+| 2017-nov-p1-2.2.1 | Calculate the value of the $15^{\mathrm{th}}$ term of the sequence. | Find x when terms are given as expressions (T2 − T1 = T3 − T2) | seq-arithmetic | partial |
+| 2017-nov-p1-2.2.2 | Calculate the sum of the first $30$ even terms of the sequence. | Sub-sequence of an arithmetic sequence (even terms, multiples of k, interleaved or modified series) | seq-arithmetic | partial |
+| 2017-nov-p1-4.1 | The gradient of the tangent to the graph of $f$ at the point $\left(-1\,;\,\dfrac{7}{2}\right)$ is $3$. Show that $a=\df | Find a cubic by matching coefficients of its derivative | power-rule.kp0 | partial |
 | 2017-nov-p1-4.2 | Calculate the $x$-intercepts of $f$. | x-intercepts of a parabola by factoring | quad-factor.kp0 quad-factor.kp1 | covered |
 | 2017-nov-p1-4.5 | Use the graph to determine the values of $x$ for which $f(x)>6$. | Read where f(x) ≥ g(x), f(x)·g(x) ≤ 0 or f(x) > c from a sketch | poly-ineq | partial |
 | 2017-nov-p1-4.7 | Write down the values of $x$ for which $f(x)\cdot g(x)\le 0$. | Read where f(x) ≥ g(x), f(x)·g(x) ≤ 0 or f(x) > c from a sketch | poly-ineq | partial |
@@ -267,6 +332,8 @@ Served now: 187 parts. Held back: 637 (498 unchecked, 139 checked with a gap).
 | 2017-nov-p1-10.2 | Calculate the value of $x$. | Three-set Venn diagram from survey counts | venn.kp0 | partial |
 | 2017-nov-p1-10.3 | Calculate the probability that a learner, chosen randomly, uses only ONE of these applications. | Three-set Venn diagram from survey counts | venn.kp0 | partial |
 | 2017-nov-p2-2.1.2 | The interquartile range of the data | Five-number summary / interquartile range from data or a summary | five-number.kp0 five-number.kp1 | covered |
+| 2017-nov-p2-4.1.3 | The equation of the circle in the form $(x-a)^{2}+(y-b)^{2}=r^{2}$ | Circle equation with centre from a midpoint and radius from a distance | circles.kp0 midpoint-distance.kp0 midpoint-distance.kp1 | covered |
+| 2017-nov-p2-4.2 | Determine the values of $t$ such that the line $y=\dfrac{1}{2}x+t$ cuts the circle at two different points. | Values of t for which a line cuts or misses a circle | circles tangents-circle | partial |
 | 2017-nov-p2-5.2.1 | $t$ | A trig ratio from a point P(x;y) and r²=x²+y² | special-angles.kp1 | partial |
 | 2017-nov-p2-5.2.2 | $\tan\beta$ | A trig ratio from a point P(x;y) and r²=x²+y² | special-angles.kp1 | partial |
 | 2017-nov-p2-7.1 | Write down the size of $\mathrm{A}\hat{\mathrm{B}}\mathrm{C}$. | 3D problem solved with right triangles and Pythagoras | trig-3d.kp0 trig-3d.kp1 | covered |
@@ -278,18 +345,26 @@ Served now: 187 parts. Held back: 637 (498 unchecked, 139 checked with a gap).
 | 2017-nov-p2-9.2 | If it is further given that $\mathrm{AH}=15$ and $\mathrm{ED}=12$, calculate the length of $\mathrm{EK}$. | A ratio or length from the proportionality theorem | euc-proportion.kp0 | covered |
 | 2017-nov-p2-10.1 | Give a reason why $\mathrm{OV}\perp\mathrm{MN}$. | Reason: line from centre to midpoint of chord | euc-chords.kp1 | covered |
 | 2017-nov-p2-10.2.1 | $\mathrm{MN}\parallel\mathrm{TS}$ | Angle with reason: tan-chord, tangent ⊥ radius, tangents from a point | euc-tan-chord.kp0 euc-tan-chord.kp1 | covered |
+| 2017-nov-p2-10.2.2 | $\mathrm{TMNS}$ is a cyclic quadrilateral | Prove a quad is cyclic: opposite angles supplementary | euc-circle-riders.kp1 | covered |
 | 2017-nov-p2-11.1 | Prove the theorem which states that $\mathrm{M}\hat{\mathrm{N}}\mathrm{Q}=\hat{\mathrm{K}}$. | Prove a prescribed theorem (proportionality by areas) | euc-proportion | missing |
 | 2017-nov-p2-11.2.1.1 | (a) $\hat{\mathrm{D}}_{3}=90^{\circ}$ | Angle with reason: centre, same segment, semicircle, cyclic quad, isosceles radii | euc-cyclic.kp0 euc-cyclic.kp1 | covered |
+| 2017-nov-p2-11.2.1.2 | (b) $\mathrm{ABDE}$ is a cyclic quadrilateral | Prove a quad is cyclic: opposite angles supplementary | euc-circle-riders.kp1 | covered |
 | 2017-nov-p2-11.2.1.3 | (c) $\hat{\mathrm{D}}_{2}=x$ | Angle with reason: tan-chord, tangent ⊥ radius, tangents from a point | euc-tan-chord.kp0 euc-tan-chord.kp1 | covered |
 | 2017-nov-p2-11.2.2.1 | (a) $\mathrm{AD}=\mathrm{AE}$ | Multi-step circle angle chase or proof (equal sides, bisector) | euc-circle-riders.kp0 euc-circle-riders.kp1 | covered |
 | 2017-nov-p2-11.2.2.2 | (b) $\triangle\mathrm{ADB}\parallel\triangle\mathrm{ACD}$ | Prove △s similar (∠∠∠) with angles from circle theorems | euc-similar.kp0 euc-tan-chord.kp1 | covered |
 | 2018-nov-p1-1.1.3 | $x^{2}-3x-10>0$ | Quadratic inequality: rearrange, factorise, critical values | poly-ineq.kp0 | covered |
 | 2018-nov-p1-1.1.4 | $3\sqrt{x}=x-4$ | Solve a radical equation by squaring, then check | radical-eq.kp0 | covered |
 | 2018-nov-p1-1.3 | If $3^{9x}=64$ and $5^{\sqrt{p}}=64$, calculate, WITHOUT the use of a calculator, the value of: $\dfrac{\left[3^{x-1}\ri | Use a given exponential equation (3^(9x) = 64) to evaluate another power | exp-int | missing |
+| 2018-nov-p1-2.2 | Given the arithmetic sequence: $35\,;\,28\,;\,21\,;\,\ldots$ Calculate which term of the sequence will have a value of $ | Term or general term of an arithmetic sequence (or which term has a value) | seq-arithmetic.kp0 | covered |
+| 2018-nov-p1-2.3 | For which value of $n$ will the sum of the first $n$ terms of the arithmetic sequence in QUESTION 2.2 be equal to the $n | Arithmetic sum set equal to a quadratic sequence term | seq-arithmetic seq-quadratic | partial |
+| 2018-nov-p1-3.4 | If $\displaystyle\sum_{k=1}^{20}3(2)^{1-k}=p$, write down $\displaystyle\sum_{k=1}^{20}24(2)^{-k}$ in terms of $p$. | Sigma notation (first term, evaluate, rewrite, telescoping) | seq-arithmetic seq-geometric | missing |
 | 2018-nov-p1-4.2 | If R is the reflection of P in the line $y=x$, write down the coordinates of R. | Reflect a point in y = x (swap coordinates) | inverse.kp2 | covered |
 | 2018-nov-p1-5.1 | Write down the domain of $f$. | Domain of a hyperbola (x ≠ asymptote) | domain.kp1 | covered |
+| 2018-nov-p1-5.2 | Write down the asymptotes of $f$. | Asymptotes (p and q) of a hyperbola | hyperbola.kp0 | covered |
 | 2018-nov-p1-6.2 | Calculate the coordinates of A and B. | x-intercepts of a parabola by factoring | quad-factor.kp0 quad-factor.kp1 | covered |
 | 2018-nov-p1-6.3 | Determine the range of $f$. | Range of a parabola, hyperbola or exponential graph | domain | partial |
+| 2018-nov-p1-6.4.1 | Determine the length of OT if T lies on the negative $x$-axis. Show ALL your working. | Vertical distance between two graphs as an expression (and solve or maximise it) | cubic-graph func-eval | partial |
+| 2018-nov-p1-6.5 | Determine the equation of the tangent to $f$ drawn parallel to $g$. | Point where the tangent has a given gradient: solve f'(x)=m | tangent-calc.kp0 cubic-derivative.kp0 | covered |
 | 2018-nov-p1-7.1.2 | If Selby decides to withdraw R$100\,000$ from the account at the end of three years from now, how much will he have in t | Future value of an annuity less a withdrawal grown at compound interest | annuity-fv | partial |
 | 2018-nov-p1-9.1.1 | Show that $b=1$, $c=-16$ and $d=20$. | Cubic from an x-intercept and a turning point on the x-axis (double root) | zeros.kp1 | partial |
 | 2018-nov-p1-10.1 | Write down $\mathrm{AH}:\mathrm{HG}$. | A ratio or length from the proportionality theorem | euc-proportion.kp0 | covered |
@@ -300,6 +375,9 @@ Served now: 187 parts. Held back: 637 (498 unchecked, 139 checked with a gap).
 | 2018-nov-p2-1.1.4 | How many food items were ordered in the last $15$ minutes? | Read an ogive: median, percentile, quartiles, frequency above a value, modal class | histograms | missing |
 | 2018-nov-p2-1.1.5 | Determine the $75^{\mathrm{th}}$ percentile for the data. | Read an ogive: median, percentile, quartiles, frequency above a value, modal class | histograms | missing |
 | 2018-nov-p2-1.1.6 | Calculate the interquartile range of the data. | Read an ogive: median, percentile, quartiles, frequency above a value, modal class | histograms | missing |
+| 2018-nov-p2-4.1 | Write down the coordinates of $\mathrm{F}$. | Centre and radius from the equation of a circle | circles.kp0 | covered |
+| 2018-nov-p2-4.3 | Write down the length of $\mathrm{HG}$. | Circles touching internally or externally (distance between centres) | circles midpoint-distance | partial |
+| 2018-nov-p2-4.5.2 | The equation of the circle with centre $\mathrm{G}$ in terms of $m$ and $n$ in the form $(x-a)^{2}+(y-b)^{2}=r^{2}$ | Equation of a circle from its centre and radius or a point on it | circles.kp0 tangents-circle.kp0 | covered |
 | 2018-nov-p2-5.1.1 | Calculate the value of $k$. | A trig ratio from a point P(x;y) and r²=x²+y² | special-angles.kp1 | partial |
 | 2018-nov-p2-5.1.2.1 | (a) $\tan\theta$ | A trig ratio from a point P(x;y) and r²=x²+y² | special-angles.kp1 | partial |
 | 2018-nov-p2-5.1.2.3 | (c) $\sin(\theta+60^{\circ})$ in the form $\dfrac{a+b}{\sqrt{20}}$ | Compound-angle value where the ratios come from a point or a double angle | sum-diff.kp0 | partial |
@@ -317,6 +395,7 @@ Served now: 187 parts. Held back: 637 (498 unchecked, 139 checked with a gap).
 | 2018-nov-p2-9.1 | Prove the theorem which states that $\hat{\mathrm{J}}+\hat{\mathrm{L}}=180^{\circ}$. | Prove a prescribed theorem (proportionality by areas) | euc-proportion | missing |
 | 2018-nov-p2-9.2.1.1 | (a) $x$ | Angle with reason: centre, same segment, semicircle, cyclic quad, isosceles radii | euc-cyclic.kp0 euc-cyclic.kp1 | covered |
 | 2018-nov-p2-9.2.1.2 | (b) $y$ | Angle with reason: centre, same segment, semicircle, cyclic quad, isosceles radii | euc-cyclic.kp0 euc-cyclic.kp1 | covered |
+| 2018-nov-p2-9.2.2 | Prove that $\mathrm{SCDB}$ is a cyclic quadrilateral. | Prove a quad is cyclic: opposite angles supplementary | euc-circle-riders.kp1 | covered |
 | 2018-nov-p2-9.2.3 | It is further given that $\hat{\mathrm{D}}_{2}=30^{\circ}$ and $\mathrm{A}\hat{\mathrm{S}}\mathrm{T}=100^{\circ}$. Prove | Converse of ∠ in a semicircle, or proving a chord is not a diameter | euc-circle-riders | partial |
 | 2018-nov-p2-10.1.1 | $\mathrm{MC}$ is a tangent to the circle at $\mathrm{C}$ | Prove a line is a tangent by the converse of the tan-chord theorem | euc-circle-riders | partial |
 | 2018-nov-p2-10.1.2 | $\triangle\mathrm{ACB}\parallel\triangle\mathrm{CMD}$ | Prove △s similar (∠∠∠) with angles from circle theorems | euc-similar.kp0 euc-tan-chord.kp1 | covered |
@@ -324,6 +403,9 @@ Served now: 187 parts. Held back: 637 (498 unchecked, 139 checked with a gap).
 | 2019-nov-p1-1.1.3 | $4x^{2}-1<0$ | Quadratic inequality: rearrange, factorise, critical values | poly-ineq.kp0 | covered |
 | 2019-nov-p1-1.1.4 | $\left(\sqrt{\sqrt{32}+x}\right)\left(\sqrt{\sqrt{32}-x}\right)=x$ | Radical equation with a product of nested surds | radical-eq | partial |
 | 2019-nov-p1-1.3 | Consider the product $1\times 2\times 3\times 4\times\ldots\times 30$. Determine the largest value of $k$ such that $3^{ | Count the powers of a prime in a product (30!) | exp-int | missing |
+| 2019-nov-p1-3.1 | Without using a calculator, determine the value of: $\displaystyle\sum_{y=3}^{10}\dfrac{1}{y-2}-\sum_{y=3}^{10}\dfrac{1} | Sigma notation (first term, evaluate, rewrite, telescoping) | seq-arithmetic seq-geometric | missing |
+| 2019-nov-p1-3.2 | A steel pavilion at a sports ground comprises of a series of $12$ steps, of which the first $3$ are shown in the diagram | Arithmetic series in a word or diagram context | seq-arithmetic | partial |
+| 2019-nov-p1-4.1 | Write down the value of $p$. | Asymptotes (p and q) of a hyperbola | hyperbola.kp0 | covered |
 | 2019-nov-p1-4.2 | Show that $a=3$ and $b=2$. | Find a and b of graphs from given points and asymptotes | hyperbola.kp0 | partial |
 | 2019-nov-p1-4.4 | Write down the range of $f$. | Range of a parabola, hyperbola or exponential graph | domain | partial |
 | 2019-nov-p1-4.7 | The function $h(x)=f(m-x)+q$ has only one $x$-intercept at $x=0$. Determine the values of $m$ and $q$. | Parameters of a combined reflection and translation f(m-x)+q | transform.kp0 | partial |
@@ -332,12 +414,19 @@ Served now: 187 parts. Held back: 637 (498 unchecked, 139 checked with a gap).
 | 2019-nov-p1-5.4.2 | $g(x)\leq -1$ | Values of x for which a log function lies in a range | log-graph | partial |
 | 2019-nov-p1-5.5 | If $h(x)=f(-x)$, calculate the value of $x$ for which $f(x)-h(x)=\dfrac{15}{4}$ | Exponential equation that becomes a quadratic in k = 2^x | quad-k exp-solve | missing |
 | 2019-nov-p1-7.2 | Determine $\dfrac{dy}{dx}$ if $y=4x^{8}+\sqrt{x^{3}}$ | Rewrite roots, reciprocals or a squared bracket as powers of x, then differentiate | power-rule.kp1 exp-rat.kp0 exp-rat.kp1 | covered |
+| 2019-nov-p1-7.4 | The curve with equation $y=x+\dfrac{12}{x}$ passes through the point $\mathrm{A}(2\,;\,b)$. Determine the equation of th | Line perpendicular to the tangent (after rewriting a power) | tangent-calc.kp1 power-rule.kp1 lines.kp1 | covered |
 | 2019-nov-p1-8.1 | At what height above the floor did the insect start to crawl? | Evaluate a context function at a given input (e.g. t = 0) | func-eval.kp0 | covered |
+| 2019-nov-p1-9.3 | Determine the vertical distance between the graphs of $f'$ and $f''$ at $x=1$. | Second derivative as a rate (acceleration, maximum rate of change, f″ − f′) | cubic-derivative | missing |
 | 2019-nov-p1-11.1.2 | Determine $\mathrm{P}(\mathrm{A}$ or NOT $\mathrm{B})$. | Independent events with the addition rule and complements | dep-indep.kp0 venn.kp0 venn.kp1 | covered |
 | 2019-nov-p2-2.1 | How many people paid R$200$ or less on their monthly cellphone contracts? | Read an ogive: median, percentile, quartiles, frequency above a value, modal class | histograms | missing |
 | 2019-nov-p2-2.5 | Determine how many people paid more than R$420$ per month for their cellphone contracts. | Read an ogive: median, percentile, quartiles, frequency above a value, modal class | histograms | missing |
+| 2019-nov-p2-4.1 | Determine the equation of the circle centred at M in the form $(x-a)^{2}+(y-b)^{2}=r^{2}$ | Equation of a circle from its centre and radius or a point on it | circles.kp0 tangents-circle.kp0 | covered |
+| 2019-nov-p2-4.2 | Calculate the coordinates of C. | Endpoint from a midpoint | midpoint-distance.kp0 | covered |
+| 2019-nov-p2-4.4 | Determine the values of $t$ for which the line $y=x+t$ will NOT touch or cut the smaller circle. | Values of t for which a line cuts or misses a circle | circles tangents-circle | partial |
 | 2019-nov-p2-4.5 | The smaller circle centred at N is transformed such that point C is translated along the tangent to D. Calculate the coo | New centre after a circle is translated along a tangent | midpoint-distance | partial |
+| 2019-nov-p2-5.1 | Simplify the following expression to ONE trigonometric term: $\dfrac{\sin x}{\cos x\cdot\tan x}+\sin(180^{\circ}+x)\cos( | Simplify an expression of several reduction terms with identities | reduction.kp0 | partial |
 | 2019-nov-p2-5.2 | **Without using a calculator**, determine the value of: $\dfrac{\sin^{2}35^{\circ}-\cos^{2}35^{\circ}}{4\sin 10^{\circ}\ | Evaluate without a calculator by reduction, co-functions and double angles | double-angle.kp0 | partial |
+| 2019-nov-p2-6.3 | P and Q are points on graphs $g$ and $f$ respectively such that PQ is parallel to the $y$-axis. If PQ lies between A and | Vertical distance between two graphs as an expression (and solve or maximise it) | cubic-graph func-eval | partial |
 | 2019-nov-p2-7.1 | Determine AK in terms of $x$. | Angle or side in a right triangle with special angles | right-tri.kp0 special-angles.kp0 | covered |
 | 2019-nov-p2-7.2 | Write down the size of $\mathrm{K}\hat{\mathrm{C}}\mathrm{F}$. | 3D problem solved with right triangles and Pythagoras | trig-3d.kp0 trig-3d.kp1 | covered |
 | 2019-nov-p2-8.1.1 | Determine, with reasons, the size of: $\hat{\mathrm{R}}$ | Angle or parallel lines with reason: corresponding, alternate, co-interior, ext ∠ of △ | euc-revision.kp0 | covered |
@@ -356,6 +445,10 @@ Served now: 187 parts. Held back: 637 (498 unchecked, 139 checked with a gap).
 | 2020-nov-p1-1.1.3 | $(1-x)(x+2)<0$ | Quadratic inequality: rearrange, factorise, critical values | poly-ineq.kp0 | covered |
 | 2020-nov-p1-1.1.4 | $\sqrt{x+18}=x-2$ | Solve a radical equation by squaring, then check | radical-eq.kp0 | covered |
 | 2020-nov-p1-1.3 | If $n$ is the largest integer for which $n^{200}<5^{300}$, determine the value of $n$. | Compare powers by writing them with a common exponent (n^200 < 5^300) | exp-int | missing |
+| 2020-nov-p1-2.1 | $7\,;\,x\,;\,y\,;\,-11\,;\,\ldots$ is an arithmetic sequence. Determine the values of $x$ and $y$. | Find x when terms are given as expressions (T2 − T1 = T3 − T2) | seq-arithmetic | partial |
+| 2020-nov-p1-2.2.3 | Show that the sum of the first $n$ first-differences of this pattern can be given by $S_{n}=6n^{2}+3n$. | Show that S_n equals a given expression in n | seq-arithmetic.kp1 seq-sum-proof.kp0 | covered |
+| 2020-nov-p1-4.1.1 | Write down the equations of the asymptotes of $h$. | Asymptotes (p and q) of a hyperbola | hyperbola.kp0 | covered |
+| 2020-nov-p1-4.1.2 | Determine the equation of the axis of symmetry of $h$ that has a negative gradient. | Axis of symmetry of a hyperbola | hyperbola | partial |
 | 2020-nov-p1-4.2.2 | Write down the range of $f$. | Range of a parabola, hyperbola or exponential graph | domain | partial |
 | 2020-nov-p1-4.2.4 | Calculate the area of OCDE. | Area of a region bounded by graphs and the axes | func-eval lines | partial |
 | 2020-nov-p1-4.2.5 | Determine the equation of $g^{-1}$, the inverse of $g$, in the form $y=\ldots$ | Inverse of a line (reflection in y = x), or where f = f⁻¹ | inverse.kp0 | covered |
@@ -370,8 +463,12 @@ Served now: 187 parts. Held back: 637 (498 unchecked, 139 checked with a gap).
 | 2020-nov-p1-8.2 | Write down the $x$-coordinate of the point of inflection of $g$. | Concavity and point of inflection from f″ | cubic-derivative | missing |
 | 2020-nov-p1-8.3 | For which values of $x$ will $g$ be concave down? | Concavity and point of inflection from f″ | cubic-derivative | missing |
 | 2020-nov-p1-8.4 | If $g'(x)=-6x^{2}+6x+12$, determine the equation of $g$. | Find a cubic by matching coefficients of its derivative | power-rule.kp0 | partial |
+| 2020-nov-p1-8.5 | Determine the equation of the tangent to $g$ that has the maximum gradient. Write your answer in the form $y=mx+c$. | Concavity and point of inflection from f″ | cubic-derivative | missing |
 | 2020-nov-p1-9.1 | Show that the cost to construct the box can be calculated by: $\text{Cost}=90w^{2}+48wh$ | Set up a cost/area model from a 3D box description | optimisation | partial |
 | 2020-nov-p1-9.2 | Determine the width of the box such that the cost to build the box is a minimum. | Optimisation from a described model (box, distance, cost, area via similar triangles) | optimisation power-rule | partial |
+| 2020-nov-p2-4.1 | Determine the equation of the small circle. | Equation of a circle from its centre and radius or a point on it | circles.kp0 tangents-circle.kp0 | covered |
+| 2020-nov-p2-4.2 | Determine the equation of the circle centred at M in the form $(x-a)^{2}+(y-b)^{2}=r^{2}$ | Circle equation needing Euclidean reasons (∠ in semicircle, tangent ⊥ radius) | circles midpoint-distance euc-tan-chord | partial |
+| 2020-nov-p2-4.5 | If another circle with centre $\mathrm{B}(-2\,;\,5)$ and radius $k$ touches the circle centred at M, determine the value | Circles touching internally or externally (distance between centres) | circles midpoint-distance | partial |
 | 2020-nov-p2-5.3 | Determine the value of $f(180^{\circ})-g(180^{\circ})$ | Evaluate trig functions at special or related angles | special-angles.kp0 reduction.kp0 | covered |
 | 2020-nov-p2-6.1.1 | Write down the value of $\tan\theta$ | A trig ratio from a point P(x;y) and r²=x²+y² | special-angles.kp1 | partial |
 | 2020-nov-p2-6.1.2 | Calculate the value of $\cos\theta$ | A trig ratio from a point P(x;y) and r²=x²+y² | special-angles.kp1 | partial |
@@ -394,6 +491,7 @@ Served now: 187 parts. Held back: 637 (498 unchecked, 139 checked with a gap).
 | 2021-nov-p1-1.1.1 | $x^{2}-2x-24=0$ | Solve a quadratic by factoring (including a context) | quad-factor.kp0 | covered |
 | 2021-nov-p1-1.1.3 | $x^{2}+5x\leq -4$ | Quadratic inequality: rearrange, factorise, critical values | poly-ineq.kp0 | covered |
 | 2021-nov-p1-1.1.4 | $\sqrt{x+28}=2-x$ | Solve a radical equation by squaring, then check | radical-eq.kp0 | covered |
+| 2021-nov-p1-5.1 | Write down the equations of the asymptotes of $f$. | Asymptotes (p and q) of a hyperbola | hyperbola.kp0 | covered |
 | 2021-nov-p1-5.2 | Write down the domain of $f$. | Domain of a hyperbola (x ≠ asymptote) | domain.kp1 | covered |
 | 2021-nov-p1-5.3 | Determine the coordinates of the $x$-intercept of $f$. | x-intercept of a hyperbola | hyperbola.kp1 | covered |
 | 2021-nov-p1-5.4 | Write down the coordinates of the $y$-intercept of $f$. | y-intercept: evaluate f(0) | func-eval.kp0 func-eval.kp1 | covered |
@@ -403,6 +501,7 @@ Served now: 187 parts. Held back: 637 (498 unchecked, 139 checked with a gap).
 | 2021-nov-p1-6.4 | For which values of $x$ will $x\cdot f^{-1}(x)<0$? | Read where f(x) ≥ g(x), f(x)·g(x) ≤ 0 or f(x) > c from a sketch | poly-ineq | partial |
 | 2021-nov-p1-7.1 | Write down the coordinates of B and D. | x-intercepts of a parabola by factoring | quad-factor.kp0 quad-factor.kp1 | covered |
 | 2021-nov-p1-7.3 | Write down the range of $f$. | Range of a parabola, hyperbola or exponential graph | domain | partial |
+| 2021-nov-p1-7.4.2 | Calculate the coordinates of T. | Point where the tangent has a given gradient: solve f'(x)=m | tangent-calc.kp0 cubic-derivative.kp0 | covered |
 | 2021-nov-p1-8.1 | A farmer bought a tractor for R980 000. The value of the tractor depreciates annually at a rate of 9,2% p.a. on the redu | Book value by reducing-balance depreciation (annual) | growth-decay.kp2 | covered |
 | 2021-nov-p1-8.2 | How many years will it take for an amount of R75 000 to accrue to R116 253,50 in an account earning interest of 6,8% p.a | Solve for n with logs, compounding monthly/quarterly | finance-n.kp0 nominal-effective.kp0 | covered |
 | 2021-nov-p1-9.2.2 | $D_{x}\left[-\dfrac{\sqrt[3]{x}}{2}+\left(\dfrac{1}{3x}\right)^{2}\right]$ | Rewrite roots, reciprocals or a squared bracket as powers of x, then differentiate | power-rule.kp1 exp-rat.kp0 exp-rat.kp1 | covered |
@@ -412,6 +511,8 @@ Served now: 187 parts. Held back: 637 (498 unchecked, 139 checked with a gap).
 | 2021-nov-p1-11 | After travelling a distance of $20$ km from home, a person suddenly remembers that he did not close a tap in his garden. | Optimisation from a described model (box, distance, cost, area via similar triangles) | optimisation power-rule | partial |
 | 2021-nov-p1-12.1.2.1 | $\mathrm{P}(\text{only A})$ | Independent events with the addition rule and complements | dep-indep.kp0 venn.kp0 venn.kp1 | covered |
 | 2021-nov-p1-12.1.2.2 | $\mathrm{P}(\text{not A or not B})$ | Independent events with the addition rule and complements | dep-indep.kp0 venn.kp0 venn.kp1 | covered |
+| 2021-nov-p2-3.4.2.1 | (a) Circle with centre at E and passing through B and T in the form $(x-a)^{2}+(y-b)^{2}=r^{2}$ | Equation of a circle from its centre and radius or a point on it | circles.kp0 tangents-circle.kp0 | covered |
+| 2021-nov-p2-4.1 | Write down the length of the radius of the circle. | Equation of a circle from its centre and radius or a point on it | circles.kp0 tangents-circle.kp0 | covered |
 | 2021-nov-p2-4.3.1 | Length of NM | Reflect a point in y = x, then a distance or midpoint | inverse.kp2 midpoint-distance.kp1 | covered |
 | 2021-nov-p2-4.3.2 | Midpoint of AF | Line through two points, intersection with y = x, midpoint | lines.kp0 midpoint-distance.kp0 systems.kp0 | covered |
 | 2021-nov-p2-5.3.1 | $\tan 36^{\circ}$ | Express another ratio in terms of p when sin or cos of an angle is given | basic-identities | partial |
