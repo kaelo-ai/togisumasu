@@ -1002,7 +1002,26 @@
   }
 
   function genExpGraph(kp) {
-    const k = wantKp(1, kp);
+    const k = wantKp(2, kp);
+    if (k === 2) {
+      // TOG-41: a parameter from a point on the graph (the most common exam part on this graph).
+      if (Math.random() < 0.5) {
+        let b, x0;
+        do { b = R(2, 6); x0 = R(2, 4); } while (b ** x0 > 700);
+        const y0 = b ** x0;
+        return { type: 'num', exact: true, val: b, ans: String(b), ansTex: String(b),
+          prompt: `The graph of $f(x)=k^{x}$, with $k>0$, passes through the point $(${x0}\\,;\\,${y0})$. Find $k$.`,
+          hint: 'Substitute the point: the $x$-value goes in the exponent and the $y$-value is $f(x)$.',
+          steps: [`$${y0}=k^{${x0}}$ (substitute the point).`, `$k^{${x0}}=${b}^{${x0}}$, and $k>0$, so $k=${b}$.`] };
+      }
+      const b = pick([2, 3]), q = Rnz(-4, 4);
+      let r; do { r = R(-6, 6); } while (r === q || r === q + 0);
+      const pv = r - q;
+      return { type: 'num', exact: true, val: pv, ans: String(pv), ansTex: String(pv),
+        prompt: `The graph of $g(x)=p\\cdot ${b}^{x}+q$ has a horizontal asymptote $y=${q}$ and cuts the $y$-axis at $(0\\,;\\,${r})$. Find $p$.`,
+        hint: 'The asymptote gives $q$. Then substitute $(0;\\,y)$: $' + b + '^0=1$.',
+        steps: [`Asymptote $y=${q}$, so $q=${q}$.`, `$${r}=p\\cdot ${b}^{0}${sg(q)}=p${sg(q)}$, so $p=${pv}$.`] };
+    }
     const a = pick([2, 3, 1 / 2]), q = Rnz(-3, 3);
     const aTex = a === 1 / 2 ? '\\frac{1}{2}' : String(a);
     if (k === 0) {
@@ -1113,7 +1132,9 @@
       steps: [`$\\dfrac{f(x+h)-f(x)}{h}=\\dfrac{-1}{x(x+h)}\\to -\\dfrac{1}{x^2}$ as $h\\to 0$.`, `$f'\\left(${xTex}\\right)=${ansTex}$.`] };
   }
 
-  function genPowerRule(kp) {
+  // TOG-41: part 2 now also rewrites roots and squared binomials; cached items are retired by genRev.
+  const genPowerRule = kp => Object.assign(genPowerRuleItem(kp), { genRev: 'pr-v2' });
+  function genPowerRuleItem(kp) {
     const k = wantKp(1, kp);
     if (k === 0) {
       const a = Rnz(-4, 5), n = R(2, 6), b = Rnz(-5, 5);
@@ -1126,7 +1147,34 @@
         hint: "If $f(x)=ax^n$ then $f'(x)=anx^{n-1}$.",
         steps: [`$f'(x)=${poly(deriv)}$.`] };
     }
-    // rewrite root or 1/x^n
+    // rewrite a root, a reciprocal power or a squared binomial as powers of x, then differentiate
+    const kind = R(0, 2);
+    if (kind === 1) {
+      // c·(q-th root of x^p) = c·x^(p/q): the exam form in Paper 1 (sqrt(x^3), cube root of x^2)
+      let p, q;
+      do { q = pick([2, 3, 5]); p = R(1, 4); } while (gcd(p, q) !== 1 || p === q);
+      const c = pick([1, 1, 2, 3, -1]);
+      const e = frac(p, q), d = frac(p - q, q), coef = frac(c * p, q);
+      const root = q === 2 ? `\\sqrt{x${p === 1 ? '' : `^{${p}}`}}` : `\\sqrt[${q}]{x${p === 1 ? '' : `^{${p}}`}}`;
+      const lead = c === 1 ? '' : c === -1 ? '-' : String(c);
+      const cTex = coef.d === 1 ? (coef.n === 1 ? '' : coef.n === -1 ? '-' : String(coef.n)) : `${coef.n < 0 ? '-' : ''}\\frac{${Math.abs(coef.n)}}{${coef.d}}`;
+      return { type: 'expr', var: 'x', sample: [1, 3], ans: `(${coef.n}/${coef.d})*x^(${d.n}/${d.d})`,
+        ansTex: `${cTex}x^{${d.tex}}`,
+        prompt: `Differentiate $f(x)=${lead}${root}$ after rewriting it as a power of $x$.`,
+        hint: 'The root becomes the denominator of the exponent: $\\sqrt[q]{x^p}=x^{p/q}$.',
+        steps: [`$f(x)=${lead}x^{${e.tex}}$.`, `$f'(x)=${lead === '-' ? '-' : lead}${lead && lead !== '-' ? '\\cdot' : ''}${e.tex}\\,x^{${e.tex}-1}=${cTex}x^{${d.tex}}$.`] };
+    }
+    if (kind === 2) {
+      // (x^a ± 1/x^a)^2: expand first, there is no product rule in CAPS
+      const a = R(1, 2), plus = Math.random() < 0.5;
+      const inner = a === 1 ? `x${plus ? '+' : '-'}\\dfrac{1}{x}` : `x^{2}${plus ? '+' : '-'}\\dfrac{1}{x^{2}}`;
+      const m = 2 * a;
+      return { type: 'expr', var: 'x', sample: [1, 3], ans: `${m}*x^${m - 1}-${m}*x^(${-m - 1})`,
+        ansTex: `${m}x^{${m - 1}}-${m}x^{${-m - 1}}`,
+        prompt: `Differentiate $y=\\left(${inner}\\right)^{2}$. Expand first.`,
+        hint: 'Square the bracket, write $\\frac{1}{x^n}$ as $x^{-n}$, then use the power rule on each term.',
+        steps: [`$y=x^{${m}}${plus ? '+' : '-'}2+x^{${-m}}$.`, `$\\dfrac{dy}{dx}=${m}x^{${m - 1}}-${m}x^{${-m - 1}}$.`] };
+    }
     const n = pick([2, 3, 4]);
     return { type: 'expr', var: 'x', sample: [1, 3], ans: `${-n}*x^${-n - 1}`,
       ansTex: `-${n}x^{-${n + 1}}`,
@@ -2745,7 +2793,106 @@
       ['$OM\\perp AB$ and $ON\\perp AC$ (line from centre to midpt of chord).', `$M\\hat ON=360^\\circ-90^\\circ-90^\\circ-${deg(a)}=${deg(180 - a)}$ (sum of ∠s in quad).`]));
   }
 
+  // ---------- exponential equations and common powers (Gr 10-11 CAPS) ----------
+  // Same-base equations, taking out the smallest power, and equations that
+  // need it. Every answer is exact. Method order follows Siyavula Everything
+  // Maths Gr 10-11, exponents (CC BY); numbers and wording are our own.
+  const PRIME_POWERS = { 2: [2, 4, 8, 16, 32], 3: [3, 9, 27, 81], 5: [5, 25, 125] };
+  const sgz = n => n === 0 ? '' : sg(n);
+  const cx = c => c === 1 ? 'x' : c === -1 ? '-x' : `${c}x`;
+  const pe = (m, a) => m === 1 ? lin1(a) : a === 0 ? `${m}x` : `${m}(${lin1(a)})`;
+  const lin1 = (c, v = 'x') => c === 0 ? v : `${v}${c < 0 ? '-' : '+'}${Math.abs(c)}`;
+  function genExpSolve(kp) {
+    const k = wantKp(2, kp);
+    if (k === 0) {
+      // b1^(x+a) = b2^(x+b) with b1 = p^m, b2 = p^n, or b1^(x+a) = p^K.
+      const p = pick([2, 2, 3, 5]);
+      const pw = PRIME_POWERS[p];
+      let m, n, a, b;
+      do { m = R(1, pw.length - 1); n = R(1, pw.length - 1); a = R(-3, 3); b = R(-3, 3); } while (m === n || a === b);
+      const B1 = pw[m - 1], B2 = pw[n - 1];
+      if (Math.random() < 0.35) {
+        const K = R(m + 1, Math.min(m * 4, 10));
+        const x = frac(K - m * a, m);
+        return { type: 'num', exact: true, val: x.v, ans: x.txt, ansTex: x.tex,
+          prompt: `Solve for $x$: $$${B1}^{${lin1(a)}}=${p ** K}$$`,
+          hint: `Write both sides as powers of ${p}, then set the exponents equal.`,
+          steps: [`$${B1}=${p}^{${m}}$ and $${p ** K}=${p}^{${K}}$.`, `$${p}^{${pe(m, a)}}=${p}^{${K}}$, so $${pe(m, a)}=${K}$.`, `$x=${x.tex}$.`] };
+      }
+      const x = frac(n * b - m * a, m - n);
+      return { type: 'num', exact: true, val: x.v, ans: x.txt, ansTex: x.tex,
+        prompt: `Solve for $x$: $$${B1}^{${lin1(a)}}=${B2}^{${lin1(b)}}$$`,
+        hint: `Write ${B1} and ${B2} as powers of ${p}, then set the exponents equal.`,
+        steps: [`$${p}^{${pe(m, a)}}=${p}^{${pe(n, b)}}$ (same base).`, `$${cx(m)}${sgz(m * a)}=${cx(n)}${sgz(n * b)}$.`, m - n === 1 ? `$x=${x.tex}$.` : `$${cx(m - n)}=${n * b - m * a}$, so $x=${x.tex}$.`] };
+    }
+    if (k === 1) {
+      // (p^(N+k) ± p^N) / (p^2)^h with N = 2h + e: no calculator can do it, a common factor can.
+      const p = pick([2, 3, 5]), kk = p === 5 ? 1 : R(1, 2), plus = p === 2 && kk === 1 ? true : Math.random() < 0.6;
+      const h = R(500, 1010), e = R(0, 1), N = 2 * h + e;
+      const f = plus ? p ** kk + 1 : p ** kk - 1;
+      const val = f * p ** e;
+      const top = `${p}^{${N + kk}}${plus ? '+' : '-'}${p}^{${N}}`;
+      return { type: 'num', exact: true, val, ans: String(val), ansTex: String(val),
+        prompt: `Simplify without a calculator: $$\\dfrac{${top}}{${p * p}^{${h}}}$$`,
+        hint: `Take out the smallest power, $${p}^{${N}}$, and write $${p * p}$ as $${p}^2$.`,
+        steps: [`Top: $${top}=${p}^{${N}}\\left(${p}^{${kk}}${plus ? '+' : '-'}1\\right)=${p}^{${N}}\\cdot ${f}$ (take out the common factor).`,
+          `Bottom: $${p * p}^{${h}}=\\left(${p}^{2}\\right)^{${h}}=${p}^{${2 * h}}$.`,
+          `$\\dfrac{${p}^{${N}}\\cdot ${f}}{${p}^{${2 * h}}}=${p}^{${e}}\\cdot ${f}=${val}$.`] };
+    }
+    // p^(x+a) ± p^(x+b) = c, a > b: take out p^(x+b).
+    const p = pick([2, 2, 3, 3, 5]);
+    let a, b, plus, f;
+    do { b = R(-2, 1); a = b + R(1, p === 5 ? 1 : 3); plus = Math.random() < 0.6; f = plus ? p ** (a - b) + 1 : p ** (a - b) - 1; } while (f <= 1);
+    const s = R(1, p === 2 ? 5 : 3);
+    const c = f * p ** s, x = s - b;
+    const lhs = `${p}^{${lin1(a)}}${plus ? '+' : '-'}${p}^{${lin1(b)}}`;
+    return { type: 'num', exact: true, val: x, ans: String(x), ansTex: String(x),
+      prompt: `Solve for $x$: $$${lhs}=${c}$$`,
+      hint: `Take out the smaller power, $${p}^{${lin1(b)}}$, as a common factor.`,
+      steps: [`$${p}^{${lin1(b)}}\\left(${p}^{${a - b}}${plus ? '+' : '-'}1\\right)=${c}$ (take out the common factor).`,
+        `$${p}^{${lin1(b)}}\\cdot ${f}=${c}$, so $${p}^{${lin1(b)}}=${c / f}=${p}^{${s}}$.`,
+        `$${lin1(b)}=${s}$, so $x=${x}$.`] };
+  }
+
+  // ---------- equations with rational exponents ----------
+  // x^(m/n) = c and a·x^(±m/n) = c, solved exactly by raising both sides to the
+  // reciprocal power. Exponents with an even numerator and odd denominator are
+  // left out here (x^(2/3) = 4 has two answers, ±8); the lesson explains why.
+  function ratExp() {
+    let m, n, kk;
+    do { n = R(2, 5); m = R(1, 5); kk = R(2, 5); }
+    while (gcd(m, n) !== 1 || m === n || (n % 2 === 1 && m % 2 === 0) || kk ** n > 1024 || kk ** m > 1024 || (m === 1 && Math.random() < 0.7));
+    return { m, n, kk };
+  }
+  function genExpRatEq(kp) {
+    const k = wantKp(1, kp);
+    const { m, n, kk } = ratExp();
+    const neg = Math.random() < (k === 0 ? 0.35 : 0.6);
+    // x = kk^n (x > 1) or x = 1/kk^n (x < 1). x^(m/n) = kk^m or 1/kk^m.
+    const small = neg ? Math.random() < 0.6 : false;
+    const ex = frac(m, n);
+    const exTex = `${neg ? '-' : ''}${ex.tex}`;
+    const x = small ? frac(1, kk ** n) : frac(kk ** n);
+    // value of x^(±m/n)
+    const up = neg ? small : !small; // true when x^(e) = kk^m (a whole number)
+    const v = up ? frac(kk ** m) : frac(1, kk ** m);
+    const a = k === 1 ? R(2, 5) : 1;
+    const rhs = frac(a * v.n, v.d);
+    const recip = `${neg ? '-' : ''}${m === 1 ? n : `\\frac{${n}}{${m}}`}`;
+    const steps = [];
+    if (a !== 1) steps.push(`Divide both sides by ${a}: $x^{${exTex}}=${v.tex}$.`);
+    steps.push(`Raise both sides to the reciprocal power $${recip}$: $\\left(x^{${exTex}}\\right)^{${recip}}=x^1$.`);
+    const vBase = m === 1 ? (up ? `${kk}` : `${kk}^{-1}`) : up ? `${kk}^{${m}}` : `${kk}^{-${m}}`;
+    steps.push(m === 1 && up ? `$x=${kk}^{${small ? -n : n}}=${x.tex}$.` : `$x=\\left(${v.tex}\\right)^{${recip}}=\\left(${vBase}\\right)^{${recip}}=${kk}^{${small ? -n : n}}=${x.tex}$.`);
+    return { type: 'num', exact: true, val: x.v, ans: x.txt, ansTex: x.tex,
+      prompt: `Solve for $x$ without a calculator: $$${a === 1 ? '' : a}x^{${exTex}}=${rhs.tex}$$`,
+      hint: a !== 1 ? `Get $x^{${exTex}}$ on its own first, then raise both sides to the power $${recip}$.` : `Raise both sides to the power $${recip}$, the reciprocal of the exponent.`,
+      steps };
+  }
+
   const GENERATORS = {
+    'exp-solve': genExpSolve,
+    'exp-rat-eq': genExpRatEq,
     'seq-linear': genSeqLinear,
     'seq-quadratic': genSeqQuadratic,
     'seq-arithmetic': genSeqArithmetic,
@@ -2811,11 +2958,12 @@
     return [id, 2];
   }));
   const BRANCHED_COUNTS = {
+    'exp-solve': 3, 'exp-rat-eq': 2,
     'seq-linear': 3, 'seq-quadratic': 2, 'seq-arithmetic': 3, 'seq-geometric': 3,
     'seq-infinite': 2, 'seq-sum-proof': 2, 'seq-mixed': 2,
     'quad-k': 2, 'nature-of-roots': 3, 'simultaneous-nonlinear': 2,
     'growth-decay': 3, 'nominal-effective': 2, 'annuity-fv': 2, 'annuity-pv': 2, 'finance-n': 2,
-    'hyperbola': 2, 'exp-graph': 2, 'log-graph': 2, 'cubic-graph': 2,
+    'hyperbola': 2, 'exp-graph': 3, 'log-graph': 2, 'cubic-graph': 2,
     'avg-gradient': 2, 'first-principles': 3, 'power-rule': 2, 'tangent-calc': 2,
     'cubic-derivative': 2, 'derivative-graph': 2, 'optimisation': 2,
     'venn': 2, 'dep-indep': 2, 'trees-tables': 2, 'counting': 2, 'word-arrangements': 2, 'count-prob': 2,

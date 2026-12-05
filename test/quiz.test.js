@@ -75,13 +75,15 @@ t('a proportionality diagram part waits for proportionality and similar triangle
 t('memo extras: a part needs the topic its memo method uses even when the tags miss it', () => {
   assert.ok(quiz.requiredTopics(db, '2019-nov-p2-8.1.3').all.includes('euc-cyclic'));
   assert.ok(!open(closure(['exp-int'])).has('2015-nov-p1-1.1.3'), 'x^(-5/3) needs rational exponents');
-  assert.ok(open(closure(['exp-int', 'exp-rat'])).has('2015-nov-p1-1.1.3'));
-  assert.ok(!open(closure(['exp-int', 'exp-rat'])).has('2018-nov-p1-1.3'), 'sqrt(5^sqrt p) needs surds');
+  // TOG-41: evaluating rational exponents is not solving with them; the equation lesson must come first.
+  assert.ok(!open(closure(['exp-int', 'exp-rat'])).has('2015-nov-p1-1.1.3'), 'solving 2x^(-5/3)=64 needs exp-rat-eq');
+  assert.ok(open(closure(['exp-rat-eq'])).has('2015-nov-p1-1.1.3'));
+  assert.ok(!open(capsIds).has('2018-nov-p1-1.3'), 'no knowledge point teaches it yet, so it is held back');
 });
 
 t('stand-alone parts under "Solve for x:" do not inherit their siblings\' topics', () => {
   assert.equal(quiz.contextRoot(db, '2014-nov-p1-1.1.3'), null);
-  assert.ok(open(closure(['exp-int'])).has('2014-nov-p1-1.1.3'));
+  assert.ok(open(closure(['exp-solve'])).has('2014-nov-p1-1.1.3'));
 });
 
 t('Kaelo\'s progress: no Euclidean rider parts open on triangles revision alone', () => {
@@ -97,14 +99,14 @@ t('Kaelo\'s progress: no Euclidean rider parts open on triangles revision alone'
 });
 
 t('with levels, a raw paper part waits until its topics have passed two reviews', () => {
-  const mastered = closure(['exp-int']);
+  const mastered = closure(['exp-solve']);
   const levels = Object.fromEntries(mastered.map(id => [id, 1]));
   assert.ok(open(mastered).has('2014-nov-p1-1.1.3'));
   assert.ok(!open(mastered, { levels }).has('2014-nov-p1-1.1.3'));
   assert.equal(quiz.PAPER_MIN_LEVEL, 3, 'mastered (1) plus two passed reviews');
-  levels['exp-int'] = 2;
+  levels['exp-solve'] = 2;
   assert.ok(!open(mastered, { levels }).has('2014-nov-p1-1.1.3'), 'one review is not enough');
-  levels['exp-int'] = 3;
+  levels['exp-solve'] = 3;
   assert.ok(open(mastered, { levels }).has('2014-nov-p1-1.1.3'));
   const built = quiz.assembleQuiz(db, { mastered, levels: Object.fromEntries(mastered.map(id => [id, 1])), courseId: 'gr12-caps' });
   assert.equal(built.ok, true);

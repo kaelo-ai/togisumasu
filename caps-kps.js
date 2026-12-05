@@ -3,6 +3,15 @@
 // Seeded idempotently with ALGEBRA_KPS. Names follow CAPS / Siyavula (CC BY).
 
 const CAPS_KPS = {
+  'exp-solve': [
+    { name: 'Same-base exponential equations', keyPrereq: 'exp-int' },
+    { name: 'Take out the smallest power', keyPrereq: 'exp-int' },
+    { name: 'Solve by taking out a common power', keyPrereq: 'exp-int' },
+  ],
+  'exp-rat-eq': [
+    { name: 'Solve $x^{p/q}=c$ with the reciprocal power', keyPrereq: 'exp-rat' },
+    { name: 'Divide first: $a\\,x^{\\pm p/q}=c$', keyPrereq: 'exp-rat' },
+  ],
   'seq-linear': [
     { name: 'Next terms from a common difference', keyPrereq: null },
     { name: 'The general term $T_n=a+(n-1)d$', keyPrereq: null },
@@ -75,6 +84,7 @@ const CAPS_KPS = {
   'exp-graph': [
     { name: 'The horizontal asymptote $y=q$', keyPrereq: 'exp-int' },
     { name: 'The $y$-intercept', keyPrereq: 'exp-int' },
+    { name: 'A parameter from a point on the graph', keyPrereq: 'exp-int' },
   ],
   'log-graph': [
     { name: 'The vertical asymptote', keyPrereq: 'log-eval' },

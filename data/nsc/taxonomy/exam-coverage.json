@@ -1,0 +1,92 @@
+{
+  "version": 1,
+  "about": "Which knowledge points teach each past-paper part (TOG-41). A quiz or exam-style step serves a part only when the learner has mastered every topic in its type's covers list (plus prerequisites, diagram context and memo extras). Types with status partial or missing are held back. Parts not listed under leaves are not audited yet and keep their skill-tag topics (status provisional). Classified from the question text and the Dipalo memo working, which is authoritative.",
+  "types": {
+    "exp.common-factor-simplify": {
+      "name": "Simplify a sum of powers by taking out the smallest power",
+      "covers": ["exp-solve"], "kps": ["exp-solve.kp1"], "status": "covered"
+    },
+    "exp.common-factor-equation": {
+      "name": "Solve p^(x+a) ± p^(x+b) = c by taking out a common power",
+      "covers": ["exp-solve"], "kps": ["exp-solve.kp2"], "status": "covered"
+    },
+    "exp.rational-exponent-equation": {
+      "name": "Solve a·x^(±p/q) = c exactly",
+      "covers": ["exp-rat-eq"], "kps": ["exp-rat-eq.kp1"], "status": "covered"
+    },
+    "exp.same-base-from-graph": {
+      "name": "Read a point off an exponential graph, then solve a same-base equation",
+      "covers": ["exp-graph", "exp-solve"], "kps": ["exp-graph.kp1", "exp-solve.kp0"], "status": "covered"
+    },
+    "exp.base-from-point": {
+      "name": "Find the base or a parameter of an exponential graph from a point on it",
+      "covers": ["exp-graph"], "kps": ["exp-graph.kp2"], "status": "covered",
+      "note": "exp-graph part 3 (added in TOG-41) substitutes a point into k^x or p·b^x + q."
+    },
+    "exp.substitution-given-power": {
+      "name": "Use a given exponential equation (3^(9x) = 64) to evaluate another power",
+      "covers": ["exp-int"], "kps": [], "status": "missing",
+      "gap": "No KP rewrites one power in terms of another given power."
+    },
+    "exp.prime-factor-count": {
+      "name": "Count the powers of a prime in a product (30!)",
+      "covers": ["exp-int"], "kps": [], "status": "missing",
+      "gap": "Number-theory style question; nothing in the course teaches it. Low frequency (once in 10 years)."
+    },
+    "exp.compare-powers": {
+      "name": "Compare powers by writing them with a common exponent (n^200 < 5^300)",
+      "covers": ["exp-int"], "kps": [], "status": "missing",
+      "gap": "Needs a short KP on (a^m)^n with a common outer exponent."
+    },
+    "exp.k-substitution": {
+      "name": "Exponential equation that becomes a quadratic in k = 2^x",
+      "covers": ["quad-k", "exp-solve"], "kps": [], "status": "missing",
+      "gap": "quad-k practises x + 1/x = k only; no KP substitutes k = a^x."
+    },
+    "alg.radical-equation": {
+      "name": "Solve a radical equation by squaring, then check",
+      "covers": ["radical-eq"], "kps": ["radical-eq.kp0"], "status": "covered"
+    },
+    "alg.radical-equation-nested": {
+      "name": "Radical equation with a product of nested surds",
+      "covers": ["radical-eq"], "kps": [], "status": "partial",
+      "gap": "radical-eq practises sqrt(x+a) = x+b. Combining sqrt(a+x)·sqrt(a-x) first is not taught."
+    },
+    "calc.rewrite-then-differentiate": {
+      "name": "Rewrite roots, reciprocals or a squared bracket as powers of x, then differentiate",
+      "covers": ["power-rule", "exp-rat"], "kps": ["power-rule.kp1", "exp-rat.kp0", "exp-rat.kp1"], "status": "covered"
+    },
+    "seq.sinf-minus-sn": {
+      "name": "Write S∞ − Sn of a geometric series in the form ab^n",
+      "covers": ["seq-infinite", "seq-geometric"], "kps": [], "status": "partial",
+      "gap": "seq-infinite finds S∞; simplifying S∞ − Sn into one power is not practised."
+    }
+  },
+  "leaves": {
+    "2013-nov-p1-1.3": "exp.common-factor-simplify",
+    "2014-nov-p1-1.1.3": "exp.common-factor-equation",
+    "2016-nov-p1-1.1.4": "exp.common-factor-equation",
+    "2015-nov-p1-1.1.3": "exp.rational-exponent-equation",
+    "2016-nov-p1-4.4": "exp.same-base-from-graph",
+    "2016-nov-p1-4.3": "exp.base-from-point",
+    "2019-nov-p1-5.1": "exp.base-from-point",
+    "2013-nov-p1-5.1.1": "exp.base-from-point",
+    "2013-nov-p1-6.2": "exp.base-from-point",
+    "2018-nov-p1-1.3": "exp.substitution-given-power",
+    "2019-nov-p1-1.3": "exp.prime-factor-count",
+    "2020-nov-p1-1.3": "exp.compare-powers",
+    "2019-nov-p1-5.5": "exp.k-substitution",
+    "2015-nov-p1-1.1.4": "alg.radical-equation",
+    "2016-nov-p1-1.1.3": "alg.radical-equation",
+    "2017-nov-p1-1.1.3": "alg.radical-equation",
+    "2018-nov-p1-1.1.4": "alg.radical-equation",
+    "2020-nov-p1-1.1.4": "alg.radical-equation",
+    "2021-nov-p1-1.1.4": "alg.radical-equation",
+    "2019-nov-p1-1.1.4": "alg.radical-equation-nested",
+    "2015-nov-p1-8.2.1": "calc.rewrite-then-differentiate",
+    "2019-nov-p1-7.2": "calc.rewrite-then-differentiate",
+    "2020-nov-p1-7.2.1": "calc.rewrite-then-differentiate",
+    "2021-nov-p1-9.2.2": "calc.rewrite-then-differentiate",
+    "2015-nov-p1-2.4": "seq.sinf-minus-sn"
+  }
+}

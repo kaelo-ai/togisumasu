@@ -283,7 +283,8 @@
   ];
 
   const GR12 = root.KpLessonsGr12 || (typeof require === 'function' ? require('./kp-lessons-gr12.js') : {});
-  const LESSONS = Object.assign({ 'euc-revision': EUC }, GR12);
+  const EXP = root.KpLessonsExp || (typeof require === 'function' ? require('./kp-lessons-exp.js') : {});
+  const LESSONS = Object.assign({ 'euc-revision': EUC }, GR12, EXP);
   function get(topicId, position) {
     const list = LESSONS[topicId];
     return list && list[position] ? list[position] : null;

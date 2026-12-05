@@ -10,6 +10,7 @@ const nsc = require('./nsc.js');
 const catalog = require('./catalog.js');
 const bank = require('./questions.js');
 const diagrams = require('./diagrams.js');
+const coverage = require('./coverage.js');
 
 function escapeHtml(value) {
   return String(value == null ? '' : value)
@@ -129,9 +130,11 @@ function contextTopics(db, rootId, cache) {
 
 // Every course topic a paper part needs: its own tags, the memo extras, and the shared
 // diagram's topics. eligibleLeaves adds in-course prerequisites on top.
+// "own" is what the part covers (exam-coverage.json, else its skill tags), so a part is
+// only served once the topics whose knowledge points teach its skill type are mastered.
 function requiredTopics(db, nodeId, members, cache) {
   const keep = id => !members || members.has(id);
-  const own = nsc.topicsForNode(db, nodeId).filter(keep);
+  const own = coverage.coversFor(db, nodeId).filter(keep);
   const extra = extraTopics(nodeId).filter(keep);
   const context = contextTopics(db, contextRoot(db, nodeId), cache).filter(keep);
   const all = [...new Set([...own, ...extra, ...context])];
@@ -166,6 +169,8 @@ function eligibleLeaves(db, mastered, courseId, opts = {}) {
   for (const row of rows) {
     if (row.pool !== 'practice' || row.year >= nsc.EXAM_FROM_YEAR) continue;
     if (row.on_syllabus === 0) continue;
+    // Held back until a knowledge point teaches this kind of question (TOG-41).
+    if (coverage.isHeld(row.id)) continue;
     const need = requiredTopics(db, row.id, members, cache);
     if (!need.own.length) continue;
     const needed = neededTopics(need.all, preOf);

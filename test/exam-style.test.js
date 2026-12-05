@@ -31,7 +31,9 @@ t('geometry topics get the most items, with our own diagrams', () => {
   for (const id of ['euc-revision', 'euc-proportion', 'euc-similar']) {
     const row = cov.find(r => r.id === id);
     assert.ok(row.original >= 5, id + ' originals');
-    assert.ok(row.total >= 10, id + ' total');
+    // TOG-41: a paper part belongs to the topic that teaches it, so riders that need
+    // proportion or similarity no longer pad the Unit 0 revision set.
+    assert.ok(row.total >= (id === 'euc-revision' ? 8 : 10), id + ' total');
   }
 });
 

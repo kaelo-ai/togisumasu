@@ -267,6 +267,8 @@ const GEN_REVISIONS = {
   // TOG-33: the converse item restated its goal; the similar-triangle proof asked for the wrong length.
   // TOG-34: every figure had its labels re-placed, so cached items drawn the old way are retired.
   'euc-proportion': 'prop-v3', 'euc-similar-riders': 'simrid-v3',
+  // TOG-41: power-rule part 2 also rewrites roots and squared binomials (exam forms).
+  'power-rule': 'pr-v2',
 };
 
 function retireStaleGenerated(db) {
