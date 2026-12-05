@@ -2006,6 +2006,140 @@
    "kps": [],
    "status": "partial",
    "gap": "No KP derives interest paid or a final instalment."
+  },
+  "alg.quadratic-formula": {
+   "name": "Solve a quadratic with the formula (rounded)",
+   "covers": [
+    "quad-formula"
+   ],
+   "kps": [
+    "quad-formula.kp0"
+   ],
+   "status": "covered"
+  },
+  "alg.nature-roots-condition": {
+   "name": "Values of a parameter for equal, real or non-real roots",
+   "covers": [
+    "nature-of-roots"
+   ],
+   "kps": [
+    "nature-of-roots.kp0",
+    "nature-of-roots.kp1"
+   ],
+   "status": "covered"
+  },
+  "ageo.midpoint": {
+   "name": "Midpoint of two points",
+   "covers": [
+    "midpoint-distance"
+   ],
+   "kps": [
+    "midpoint-distance.kp0"
+   ],
+   "status": "covered"
+  },
+  "ageo.distance": {
+   "name": "Distance between two points",
+   "covers": [
+    "midpoint-distance"
+   ],
+   "kps": [
+    "midpoint-distance.kp1"
+   ],
+   "status": "covered"
+  },
+  "ageo.distance-unknown": {
+   "name": "Unknown coordinate from a given distance (leads to a quadratic)",
+   "covers": [
+    "midpoint-distance",
+    "quad-factor"
+   ],
+   "kps": [],
+   "status": "partial",
+   "gap": "No KP solves for an unknown coordinate from a given distance."
+  },
+  "ageo.line-equation": {
+   "name": "Equation of a line from two points or gradient and point",
+   "covers": [
+    "lines"
+   ],
+   "kps": [
+    "lines.kp0"
+   ],
+   "status": "covered"
+  },
+  "calc.power-rule": {
+   "name": "Differentiate a polynomial with the power rule",
+   "covers": [
+    "power-rule"
+   ],
+   "kps": [
+    "power-rule.kp0"
+   ],
+   "status": "covered"
+  },
+  "calc.derivative-other-variable": {
+   "name": "Differentiate with respect to a different variable (dy/da)",
+   "covers": [
+    "power-rule"
+   ],
+   "kps": [],
+   "status": "partial",
+   "gap": "All power-rule items differentiate with respect to x."
+  },
+  "calc.derivative-inequality": {
+   "name": "Where f′(x) ≥ 0 for a quadratic f",
+   "covers": [
+    "power-rule",
+    "linear-ineq"
+   ],
+   "kps": [
+    "power-rule.kp0"
+   ],
+   "status": "covered"
+  },
+  "calc.derivative-equation": {
+   "name": "Solve f(x) = f′(x)",
+   "covers": [
+    "power-rule",
+    "quad-factor"
+   ],
+   "kps": [
+    "power-rule.kp0",
+    "quad-factor.kp0"
+   ],
+   "status": "covered"
+  },
+  "alg.cubic-inequality": {
+   "name": "Cubic inequality involving f and f′",
+   "covers": [
+    "power-rule",
+    "poly-ineq"
+   ],
+   "kps": [],
+   "status": "partial",
+   "gap": "poly-ineq covers quadratics only."
+  },
+  "trig.sine-cosine-rule": {
+   "name": "Sine or cosine rule (numeric)",
+   "covers": [
+    "oblique"
+   ],
+   "kps": [
+    "oblique.kp0",
+    "oblique.kp1"
+   ],
+   "status": "covered"
+  },
+  "fin.nominal-effective": {
+   "name": "Effective annual rate from a nominal rate",
+   "covers": [
+    "nominal-effective"
+   ],
+   "kps": [
+    "nominal-effective.kp0"
+   ],
+   "status": "covered"
   }
  },
  "leaves": {
@@ -2634,7 +2768,107 @@
   "2020-nov-p1-6.3.2": "fin.balance-derived",
   "2021-nov-p1-8.3.2.2": "fin.balance-derived",
   "2019-nov-p2-1.3": "stat.correlation-calc",
-  "2020-nov-p2-1.4": "stat.correlation-calc"
+  "2020-nov-p2-1.4": "stat.correlation-calc",
+  "2012-nov-p1-1.1.1": "alg.quadratic-factor",
+  "2014-nov-p1-1.1.1": "alg.quadratic-factor",
+  "2016-nov-p1-1.1.1": "alg.quadratic-factor",
+  "2018-nov-p1-1.1.1": "alg.quadratic-factor",
+  "2019-nov-p1-1.1.1": "alg.quadratic-factor",
+  "2020-nov-p1-1.1.1": "alg.quadratic-factor",
+  "2012-nov-p1-1.1.2": "alg.quadratic-formula",
+  "2013-nov-p1-1.1.2.1": "alg.quadratic-formula",
+  "2014-nov-p1-1.1.2": "alg.quadratic-formula",
+  "2015-nov-p1-1.1.2": "alg.quadratic-formula",
+  "2016-nov-p1-1.1.2": "alg.quadratic-formula",
+  "2017-nov-p1-1.1.2": "alg.quadratic-formula",
+  "2012-nov-p1-1.3.1": "alg.nature-roots-condition",
+  "2012-nov-p1-1.3.2": "alg.nature-roots-condition",
+  "2014-nov-p1-1.4": "alg.nature-roots-condition",
+  "2015-nov-p1-1.3": "alg.nature-roots-condition",
+  "2012-nov-p1-9.2.2": "fn.graph-root-condition",
+  "2014-nov-p1-4.5": "fn.graph-root-condition",
+  "2017-nov-p1-1.3.2": "fn.graph-root-condition",
+  "2018-nov-p1-6.6": "fn.graph-root-condition",
+  "2012-nov-p2-5.1": "ageo.midpoint",
+  "2016-nov-p2-3.1": "ageo.midpoint",
+  "2021-nov-p2-3.3.3": "ageo.midpoint",
+  "2013-nov-p2-5.1.4": "ageo.midpoint-reverse",
+  "2016-nov-p2-4.4.2": "ageo.midpoint-reverse",
+  "2017-nov-p2-3.2": "ageo.midpoint-reverse",
+  "2020-nov-p2-4.4": "ageo.midpoint-reverse",
+  "2012-nov-p2-6.7": "ageo.distance",
+  "2014-nov-p2-3.7": "ageo.distance",
+  "2016-nov-p2-3.4": "ageo.distance",
+  "2016-nov-p2-4.4.1": "ageo.distance",
+  "2018-nov-p2-3.4": "ageo.distance",
+  "2018-nov-p2-4.2": "ageo.distance",
+  "2013-nov-p2-5.1.3": "ageo.distance",
+  "2012-nov-p2-6.4": "ageo.distance",
+  "2013-nov-p2-5.2": "ageo.distance",
+  "2020-nov-p2-3.4": "ageo.distance",
+  "2019-nov-p2-3.3": "ageo.distance-unknown",
+  "2021-nov-p2-3.4.1": "ageo.distance-unknown",
+  "2015-nov-p2-3.6": "ageo.distance-unknown",
+  "2016-nov-p2-4.4.5": "ageo.distance-unknown",
+  "2018-nov-p2-3.5.1": "ageo.distance-unknown",
+  "2013-nov-p2-5.3": "ageo.area-polygon",
+  "2015-nov-p2-4.6": "ageo.area-polygon",
+  "2017-nov-p2-4.3": "ageo.area-polygon",
+  "2018-nov-p2-3.6": "ageo.area-polygon",
+  "2019-nov-p2-4.6": "ageo.area-polygon",
+  "2021-nov-p2-4.2.3": "ageo.area-polygon",
+  "2014-nov-p2-3.4.1": "ageo.gradient",
+  "2016-nov-p2-3.2": "ageo.gradient",
+  "2016-nov-p2-4.2": "ageo.gradient",
+  "2018-nov-p2-3.1.1": "ageo.gradient",
+  "2019-nov-p2-3.2.1": "ageo.gradient",
+  "2020-nov-p2-3.1": "ageo.gradient",
+  "2021-nov-p2-3.1.1": "ageo.gradient",
+  "2015-nov-p1-9.2": "calc.average-gradient",
+  "2013-nov-p2-5.1.2": "ageo.line-equation",
+  "2013-nov-p2-6.2": "ageo.line-equation",
+  "2017-nov-p2-3.1.1": "ageo.line-equation",
+  "2017-nov-p2-4.1.2": "ageo.line-equation",
+  "2018-nov-p2-3.3": "ageo.line-equation",
+  "2019-nov-p2-3.1": "ageo.line-equation",
+  "2019-nov-p2-3.2.3": "ageo.line-equation",
+  "2021-nov-p2-3.2": "ageo.line-equation",
+  "2018-nov-p1-6.1": "ageo.line-equation",
+  "2018-nov-p1-6.4.2": "ageo.line-equation",
+  "2016-nov-p2-4.3": "ageo.line-parallel-perp",
+  "2019-nov-p1-4.5": "ageo.inclination-line",
+  "2018-nov-p2-3.2": "ageo.angle-between-lines",
+  "2014-nov-p2-3.6": "ageo.line-intersection",
+  "2014-nov-p2-4.4": "ageo.line-intersection",
+  "2017-nov-p2-3.1.2": "ageo.line-intersection",
+  "2020-nov-p2-3.3": "ageo.line-intersection",
+  "2021-nov-p2-3.3.1": "ageo.line-intersection",
+  "2013-nov-p2-6.7": "ageo.circle-geometry-reasoning",
+  "2013-nov-p1-8.3": "calc.tangent-equation",
+  "2014-nov-p1-8.2": "calc.power-rule",
+  "2017-nov-p1-7.2.1": "calc.power-rule",
+  "2018-nov-p1-8.2.1": "calc.power-rule",
+  "2021-nov-p1-9.2.1": "calc.power-rule",
+  "2016-nov-p1-8.3": "calc.rewrite-then-differentiate",
+  "2017-nov-p1-7.2.2": "calc.rewrite-then-differentiate",
+  "2014-nov-p1-8.3": "calc.simplify-then-differentiate",
+  "2018-nov-p1-8.2.2": "calc.simplify-then-differentiate",
+  "2020-nov-p1-7.2.2": "calc.simplify-then-differentiate",
+  "2019-nov-p1-7.3.2": "calc.derivative-other-variable",
+  "2016-nov-p1-1.2.3": "calc.derivative-inequality",
+  "2018-nov-p1-5.4": "calc.increasing-decreasing",
+  "2013-nov-p2-12.4": "fn.inequality-from-graph",
+  "2019-nov-p1-9.1": "calc.derivative-equation",
+  "2019-nov-p1-9.4": "alg.cubic-inequality",
+  "2016-nov-p1-9.4": "calc.coefficients-from-derivative",
+  "2013-nov-p2-13.1": "trig.sine-cosine-rule",
+  "2014-nov-p2-5.2": "trig.sine-cosine-rule",
+  "2014-nov-p2-5.3": "trig.sine-cosine-rule",
+  "2020-nov-p2-7.4": "trig.sine-cosine-rule",
+  "2012-nov-p2-12.1": "trig.3d-symbolic-proof",
+  "2017-nov-p2-7.3": "trig.3d-symbolic-proof",
+  "2021-nov-p2-8.1": "trig.3d-symbolic-proof",
+  "2013-nov-p1-7.1.1": "fin.nominal-effective"
  },
  "batches": [
   {
@@ -3311,6 +3545,113 @@
     "2021-nov-p2-3.3.2",
     "2021-nov-p2-5.3.2",
     "2021-nov-p2-6.2"
+   ]
+  },
+  {
+   "batch": 7,
+   "checked": "2026-12-05",
+   "scope": "quadratic equations and roots, analytic geometry basics, power rule, sine/cosine rule",
+   "ids": [
+    "2012-nov-p1-1.1.1",
+    "2012-nov-p1-1.1.2",
+    "2012-nov-p1-1.3.1",
+    "2012-nov-p1-1.3.2",
+    "2012-nov-p1-9.2.2",
+    "2012-nov-p2-12.1",
+    "2012-nov-p2-5.1",
+    "2012-nov-p2-6.4",
+    "2012-nov-p2-6.7",
+    "2013-nov-p1-1.1.2.1",
+    "2013-nov-p1-7.1.1",
+    "2013-nov-p1-8.3",
+    "2013-nov-p2-12.4",
+    "2013-nov-p2-13.1",
+    "2013-nov-p2-5.1.2",
+    "2013-nov-p2-5.1.3",
+    "2013-nov-p2-5.1.4",
+    "2013-nov-p2-5.2",
+    "2013-nov-p2-5.3",
+    "2013-nov-p2-6.2",
+    "2013-nov-p2-6.7",
+    "2014-nov-p1-1.1.1",
+    "2014-nov-p1-1.1.2",
+    "2014-nov-p1-1.4",
+    "2014-nov-p1-4.5",
+    "2014-nov-p1-8.2",
+    "2014-nov-p1-8.3",
+    "2014-nov-p2-3.4.1",
+    "2014-nov-p2-3.6",
+    "2014-nov-p2-3.7",
+    "2014-nov-p2-4.4",
+    "2014-nov-p2-5.2",
+    "2014-nov-p2-5.3",
+    "2015-nov-p1-1.1.2",
+    "2015-nov-p1-1.3",
+    "2015-nov-p1-9.2",
+    "2015-nov-p2-3.6",
+    "2015-nov-p2-4.6",
+    "2016-nov-p1-1.1.1",
+    "2016-nov-p1-1.1.2",
+    "2016-nov-p1-1.2.3",
+    "2016-nov-p1-8.3",
+    "2016-nov-p1-9.4",
+    "2016-nov-p2-3.1",
+    "2016-nov-p2-3.2",
+    "2016-nov-p2-3.4",
+    "2016-nov-p2-4.2",
+    "2016-nov-p2-4.3",
+    "2016-nov-p2-4.4.1",
+    "2016-nov-p2-4.4.2",
+    "2016-nov-p2-4.4.5",
+    "2017-nov-p1-1.1.2",
+    "2017-nov-p1-1.3.2",
+    "2017-nov-p1-7.2.1",
+    "2017-nov-p1-7.2.2",
+    "2017-nov-p2-3.1.1",
+    "2017-nov-p2-3.1.2",
+    "2017-nov-p2-3.2",
+    "2017-nov-p2-4.1.2",
+    "2017-nov-p2-4.3",
+    "2017-nov-p2-7.3",
+    "2018-nov-p1-1.1.1",
+    "2018-nov-p1-5.4",
+    "2018-nov-p1-6.1",
+    "2018-nov-p1-6.4.2",
+    "2018-nov-p1-6.6",
+    "2018-nov-p1-8.2.1",
+    "2018-nov-p1-8.2.2",
+    "2018-nov-p2-3.1.1",
+    "2018-nov-p2-3.2",
+    "2018-nov-p2-3.3",
+    "2018-nov-p2-3.4",
+    "2018-nov-p2-3.5.1",
+    "2018-nov-p2-3.6",
+    "2018-nov-p2-4.2",
+    "2019-nov-p1-1.1.1",
+    "2019-nov-p1-4.5",
+    "2019-nov-p1-7.3.2",
+    "2019-nov-p1-9.1",
+    "2019-nov-p1-9.4",
+    "2019-nov-p2-3.1",
+    "2019-nov-p2-3.2.1",
+    "2019-nov-p2-3.2.3",
+    "2019-nov-p2-3.3",
+    "2019-nov-p2-4.6",
+    "2020-nov-p1-1.1.1",
+    "2020-nov-p1-7.2.2",
+    "2020-nov-p2-3.1",
+    "2020-nov-p2-3.3",
+    "2020-nov-p2-3.4",
+    "2020-nov-p2-4.4",
+    "2020-nov-p2-7.4",
+    "2021-nov-p1-9.2.1",
+    "2021-nov-p2-3.1.1",
+    "2021-nov-p2-3.2",
+    "2021-nov-p2-3.3.1",
+    "2021-nov-p2-3.3.3",
+    "2021-nov-p2-3.4.1",
+    "2021-nov-p2-4.2.3",
+    "2021-nov-p2-8.1"
    ]
   }
  ]
