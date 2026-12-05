@@ -532,6 +532,7 @@
       const P = { T, A, B, S: { x: T.x + 120, y: T.y }, Q: { x: T.x - 120, y: T.y } };
       const segs = ['QS', 'TA', 'TB', 'AB'];
       if (o.centre) { P.O = OC; segs.push('OT', 'OA'); }
+      if (o.diam) { P.R = on(90); segs.push('TR', 'RA'); }
       return cscene({ P, segs, arcs: o.arcs || [], rights: o.rights || [], away: { S: { x: T.x + 120, y: T.y - 30 }, Q: { x: T.x - 120, y: T.y - 30 }, T: { x: T.x, y: T.y - 30 } } });
     },
     // Circle through A, B, C with M, N the midpoints of AB and AC.
@@ -576,7 +577,7 @@
       // parallel: false draws DE dashed with no arrows, for when DE ∥ BC is still to be shown.
       // arrows: false draws DE solid but unmarked, for when it is not given as parallel.
       const par = o.parallel !== false;
-      return scene({ P, segs: par ? ['AB', 'AC', 'BC', 'DE'] : ['AB', 'AC', 'BC'], dashed: par ? [] : ['DE'],
+      return scene({ P, segs: (par ? ['AB', 'AC', 'BC', 'DE'] : ['AB', 'AC', 'BC']).concat(o.joins || []), dashed: par ? [] : ['DE'],
         arrows: par && o.arrows !== false ? [['DE', 1], ['BC', 1]] : [], arcs: o.arcs || [], text });
     },
   });
@@ -3538,6 +3539,35 @@
       'The diagonals of a parallelogram bisect each other, or translate $D$ by the same move as $A\\to B$. The diagonal $BD$ cuts $ABCD$ into two triangles of equal area.',
       [`$A\\to B$: $x$ increases by $${w}$, $y$ stays the same. So $C=(${D[0]}+${w};\\,${D[1]})=(${C[0]};\\,${C[1]})$`, `$AB$ is horizontal: $AB=${w}$ units and $\\perp h$ from $D$ to $AB$ $=${D[1]}-${pr(ay)}=${h}$ units`, `Area $\\triangle ABD=\\tfrac12(${w})(${h})=${half(w * h)}$`, `Area $ABCD=2\\times${half(w * h)}=${val}$ square units`]);
   }
+  // euc-mixed kp2: prove a prescribed theorem (tan-chord, cyclic quad, proportionality) as a statement-reason chain.
+  function genTheoremProof() {
+    const v = R(0, 2);
+    if (v === 0) {
+      let s, b; do { s = R(28, 58); b = R(100 - s, 140 - s); } while (s + b === 90);
+      return tag(chainQ(FIG.tanChord(s, b, { centre: true, diam: true }),
+        'QS is a tangent to the circle with centre O at T, and A and B lie on the circle. Prove the theorem which states that $S\\hat TA=T\\hat BA$. Use the construction: draw diameter TR and join RA.',
+        [['Draw diameter TR and join RA', 'construction'], ['∠RTS = 90°', 'tan ⊥ radius'], ['∠TAR = 90°', '∠ in semi-circle'],
+          ['∠TRA = 90° − ∠RTA', 'sum of ∠s in Δ'], ['∠STA = 90° − ∠RTA = ∠TRA', 'tan ⊥ radius'], ['∠TRA = ∠TBA, so ∠STA = ∠TBA', '∠s in the same seg']],
+        '∠TAR = ∠STA', 'opp ∠s of cyclic quad', '∠STA = ∠TBA', 'S\\hat TA=T\\hat BA',
+        'The diameter makes two right angles: the radius on the tangent, and the angle in the semi-circle. Both leave 90° − ∠RTA. Then move ∠TRA to B in the same segment.'));
+    }
+    if (v === 1) {
+      const a = R(55, 85);
+      return tag(chainQ(FIG.cyclic(a, { centre: true, arcs: [['BOD', '1', { r: 16 }]] }),
+        'ABCD is a cyclic quadrilateral in the circle with centre O. Prove the theorem which states that $\\hat A+\\hat C=180^\\circ$. Use the construction: join OB and OD. Let $\\hat O_1$ be the angle BOD facing C and $\\hat O_2$ the reflex angle BOD.',
+        [['Join OB and OD', 'construction'], ['Ô₁ = 2∠A', '∠ at centre = 2 × ∠ at circum'], ['Ô₂ = 2∠C', '∠ at centre = 2 × ∠ at circum'],
+          ['Ô₁ + Ô₂ = 360°', '∠s round a pt'], ['2∠A + 2∠C = 360°, so ∠A + ∠C = 180°', 'substitution']],
+        'Ô₁ = ∠A', 'tan chord theorem', '∠A + ∠C = 180°', '\\hat A+\\hat C=180^\\circ',
+        'Both angles of the quadrilateral stand on arcs whose centre angles together make a full turn.'));
+    }
+    const b = R(55, 75), c = R(50, 70), k = pick([0.4, 0.45, 0.5, 0.55, 0.6]);
+    return tag(chainQ(FIG.simNested(b, c, k, { joins: ['DC', 'EB'] }),
+      'In $\\triangle ABC$, D lies on AB and E on AC with DE ∥ BC. Prove the theorem which states that $\\dfrac{AD}{DB}=\\dfrac{AE}{EC}$. Use the construction: join DC and EB, and compare areas.',
+      [['Join DC and EB', 'construction'], ['area ΔADE ÷ area ΔBDE = AD ÷ DB', 'same height'], ['area ΔADE ÷ area ΔCED = AE ÷ EC', 'same height'],
+        ['area ΔBDE = area ΔCED', 'same base, between ∥ lines'], ['AD ÷ DB = AE ÷ EC', 'substitution']],
+      'AD ÷ DB = DE ÷ BC', '||| Δs', 'AD/DB = AE/EC', '\\frac{AD}{DB}=\\frac{AE}{EC}',
+      'Triangles with the same height have areas in the ratio of their bases. ΔBDE and ΔCED share base DE and lie between the parallel lines.'));
+  }
   const GENERATORS = {
     'exp-solve': genExpSolve,
     'graph-ineq': genGraphIneq,
@@ -3641,6 +3671,7 @@
   extendGen('general-solution', 2, [genTrigFactor]);
   extendGen('cubic-derivative', 2, [genCoefficients]);
   extendGen('midpoint-distance', 2, [genCoordArea]);
+  extendGen('euc-mixed', 2, [genTheoremProof]);
   // END TOG-41 extends
 
 

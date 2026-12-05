@@ -574,6 +574,45 @@ $$\\text{angle between the lines}=\\beta-\\alpha$$
     sources: ['Siyavula Everything Maths Grade 12, analytical geometry (CC BY)', GAP, MEMO],
   }] });
 
+  // ---- euc-mixed kp2: proving the examinable theorems ------------------------
+  const PROOF = [
+    ['construction', 'Draw exactly the lines the standard proof uses (a diameter, two radii, or two joins), and say so first.'],
+    ['tan ⊥ radius', 'The radius (or diameter) to the point of contact is perpendicular to the tangent.'],
+    ['∠ in semi-circle', 'An angle subtended by a diameter at the circle is 90°.'],
+    ['∠ at centre = 2 × ∠ at circum', 'The angle at the centre is twice the angle at the circle on the same arc.'],
+    ['same height', 'Triangles with the same perpendicular height have areas in the ratio of their bases.'],
+    ['same base, between ∥ lines', 'Triangles on the same base and between the same parallel lines have equal heights, so equal areas.'],
+    ['∠s round a pt', 'The angles around a point add up to 360°.'],
+    ['sum of ∠s in Δ', 'The angles of a triangle add up to 180°.'],
+    ['∠s in the same seg', 'Angles subtended by the same chord, on the same side of it, are equal.'],
+    ['substitution', 'Replace a quantity with one proved equal to it, then simplify.'],
+  ];
+  add('euc-mixed', 2, { title: 'Prove a prescribed theorem', steps: [{
+    title: 'Learn the construction; the steps follow from it',
+    words: [
+      ['construction', 'an extra line you draw to make the proof work, stated at the start: "Construction: draw diameter TR and join RA."'],
+      ['reflex angle', 'an angle between $180^\\circ$ and $360^\\circ$.'],
+    ],
+    explain: `<p>Paper 2 always asks you to prove one theorem from a short list. You get the diagram and the statement; you supply the construction and the chain of statements with reasons. Three come up most:</p>
+<ul><li><b>Tan-chord theorem</b> ($S\\hat TA=T\\hat BA$): draw diameter $TR$ and join $RA$. Then $R\\hat TS=90^\\circ$ (tan ⊥ radius) and $T\\hat AR=90^\\circ$ (∠ in semi-circle), so $S\\hat TA$ and $T\\hat RA$ both equal $90^\\circ-R\\hat TA$. Finally $T\\hat RA=T\\hat BA$ (∠s in the same seg).</li>
+<li><b>Opposite angles of a cyclic quad</b> ($\\hat A+\\hat C=180^\\circ$): join $OB$ and $OD$. $\\hat O_1=2\\hat A$ and reflex $\\hat O_2=2\\hat C$ (∠ at centre), and $\\hat O_1+\\hat O_2=360^\\circ$, so $\\hat A+\\hat C=180^\\circ$.</li>
+<li><b>Proportionality theorem</b> ($\\frac{AD}{DB}=\\frac{AE}{EC}$ when $DE\\parallel BC$): join $DC$ and $EB$. $\\frac{\\text{area }\\triangle ADE}{\\text{area }\\triangle BDE}=\\frac{AD}{DB}$ and $\\frac{\\text{area }\\triangle ADE}{\\text{area }\\triangle CED}=\\frac{AE}{EC}$ (same heights), and $\\triangle BDE=\\triangle CED$ in area (same base $DE$, between parallel lines).</li></ul>
+<p>Marks go to the construction, each statement and each reason. Name angles with three letters, and do not use the result you are proving as a reason.</p>`,
+    fig: () => CapsGen.FIG.tanChord(48, 70, { centre: true, diam: true }),
+    figNote: 'For the tan-chord proof, the diameter TR is the construction. It creates the right angles at T and A.',
+    reasons: PROOF,
+    examples: [
+      { level: 'Start here', fig: () => CapsGen.FIG.cyclic(70, { centre: true, arcs: [['BOD', '1', { r: 16 }]] }), q: 'Prove that $\\hat A+\\hat C=180^\\circ$ for cyclic quadrilateral $ABCD$ in the circle with centre $O$.',
+        rows: [['\\text{Construction: join } OB, OD', 'construction'], ['\\hat O_1=2\\hat A', '∠ at centre = 2 × ∠ at circum'], ['\\text{reflex }\\hat O_2=2\\hat C', '∠ at centre = 2 × ∠ at circum'], ['\\hat O_1+\\hat O_2=360^\\circ\\Rightarrow 2\\hat A+2\\hat C=360^\\circ', '∠s round a pt'], ['\\hat A+\\hat C=180^\\circ', '']], answer: 'Proved: $\\hat A+\\hat C=180^\\circ$' },
+      { level: 'A step up', fig: () => CapsGen.FIG.tanChord(40, 75, { centre: true, diam: true }), q: '$QS$ touches the circle with centre $O$ at $T$; $A$ and $B$ are on the circle. Prove that $S\\hat TA=T\\hat BA$.',
+        rows: [['\\text{Construction: diameter } TR,\\ \\text{join } RA', 'construction'], ['R\\hat TS=90^\\circ', 'tan ⊥ radius'], ['T\\hat AR=90^\\circ', '∠ in semi-circle'], ['T\\hat RA=90^\\circ-R\\hat TA=S\\hat TA', 'sum of ∠s in Δ'], ['T\\hat RA=T\\hat BA\\Rightarrow S\\hat TA=T\\hat BA', '∠s in the same seg']], answer: 'Proved: $S\\hat TA=T\\hat BA$' },
+      { level: 'Exam form', fig: () => CapsGen.FIG.simNested(65, 60, 0.5, { joins: ['DC', 'EB'] }), q: 'In $\\triangle ABC$, $D$ is on $AB$ and $E$ is on $AC$ with $DE\\parallel BC$. Prove that $\\frac{AD}{DB}=\\frac{AE}{EC}$.',
+        rows: [['\\text{Construction: join } DC, EB;\\ h_1\\perp AD \\text{ from } E,\\ h_2\\perp AE \\text{ from } D', 'construction'], ['\\frac{\\text{area }\\triangle ADE}{\\text{area }\\triangle BDE}=\\frac{\\frac12 AD\\cdot h_1}{\\frac12 DB\\cdot h_1}=\\frac{AD}{DB}', 'same height'], ['\\frac{\\text{area }\\triangle ADE}{\\text{area }\\triangle CED}=\\frac{\\frac12 AE\\cdot h_2}{\\frac12 EC\\cdot h_2}=\\frac{AE}{EC}', 'same height'], ['\\text{area }\\triangle BDE=\\text{area }\\triangle CED', 'same base, between ∥ lines'], ['\\frac{AD}{DB}=\\frac{AE}{EC}', '']], answer: 'Proved: $\\frac{AD}{DB}=\\frac{AE}{EC}$' },
+    ],
+    tip: 'Write the construction first; without it the proof earns almost nothing. Never quote the theorem you are proving as a reason.',
+    sources: ['Siyavula Everything Maths Grade 12, Euclidean geometry (CC BY)', GAP, MEMO],
+  }] });
+
   // END LESSONS
   const KpLessonsGaps = G;
   if (typeof module !== 'undefined' && module.exports) module.exports = KpLessonsGaps;

@@ -266,6 +266,7 @@ const CAPS_KPS = {
   'euc-mixed': [
     { name: 'Tan-chord with the angle at the centre', keyPrereq: 'euc-circle-riders' },
     { name: 'Midpoint theorem in a mixed rider', keyPrereq: 'euc-similar-riders' },
+    { name: 'Prove a prescribed theorem', keyPrereq: 'euc-similar-riders' },
   ],
 };
 

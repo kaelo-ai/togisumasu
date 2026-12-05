@@ -440,13 +440,17 @@
    "gap": "Only exam-style original prop-area-ratio; no KP or generator for area ratios."
   },
   "euc.prove-theorem": {
-   "name": "Prove a prescribed theorem (proportionality by areas)",
+   "name": "Prove a prescribed theorem (tan-chord, cyclic quad, proportionality by areas)",
    "covers": [
-    "euc-proportion"
+    "euc-proportion",
+    "euc-tan-chord",
+    "euc-cyclic",
+    "euc-mixed"
    ],
-   "kps": [],
-   "status": "missing",
-   "gap": "No KP teaches the examinable theorem proofs."
+   "kps": [
+    "euc-mixed.kp2"
+   ],
+   "status": "covered"
   },
   "euc.midpoint-length": {
    "name": "Length from the midpoint theorem",

@@ -32,19 +32,19 @@ The question was **Nov 2015 Paper 1 Q1.1.3**, solve $2x^{-\frac{5}{3}}=64$, 4 ma
 
 | | parts | covered | partial | missing |
 |---|---|---|---|---|
-| All (checked + first-pass estimate) | 824 | 599 | 209 | 16 |
-| Checked (gates quizzes) | 824 | 599 | 209 | 16 |
+| All (checked + first-pass estimate) | 824 | 605 | 209 | 10 |
+| Checked (gates quizzes) | 824 | 605 | 209 | 10 |
 | Unchecked (estimate only, held) | 0 | 0 | 0 | 0 |
 
-Served now: 599 parts. Held back: 225 (0 unchecked, 225 checked with a gap).
+Served now: 605 parts. Held back: 219 (0 unchecked, 219 checked with a gap).
 
 ## Batches
 
 | Batch | scope | checked | covered | partial | missing |
 |---|---|---|---|---|---|
 | 0 | pilot: exponents, surds and exponent-law parts of other units | 25 | 19 | 2 | 4 |
-| 1 | parts tagged with Kaelo's mastered topics | 101 | 86 | 14 | 1 |
-| 2 | leftovers in Kaelo's mastered topics, then his frontier topics | 100 | 61 | 34 | 5 |
+| 1 | parts tagged with Kaelo's mastered topics | 101 | 87 | 14 | 0 |
+| 2 | leftovers in Kaelo's mastered topics, then his frontier topics | 100 | 66 | 34 | 0 |
 | 3 | frontier and next topics: inequalities, inverses, domain/range, concavity, ogives, 3D trig, optimisation | 100 | 70 | 30 | 0 |
 | 4 | next topics: arithmetic sequences, hyperbola, tangents/rates, analytic circles, cubic-graph distances, cyclic quads, identities | 100 | 71 | 26 | 3 |
 | 5 | turning points, annuities, statistics (mean/SD, regression), trig graphs, counting, parallelograms | 100 | 71 | 28 | 1 |
@@ -63,11 +63,11 @@ Served now: 599 parts. Held back: 225 (0 unchecked, 225 checked with a gap).
 | M5 Trig functions | 33 | 19 | 14 | 0 |
 | M6 Finance | 43 | 32 | 11 | 0 |
 | M7 Calculus | 89 | 64 | 25 | 0 |
-| M8 Probability | 75 | 60 | 12 | 3 |
+| M8 Probability | 75 | 63 | 12 | 0 |
 | M9 Analytical geometry | 131 | 112 | 19 | 0 |
 | M10 Trigonometry | 69 | 34 | 35 | 0 |
 | M11 Sine, cosine & area rules | 24 | 16 | 8 | 0 |
-| M12 Euclidean geometry | 59 | 46 | 10 | 3 |
+| M12 Euclidean geometry | 59 | 49 | 10 | 0 |
 | M13 Statistics | 68 | 53 | 15 | 0 |
 
 ## Top gaps (partial or missing), most parts first
@@ -77,7 +77,6 @@ Served now: 599 parts. Held back: 225 (0 unchecked, 225 checked with a gap).
 | Values of k for which a shifted graph has roots of a given kind | 7 | 17 | partial | Transformations of graphs | No KP reads root conditions off a shifted graph. |
 | Inverse of an exponential (log), its domain after a shift | 7 | 12 | partial | Inverse functions, Logarithmic graphs | inverse KPs cover linear, cubic and rational functions; none swap an exponential for a log. |
 | Range of a parabola, hyperbola or exponential graph | 7 | 11 | partial | Domain of a function | No KP asks for a range; domain KPs only find domains of algebraic functions. |
-| Prove a prescribed theorem (proportionality by areas) | 6 | 32 | missing | Proportionality | No KP teaches the examinable theorem proofs. |
 | Evaluate without a calculator by reduction, co-functions and double angles | 6 | 29 | partial | Double-angle formulas, Reduction formulae | double-angle KPs start from a given ratio; none compress sin²−cos² or 2sin cos back into one ratio. |
 | Circle equation needing Euclidean reasons (∠ in semicircle, tangent ⊥ radius) | 6 | 21 | partial | Circles, Midpoint and distance, Tangents and the tan-chord theorem | No analytic-geometry KP mixes in circle-geometry reasons. |
 | Sigma notation (first term, evaluate, rewrite, telescoping) | 6 | 21 | missing | Arithmetic sequences and series, Geometric sequences and series | No KP uses Σ notation. |
@@ -104,6 +103,7 @@ Served now: 599 parts. Held back: 225 (0 unchecked, 225 checked with a gap).
 | Compound-angle value where the ratios come from a point or a double angle | 3 | 12 | partial | Sum & difference formulas | sum-diff only evaluates special-angle sums; never with ratios read from a point or a given cos 2B. |
 | Solve for the interest or depreciation rate from P, A and n | 3 | 12 | partial | Simple and compound growth and decay | No KP solves A=P(1±i)^n for i (an nth root). |
 | Find x when terms are given as expressions (T2 − T1 = T3 − T2) | 3 | 11 | partial | Arithmetic sequences and series | seq-arithmetic items give T1 and d as numbers; none have algebraic terms. |
+| Prove a line is a tangent by the converse of the tan-chord theorem | 3 | 11 | partial | Circle-geometry riders | No KP practises the converse of the tan-chord theorem. |
 
 ## Checked parts
 
@@ -501,7 +501,7 @@ Served now: 599 parts. Held back: 225 (0 unchecked, 225 checked with a gap).
 | 2016-nov-p2-9.2 | Prove that $\mathrm{BCDE}$ is a cyclic quadrilateral. | Prove a quad is cyclic: opposite angles supplementary | euc-circle-riders.kp1 | covered |
 | 2016-nov-p2-9.3 | Which TWO other angles are each equal to $x$? | Angle with reason: centre, same segment, semicircle, cyclic quad, isosceles radii | euc-cyclic.kp0 euc-cyclic.kp1 | covered |
 | 2016-nov-p2-9.4 | Prove that $\hat{\mathrm{B}}_{2}=\hat{\mathrm{C}}_{1}$. | Multi-step circle angle chase or proof (equal sides, bisector) | euc-circle-riders.kp0 euc-circle-riders.kp1 | covered |
-| 2016-nov-p2-10.1 | Prove the theorem which states that $\dfrac{\mathrm{PS}}{\mathrm{SQ}}=\dfrac{\mathrm{PT}}{\mathrm{TR}}$. | Prove a prescribed theorem (proportionality by areas) | euc-proportion | missing |
+| 2016-nov-p2-10.1 | Prove the theorem which states that $\dfrac{\mathrm{PS}}{\mathrm{SQ}}=\dfrac{\mathrm{PT}}{\mathrm{TR}}$. | Prove a prescribed theorem (tan-chord, cyclic quad, proportionality by areas) | euc-mixed.kp2 | covered |
 | 2016-nov-p2-10.2.1 | Give a reason why $\mathrm{G}\hat{\mathrm{F}}\mathrm{M}=\mathrm{L}\hat{\mathrm{K}}\mathrm{M}$. | Angle or parallel lines with reason: corresponding, alternate, co-interior, ext ∠ of △ | euc-revision.kp0 | covered |
 | 2016-nov-p2-10.2.2.1 | (a) $\mathrm{GH}=y$ | A ratio or length from the proportionality theorem | euc-proportion.kp0 | covered |
 | 2016-nov-p2-10.2.2.2 | (b) $\triangle\mathrm{MFH}\parallel\triangle\mathrm{MGF}$ | Prove △s similar (∠∠∠) with angles from circle theorems | euc-similar.kp0 euc-tan-chord.kp1 | covered |
@@ -574,7 +574,7 @@ Served now: 599 parts. Held back: 225 (0 unchecked, 225 checked with a gap).
 | 2017-nov-p2-10.1 | Give a reason why $\mathrm{OV}\perp\mathrm{MN}$. | Reason: line from centre to midpoint of chord | euc-chords.kp1 | covered |
 | 2017-nov-p2-10.2.1 | $\mathrm{MN}\parallel\mathrm{TS}$ | Angle with reason: tan-chord, tangent ⊥ radius, tangents from a point | euc-tan-chord.kp0 euc-tan-chord.kp1 | covered |
 | 2017-nov-p2-10.2.2 | $\mathrm{TMNS}$ is a cyclic quadrilateral | Prove a quad is cyclic: opposite angles supplementary | euc-circle-riders.kp1 | covered |
-| 2017-nov-p2-11.1 | Prove the theorem which states that $\mathrm{M}\hat{\mathrm{N}}\mathrm{Q}=\hat{\mathrm{K}}$. | Prove a prescribed theorem (proportionality by areas) | euc-proportion | missing |
+| 2017-nov-p2-11.1 | Prove the theorem which states that $\mathrm{M}\hat{\mathrm{N}}\mathrm{Q}=\hat{\mathrm{K}}$. | Prove a prescribed theorem (tan-chord, cyclic quad, proportionality by areas) | euc-mixed.kp2 | covered |
 | 2017-nov-p2-11.2.1.1 | (a) $\hat{\mathrm{D}}_{3}=90^{\circ}$ | Angle with reason: centre, same segment, semicircle, cyclic quad, isosceles radii | euc-cyclic.kp0 euc-cyclic.kp1 | covered |
 | 2017-nov-p2-11.2.1.2 | (b) $\mathrm{ABDE}$ is a cyclic quadrilateral | Prove a quad is cyclic: opposite angles supplementary | euc-circle-riders.kp1 | covered |
 | 2017-nov-p2-11.2.1.3 | (c) $\hat{\mathrm{D}}_{2}=x$ | Angle with reason: tan-chord, tangent ⊥ radius, tangents from a point | euc-tan-chord.kp0 euc-tan-chord.kp1 | covered |
@@ -663,7 +663,7 @@ Served now: 599 parts. Held back: 225 (0 unchecked, 225 checked with a gap).
 | 2018-nov-p2-8.1.5 | $\hat{\mathrm{N}}_{2}$ | Angle with reason: centre, same segment, semicircle, cyclic quad, isosceles radii | euc-cyclic.kp0 euc-cyclic.kp1 | covered |
 | 2018-nov-p2-8.2.1 | Explain why $\mathrm{FC}\parallel\mathrm{GH}$. | Angle or parallel lines with reason: corresponding, alternate, co-interior, ext ∠ of △ | euc-revision.kp0 | covered |
 | 2018-nov-p2-8.2.2 | Calculate, with reasons, the length of $\mathrm{DM}$. | Proportionality then a similar-triangle or rectangle step to a length | euc-proportion.kp0 euc-similar.kp1 | covered |
-| 2018-nov-p2-9.1 | Prove the theorem which states that $\hat{\mathrm{J}}+\hat{\mathrm{L}}=180^{\circ}$. | Prove a prescribed theorem (proportionality by areas) | euc-proportion | missing |
+| 2018-nov-p2-9.1 | Prove the theorem which states that $\hat{\mathrm{J}}+\hat{\mathrm{L}}=180^{\circ}$. | Prove a prescribed theorem (tan-chord, cyclic quad, proportionality by areas) | euc-mixed.kp2 | covered |
 | 2018-nov-p2-9.2.1.1 | (a) $x$ | Angle with reason: centre, same segment, semicircle, cyclic quad, isosceles radii | euc-cyclic.kp0 euc-cyclic.kp1 | covered |
 | 2018-nov-p2-9.2.1.2 | (b) $y$ | Angle with reason: centre, same segment, semicircle, cyclic quad, isosceles radii | euc-cyclic.kp0 euc-cyclic.kp1 | covered |
 | 2018-nov-p2-9.2.2 | Prove that $\mathrm{SCDB}$ is a cyclic quadrilateral. | Prove a quad is cyclic: opposite angles supplementary | euc-circle-riders.kp1 | covered |
@@ -746,7 +746,7 @@ Served now: 599 parts. Held back: 225 (0 unchecked, 225 checked with a gap).
 | 2019-nov-p2-8.2.1 | Prove, with reasons, that: $\mathrm{E}\hat{\mathrm{F}}\mathrm{D}=\mathrm{E}\hat{\mathrm{C}}\mathrm{D}$ | Prove △s similar from sides in proportion | euc-similar | partial |
 | 2019-nov-p2-8.2.2 | $\mathrm{D}\hat{\mathrm{F}}\mathrm{C}=\mathrm{D}\hat{\mathrm{E}}\mathrm{C}$ | Prove concyclic by the converse of ∠s in the same segment | euc-circle-riders | partial |
 | 2019-nov-p2-9 | Prove, with reasons, that $\mathrm{S}\hat{\mathrm{T}}\mathrm{M}=\dfrac{1}{4}x$. | Multi-step circle angle chase or proof (equal sides, bisector) | euc-circle-riders.kp0 euc-circle-riders.kp1 | covered |
-| 2019-nov-p2-10.1 | Use the diagram to prove the theorem which states that a line drawn parallel to one side of a triangle divides the other | Prove a prescribed theorem (proportionality by areas) | euc-proportion | missing |
+| 2019-nov-p2-10.1 | Use the diagram to prove the theorem which states that a line drawn parallel to one side of a triangle divides the other | Prove a prescribed theorem (tan-chord, cyclic quad, proportionality by areas) | euc-mixed.kp2 | covered |
 | 2019-nov-p2-10.2.1 | Write down, with reasons, THREE other angles EACH equal to $x$. | Angle with reason: tan-chord, tangent ⊥ radius, tangents from a point | euc-tan-chord.kp0 euc-tan-chord.kp1 | covered |
 | 2019-nov-p2-10.2.2.1 | (a) WSTV is a cyclic quadrilateral | Prove concyclic by the converse of ∠s in the same segment | euc-circle-riders | partial |
 | 2019-nov-p2-10.2.2.2 | (b) $\triangle$WRV is isosceles | Multi-step circle angle chase or proof (equal sides, bisector) | euc-circle-riders.kp0 euc-circle-riders.kp1 | covered |
@@ -832,7 +832,7 @@ Served now: 599 parts. Held back: 225 (0 unchecked, 225 checked with a gap).
 | 2020-nov-p2-8.1.2 | Prove, giving reasons, that KN bisects $\mathrm{O}\hat{\mathrm{K}}\mathrm{P}$. | Multi-step circle angle chase or proof (equal sides, bisector) | euc-circle-riders.kp0 euc-circle-riders.kp1 | covered |
 | 2020-nov-p2-8.2.1 | If AF is a tangent to the circle passing through points F, G and D, then prove, giving reasons, that $\mathrm{FG}\parall | Multi-step circle angle chase or proof (equal sides, bisector) | euc-circle-riders.kp0 euc-circle-riders.kp1 | covered |
 | 2020-nov-p2-8.2.2 | If it is further given that $\dfrac{\mathrm{AF}}{\mathrm{FB}}=\dfrac{2}{5}$, $\mathrm{AC}=2x-6$ and $\mathrm{GC}=x+9$, t | A ratio or length from the proportionality theorem | euc-proportion.kp0 | covered |
-| 2020-nov-p2-9.1 | Use the diagram to prove the theorem which states that $\mathrm{Q}\hat{\mathrm{S}}\mathrm{T}=\hat{\mathrm{R}}$. | Prove a prescribed theorem (proportionality by areas) | euc-proportion | missing |
+| 2020-nov-p2-9.1 | Use the diagram to prove the theorem which states that $\mathrm{Q}\hat{\mathrm{S}}\mathrm{T}=\hat{\mathrm{R}}$. | Prove a prescribed theorem (tan-chord, cyclic quad, proportionality by areas) | euc-mixed.kp2 | covered |
 | 2020-nov-p2-9.2.1.1 | (a) $\hat{\mathrm{N}}_{2}$ | Angle or parallel lines with reason: corresponding, alternate, co-interior, ext ∠ of △ | euc-revision.kp0 | covered |
 | 2020-nov-p2-9.2.1.2 | (b) $\hat{\mathrm{Q}}_{2}$ | Angle with reason: tan-chord, tangent ⊥ radius, tangents from a point | euc-tan-chord.kp0 euc-tan-chord.kp1 | covered |
 | 2020-nov-p2-9.2.2 | Prove, giving reasons, that $\dfrac{\mathrm{MN}}{\mathrm{NR}}=\dfrac{\mathrm{MS}}{\mathrm{SQ}}$ | Prove a ratio/product identity combining two similar pairs or similarity with proportion | euc-similar-riders | partial |
@@ -927,7 +927,7 @@ Served now: 599 parts. Held back: 225 (0 unchecked, 225 checked with a gap).
 | 2021-nov-p2-10.2 | Determine, giving reasons, the size of $\hat{\mathrm{M}}_{1}$ in terms of $x$. | Angle with reason: centre, same segment, semicircle, cyclic quad, isosceles radii | euc-cyclic.kp0 euc-cyclic.kp1 | covered |
 | 2021-nov-p2-10.3 | Prove, giving reasons, that AD is a tangent to the circle passing through A, C and F. | Prove a line is a tangent by the converse of the tan-chord theorem | euc-circle-riders | partial |
 | 2021-nov-p2-10.4 | Given that $\mathrm{CF}=6$ units and $\mathrm{AB}=24$ units, calculate, giving reasons, the length of AE. | Midpoint theorem, radii and Pythagoras in one rider | euc-mixed.kp1 | covered |
-| 2021-nov-p2-11.1 | Prove the theorem which states that $\mathrm{D}\hat{\mathrm{F}}\mathrm{K}=\hat{\mathrm{E}}$. | Prove a prescribed theorem (proportionality by areas) | euc-proportion | missing |
+| 2021-nov-p2-11.1 | Prove the theorem which states that $\mathrm{D}\hat{\mathrm{F}}\mathrm{K}=\hat{\mathrm{E}}$. | Prove a prescribed theorem (tan-chord, cyclic quad, proportionality by areas) | euc-mixed.kp2 | covered |
 | 2021-nov-p2-11.2.1.1 | (a) $\hat{\mathrm{K}}_{4}=\mathrm{N}\hat{\mathrm{M}}\mathrm{L}$ | Angle with reason: tan-chord, tangent ⊥ radius, tangents from a point | euc-tan-chord.kp0 euc-tan-chord.kp1 | covered |
 | 2021-nov-p2-11.2.1.2 | (b) KLMN is a cyclic quadrilateral | Prove a quad is cyclic: opposite angles supplementary | euc-circle-riders.kp1 | covered |
 | 2021-nov-p2-11.2.2 | Prove, giving reasons, that $\triangle \mathrm{LKN}\,\|\|\|\,\triangle \mathrm{KSM}$. | Prove △s similar (∠∠∠) with angles from circle theorems | euc-similar.kp0 euc-tan-chord.kp1 | covered |

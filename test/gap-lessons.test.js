@@ -52,7 +52,7 @@ t('every new KP generates items with a checkable answer', () => {
     assert.ok(q && q.prompt && q.type && q.steps && q.steps.length, `${id} kp${kp} incomplete`);
     if (q.type === 'mc') assert.equal(q.options.filter(o => o.ok).length, 1, `${id} kp${kp} one right option`);
     if (q.type === 'mc') assert.equal(new Set(q.options.map(o => o.tex)).size, q.options.length, `${id} kp${kp} distinct options: ${q.options.map(o => o.tex)}`);
-    const inp = q.type === 'mc' ? q.options.findIndex(o => o.ok) : q.type === 'fields' ? q.fields.map(f => String(f.ans)) : q.ans;
+    const inp = q.type === 'mc' ? q.options.findIndex(o => o.ok) : q.type === 'fields' ? q.fields.map(f => String(f.ans)) : q.type === 'geom' ? q.chain : q.ans;
     const r = core.check(q, inp);
     assert.ok(r && r.ok, `${id} kp${kp}: ${q.ans} does not check (${r && r.err})`);
     questions.normalizeQuestion(q);
