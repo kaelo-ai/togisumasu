@@ -3468,6 +3468,39 @@
       steps: steps.concat([`In $[${lo}^\\circ;${hi}^\\circ]$: $x=${list}$ (all in degrees)`]) };
   }
 
+  // cubic-derivative kp2: unknown coefficients from derivative facts.
+  function genCoefficients() {
+    const cf = (c, v) => `${c === 1 ? '' : c === -1 ? '-' : c}${v}`, cfs = (c, v) => (c < 0 ? '-' : '+') + cf(Math.abs(c), v);
+    const v = R(0, 2);
+    if (v === 0) {
+      const a = Rnz(-3, 3), b = R(-6, 6), c = R(-12, 12), d = R(-20, 20);
+      return { type: 'fields', fields: [{ label: 'a', name: 'a', ans: a }, { label: 'b', name: 'b', ans: b }, { label: 'c', name: 'c', ans: c }],
+        prompt: `$f(x)=ax^3+bx^2+cx${d === 0 ? '' : '+d'}$ and $f'(x)=${poly([3 * a, 2 * b, c])}$${d === 0 ? '' : `, with $f(0)=${d}$`}. Determine $a$, $b$ and $c$.`,
+        hint: "Differentiate $f$ with the letters, then compare the coefficients of $x^2$, $x$ and the constant.",
+        steps: [`$f'(x)=3ax^2+2bx+c$`, `Compare with $${poly([3 * a, 2 * b, c])}$: $3a=${3 * a}$, $2b=${2 * b}$, $c=${c}$`, `$a=${a}$, $b=${b}$, $c=${c}$` + (d === 0 ? '' : `; and $d=f(0)=${d}$, so $f(x)=${poly([a, b, c, d])}$`)],
+        ans: `${a}, ${b}, ${c}`, ansTex: `a=${a},\\;b=${b},\\;c=${c}` };
+    }
+    let a, b, p, k;
+    do { a = R(-6, 6); b = R(-12, 12); p = Rnz(-3, 3); k = R(-10, 10); } while (v === 1 && 3 * p * p + 2 * a * p + b !== 0 && R(0, 6));
+    if (v === 1) {
+      // Force a turning point at x = p: b = -3p^2 - 2ap.
+      b = -3 * p * p - 2 * a * p;
+      if (-2 * a / 3 - p === p) return genCoefficients();
+      const q = p ** 3 + a * p * p + b * p + k;
+      return { type: 'fields', fields: [{ label: 'a', name: 'a', ans: a }, { label: 'b', name: 'b', ans: b }],
+        prompt: `$f(x)=x^3+ax^2+bx${sg(k)}$ has a turning point at $(${p};\\,${q})$. Determine $a$ and $b$.`,
+        hint: "A turning point gives two facts: the point is on the graph, and $f'=0$ there. Solve the two equations simultaneously.",
+        steps: [`On the graph: $${p ** 3}${cfs(p * p, 'a')}${cfs(p, 'b')}${sg(k)}=${q}$, so $${cf(p * p, 'a')}${cfs(p, 'b')}=${q - p ** 3 - k}$ ...(1)`, `$f'(x)=3x^2+2ax+b$ and $f'(${p})=0$: $${3 * p * p}${cfs(2 * p, 'a')}+b=0$ ...(2)`, `Solving (1) and (2): $a=${a}$, $b=${b}$`],
+        ans: `${a}, ${b}`, ansTex: `a=${a},\\;b=${b}` };
+    }
+    const m = 3 * p * p + 2 * a * p + b, fp = p ** 3 + a * p * p + b * p + k, c = fp - m * p;
+    return { type: 'fields', fields: [{ label: 'a', name: 'a', ans: a }, { label: 'b', name: 'b', ans: b }],
+      prompt: `The line $y=${poly([m, c])}$ is a tangent to $f(x)=x^3+ax^2+bx${sg(k)}$ at $x=${p}$. Determine $a$ and $b$.`,
+      hint: "The tangent gives the gradient, $f'(" + p + ")=" + m + "$, and the point of contact, which lies on both the line and the curve.",
+      steps: [`$f'(x)=3x^2+2ax+b$, so $f'(${p})=${3 * p * p}${p < 0 ? '-' : '+'}${Math.abs(2 * p)}a+b=${m}$ ...(1)`, `Point of contact: $y=${m}(${p})${c ? sg(c) : ''}=${fp}$, so $f(${p})=${fp}$: $${p ** 3}${cfs(p * p, 'a')}${cfs(p, 'b')}${sg(k)}=${fp}$ ...(2)`, `Solving (1) and (2): $a=${a}$, $b=${b}$`],
+      ans: `${a}, ${b}`, ansTex: `a=${a},\\;b=${b}` };
+  }
+
   const GENERATORS = {
     'exp-solve': genExpSolve,
     'graph-ineq': genGraphIneq,
@@ -3569,6 +3602,7 @@
   extendGen('word-arrangements', 2, [genRestricted]);
   extendGen('optimisation', 2, [genOptModel]);
   extendGen('general-solution', 2, [genTrigFactor]);
+  extendGen('cubic-derivative', 2, [genCoefficients]);
   // END TOG-41 extends
 
 

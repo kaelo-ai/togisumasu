@@ -32,24 +32,24 @@ The question was **Nov 2015 Paper 1 Q1.1.3**, solve $2x^{-\frac{5}{3}}=64$, 4 ma
 
 | | parts | covered | partial | missing |
 |---|---|---|---|---|
-| All (checked + first-pass estimate) | 824 | 585 | 223 | 16 |
-| Checked (gates quizzes) | 824 | 585 | 223 | 16 |
+| All (checked + first-pass estimate) | 824 | 592 | 216 | 16 |
+| Checked (gates quizzes) | 824 | 592 | 216 | 16 |
 | Unchecked (estimate only, held) | 0 | 0 | 0 | 0 |
 
-Served now: 585 parts. Held back: 239 (0 unchecked, 239 checked with a gap).
+Served now: 592 parts. Held back: 232 (0 unchecked, 232 checked with a gap).
 
 ## Batches
 
 | Batch | scope | checked | covered | partial | missing |
 |---|---|---|---|---|---|
 | 0 | pilot: exponents, surds and exponent-law parts of other units | 25 | 19 | 2 | 4 |
-| 1 | parts tagged with Kaelo's mastered topics | 101 | 85 | 15 | 1 |
+| 1 | parts tagged with Kaelo's mastered topics | 101 | 86 | 14 | 1 |
 | 2 | leftovers in Kaelo's mastered topics, then his frontier topics | 100 | 61 | 34 | 5 |
 | 3 | frontier and next topics: inequalities, inverses, domain/range, concavity, ogives, 3D trig, optimisation | 100 | 70 | 30 | 0 |
-| 4 | next topics: arithmetic sequences, hyperbola, tangents/rates, analytic circles, cubic-graph distances, cyclic quads, identities | 100 | 69 | 28 | 3 |
+| 4 | next topics: arithmetic sequences, hyperbola, tangents/rates, analytic circles, cubic-graph distances, cyclic quads, identities | 100 | 71 | 26 | 3 |
 | 5 | turning points, annuities, statistics (mean/SD, regression), trig graphs, counting, parallelograms | 100 | 70 | 29 | 1 |
-| 6 | lines and inclination, first principles, stationary points, trig equations, counting, loan balances | 100 | 72 | 28 | 0 |
-| 7 | quadratic equations and roots, analytic geometry basics, power rule, sine/cosine rule | 100 | 73 | 27 | 0 |
+| 6 | lines and inclination, first principles, stationary points, trig equations, counting, loan balances | 100 | 75 | 25 | 0 |
+| 7 | quadratic equations and roots, analytic geometry basics, power rule, sine/cosine rule | 100 | 74 | 26 | 0 |
 | 8 | remaining: simultaneous equations, geometric and quadratic sequences, compound/reduction trig, circle tangents, probability tables | 98 | 66 | 30 | 2 |
 
 ## By CAPS unit
@@ -61,8 +61,8 @@ Served now: 585 parts. Held back: 239 (0 unchecked, 239 checked with a gap).
 | M3 Sequences & series | 72 | 51 | 15 | 6 |
 | M4 Functions | 87 | 53 | 33 | 1 |
 | M5 Trig functions | 33 | 19 | 14 | 0 |
-| M6 Finance | 43 | 30 | 13 | 0 |
-| M7 Calculus | 89 | 59 | 30 | 0 |
+| M6 Finance | 43 | 32 | 11 | 0 |
+| M7 Calculus | 89 | 64 | 25 | 0 |
 | M8 Probability | 75 | 60 | 12 | 3 |
 | M9 Analytical geometry | 131 | 105 | 26 | 0 |
 | M10 Trigonometry | 69 | 34 | 35 | 0 |
@@ -74,7 +74,6 @@ Served now: 585 parts. Held back: 239 (0 unchecked, 239 checked with a gap).
 
 | Skill type | parts | marks | status | taught by now | what's missing |
 |---|---|---|---|---|---|
-| Find a cubic by matching coefficients of its derivative | 7 | 35 | partial | Rules of differentiation | No KP compares coefficients of a derivative with a given one. |
 | Area of a triangle or parallelogram from coordinates | 7 | 29 | partial | Midpoint and distance, Slope & equations of lines | No analytic-geometry KP asks for an area. |
 | Values of k for which a shifted graph has roots of a given kind | 7 | 17 | partial | Transformations of graphs | No KP reads root conditions off a shifted graph. |
 | Inverse of an exponential (log), its domain after a shift | 7 | 12 | partial | Inverse functions, Logarithmic graphs | inverse KPs cover linear, cubic and rational functions; none swap an exponential for a log. |
@@ -104,6 +103,7 @@ Served now: 585 parts. Held back: 239 (0 unchecked, 239 checked with a gap).
 | Vertical distance between two graphs as an expression (and solve or maximise it) | 3 | 13 | partial | Cubic graphs, Function notation | No KP writes the vertical distance between two graphs. |
 | Circles touching internally or externally (distance between centres) | 3 | 13 | partial | Circles, Midpoint and distance | No KP covers touching circles. |
 | Compound-angle value where the ratios come from a point or a double angle | 3 | 12 | partial | Sum & difference formulas | sum-diff only evaluates special-angle sums; never with ratios read from a point or a given cos 2B. |
+| Solve for the interest or depreciation rate from P, A and n | 3 | 12 | partial | Simple and compound growth and decay | No KP solves A=P(1±i)^n for i (an nth root). |
 
 ## Checked parts
 
@@ -217,7 +217,7 @@ Served now: 585 parts. Held back: 239 (0 unchecked, 239 checked with a gap).
 | 2013-nov-p1-8.1.1 | Determine $f'(x)$ from first principles. | Derivative from first principles | first-principles.kp0 first-principles.kp1 | covered |
 | 2013-nov-p1-8.1.2 | $\mathrm{A}(x\,;\,23)$, where $x>0$, and $\mathrm{B}(-2\,;\,y)$ are points on the graph of $f$. Calculate the numerical  | Average gradient between two points on a curve | tangent-calc first-principles | partial |
 | 2013-nov-p1-8.3 | Determine the gradient of the tangent of the graph of $f(x)=-3x^{3}-4x+5$ at $x=-1$. | Equation or gradient of the tangent at a point | tangent-calc.kp0 tangent-calc.kp1 | covered |
-| 2013-nov-p1-9.1 | Show that $a=1$ and $b=-1$. | Find a cubic by matching coefficients of its derivative | power-rule.kp0 | partial |
+| 2013-nov-p1-9.1 | Show that $a=1$ and $b=-1$. | Unknown coefficients from a given derivative, a point or a turning point | cubic-derivative.kp2 | covered |
 | 2013-nov-p1-9.2 | Hence, or otherwise, determine the $x$-coordinate of $\mathrm{R}$. | Turning points of a cubic from f'(x)=0 | cubic-derivative.kp0 | covered |
 | 2013-nov-p1-9.3 | Write down the coordinates of a turning point of $h$ if $h$ is defined by $h(x)=2f(x)-4$. | Image of a point (turning point) under f(x−a)+q or 2f(x)−4 | transform.kp0 | partial |
 | 2013-nov-p1-10.1 | After how long will the water be flowing at the maximum rate? | Turning points of a cubic from f'(x)=0 | cubic-derivative.kp0 | covered |
@@ -367,7 +367,7 @@ Served now: 585 parts. Held back: 239 (0 unchecked, 239 checked with a gap).
 | 2015-nov-p1-8.1 | If $f(x)=x^{2}-3x$, determine $f'(x)$ from first principles. | Derivative from first principles | first-principles.kp0 first-principles.kp1 | covered |
 | 2015-nov-p1-8.2.1 | $\dfrac{dy}{dx}$ if $y=\left(x^{2}-\dfrac{1}{x^{2}}\right)^{2}$ | Rewrite roots, reciprocals or a squared bracket as powers of x, then differentiate | power-rule.kp1 exp-rat.kp0 exp-rat.kp1 | covered |
 | 2015-nov-p1-8.2.2 | $D_{x}\left(\dfrac{x^{3}-1}{x-1}\right)$ | Factorise (difference of cubes) then differentiate | power-rule.kp0 | partial |
-| 2015-nov-p1-9.1 | Show that $a=\dfrac{3}{2}$ and $b=6$. | Find a cubic by matching coefficients of its derivative | power-rule.kp0 | partial |
+| 2015-nov-p1-9.1 | Show that $a=\dfrac{3}{2}$ and $b=6$. | Unknown coefficients from a given derivative, a point or a turning point | cubic-derivative.kp2 | covered |
 | 2015-nov-p1-9.2 | Calculate the average gradient of $h$ between P and Q, if it is given that $x=-1$ at P. | Average gradient between two points on a curve | tangent-calc first-principles | partial |
 | 2015-nov-p1-9.3 | Show that the concavity of $h$ changes at $x=\dfrac{1}{2}$. | Concavity and points of inflection from the second derivative | derivative-graph.kp2 derivative-graph.kp3 | covered |
 | 2015-nov-p1-9.5 | Determine the value of $x$, given $x<0$, at which the tangent to $h$ is parallel to $g$. | Point where the tangent has a given gradient: solve f'(x)=m | tangent-calc.kp0 cubic-derivative.kp0 | covered |
@@ -446,11 +446,11 @@ Served now: 585 parts. Held back: 239 (0 unchecked, 239 checked with a gap).
 | 2016-nov-p1-8.1 | Determine $f'(x)$ from first principles if $f(x)=3x^{2}$ | Derivative from first principles | first-principles.kp0 first-principles.kp1 | covered |
 | 2016-nov-p1-8.2 | John determines $g'(a)$, the derivative of a certain function $g$ at $x=a$, and arrives at the answer: $\displaystyle\li | Recognise f and a from a first-principles limit | first-principles | partial |
 | 2016-nov-p1-8.3 | Determine $\dfrac{dy}{dx}$ if $y=\sqrt{x^{3}}-\dfrac{5}{x^{3}}$ | Rewrite roots, reciprocals or a squared bracket as powers of x, then differentiate | power-rule.kp1 exp-rat.kp0 exp-rat.kp1 | covered |
-| 2016-nov-p1-8.4 | $g(x)=-8x+20$ is a tangent to $f(x)=x^{3}+ax^{2}+bx+18$ at $x=1$. Calculate the values of $a$ and $b$. | Find a cubic by matching coefficients of its derivative | power-rule.kp0 | partial |
+| 2016-nov-p1-8.4 | $g(x)=-8x+20$ is a tangent to $f(x)=x^{3}+ax^{2}+bx+18$ at $x=1$. Calculate the values of $a$ and $b$. | Unknown coefficients from a tangent (gradient and point of contact) | cubic-derivative.kp2 tangent-calc.kp0 | covered |
 | 2016-nov-p1-9.1 | Calculate the $x$-coordinates of the stationary points of $f$. | Turning points of a cubic from f'(x)=0 | cubic-derivative.kp0 | covered |
 | 2016-nov-p1-9.2 | For which values of $x$ is $f$ concave down? | Concavity and points of inflection from the second derivative | derivative-graph.kp2 derivative-graph.kp3 | covered |
 | 2016-nov-p1-9.3 | Determine the values of $x$ for which $f$ is strictly increasing. | Where f is increasing or decreasing (sign of f′) | cubic-derivative | partial |
-| 2016-nov-p1-9.4 | If it is further given that $f(x)=ax^{3}+bx^{2}+cx+d$ and $f(0)=-18$, determine the equation of $f$. | Find a cubic by matching coefficients of its derivative | power-rule.kp0 | partial |
+| 2016-nov-p1-9.4 | If it is further given that $f(x)=ax^{3}+bx^{2}+cx+d$ and $f(0)=-18$, determine the equation of $f$. | Unknown coefficients from a given derivative, a point or a turning point | cubic-derivative.kp2 | covered |
 | 2016-nov-p1-10.1 | Determine the number of molecules of the drug in the bloodstream $3$ hours after the drug was taken. | Evaluate a context function at a given input (e.g. t = 0) | func-eval.kp0 | covered |
 | 2016-nov-p1-10.2 | Determine the rate at which the number of molecules of the drug in the bloodstream is changing at exactly $2$ hours afte | Instantaneous rate of change (velocity, rate at time t) from a given formula | tangent-calc.kp0 | covered |
 | 2016-nov-p1-10.3 | How many hours after taking the drug will the rate at which the number of molecules of the drug in the bloodstream is ch | The second derivative as a rate (acceleration, maximum rate of change, value of f″) | derivative-graph.kp3 | covered |
@@ -519,7 +519,7 @@ Served now: 585 parts. Held back: 239 (0 unchecked, 239 checked with a gap).
 | 2017-nov-p1-2.2.2 | Calculate the sum of the first $30$ even terms of the sequence. | Sub-sequences of an arithmetic sequence: every k-th term, multiples of m, negative terms, interleaved and shifted series | seq-arithmetic.kp3 | covered |
 | 2017-nov-p1-3.1 | If $T_{1}+T_{2}=2$, write down an expression for $a$ in terms of $r$. | Find a and r from algebraic conditions (T1 + T2, S∞ minus terms) | seq-geometric seq-infinite | partial |
 | 2017-nov-p1-3.2 | Calculate the values of $a$ and $r$. | Find a and r from algebraic conditions (T1 + T2, S∞ minus terms) | seq-geometric seq-infinite | partial |
-| 2017-nov-p1-4.1 | The gradient of the tangent to the graph of $f$ at the point $\left(-1\,;\,\dfrac{7}{2}\right)$ is $3$. Show that $a=\df | Find a cubic by matching coefficients of its derivative | power-rule.kp0 | partial |
+| 2017-nov-p1-4.1 | The gradient of the tangent to the graph of $f$ at the point $\left(-1\,;\,\dfrac{7}{2}\right)$ is $3$. Show that $a=\df | Unknown coefficients from a tangent (gradient and point of contact) | cubic-derivative.kp2 tangent-calc.kp0 | covered |
 | 2017-nov-p1-4.2 | Calculate the $x$-intercepts of $f$. | x-intercepts of a parabola by factoring | quad-factor.kp0 quad-factor.kp1 | covered |
 | 2017-nov-p1-4.5 | Use the graph to determine the values of $x$ for which $f(x)>6$. | Read f(x) ≥ g(x) or g(x) ≥ 0 from drawn graphs (boundaries, asymptotes) | graph-ineq.kp0 | covered |
 | 2017-nov-p1-4.7 | Write down the values of $x$ for which $f(x)\cdot g(x)\le 0$. | Sign of a product f(x)·g(x) from two drawn graphs | graph-ineq.kp1 | covered |
@@ -787,7 +787,7 @@ Served now: 585 parts. Held back: 239 (0 unchecked, 239 checked with a gap).
 | 2020-nov-p1-8.1 | For which values of $x$ will $g$ increase? | Where f is increasing or decreasing (sign of f′) | cubic-derivative | partial |
 | 2020-nov-p1-8.2 | Write down the $x$-coordinate of the point of inflection of $g$. | Concavity and points of inflection from the second derivative | derivative-graph.kp2 derivative-graph.kp3 | covered |
 | 2020-nov-p1-8.3 | For which values of $x$ will $g$ be concave down? | Concavity and points of inflection from the second derivative | derivative-graph.kp2 derivative-graph.kp3 | covered |
-| 2020-nov-p1-8.4 | If $g'(x)=-6x^{2}+6x+12$, determine the equation of $g$. | Find a cubic by matching coefficients of its derivative | power-rule.kp0 | partial |
+| 2020-nov-p1-8.4 | If $g'(x)=-6x^{2}+6x+12$, determine the equation of $g$. | Unknown coefficients from a given derivative, a point or a turning point | cubic-derivative.kp2 | covered |
 | 2020-nov-p1-8.5 | Determine the equation of the tangent to $g$ that has the maximum gradient. Write your answer in the form $y=mx+c$. | Tangent at the point of inflection (maximum gradient) | derivative-graph.kp3 tangent-calc.kp1 | covered |
 | 2020-nov-p1-9.1 | Show that the cost to construct the box can be calculated by: $\text{Cost}=90w^{2}+48wh$ | Set up a cost/area model from a 3D box description | optimisation | partial |
 | 2020-nov-p1-9.2 | Determine the width of the box such that the cost to build the box is a minimum. | Optimisation from a described model (box, distance, cost, vertical length) | optimisation.kp2 | covered |
@@ -877,7 +877,7 @@ Served now: 585 parts. Held back: 239 (0 unchecked, 239 checked with a gap).
 | 2021-nov-p1-9.1 | Determine $f'(x)$ from first principles if it is given that $f(x)=2x^{2}-3x$. | Derivative from first principles | first-principles.kp0 first-principles.kp1 | covered |
 | 2021-nov-p1-9.2.1 | $\dfrac{dy}{dx}$ if $y=4x^{5}-6x^{4}+3x$ | Differentiate a polynomial with the power rule | power-rule.kp0 | covered |
 | 2021-nov-p1-9.2.2 | $D_{x}\left[-\dfrac{\sqrt[3]{x}}{2}+\left(\dfrac{1}{3x}\right)^{2}\right]$ | Rewrite roots, reciprocals or a squared bracket as powers of x, then differentiate | power-rule.kp1 exp-rat.kp0 exp-rat.kp1 | covered |
-| 2021-nov-p1-10.1 | Show that $a=-1$ and $b=6$. | Find a cubic by matching coefficients of its derivative | power-rule.kp0 | partial |
+| 2021-nov-p1-10.1 | Show that $a=-1$ and $b=6$. | Unknown coefficients from a given derivative, a point or a turning point | cubic-derivative.kp2 | covered |
 | 2021-nov-p1-10.2 | Calculate the coordinates of A. | x-intercepts of a cubic by taking out a common factor | cubic-graph.kp0 | covered |
 | 2021-nov-p1-10.3.1 | Increasing | Where f is increasing or decreasing (sign of f′) | cubic-derivative | partial |
 | 2021-nov-p1-10.3.2 | Concave down | Concavity and points of inflection from the second derivative | derivative-graph.kp2 derivative-graph.kp3 | covered |

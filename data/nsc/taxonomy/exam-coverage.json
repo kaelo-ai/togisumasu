@@ -278,15 +278,14 @@
    "gap": "zeros.kp1 builds from distinct zeros; no repeated root at a turning point."
   },
   "calc.coefficients-from-derivative": {
-   "name": "Find a cubic by matching coefficients of its derivative",
+   "name": "Unknown coefficients from a given derivative, a point or a turning point",
    "covers": [
-    "power-rule"
+    "cubic-derivative"
    ],
    "kps": [
-    "power-rule.kp0"
+    "cubic-derivative.kp2"
    ],
-   "status": "partial",
-   "gap": "No KP compares coefficients of a derivative with a given one."
+   "status": "covered"
   },
   "euc.angle-reason-cyclic": {
    "name": "Angle with reason: centre, same segment, semicircle, cyclic quad, isosceles radii",
@@ -2521,6 +2520,18 @@
     "general-solution.kp2"
    ],
    "status": "covered"
+  },
+  "calc.coefficients-from-tangent": {
+   "name": "Unknown coefficients from a tangent (gradient and point of contact)",
+   "covers": [
+    "cubic-derivative",
+    "tangent-calc"
+   ],
+   "kps": [
+    "cubic-derivative.kp2",
+    "tangent-calc.kp0"
+   ],
+   "status": "covered"
   }
  },
  "leaves": {
@@ -2897,8 +2908,8 @@
   "2015-nov-p1-5.6.2": "calc.tangent-equation",
   "2018-nov-p1-6.5": "calc.tangent-given-gradient",
   "2021-nov-p1-7.4.2": "calc.tangent-given-gradient",
-  "2016-nov-p1-8.4": "calc.coefficients-from-derivative",
-  "2017-nov-p1-4.1": "calc.coefficients-from-derivative",
+  "2016-nov-p1-8.4": "calc.coefficients-from-tangent",
+  "2017-nov-p1-4.1": "calc.coefficients-from-tangent",
   "2019-nov-p1-7.4": "calc.tangent-normal",
   "2020-nov-p1-8.5": "calc.tangent-at-inflection",
   "2012-nov-p1-10.1": "calc.rate-of-change",

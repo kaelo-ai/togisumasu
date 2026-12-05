@@ -492,6 +492,43 @@ $$\\text{angle between the lines}=\\beta-\\alpha$$
     sources: ['Siyavula Everything Maths Grade 11–12, trigonometry: equations (CC BY)', GAP, MEMO],
   }] });
 
+  // ---- cubic-derivative kp2: unknown coefficients ------------------------------
+  const COEF = [
+    ['compare coefficients', 'Two polynomials are equal for every x only if the coefficients of each power of x are equal.'],
+    ['point on the graph', 'If (p; q) is on y = f(x), then f(p) = q: one equation.'],
+    ["f'(p) = 0 at a turning point", 'A turning point at x = p gives a second equation.'],
+    ["f'(p) = gradient of the tangent", 'A tangent at x = p gives the gradient; its point of contact is on both the line and the curve.'],
+    ['solve simultaneously', 'Two unknowns need two equations; eliminate one letter.'],
+  ];
+  add('cubic-derivative', 2, { title: 'Unknown coefficients from derivative facts', steps: [{
+    title: 'Each fact about the graph is one equation',
+    words: [
+      ['coefficient', 'the number multiplying a power of $x$: in $3x^{2}-5x$ the coefficient of $x$ is $-5$.'],
+      ['point of contact', 'the point where a tangent touches the curve. It lies on the tangent and on the curve.'],
+    ],
+    explain: `<p>When a function has letters in it, like $f(x)=x^{3}+ax^{2}+bx-2$, the question gives you facts about its graph and asks for the letters. Turn each fact into one equation:</p>
+<ul><li><b>The derivative is given</b>, e.g. $f'(x)=3x^{2}+8x-3$: differentiate with the letters ($3ax^{2}+2bx+c$) and <b>compare coefficients</b>. A $y$-intercept gives $d$.</li>
+<li><b>A point on the graph</b> $(p;q)$: substitute, $f(p)=q$.</li>
+<li><b>A turning point at $x=p$</b>: $f'(p)=0$, as well as $f(p)=q$.</li>
+<li><b>A tangent $y=mx+c$ at $x=p$</b>: $f'(p)=m$, and the point of contact $(p;\\,mp+c)$ is on the curve, so $f(p)=mp+c$.</li></ul>
+<p>With two letters you need two equations; solve them simultaneously (subtract one from the other to eliminate a letter). "Show that $a=1$" questions are done the same way: find $a$, do not substitute $a=1$ to check.</p>`,
+    fig: () => plot({ xr: [-3, 2.5], yr: [-8, 5], fns: [x => x ** 3 + x * x - 5 * x + 2], marks: [1], dots: [[1, -1]], caption: 'f(x) = x³ + x² − 5x + 2 with a turning point at (1; −1)' }),
+    figNote: 'The turning point $(1;-1)$ gives two equations: $f(1)=-1$ and $f\'(1)=0$. Together they fix $a=1$ and $b=-5$.',
+    reasons: COEF,
+    examples: [
+      { level: 'Start here', fig: none, q: "$f(x)=ax^{3}+bx^{2}+cx+5$ and $f'(x)=6x^{2}-4x+1$. Find $f(x)$.",
+        rows: [["f'(x)=3ax^{2}+2bx+c", ''], ['3a=6,\\ 2b=-4,\\ c=1', 'compare coefficients'], ['a=2,\\ b=-2', ''], ['f(x)=2x^{3}-2x^{2}+x+5', '']], answer: '$f(x)=2x^{3}-2x^{2}+x+5$' },
+      { level: 'A step up', fig: none, q: '$f(x)=x^{3}+ax^{2}+bx+2$ has a turning point at $(1;-1)$. Find $a$ and $b$.',
+        rows: [['1+a+b+2=-1\\Rightarrow a+b=-4\\ \\ (1)', 'point on the graph'], ["f'(1)=3+2a+b=0\\Rightarrow 2a+b=-3\\ \\ (2)", "f'(p) = 0 at a turning point"], ['(2)-(1):\\ a=1,\\ b=-5', 'solve simultaneously']], answer: '$a=1$, $b=-5$' },
+      { level: 'A step up', fig: none, q: '$y=-5x+7$ is a tangent to $f(x)=x^{3}+ax^{2}+bx-1$ at $x=2$. Find $a$ and $b$.',
+        rows: [["f'(2)=12+4a+b=-5\\Rightarrow 4a+b=-17\\ \\ (1)", "f'(p) = gradient of the tangent"], ['y=-5(2)+7=-3,\\ \\text{so }f(2)=-3', 'point on the graph'], ['8+4a+2b-1=-3\\Rightarrow 4a+2b=-10\\ \\ (2)', 'point on the graph'], ['(2)-(1):\\ b=7,\\ a=-6', 'solve simultaneously']], answer: '$a=-6$, $b=7$' },
+      { level: 'Exam form', fig: none, q: '$h(x)=ax^{3}+bx^{2}$ has a turning point at $B(2;8)$. Show that $a=-2$ and $b=6$.',
+        rows: [["h'(2)=12a+4b=0\\Rightarrow 3a+b=0\\ \\ (1)", "f'(p) = 0 at a turning point"], ['h(2)=8a+4b=8\\Rightarrow 2a+b=2\\ \\ (2)', 'point on the graph'], ['(1)-(2):\\ a=-2,\\ b=6', 'solve simultaneously']], answer: '$a=-2$, $b=6$' },
+    ],
+    tip: 'One fact, one equation: on the graph means f(p) = q; turning point means f′(p) = 0; tangent means f′(p) = m.',
+    sources: ['Siyavula Everything Maths Grade 12, differential calculus (CC BY)', GAP, MEMO],
+  }] });
+
   // END LESSONS
   const KpLessonsGaps = G;
   if (typeof module !== 'undefined' && module.exports) module.exports = KpLessonsGaps;

@@ -115,6 +115,7 @@ const CAPS_KPS = {
   'cubic-derivative': [
     { name: 'Stationary points from $f\'=0$', keyPrereq: 'power-rule' },
     { name: 'A local maximum or minimum', keyPrereq: 'power-rule' },
+    { name: 'Unknown coefficients from derivative facts', keyPrereq: 'power-rule' },
   ],
   'derivative-graph': [
     { name: 'Where $f\'$ cuts the $x$-axis', keyPrereq: 'cubic-derivative' },
