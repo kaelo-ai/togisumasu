@@ -4,8 +4,9 @@
 // an explicit short list, and the exam-style step only offers a part under a topic that
 // teaches it.
 'use strict';
+const tmpDir = require('./tmpdir.js');
 const os = require('node:os'), fs = require('node:fs'), path = require('node:path'), assert = require('node:assert/strict');
-process.env.DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'togisumasu-cov-'));
+process.env.DATA_DIR = tmpDir('togisumasu-cov-');
 process.env.QUESTION_SEED_PER_SKILL = '1';
 const { mailbox } = require('./helpers.js');
 mailbox();
@@ -29,7 +30,7 @@ function t(name, fn) {
 // Held back is a tracked report, not a hard cap: a part is served only once it has been
 // checked against its memo and a knowledge point covers it. The floor below rises as
 // batches are checked, so a change that silently un-covers checked parts fails here.
-const MIN_SERVABLE = 573;
+const MIN_SERVABLE = 579;
 const KAELO = ['exp-int', 'exp-rat', 'euc-revision', 'radicals', 'euc-proportion', 'euc-similar', 'poly-mult', 'func-eval'];
 
 const course = catalog.learner(db, 'gr12-caps');

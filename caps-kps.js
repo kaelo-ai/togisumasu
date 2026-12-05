@@ -125,6 +125,7 @@ const CAPS_KPS = {
   'optimisation': [
     { name: 'Maximum area of a rectangle with fixed perimeter', keyPrereq: 'cubic-derivative' },
     { name: 'Maximum product of two numbers with a fixed sum', keyPrereq: 'cubic-derivative' },
+    { name: 'Build the model, then optimise it', keyPrereq: 'cubic-derivative' },
   ],
   'venn': [
     { name: 'The addition rule', keyPrereq: null },

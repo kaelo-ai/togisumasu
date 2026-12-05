@@ -32,11 +32,11 @@ The question was **Nov 2015 Paper 1 Q1.1.3**, solve $2x^{-\frac{5}{3}}=64$, 4 ma
 
 | | parts | covered | partial | missing |
 |---|---|---|---|---|
-| All (checked + first-pass estimate) | 824 | 573 | 235 | 16 |
-| Checked (gates quizzes) | 824 | 573 | 235 | 16 |
+| All (checked + first-pass estimate) | 824 | 579 | 229 | 16 |
+| Checked (gates quizzes) | 824 | 579 | 229 | 16 |
 | Unchecked (estimate only, held) | 0 | 0 | 0 | 0 |
 
-Served now: 573 parts. Held back: 251 (0 unchecked, 251 checked with a gap).
+Served now: 579 parts. Held back: 245 (0 unchecked, 245 checked with a gap).
 
 ## Batches
 
@@ -45,10 +45,10 @@ Served now: 573 parts. Held back: 251 (0 unchecked, 251 checked with a gap).
 | 0 | pilot: exponents, surds and exponent-law parts of other units | 25 | 19 | 2 | 4 |
 | 1 | parts tagged with Kaelo's mastered topics | 101 | 85 | 15 | 1 |
 | 2 | leftovers in Kaelo's mastered topics, then his frontier topics | 100 | 61 | 34 | 5 |
-| 3 | frontier and next topics: inequalities, inverses, domain/range, concavity, ogives, 3D trig, optimisation | 100 | 66 | 34 | 0 |
-| 4 | next topics: arithmetic sequences, hyperbola, tangents/rates, analytic circles, cubic-graph distances, cyclic quads, identities | 100 | 68 | 29 | 3 |
+| 3 | frontier and next topics: inequalities, inverses, domain/range, concavity, ogives, 3D trig, optimisation | 100 | 70 | 30 | 0 |
+| 4 | next topics: arithmetic sequences, hyperbola, tangents/rates, analytic circles, cubic-graph distances, cyclic quads, identities | 100 | 69 | 28 | 3 |
 | 5 | turning points, annuities, statistics (mean/SD, regression), trig graphs, counting, parallelograms | 100 | 69 | 30 | 1 |
-| 6 | lines and inclination, first principles, stationary points, trig equations, counting, loan balances | 100 | 66 | 34 | 0 |
+| 6 | lines and inclination, first principles, stationary points, trig equations, counting, loan balances | 100 | 67 | 33 | 0 |
 | 7 | quadratic equations and roots, analytic geometry basics, power rule, sine/cosine rule | 100 | 73 | 27 | 0 |
 | 8 | remaining: simultaneous equations, geometric and quadratic sequences, compound/reduction trig, circle tangents, probability tables | 98 | 66 | 30 | 2 |
 
@@ -62,9 +62,9 @@ Served now: 573 parts. Held back: 251 (0 unchecked, 251 checked with a gap).
 | M4 Functions | 87 | 53 | 33 | 1 |
 | M5 Trig functions | 33 | 19 | 14 | 0 |
 | M6 Finance | 43 | 30 | 13 | 0 |
-| M7 Calculus | 89 | 54 | 35 | 0 |
+| M7 Calculus | 89 | 59 | 30 | 0 |
 | M8 Probability | 75 | 60 | 12 | 3 |
-| M9 Analytical geometry | 131 | 104 | 27 | 0 |
+| M9 Analytical geometry | 131 | 105 | 26 | 0 |
 | M10 Trigonometry | 69 | 28 | 41 | 0 |
 | M11 Sine, cosine & area rules | 24 | 16 | 8 | 0 |
 | M12 Euclidean geometry | 59 | 46 | 10 | 3 |
@@ -74,7 +74,6 @@ Served now: 573 parts. Held back: 251 (0 unchecked, 251 checked with a gap).
 
 | Skill type | parts | marks | status | taught by now | what's missing |
 |---|---|---|---|---|---|
-| Optimisation from a described model (box, distance, cost, area via similar triangles) | 7 | 41 | partial | Optimisation, Rules of differentiation | optimisation KPs maximise a fixed rectangle area or product; none set up and differentiate a cubic or 1/x model. |
 | Trig equation solved by double angle and factorising | 7 | 37 | partial | General solution in degrees, Double-angle formulas | general-solution items are single-ratio equations; none factorise. |
 | Find a cubic by matching coefficients of its derivative | 7 | 35 | partial | Rules of differentiation | No KP compares coefficients of a derivative with a given one. |
 | Area of a triangle or parallelogram from coordinates | 7 | 29 | partial | Midpoint and distance, Slope & equations of lines | No analytic-geometry KP asks for an area. |
@@ -104,6 +103,7 @@ Served now: 573 parts. Held back: 251 (0 unchecked, 251 checked with a gap).
 | Simplify by recognising a compound-angle expansion | 3 | 16 | partial | Sum & difference formulas, Reduction formulae | No KP contracts sin A cos B ± cos A sin B. |
 | Vertical distance between two graphs as an expression (and solve or maximise it) | 3 | 13 | partial | Cubic graphs, Function notation | No KP writes the vertical distance between two graphs. |
 | Circles touching internally or externally (distance between centres) | 3 | 13 | partial | Circles, Midpoint and distance | No KP covers touching circles. |
+| Compound-angle value where the ratios come from a point or a double angle | 3 | 12 | partial | Sum & difference formulas | sum-diff only evaluates special-angle sums; never with ratios read from a point or a given cos 2B. |
 
 ## Checked parts
 
@@ -276,7 +276,7 @@ Served now: 573 parts. Held back: 251 (0 unchecked, 251 checked with a gap).
 | 2014-nov-p1-6.1 | Determine the $x$-coordinate of $\mathrm{S}$, correct to TWO decimal places. | x-intercept of ax^2+c to two decimals | quad-formula.kp0 | covered |
 | 2014-nov-p1-6.2 | Write down the coordinates of the turning point of $g$. | Turning point of a parabola | vertex.kp0 | covered |
 | 2014-nov-p1-6.3.1 | Write down the length of $\mathrm{QKT}$ in terms of $x$, where $x$ is the $x$-coordinate of $\mathrm{K}$. | Vertical distance between two graphs as an expression (and solve or maximise it) | cubic-graph func-eval | partial |
-| 2014-nov-p1-6.3.2 | Calculate the maximum length of $\mathrm{QT}$. | Optimisation from a described model (box, distance, cost, area via similar triangles) | optimisation power-rule | partial |
+| 2014-nov-p1-6.3.2 | Calculate the maximum length of $\mathrm{QT}$. | Optimisation from a described model (box, distance, cost, vertical length) | optimisation.kp2 | covered |
 | 2014-nov-p1-7.1 | Exactly five years ago Mpume bought a new car for R$145\,000$. The current book value of this car is R$72\,500$. If the  | Solve for the interest or depreciation rate from P, A and n | growth-decay | partial |
 | 2014-nov-p1-7.2.1 | Calculate the value of Samuel's monthly instalment. | Loan instalment from the present-value formula | annuity-pv.kp0 annuity-fv.kp1 | covered |
 | 2014-nov-p1-7.2.2 | Melissa took out a loan for the same amount and at the same interest rate as Samuel. Melissa decided to pay R$6\,000$ at | Number of payments of an annuity using logs | annuity-pv finance-n | partial |
@@ -287,7 +287,7 @@ Served now: 573 parts. Held back: 251 (0 unchecked, 251 checked with a gap).
 | 2014-nov-p1-9.1 | Calculate the coordinates of the turning points of the graph of $f$. | Turning points of a cubic from f'(x)=0 | cubic-derivative.kp0 | covered |
 | 2014-nov-p1-9.3 | For which value(s) of $x$ will $x.f'(x)<0$? | Where f is increasing or decreasing (sign of f′) | cubic-derivative | partial |
 | 2014-nov-p1-10.2 | Hence prove that the volume of the box is given by $V=h(50-h)(40-2h)$ | Set up a cost/area model from a 3D box description | optimisation | partial |
-| 2014-nov-p1-10.3 | For which value of $h$ will the volume of the box be a maximum? | Optimisation from a described model (box, distance, cost, area via similar triangles) | optimisation power-rule | partial |
+| 2014-nov-p1-10.3 | For which value of $h$ will the volume of the box be a maximum? | Optimisation from a described model (box, distance, cost, vertical length) | optimisation.kp2 | covered |
 | 2014-nov-p1-11.1.1 | Is male | Probabilities from a two-way table (incl. missing totals) | trees-tables.kp1 | covered |
 | 2014-nov-p1-11.1.2 | Does not prefer visiting a game park | Probabilities from a two-way table (incl. missing totals) | trees-tables.kp1 | covered |
 | 2014-nov-p1-12.1.1 | All the letters of the alphabet can be used | Fundamental counting principle (with or without repetition, n!) | counting.kp0 counting.kp1 | covered |
@@ -354,7 +354,7 @@ Served now: 573 parts. Held back: 251 (0 unchecked, 251 checked with a gap).
 | 2015-nov-p1-5.1 | Determine the coordinates of Q. | x-intercept of a line: solve f(x)=0 | func-eval.kp0 linear-eq.kp0 | covered |
 | 2015-nov-p1-5.2 | Write down the domain of $h^{-1}$. | Domain of an inverse from a restricted domain | inverse.kp1 | covered |
 | 2015-nov-p1-5.4 | For which value(s) of $x$ will $h(x)=h^{-1}(x)$? | Inverse of a line (reflection in y = x), or where f = f⁻¹ | inverse.kp0 | covered |
-| 2015-nov-p1-5.5 | $\mathrm{P}(x\,;\,y)$ is the point on the graph of $h$ that is closest to the origin. Calculate the distance OP. | Optimisation from a described model (box, distance, cost, area via similar triangles) | optimisation power-rule | partial |
+| 2015-nov-p1-5.5 | $\mathrm{P}(x\,;\,y)$ is the point on the graph of $h$ that is closest to the origin. Calculate the distance OP. | Optimisation from a described model (box, distance, cost, vertical length) | optimisation.kp2 | covered |
 | 2015-nov-p1-5.6.2 | Write down the value of the maximum gradient of the tangent to the graph of $f$. | Equation or gradient of the tangent at a point | tangent-calc.kp0 tangent-calc.kp1 | covered |
 | 2015-nov-p1-6.1.1 | Write down the coordinates of T. | y-intercept: evaluate f(0) | func-eval.kp0 func-eval.kp1 | covered |
 | 2015-nov-p1-6.1.2 | Determine the coordinates of Q. | x-intercepts of a parabola by factoring | quad-factor.kp0 quad-factor.kp1 | covered |
@@ -537,7 +537,7 @@ Served now: 573 parts. Held back: 251 (0 unchecked, 251 checked with a gap).
 | 2017-nov-p1-8.1 | Show that $f$ has a point of inflection at $x=2$. | Concavity and points of inflection from the second derivative | derivative-graph.kp2 derivative-graph.kp3 | covered |
 | 2017-nov-p1-8.3 | For which values of $x$ will $y=-f(x)$ be concave down? | Concavity and points of inflection from the second derivative | derivative-graph.kp2 derivative-graph.kp3 | covered |
 | 2017-nov-p1-8.4.1 | Determine the coordinates of the local maximum of $h$ if $h(x)=f(x-2)+3$. | Image of a point (turning point) under f(x−a)+q or 2f(x)−4 | transform.kp0 | partial |
-| 2017-nov-p1-9 | Calculate the distance between Benny and the car, when the car is closest to Benny. | Optimisation from a described model (box, distance, cost, area via similar triangles) | optimisation power-rule | partial |
+| 2017-nov-p1-9 | Calculate the distance between Benny and the car, when the car is closest to Benny. | Optimisation from a described model (box, distance, cost, vertical length) | optimisation.kp2 | covered |
 | 2017-nov-p1-10.2 | Calculate the value of $x$. | Three-set Venn diagram from survey counts | venn.kp0 | partial |
 | 2017-nov-p1-10.3 | Calculate the probability that a learner, chosen randomly, uses only ONE of these applications. | Three-set Venn diagram from survey counts | venn.kp0 | partial |
 | 2017-nov-p1-11.1 | How many different clients can be identified with a coding system that is made up of TWO letters and TWO digits? | Arrangements and codes with restrictions (blocks, fixed positions, cases) | word-arrangements.kp2 | covered |
@@ -617,7 +617,7 @@ Served now: 573 parts. Held back: 251 (0 unchecked, 251 checked with a gap).
 | 2018-nov-p1-9.1.1 | Show that $b=1$, $c=-16$ and $d=20$. | Cubic from an x-intercept and a turning point on the x-axis (double root) | zeros.kp1 | partial |
 | 2018-nov-p1-9.1.2 | Calculate the coordinates of P and R. | Turning points of a cubic from f'(x)=0 | cubic-derivative.kp0 | covered |
 | 2018-nov-p1-10.1 | Write down $\mathrm{AH}:\mathrm{HG}$. | A ratio or length from the proportionality theorem | euc-proportion.kp0 | covered |
-| 2018-nov-p1-10.2 | Calculate $t$ if the area of the parallelogram is a maximum. (NOTE: Area of a parallelogram $=$ base $\times$ $\perp$ he | Optimisation from a described model (box, distance, cost, area via similar triangles) | optimisation power-rule | partial |
+| 2018-nov-p1-10.2 | Calculate $t$ if the area of the parallelogram is a maximum. (NOTE: Area of a parallelogram $=$ base $\times$ $\perp$ he | Optimisation where the model comes from similar triangles | optimisation.kp2 | partial |
 | 2018-nov-p1-11.1.1 | The digits may be repeated | Fundamental counting principle (with or without repetition, n!) | counting.kp0 counting.kp1 | covered |
 | 2018-nov-p1-11.1.2 | The digits may not be repeated | Fundamental counting principle (with or without repetition, n!) | counting.kp0 counting.kp1 | covered |
 | 2018-nov-p1-11.2 | How many unique $3$-digit codes can be formed using the above digits, if: * Digits may be repeated * The code is greater | Arrangements and codes with restrictions (blocks, fixed positions, cases) | word-arrangements.kp2 | covered |
@@ -790,7 +790,7 @@ Served now: 573 parts. Held back: 251 (0 unchecked, 251 checked with a gap).
 | 2020-nov-p1-8.4 | If $g'(x)=-6x^{2}+6x+12$, determine the equation of $g$. | Find a cubic by matching coefficients of its derivative | power-rule.kp0 | partial |
 | 2020-nov-p1-8.5 | Determine the equation of the tangent to $g$ that has the maximum gradient. Write your answer in the form $y=mx+c$. | Tangent at the point of inflection (maximum gradient) | derivative-graph.kp3 tangent-calc.kp1 | covered |
 | 2020-nov-p1-9.1 | Show that the cost to construct the box can be calculated by: $\text{Cost}=90w^{2}+48wh$ | Set up a cost/area model from a 3D box description | optimisation | partial |
-| 2020-nov-p1-9.2 | Determine the width of the box such that the cost to build the box is a minimum. | Optimisation from a described model (box, distance, cost, area via similar triangles) | optimisation power-rule | partial |
+| 2020-nov-p1-9.2 | Determine the width of the box such that the cost to build the box is a minimum. | Optimisation from a described model (box, distance, cost, vertical length) | optimisation.kp2 | covered |
 | 2020-nov-p1-10.1 | How many possible 10-digit telephone numbers could be formed? | Fundamental counting principle (with or without repetition, n!) | counting.kp0 counting.kp1 | covered |
 | 2020-nov-p1-10.2.1 | How many valid 10-digit telephone numbers could be formed by applying the given restrictions? | Arrangements and codes with restrictions (blocks, fixed positions, cases) | word-arrangements.kp2 | covered |
 | 2020-nov-p1-10.2.2 | Determine the probability that any randomly chosen 10-digit telephone number would be a valid phone number. | Probability from counting a sample space with conditions | count-prob counting | partial |
@@ -882,7 +882,7 @@ Served now: 573 parts. Held back: 251 (0 unchecked, 251 checked with a gap).
 | 2021-nov-p1-10.3.1 | Increasing | Where f is increasing or decreasing (sign of f′) | cubic-derivative | partial |
 | 2021-nov-p1-10.3.2 | Concave down | Concavity and points of inflection from the second derivative | derivative-graph.kp2 derivative-graph.kp3 | covered |
 | 2021-nov-p1-10.4 | For which values of $k$ will $-(x-1)^{3}+6(x-1)^{2}-k=0$ have one negative and two distinct positive roots? | Values of k for which a shifted graph has roots of a given kind | transform | partial |
-| 2021-nov-p1-11 | After travelling a distance of $20$ km from home, a person suddenly remembers that he did not close a tap in his garden. | Optimisation from a described model (box, distance, cost, area via similar triangles) | optimisation power-rule | partial |
+| 2021-nov-p1-11 | After travelling a distance of $20$ km from home, a person suddenly remembers that he did not close a tap in his garden. | Optimisation from a described model (box, distance, cost, vertical length) | optimisation.kp2 | covered |
 | 2021-nov-p1-12.1.2.1 | $\mathrm{P}(\text{only A})$ | Independent events with the addition rule and complements | dep-indep.kp0 venn.kp0 venn.kp1 | covered |
 | 2021-nov-p1-12.1.2.2 | $\mathrm{P}(\text{not A or not B})$ | Independent events with the addition rule and complements | dep-indep.kp0 venn.kp0 venn.kp1 | covered |
 | 2021-nov-p1-12.2.1 | Write down the probability that a novel will be the first book placed on the shelf. | Probability of one item in a given position | count-prob.kp1 | covered |

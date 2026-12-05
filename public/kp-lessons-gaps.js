@@ -412,6 +412,48 @@ $$\\text{angle between the lines}=\\beta-\\alpha$$
     sources: ['Siyavula Everything Maths Grade 12, counting principles (CC BY)', 'OpenStax Precalculus 2e, 11.5 (ideas only)', GAP, MEMO],
   }] });
 
+  // ---- optimisation kp2: build the model ---------------------------------------
+  function boxFig() {
+    let b = `<rect x="20" y="20" width="200" height="140" fill="none" stroke="currentColor" stroke-width="1.5"/>`;
+    for (const [x, y] of [[20, 20], [190, 20], [20, 130], [190, 130]]) b += `<rect x="${x}" y="${y}" width="30" height="30" fill="currentColor" fill-opacity="0.15" stroke="currentColor" stroke-width="1"/>`;
+    b += Ln(50, 50, 190, 50, dash) + Ln(50, 130, 190, 130, dash) + Ln(50, 50, 50, 130, dash) + Ln(190, 50, 190, 130, dash);
+    b += T(35, 15, 'x') + T(120, 182, 'sheet: cut a square of side x from each corner, fold on the dashed lines') ;
+    return fig(260, 192, b, 'An open box from a sheet: the cut-out squares become the height x');
+  }
+  const OPT = [
+    ['one variable', 'Use the given facts (a fixed volume, a line, a sheet size) to write the quantity in terms of one variable only.'],
+    ["set f'(x) = 0", 'At a maximum or minimum of a smooth function the derivative is zero.'],
+    ['minimise the square', 'A distance is smallest where its square is smallest, so differentiate d² and avoid the square root.'],
+    ['check the domain', 'Keep only answers that make sense: lengths positive, the box can still be folded, speed positive.'],
+  ];
+  add('optimisation', 2, { title: 'Build the model, then optimise it', steps: [{
+    title: 'Words to a formula in one variable, then differentiate',
+    words: [
+      ['model', 'a formula for the quantity you want to make biggest or smallest, written in terms of one variable.'],
+      ['constraint', 'a fixed fact, like "the volume is 5 m³", that lets you replace a second variable.'],
+    ],
+    explain: `<p>Exam optimisation questions spend most of their marks on building the formula. The calculus at the end is short. Work in four steps:</p>
+<ol><li><b>Name the quantity</b> to optimise (volume, cost, distance, length) and write it with whatever variables appear.</li>
+<li><b>Use the constraint</b> to remove all but one variable. A fixed volume $w^{2}h=4$ gives $h=\\frac{4}{w^{2}}$; a point on a line $y=2x-5$ gives $P(x;2x-5)$; a vertical line between two graphs gives the length $f(x)-g(x)$.</li>
+<li><b>Differentiate and set the derivative to zero.</b> Write $\\frac{k}{x}$ as $kx^{-1}$ first. For a distance, minimise $d^{2}$ instead of $d$.</li>
+<li><b>Check the answer is allowed</b> (positive, smaller than the sheet, inside the interval) and answer the question that was asked: sometimes $x$, sometimes the maximum value.</li></ol>`,
+    fig: boxFig,
+    figNote: 'Cutting squares of side $x$ from a $12$ by $12$ sheet leaves a base $12-2x$ by $12-2x$ and a height $x$, so $V=x(12-2x)^{2}$.',
+    reasons: OPT,
+    examples: [
+      { level: 'Start here', fig: none, q: 'An open box is made from a $12$ cm by $12$ cm sheet by cutting squares of side $x$ from the corners. Find the maximum volume.',
+        rows: [['V=x(12-2x)^{2}=4x^{3}-48x^{2}+144x', 'one variable'], ["V'(x)=12x^{2}-96x+144=0", "set f'(x) = 0"], ['x^{2}-8x+12=0\\Rightarrow x=2\\text{ or }x=6', ''], ['x=6\\text{ leaves no base, so }x=2', 'check the domain'], ['V=2(8)^{2}=128', '']], answer: '$128$ cm³' },
+      { level: 'A step up', fig: none, q: 'Find the shortest distance from the origin to the line $y=2x-5$.',
+        rows: [['OP^{2}=x^{2}+(2x-5)^{2}=5x^{2}-20x+25', 'one variable'], ['\\tfrac{d}{dx}(OP^{2})=10x-20=0\\Rightarrow x=2', 'minimise the square'], ['OP^{2}=5,\\ OP=\\sqrt{5}', '']], answer: '$\\sqrt{5}$' },
+      { level: 'A step up', fig: none, q: 'The cost of a trip at $x$ km/h is $C(x)=\\frac{50}{x}+2x$. Find the cheapest speed.',
+        rows: [['C(x)=50x^{-1}+2x', 'one variable'], ["C'(x)=-50x^{-2}+2=0", "set f'(x) = 0"], ['x^{2}=25,\\ x=5\\ (x>0)', 'check the domain']], answer: '$5$ km/h' },
+      { level: 'Exam form', fig: none, q: 'A closed box has a square base of side $w$ m and volume $4$ m³. Find $w$ for the smallest surface area.',
+        rows: [['w^{2}h=4\\Rightarrow h=\\tfrac{4}{w^{2}}', 'one variable'], ['A=2w^{2}+4wh=2w^{2}+16w^{-1}', 'one variable'], ["A'(w)=4w-16w^{-2}=0", "set f'(x) = 0"], ['w^{3}=4,\\ w\\approx 1{,}59', 'check the domain']], answer: '$w\\approx 1{,}59$ m' },
+    ],
+    tip: 'Quantity, constraint, one variable, derivative = 0, check. Most of the marks are in getting to one variable.',
+    sources: ['Siyavula Everything Maths Grade 12, differential calculus: optimisation (CC BY)', 'OpenStax Calculus Volume 1, 4.7 (ideas only)', GAP, MEMO],
+  }] });
+
   // END LESSONS
   const KpLessonsGaps = G;
   if (typeof module !== 'undefined' && module.exports) module.exports = KpLessonsGaps;

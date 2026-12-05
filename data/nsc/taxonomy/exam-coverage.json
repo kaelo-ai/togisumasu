@@ -1177,14 +1177,14 @@
    "gap": "Only the opposite-angles converse is practised."
   },
   "calc.optimisation-applied": {
-   "name": "Optimisation from a described model (box, distance, cost, area via similar triangles)",
+   "name": "Optimisation from a described model (box, distance, cost, vertical length)",
    "covers": [
-    "optimisation",
-    "power-rule"
+    "optimisation"
    ],
-   "kps": [],
-   "status": "partial",
-   "gap": "optimisation KPs maximise a fixed rectangle area or product; none set up and differentiate a cubic or 1/x model."
+   "kps": [
+    "optimisation.kp2"
+   ],
+   "status": "covered"
   },
   "calc.tangent-parallel-inverse": {
    "name": "Point of contact of a tangent parallel to a given (inverse) line",
@@ -2498,6 +2498,18 @@
     "word-arrangements.kp2"
    ],
    "status": "covered"
+  },
+  "calc.optimisation-similar-triangles": {
+   "name": "Optimisation where the model comes from similar triangles",
+   "covers": [
+    "optimisation",
+    "euc-similar"
+   ],
+   "kps": [
+    "optimisation.kp2"
+   ],
+   "status": "partial",
+   "gap": "No KP practises writing the side lengths with similar-triangle ratios before optimising."
   }
  },
  "leaves": {
@@ -2821,7 +2833,7 @@
   "2014-nov-p1-10.2": "calc.optimisation-model-setup",
   "2014-nov-p1-10.3": "calc.optimisation-applied",
   "2017-nov-p1-9": "calc.optimisation-applied",
-  "2018-nov-p1-10.2": "calc.optimisation-applied",
+  "2018-nov-p1-10.2": "calc.optimisation-similar-triangles",
   "2020-nov-p1-9.2": "calc.optimisation-applied",
   "2021-nov-p1-11": "calc.optimisation-applied",
   "2020-nov-p1-4.2.6": "calc.tangent-parallel-inverse",

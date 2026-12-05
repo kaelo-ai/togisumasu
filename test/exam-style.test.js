@@ -1,8 +1,9 @@
 // Exam-style step: every topic has scaffolded items, no 2022+ paper leaks in, every
 // original marks its own answer right, provenance travels with every item.
 'use strict';
+const tmpDir = require('./tmpdir.js');
 const os = require('node:os'), fs = require('node:fs'), path = require('node:path'), assert = require('node:assert/strict');
-process.env.DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'togisumasu-xs-'));
+process.env.DATA_DIR = tmpDir('togisumasu-xs-');
 process.env.QUESTION_SEED_PER_SKILL = '1';
 const { mailbox, registerVerified } = require('./helpers.js');
 const sent = mailbox();
@@ -24,7 +25,7 @@ const cov = xs.coverage(db, 'gr12-caps');
 // TOG-41: only past-paper parts checked against their memo and covered are offered, so a
 // topic whose parts are still unchecked has few or no items. This is a tracked ceiling that
 // must only go down as batches are checked and originals are written.
-const MAX_SHORT_TOPICS = 30;
+const MAX_SHORT_TOPICS = 29;
 t('topics short of three exam-style items are tracked and only shrink', () => {
   assert.ok(cov.length > 50);
   const short = cov.filter(row => row.total < 3).map(row => `${row.id}:${row.total}`);

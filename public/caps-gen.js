@@ -3384,6 +3384,49 @@
       'Fill the restricted first and last positions first, then the middle. Without repetition, check whether one digit could be needed in both places.', steps);
   }
 
+  // optimisation kp2: set up a model in one variable, differentiate, solve.
+  function genOptModel() {
+    const r2x = x => Math.round(x * 100) / 100;
+    const v = R(0, 3);
+    if (v === 0) {
+      // Open box: squares of side x cut from an a by b sheet.
+      const a = pick([20, 24, 30, 36, 40]), b = a + pick([0, 6, 10, 16, 20]);
+      // V = x(a-2x)(b-2x) = 4x^3 - 2(a+b)x^2 + ab x ; V' = 12x^2 - 4(a+b)x + ab
+      const A = 12, B = -4 * (a + b), Cc = a * b, D = B * B - 4 * A * Cc;
+      const x = (-B - Math.sqrt(D)) / (2 * A), x2 = (-B + Math.sqrt(D)) / (2 * A), val = r2x(x);
+      return { type: 'num', val, tol: 0.02, ans: `${val}`, ansTex: `${val}\\text{ cm}`,
+        prompt: `An open box is made from a rectangular sheet of cardboard $${a}$ cm by $${b}$ cm by cutting a square of side $x$ cm from each corner and folding up the sides. Find the value of $x$ that gives the largest volume, correct to two decimal places.`,
+        hint: 'Write the volume as length × breadth × height in terms of $x$, expand, then set $V\'(x)=0$.',
+        steps: [`$V=x(${a}-2x)(${b}-2x)=4x^3-${2 * (a + b)}x^2+${a * b}x$`, `$V'(x)=12x^2-${4 * (a + b)}x+${a * b}=0$`, `$x=\\frac{${-B}\\pm\\sqrt{${D}}}{24}$, so $x\\approx${r2x(x)}$ or $x\\approx${r2x(x2)}$`, `$x<${Math.min(a, b) / 2}$ (the sheet must stay positive), so $x\\approx${val}$ cm`] };
+    }
+    if (v === 1) {
+      // Point on y = m x + c closest to the origin.
+      const m = Rnz(-3, 3), c = Rnz(-8, 8);
+      const x = -m * c / (1 + m * m), y = m * x + c, d = Math.hypot(x, y), val = r2x(d);
+      return { type: 'num', val, tol: 0.02, ans: `${val}`, ansTex: `${val}`,
+        prompt: `$P(x;y)$ is a point on the line $y=${poly([m, c])}$. Use calculus to find the shortest distance from the origin to $P$, correct to two decimal places.`,
+        hint: 'Minimise $OP^2$ instead of $OP$: it is smallest at the same $x$ and has no square root.',
+        steps: [`$OP^2=x^2+(${poly([m, c])})^2=${poly([1 + m * m, 2 * m * c, c * c])}$`, `$\\frac{d}{dx}(OP^2)=${poly([2 * (1 + m * m), 2 * m * c])}=0\\Rightarrow x=${frac(-m * c, 1 + m * m).tex}$`, `$OP=\\sqrt{${r2x(d * d)}}\\approx${val}$`] };
+    }
+    if (v === 2) {
+      // Cost C(x) = k/x + p x for x > 0.
+      const k = pick([32, 50, 72, 98, 128, 200]), p = pick([2, 0.5, 8, 0.02]);
+      const x = Math.sqrt(k / p), val = r2x(x);
+      return { type: 'num', val, tol: 0.02, ans: `${val}`, ansTex: `${val}`,
+        prompt: `The cost (in rand) of a trip at an average speed of $x$ km/h is $C(x)=\\frac{${k}}{x}+${p}x$. Find the speed that keeps the cost as low as possible (correct to two decimal places where needed).`,
+        hint: 'Write $\\frac{k}{x}$ as $kx^{-1}$, differentiate, set $C\'(x)=0$ and solve for $x>0$.',
+        steps: [`$C(x)=${k}x^{-1}+${p}x$`, `$C'(x)=-${k}x^{-2}+${p}=0$`, `$x^2=\\frac{${k}}{${p}}$, so $x=${val}$ km/h ($x>0$)`] };
+    }
+    // Vertical distance between a parabola above a line.
+    const a = R(1, 3), b = R(-4, 4), c = R(4, 12), m = R(-3, 3), q = R(-4, 2);
+    // L(x) = (-a x^2 + b x + c) - (m x + q) = -a x^2 + (b - m) x + (c - q)
+    const x = (b - m) / (2 * a), Lmax = -a * x * x + (b - m) * x + (c - q), val = r2x(Lmax);
+    return { type: 'num', val, tol: 0.02, ans: `${val}`, ansTex: `${val}`,
+      prompt: `$f(x)=${poly([-a, b, c])}$ and $g(x)=${poly([m, q])}$. A vertical line cuts $f$ at $Q$ and $g$ at $T$, between the points where the graphs intersect. Calculate the maximum length of $QT$ (to two decimal places where needed).`,
+      hint: 'Between the intersections $f$ is above $g$, so $QT=f(x)-g(x)$. Differentiate and set it to zero.',
+      steps: [`$QT=f(x)-g(x)=${poly([-a, b - m, c - q])}$`, `$\\frac{d}{dx}QT=${poly([-2 * a, b - m])}=0\\Rightarrow x=${frac(b - m, 2 * a).tex}$`, `$QT_{\\max}\\approx${val}$`] };
+  }
+
   const GENERATORS = {
     'exp-solve': genExpSolve,
     'graph-ineq': genGraphIneq,
@@ -3483,6 +3526,7 @@
   extendGen('reduction', 2, [genRatioFromPoint]);
   extendGen('inclination', 2, [genAngleBetweenLines]);
   extendGen('word-arrangements', 2, [genRestricted]);
+  extendGen('optimisation', 2, [genOptModel]);
   // END TOG-41 extends
 
 
