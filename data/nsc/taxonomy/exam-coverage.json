@@ -2140,6 +2140,266 @@
     "nominal-effective.kp0"
    ],
    "status": "covered"
+  },
+  "alg.simultaneous-nonlinear": {
+   "name": "Solve a linear and a quadratic equation simultaneously",
+   "covers": [
+    "simultaneous-nonlinear"
+   ],
+   "kps": [
+    "simultaneous-nonlinear.kp0",
+    "simultaneous-nonlinear.kp1"
+   ],
+   "status": "covered"
+  },
+  "alg.sum-of-squares-zero": {
+   "name": "Sum of squares equal to zero",
+   "covers": [
+    "systems"
+   ],
+   "kps": [],
+   "status": "partial",
+   "gap": "No KP uses the non-negativity of squares."
+  },
+  "alg.telescoping-product": {
+   "name": "Telescoping product of fractions",
+   "covers": [
+    "rational-expr"
+   ],
+   "kps": [],
+   "status": "partial",
+   "gap": "No KP spots a telescoping pattern."
+  },
+  "seq.geom-term": {
+   "name": "Term or general term of a geometric sequence",
+   "covers": [
+    "seq-geometric"
+   ],
+   "kps": [
+    "seq-geometric.kp0"
+   ],
+   "status": "covered"
+  },
+  "seq.geom-ratio": {
+   "name": "Common ratio, or a missing term, of a geometric sequence",
+   "covers": [
+    "seq-geometric"
+   ],
+   "kps": [
+    "seq-geometric.kp2"
+   ],
+   "status": "covered"
+  },
+  "seq.geom-sum": {
+   "name": "Sum of n terms of a geometric series",
+   "covers": [
+    "seq-geometric"
+   ],
+   "kps": [
+    "seq-geometric.kp1"
+   ],
+   "status": "covered"
+  },
+  "seq.geom-context": {
+   "name": "Geometric sequence in a context (lengths, areas, percentages)",
+   "covers": [
+    "seq-geometric"
+   ],
+   "kps": [],
+   "status": "partial",
+   "gap": "seq-geometric items are bare numbers."
+  },
+  "seq.geom-solve-n": {
+   "name": "Largest n for which a geometric term exceeds a value",
+   "covers": [
+    "seq-geometric",
+    "exp-solve"
+   ],
+   "kps": [],
+   "status": "partial",
+   "gap": "No KP solves for n in a geometric term inequality."
+  },
+  "seq.geom-algebraic": {
+   "name": "Find a and r from algebraic conditions (T1 + T2, S∞ minus terms)",
+   "covers": [
+    "seq-geometric",
+    "seq-infinite"
+   ],
+   "kps": [],
+   "status": "partial",
+   "gap": "No KP sets up equations in a and r."
+  },
+  "seq.sinf": {
+   "name": "Sum to infinity, or a term from it",
+   "covers": [
+    "seq-infinite"
+   ],
+   "kps": [
+    "seq-infinite.kp0"
+   ],
+   "status": "covered"
+  },
+  "seq.convergence": {
+   "name": "Values of x for which a geometric series converges",
+   "covers": [
+    "seq-infinite",
+    "linear-ineq"
+   ],
+   "kps": [
+    "seq-infinite.kp1"
+   ],
+   "status": "covered"
+  },
+  "seq.convergence-trig": {
+   "name": "Convergence condition with a trig ratio",
+   "covers": [
+    "seq-infinite",
+    "trig-graphs-deg"
+   ],
+   "kps": [],
+   "status": "partial",
+   "gap": "No KP combines convergence with a trig ratio."
+  },
+  "prob.infinite-series": {
+   "name": "Probability as an infinite geometric series",
+   "covers": [
+    "seq-infinite",
+    "trees-tables"
+   ],
+   "kps": [],
+   "status": "partial",
+   "gap": "No KP uses series in probability."
+  },
+  "seq.quad-second-diff": {
+   "name": "Second difference or next terms of a quadratic sequence",
+   "covers": [
+    "seq-quadratic"
+   ],
+   "kps": [
+    "seq-quadratic.kp0"
+   ],
+   "status": "covered"
+  },
+  "seq.quad-general": {
+   "name": "General term of a quadratic sequence (and evaluate it)",
+   "covers": [
+    "seq-quadratic"
+   ],
+   "kps": [
+    "seq-quadratic.kp1"
+   ],
+   "status": "covered"
+  },
+  "seq.quad-solve-n": {
+   "name": "Which term has a given value (solve a quadratic in n)",
+   "covers": [
+    "seq-quadratic",
+    "quad-factor"
+   ],
+   "kps": [
+    "seq-quadratic.kp1",
+    "quad-factor.kp0"
+   ],
+   "status": "covered"
+  },
+  "seq.quad-pattern-context": {
+   "name": "Quadratic pattern from a diagram (dots)",
+   "covers": [
+    "seq-quadratic"
+   ],
+   "kps": [],
+   "status": "partial",
+   "gap": "No KP uses a diagram pattern."
+  },
+  "seq.quad-unknown-terms": {
+   "name": "Unknown x when quadratic-sequence terms are expressions",
+   "covers": [
+    "seq-quadratic"
+   ],
+   "kps": [],
+   "status": "partial",
+   "gap": "seq-quadratic items have numeric terms."
+  },
+  "seq.quad-extreme": {
+   "name": "Least/greatest term of a quadratic sequence (turning point)",
+   "covers": [
+    "seq-quadratic",
+    "vertex"
+   ],
+   "kps": [],
+   "status": "partial",
+   "gap": "No KP links a quadratic sequence to its turning point."
+  },
+  "trig.compound-value": {
+   "name": "Compound-angle value from given ratios",
+   "covers": [
+    "sum-diff"
+   ],
+   "kps": [
+    "sum-diff.kp0"
+   ],
+   "status": "covered"
+  },
+  "trig.compound-double-expand": {
+   "name": "Expand sin 3θ via compound and double angles",
+   "covers": [
+    "sum-diff",
+    "double-angle"
+   ],
+   "kps": [],
+   "status": "partial",
+   "gap": "No KP expands a triple angle."
+  },
+  "trig.compound-equation": {
+   "name": "Recognise a compound-angle expansion, then solve or find an extreme",
+   "covers": [
+    "sum-diff",
+    "general-solution"
+   ],
+   "kps": [],
+   "status": "partial",
+   "gap": "sum-diff items only evaluate exact values."
+  },
+  "trig.compound-simplify": {
+   "name": "Simplify by recognising a compound-angle expansion",
+   "covers": [
+    "sum-diff",
+    "reduction"
+   ],
+   "kps": [],
+   "status": "partial",
+   "gap": "No KP contracts sin A cos B ± cos A sin B."
+  },
+  "ageo.circle-tangent": {
+   "name": "Equation of a tangent to a circle (perpendicular to the radius)",
+   "covers": [
+    "tangents-circle",
+    "lines"
+   ],
+   "kps": [
+    "tangents-circle.kp1",
+    "lines.kp1"
+   ],
+   "status": "covered"
+  },
+  "prob.contingency": {
+   "name": "Probabilities from a two-way table (incl. missing totals)",
+   "covers": [
+    "trees-tables"
+   ],
+   "kps": [
+    "trees-tables.kp1"
+   ],
+   "status": "covered"
+  },
+  "prob.tree-three-stage": {
+   "name": "At least k successes in three trials",
+   "covers": [
+    "trees-tables"
+   ],
+   "kps": [],
+   "status": "partial",
+   "gap": "trees-tables items have two stages."
   }
  },
  "leaves": {
@@ -2868,7 +3128,105 @@
   "2012-nov-p2-12.1": "trig.3d-symbolic-proof",
   "2017-nov-p2-7.3": "trig.3d-symbolic-proof",
   "2021-nov-p2-8.1": "trig.3d-symbolic-proof",
-  "2013-nov-p1-7.1.1": "fin.nominal-effective"
+  "2013-nov-p1-7.1.1": "fin.nominal-effective",
+  "2012-nov-p1-1.2.1": "alg.simultaneous-nonlinear",
+  "2013-nov-p1-1.2": "alg.simultaneous-nonlinear",
+  "2014-nov-p1-1.2": "alg.simultaneous-nonlinear",
+  "2017-nov-p1-1.2": "alg.simultaneous-nonlinear",
+  "2018-nov-p1-1.2": "alg.simultaneous-nonlinear",
+  "2019-nov-p1-1.2": "alg.simultaneous-nonlinear",
+  "2020-nov-p1-1.2": "alg.simultaneous-nonlinear",
+  "2021-nov-p1-1.2": "alg.simultaneous-nonlinear",
+  "2014-nov-p1-4.4": "alg.simultaneous-nonlinear",
+  "2015-nov-p1-1.2": "alg.sum-of-squares-zero",
+  "2014-nov-p1-3.3": "alg.telescoping-product",
+  "2018-nov-p1-1.1.2": "alg.quadratic-formula",
+  "2019-nov-p1-1.1.2": "alg.quadratic-formula",
+  "2020-nov-p1-1.1.2": "alg.quadratic-formula",
+  "2021-nov-p1-1.1.2": "alg.quadratic-formula",
+  "2012-nov-p1-3.1.1": "seq.geom-term",
+  "2013-nov-p1-2.2.1": "seq.geom-term",
+  "2015-nov-p1-2.1": "seq.geom-term",
+  "2015-nov-p1-2.2": "seq.geom-term",
+  "2018-nov-p1-3.2": "seq.geom-term",
+  "2013-nov-p1-2.1": "seq.geom-ratio",
+  "2021-nov-p1-2.1": "seq.geom-ratio",
+  "2013-nov-p1-2.2.2": "seq.geom-sum",
+  "2014-nov-p1-3.2.2": "seq.geom-sum",
+  "2019-nov-p1-2.2.1": "seq.geom-sum",
+  "2021-nov-p1-2.2": "seq.geom-sum",
+  "2016-nov-p1-3.2.1": "seq.geom-context",
+  "2016-nov-p1-3.2.2": "seq.geom-context",
+  "2019-nov-p1-2.2.2": "seq.geom-solve-n",
+  "2018-nov-p1-3.3": "seq.sigma",
+  "2020-nov-p1-3.2": "seq.sigma",
+  "2017-nov-p1-3.1": "seq.geom-algebraic",
+  "2017-nov-p1-3.2": "seq.geom-algebraic",
+  "2012-nov-p1-3.1.3": "seq.sinf",
+  "2018-nov-p1-3.1": "seq.sinf",
+  "2021-nov-p1-2.3": "seq.sinf",
+  "2013-nov-p1-2.4.2": "seq.convergence",
+  "2014-nov-p2-7.6": "seq.convergence-trig",
+  "2020-nov-p1-11.3": "prob.infinite-series",
+  "2012-nov-p1-3.3.3": "seq.quad-second-diff",
+  "2013-nov-p1-3.2.1": "seq.quad-second-diff",
+  "2014-nov-p1-3.1.1": "seq.quad-second-diff",
+  "2017-nov-p1-2.1.1": "seq.quad-second-diff",
+  "2018-nov-p1-2.1.1": "seq.quad-second-diff",
+  "2019-nov-p1-2.1.1": "seq.quad-second-diff",
+  "2021-nov-p1-3.1": "seq.quad-second-diff",
+  "2014-nov-p1-3.1.2": "seq.quad-general",
+  "2017-nov-p1-2.1.2": "seq.quad-general",
+  "2018-nov-p1-2.1.2": "seq.quad-general",
+  "2019-nov-p1-2.1.2": "seq.quad-general",
+  "2020-nov-p1-2.2.1": "seq.quad-general",
+  "2021-nov-p1-3.2": "seq.quad-general",
+  "2012-nov-p1-3.3.1": "seq.quad-general",
+  "2018-nov-p1-2.1.3": "seq.quad-general",
+  "2020-nov-p1-2.2.2": "seq.quad-general",
+  "2019-nov-p1-2.1.3": "seq.quad-solve-n",
+  "2013-nov-p1-3.2.2": "seq.quad-pattern-context",
+  "2014-nov-p1-3.1.3": "seq.arith-quadratic-combined",
+  "2016-nov-p1-3.1.2": "seq.arith-quadratic-combined",
+  "2016-nov-p1-3.1.1": "seq.quad-unknown-terms",
+  "2019-nov-p1-2.1.4": "seq.quad-extreme",
+  "2021-nov-p1-3.4": "seq.quad-extreme",
+  "2012-nov-p2-8.1.3": "trig.reduction-in-terms-of-p",
+  "2013-nov-p2-10.2": "trig.reduction-in-terms-of-p",
+  "2018-nov-p2-5.1.2.2": "trig.reduction-in-terms-of-p",
+  "2020-nov-p2-6.1.3": "trig.reduction-in-terms-of-p",
+  "2015-nov-p2-5.1.1": "trig.reduction-in-terms-of-p",
+  "2015-nov-p2-5.1.3": "trig.express-in-terms-of-p",
+  "2012-nov-p2-8.1.4": "trig.compound-value",
+  "2015-nov-p2-5.4": "trig.compound-double-expand",
+  "2012-nov-p2-10.2": "trig.equation-factor",
+  "2019-nov-p2-5.4.1": "trig.compound-equation",
+  "2019-nov-p2-5.4.2": "trig.compound-equation",
+  "2020-nov-p2-5.4.2": "fn.inequality-from-graph",
+  "2020-nov-p2-6.2": "trig.compound-simplify",
+  "2015-nov-p2-5.2": "trig.compound-simplify",
+  "2021-nov-p2-6.1.2": "trig.compound-simplify",
+  "2017-nov-p2-5.1": "trig.reduction-simplify",
+  "2021-nov-p2-5.1": "trig.reduction-simplify",
+  "2014-nov-p2-6.1": "trig.reduction-double-simplify",
+  "2014-nov-p2-3.4.2": "ageo.circle-tangent",
+  "2015-nov-p2-4.3": "ageo.circle-tangent",
+  "2019-nov-p2-4.3": "ageo.circle-tangent",
+  "2021-nov-p2-3.4.2.2": "ageo.circle-tangent",
+  "2016-nov-p2-4.4.4": "ageo.circle-tangent",
+  "2017-nov-p2-4.1.1": "ageo.circle-tangent",
+  "2017-nov-p2-4.1.5": "ageo.circle-tangent",
+  "2014-nov-p2-3.5": "ageo.circle-tangent",
+  "2020-nov-p2-4.3": "ageo.circle-tangent",
+  "2021-nov-p2-4.2.1": "ageo.circle-tangent",
+  "2016-nov-p2-3.8": "ageo.circle-geometry-reasoning",
+  "2018-nov-p2-4.5.3": "ageo.circles-touching",
+  "2014-nov-p1-11.1.1": "prob.contingency",
+  "2014-nov-p1-11.1.2": "prob.contingency",
+  "2016-nov-p1-11.3.1": "prob.contingency",
+  "2016-nov-p1-11.3.2": "prob.contingency",
+  "2016-nov-p1-11.1": "prob.contingency",
+  "2020-nov-p1-11.2": "prob.tree-three-stage"
  },
  "batches": [
   {
@@ -3652,6 +4010,111 @@
     "2021-nov-p2-3.4.1",
     "2021-nov-p2-4.2.3",
     "2021-nov-p2-8.1"
+   ]
+  },
+  {
+   "batch": 8,
+   "checked": "2026-12-05",
+   "scope": "remaining: simultaneous equations, geometric and quadratic sequences, compound/reduction trig, circle tangents, probability tables",
+   "ids": [
+    "2012-nov-p1-1.2.1",
+    "2012-nov-p1-3.1.1",
+    "2012-nov-p1-3.1.3",
+    "2012-nov-p1-3.3.1",
+    "2012-nov-p1-3.3.3",
+    "2012-nov-p2-10.2",
+    "2012-nov-p2-8.1.3",
+    "2012-nov-p2-8.1.4",
+    "2013-nov-p1-1.2",
+    "2013-nov-p1-2.1",
+    "2013-nov-p1-2.2.1",
+    "2013-nov-p1-2.2.2",
+    "2013-nov-p1-2.4.2",
+    "2013-nov-p1-3.2.1",
+    "2013-nov-p1-3.2.2",
+    "2013-nov-p2-10.2",
+    "2014-nov-p1-1.2",
+    "2014-nov-p1-11.1.1",
+    "2014-nov-p1-11.1.2",
+    "2014-nov-p1-3.1.1",
+    "2014-nov-p1-3.1.2",
+    "2014-nov-p1-3.1.3",
+    "2014-nov-p1-3.2.2",
+    "2014-nov-p1-3.3",
+    "2014-nov-p1-4.4",
+    "2014-nov-p2-3.4.2",
+    "2014-nov-p2-3.5",
+    "2014-nov-p2-6.1",
+    "2014-nov-p2-7.6",
+    "2015-nov-p1-1.2",
+    "2015-nov-p1-2.1",
+    "2015-nov-p1-2.2",
+    "2015-nov-p2-4.3",
+    "2015-nov-p2-5.1.1",
+    "2015-nov-p2-5.1.3",
+    "2015-nov-p2-5.2",
+    "2015-nov-p2-5.4",
+    "2016-nov-p1-11.1",
+    "2016-nov-p1-11.3.1",
+    "2016-nov-p1-11.3.2",
+    "2016-nov-p1-3.1.1",
+    "2016-nov-p1-3.1.2",
+    "2016-nov-p1-3.2.1",
+    "2016-nov-p1-3.2.2",
+    "2016-nov-p2-3.8",
+    "2016-nov-p2-4.4.4",
+    "2017-nov-p1-1.2",
+    "2017-nov-p1-2.1.1",
+    "2017-nov-p1-2.1.2",
+    "2017-nov-p1-3.1",
+    "2017-nov-p1-3.2",
+    "2017-nov-p2-4.1.1",
+    "2017-nov-p2-4.1.5",
+    "2017-nov-p2-5.1",
+    "2018-nov-p1-1.1.2",
+    "2018-nov-p1-1.2",
+    "2018-nov-p1-2.1.1",
+    "2018-nov-p1-2.1.2",
+    "2018-nov-p1-2.1.3",
+    "2018-nov-p1-3.1",
+    "2018-nov-p1-3.2",
+    "2018-nov-p1-3.3",
+    "2018-nov-p2-4.5.3",
+    "2018-nov-p2-5.1.2.2",
+    "2019-nov-p1-1.1.2",
+    "2019-nov-p1-1.2",
+    "2019-nov-p1-2.1.1",
+    "2019-nov-p1-2.1.2",
+    "2019-nov-p1-2.1.3",
+    "2019-nov-p1-2.1.4",
+    "2019-nov-p1-2.2.1",
+    "2019-nov-p1-2.2.2",
+    "2019-nov-p2-4.3",
+    "2019-nov-p2-5.4.1",
+    "2019-nov-p2-5.4.2",
+    "2020-nov-p1-1.1.2",
+    "2020-nov-p1-1.2",
+    "2020-nov-p1-11.2",
+    "2020-nov-p1-11.3",
+    "2020-nov-p1-2.2.1",
+    "2020-nov-p1-2.2.2",
+    "2020-nov-p1-3.2",
+    "2020-nov-p2-4.3",
+    "2020-nov-p2-5.4.2",
+    "2020-nov-p2-6.1.3",
+    "2020-nov-p2-6.2",
+    "2021-nov-p1-1.1.2",
+    "2021-nov-p1-1.2",
+    "2021-nov-p1-2.1",
+    "2021-nov-p1-2.2",
+    "2021-nov-p1-2.3",
+    "2021-nov-p1-3.1",
+    "2021-nov-p1-3.2",
+    "2021-nov-p1-3.4",
+    "2021-nov-p2-3.4.2.2",
+    "2021-nov-p2-4.2.1",
+    "2021-nov-p2-5.1",
+    "2021-nov-p2-6.1.2"
    ]
   }
  ]
