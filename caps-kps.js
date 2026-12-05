@@ -214,6 +214,7 @@ const CAPS_KPS = {
   'general-solution': [
     { name: 'General solution of a basic trig equation', keyPrereq: 'reduction' },
     { name: 'A cosine equation in the second and third quadrants', keyPrereq: 'reduction' },
+    { name: 'Factorise, then solve each factor', keyPrereq: 'reduction' },
   ],
   'graph-intersections': [
     { name: 'Where $y=\\sin x$ meets a horizontal line', keyPrereq: 'general-solution' },

@@ -3427,6 +3427,47 @@
       steps: [`$QT=f(x)-g(x)=${poly([-a, b - m, c - q])}$`, `$\\frac{d}{dx}QT=${poly([-2 * a, b - m])}=0\\Rightarrow x=${frac(b - m, 2 * a).tex}$`, `$QT_{\\max}\\approx${val}$`] };
   }
 
+  // general-solution kp2: factorise (after a double-angle or square identity), then solve each factor.
+  function genTrigFactor() {
+    const half = v => v === 0.5 ? '\\tfrac{1}{2}' : v === -0.5 ? '-\\tfrac{1}{2}' : `${v}`;
+    const [lo, hi] = pick([[0, 360], [-180, 180]]);
+    const sols = (fn, v) => {
+      if (Math.abs(v) > 1) return [];
+      const out = [];
+      for (let x = lo; x <= hi; x++) { const y = fn === 'sin' ? Math.sin(x * Math.PI / 180) : Math.cos(x * Math.PI / 180); if (Math.abs(y - v) < 1e-9) out.push(x); }
+      return out;
+    };
+    const v = R(0, 3), s = pick([1, -1]);
+    let eq, roots, steps;
+    if (v === 0) {
+      eq = `\\sin 2x=${s < 0 ? '-' : ''}\\cos x`;
+      roots = [['cos', 0], ['sin', s / 2]];
+      steps = [`$2\\sin x\\cos x${s < 0 ? '+' : '-'}\\cos x=0$ (double angle)`, `$\\cos x(2\\sin x${s < 0 ? '+' : '-'}1)=0$`, `$\\cos x=0$ or $\\sin x=${half(s / 2)}$`];
+    } else if (v === 1) {
+      eq = `\\sin 2x=${s < 0 ? '-' : ''}\\sin x`;
+      roots = [['sin', 0], ['cos', s / 2]];
+      steps = [`$2\\sin x\\cos x${s < 0 ? '+' : '-'}\\sin x=0$ (double angle)`, `$\\sin x(2\\cos x${s < 0 ? '+' : '-'}1)=0$`, `$\\sin x=0$ or $\\cos x=${half(s / 2)}$`];
+    } else {
+      const r1 = pick([0.5, -0.5]), r2 = pick([1, -1, 0, 2, -2]);
+      const p = 2 * (r1 + r2);
+      const fn = v === 2 ? 'sin' : 'cos';
+      const q = v === 2 ? -1 - 2 * r1 * r2 : -2 - 2 * r1 * r2;
+      eq = v === 2 ? `\\cos 2x${p ? (p > 0 ? '+' : '-') + (Math.abs(p) === 1 ? '' : Math.abs(p)) + '\\sin x' : ''}${q ? sg(q) : ''}=0` : `2\\sin^2 x${p ? (p > 0 ? '+' : '-') + (Math.abs(p) === 1 ? '' : Math.abs(p)) + '\\cos x' : ''}${q ? sg(q) : ''}=0`;
+      roots = [[fn, r1], [fn, r2]];
+      const f2 = `${fn} x`, b = -p, c = v === 2 ? -(1 + q) : -(2 + q);
+      const fac = r => r === 0 ? `\\${f2}` : Number.isInteger(r) ? `(\\${f2}${sg(-r)})` : `(2\\${f2}${sg(-2 * r)})`;
+      steps = [v === 2 ? `$1-2\\sin^2 x${p ? (p > 0 ? '+' : '-') + (Math.abs(p) === 1 ? '' : Math.abs(p)) + '\\sin x' : ''}${q ? sg(q) : ''}=0$ (double angle)` : `$2(1-\\cos^2 x)${p ? (p > 0 ? '+' : '-') + (Math.abs(p) === 1 ? '' : Math.abs(p)) + '\\cos x' : ''}${q ? sg(q) : ''}=0$ ($\\sin^2x=1-\\cos^2x$)`,
+        `$2\\${f2}^{2}${b ? (b > 0 ? '+' : '-') + (Math.abs(b) === 1 ? '' : Math.abs(b)) + `\\${f2}` : ''}${c ? sg(c) : ''}=0$`.replace(/\\(sin|cos) x\^\{2\}/, '\\$1^{2} x'),
+        `$${fac(r1)}${fac(r2)}=0$`, `$\\${f2}=${half(r1)}$ or $\\${f2}=${half(r2)}$` + (Math.abs(r2) > 1 ? ` (no solution: $-1\\le\\${f2}\\le 1$)` : '')];
+    }
+    const vals = [...new Set(roots.flatMap(([fn, val]) => sols(fn, val)))].sort((a, b) => a - b);
+    const list = vals.join(';\\ ');
+    return { type: 'set', exact: true, vals, ans: vals.join(', '), ansTex: `x=${list}`,
+      prompt: `Solve for $x$ without a calculator, for $x\\in[${lo}^\\circ;${hi}^\\circ]$: $$${eq}$$ Give all the solutions in degrees, separated by commas.`,
+      hint: 'Use an identity so every term has the same angle $x$, bring everything to one side, factorise, and set each factor equal to zero.',
+      steps: steps.concat([`In $[${lo}^\\circ;${hi}^\\circ]$: $x=${list}$ (all in degrees)`]) };
+  }
+
   const GENERATORS = {
     'exp-solve': genExpSolve,
     'graph-ineq': genGraphIneq,
@@ -3527,6 +3568,7 @@
   extendGen('inclination', 2, [genAngleBetweenLines]);
   extendGen('word-arrangements', 2, [genRestricted]);
   extendGen('optimisation', 2, [genOptModel]);
+  extendGen('general-solution', 2, [genTrigFactor]);
   // END TOG-41 extends
 
 

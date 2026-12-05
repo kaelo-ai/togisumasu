@@ -1720,14 +1720,15 @@
    "gap": "graph-intersections solves sin x = c algebraically; no reading or shifting from a sketch."
   },
   "trig.equation-factor": {
-   "name": "Trig equation solved by double angle and factorising",
+   "name": "Trig equation solved by a double-angle identity and factorising",
    "covers": [
     "general-solution",
     "double-angle"
    ],
-   "kps": [],
-   "status": "partial",
-   "gap": "general-solution items are single-ratio equations; none factorise."
+   "kps": [
+    "general-solution.kp2"
+   ],
+   "status": "covered"
   },
   "trig.area-rule": {
    "name": "Area of a triangle with the area rule",
@@ -2510,6 +2511,16 @@
    ],
    "status": "partial",
    "gap": "No KP practises writing the side lengths with similar-triangle ratios before optimising."
+  },
+  "trig.equation-factor-single": {
+   "name": "Trig equation solved by a common factor or the square identity, then factorising",
+   "covers": [
+    "general-solution"
+   ],
+   "kps": [
+    "general-solution.kp2"
+   ],
+   "status": "covered"
   }
  },
  "leaves": {
@@ -3094,10 +3105,10 @@
   "2015-nov-p1-4.1": "fn.exp-asymptote",
   "2016-nov-p1-4.1": "fn.exp-asymptote",
   "2012-nov-p1-4.2.5": "fn.composite-exp-max",
-  "2013-nov-p2-11.2": "trig.equation-factor",
+  "2013-nov-p2-11.2": "trig.equation-factor-single",
   "2014-nov-p2-7.2": "trig.equation-factor",
   "2017-nov-p2-6.2": "trig.equation-factor",
-  "2020-nov-p2-6.3": "trig.equation-factor",
+  "2020-nov-p2-6.3": "trig.equation-factor-single",
   "2021-nov-p2-6.2": "trig.equation-factor",
   "2014-nov-p2-7.3": "trig.general-solution-simple",
   "2017-nov-p2-6.3": "trig.general-solution-simple",
@@ -3309,7 +3320,7 @@
   "2015-nov-p2-5.1.3": "trig.express-in-terms-of-p",
   "2012-nov-p2-8.1.4": "trig.compound-value",
   "2015-nov-p2-5.4": "trig.compound-double-expand",
-  "2012-nov-p2-10.2": "trig.equation-factor",
+  "2012-nov-p2-10.2": "trig.compound-equation",
   "2019-nov-p2-5.4.1": "trig.compound-equation",
   "2019-nov-p2-5.4.2": "trig.compound-equation",
   "2020-nov-p2-5.4.2": "trig.compound-ineq-from-graph",

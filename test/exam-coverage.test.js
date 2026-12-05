@@ -30,7 +30,7 @@ function t(name, fn) {
 // Held back is a tracked report, not a hard cap: a part is served only once it has been
 // checked against its memo and a knowledge point covers it. The floor below rises as
 // batches are checked, so a change that silently un-covers checked parts fails here.
-const MIN_SERVABLE = 579;
+const MIN_SERVABLE = 585;
 const KAELO = ['exp-int', 'exp-rat', 'euc-revision', 'radicals', 'euc-proportion', 'euc-similar', 'poly-mult', 'func-eval'];
 
 const course = catalog.learner(db, 'gr12-caps');

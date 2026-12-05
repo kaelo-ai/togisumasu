@@ -454,6 +454,44 @@ $$\\text{angle between the lines}=\\beta-\\alpha$$
     sources: ['Siyavula Everything Maths Grade 12, differential calculus: optimisation (CC BY)', 'OpenStax Calculus Volume 1, 4.7 (ideas only)', GAP, MEMO],
   }] });
 
+  // ---- general-solution kp2: factorise, then solve ---------------------------
+  const TF = [
+    ['sin 2x = 2 sin x cos x', 'Double angle: write sin 2x so every term uses the angle x.'],
+    ['cos 2x = 1 − 2sin²x', 'Double angle (also 2cos²x − 1 or cos²x − sin²x): pick the form that matches the other terms.'],
+    ['sin²x = 1 − cos²x', 'Square identity: turns an equation into one ratio only.'],
+    ['common factor / trinomial', 'Bring every term to one side, then take out a common factor or factorise the quadratic.'],
+    ['each factor = 0', 'A product is zero only if one of its factors is zero; solve each one and reject impossible values.'],
+  ];
+  add('general-solution', 2, { title: 'Factorise, then solve each factor', steps: [{
+    title: 'One angle, one side, factorise',
+    words: [
+      ['zero product', 'if $A\\cdot B=0$ then $A=0$ or $B=0$. This is why you factorise instead of dividing.'],
+      ['general solution', 'every solution, written with $k\\in\\mathbb{Z}$: $x=30^\\circ+k\\cdot 360^\\circ$ and so on.'],
+      ['no solution', '$\\sin x$ and $\\cos x$ lie between $-1$ and $1$, so a factor like $\\cos x=\\tfrac{3}{2}$ gives nothing.'],
+    ],
+    explain: `<p>Harder trig equations become easy once they look like algebra:</p>
+<ol><li><b>Same angle everywhere.</b> Replace $\\sin 2x$ by $2\\sin x\\cos x$ and $\\cos 2x$ by the form that matches the other terms.</li>
+<li><b>One ratio if it is a quadratic.</b> Replace $\\sin^{2}x$ by $1-\\cos^{2}x$ (or the other way round) so only one ratio is left.</li>
+<li><b>Everything on one side, then factorise.</b> Take out a common factor ($\\cos x(2\\sin x-1)=0$) or factorise the trinomial ($(2\\cos x-1)(\\cos x-1)=0$). If it does not factorise, use the quadratic formula.</li>
+<li><b>Solve each factor</b> with the methods you already know, and reject any value outside $[-1;1]$ or any $x$ where the equation is undefined.</li></ol>
+<p><b>Never divide by $\\cos x$ or $\\sin x$</b> to "cancel" it: you would lose the solutions where that factor is zero. Finish with the solutions in the interval the question gives, or the general solution if it asks for that.</p>`,
+    fig: () => plot({ xr: [0, 360], yr: [-1.4, 1.4], fns: [x => Math.sin(2 * x * Math.PI / 180), x => Math.cos(x * Math.PI / 180)], marks: [30, 90, 150, 270], dots: [[30, Math.cos(Math.PI / 6)], [90, 0], [150, -Math.cos(Math.PI / 6)], [270, 0]], caption: 'y = sin 2x (solid) and y = cos x (dashed) meet at x = 30°, 90°, 150° and 270°' }),
+    figNote: 'The four solutions of $\\sin 2x=\\cos x$ in $[0^\\circ;360^\\circ]$ are where the graphs meet. Dividing by $\\cos x$ would lose $90^\\circ$ and $270^\\circ$.',
+    reasons: TF,
+    examples: [
+      { level: 'Start here', fig: none, q: 'Solve $\\sin 2x=\\cos x$ for $x\\in[0^\\circ;360^\\circ]$.',
+        rows: [['2\\sin x\\cos x-\\cos x=0', 'sin 2x = 2 sin x cos x'], ['\\cos x(2\\sin x-1)=0', 'common factor / trinomial'], ['\\cos x=0\\text{ or }\\sin x=\\tfrac{1}{2}', 'each factor = 0'], ['x=90^\\circ;\\,270^\\circ;\\,30^\\circ;\\,150^\\circ', '']], answer: '$x=30^\\circ;\\ 90^\\circ;\\ 150^\\circ;\\ 270^\\circ$' },
+      { level: 'A step up', fig: none, q: 'Determine the general solution of $\\tan x\\sin x-\\tan x=0$.',
+        rows: [['\\tan x(\\sin x-1)=0', 'common factor / trinomial'], ['\\tan x=0\\Rightarrow x=k\\cdot 180^\\circ', 'each factor = 0'], ['\\sin x=1\\Rightarrow x=90^\\circ\\text{, but }\\tan 90^\\circ\\text{ is undefined}', 'each factor = 0']], answer: '$x=k\\cdot 180^\\circ,\\ k\\in\\mathbb{Z}$' },
+      { level: 'A step up', fig: none, q: 'Determine the general solution of $2\\sin^{2}x+3\\cos x-3=0$.',
+        rows: [['2(1-\\cos^{2}x)+3\\cos x-3=0', 'sin²x = 1 − cos²x'], ['2\\cos^{2}x-3\\cos x+1=0', ''], ['(2\\cos x-1)(\\cos x-1)=0', 'common factor / trinomial'], ['x=\\pm 60^\\circ+k\\cdot 360^\\circ\\text{ or }x=k\\cdot 360^\\circ', 'each factor = 0']], answer: '$x=\\pm 60^\\circ+k\\cdot 360^\\circ$ or $x=k\\cdot 360^\\circ$, $k\\in\\mathbb{Z}$' },
+      { level: 'Exam form', fig: none, q: 'Solve $\\cos 2x=3\\sin x$ for $x\\in[0^\\circ;360^\\circ]$, correct to two decimal places.',
+        rows: [['1-2\\sin^{2}x=3\\sin x', 'cos 2x = 1 − 2sin²x'], ['2\\sin^{2}x+3\\sin x-1=0', ''], ['\\sin x=\\tfrac{-3\\pm\\sqrt{17}}{4}', 'common factor / trinomial'], ['\\sin x\\approx 0{,}2808\\ \\ (\\text{the other root is less than }-1)', 'each factor = 0'], ['x\\approx 16{,}31^\\circ\\text{ or }163{,}69^\\circ', '']], answer: '$x\\approx 16{,}31^\\circ$ or $x\\approx 163{,}69^\\circ$' },
+    ],
+    tip: 'Same angle, one ratio, one side, factorise, each factor = 0. Never divide by a trig ratio.',
+    sources: ['Siyavula Everything Maths Grade 11–12, trigonometry: equations (CC BY)', GAP, MEMO],
+  }] });
+
   // END LESSONS
   const KpLessonsGaps = G;
   if (typeof module !== 'undefined' && module.exports) module.exports = KpLessonsGaps;

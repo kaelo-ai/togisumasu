@@ -32,11 +32,11 @@ The question was **Nov 2015 Paper 1 Q1.1.3**, solve $2x^{-\frac{5}{3}}=64$, 4 ma
 
 | | parts | covered | partial | missing |
 |---|---|---|---|---|
-| All (checked + first-pass estimate) | 824 | 579 | 229 | 16 |
-| Checked (gates quizzes) | 824 | 579 | 229 | 16 |
+| All (checked + first-pass estimate) | 824 | 585 | 223 | 16 |
+| Checked (gates quizzes) | 824 | 585 | 223 | 16 |
 | Unchecked (estimate only, held) | 0 | 0 | 0 | 0 |
 
-Served now: 579 parts. Held back: 245 (0 unchecked, 245 checked with a gap).
+Served now: 585 parts. Held back: 239 (0 unchecked, 239 checked with a gap).
 
 ## Batches
 
@@ -47,8 +47,8 @@ Served now: 579 parts. Held back: 245 (0 unchecked, 245 checked with a gap).
 | 2 | leftovers in Kaelo's mastered topics, then his frontier topics | 100 | 61 | 34 | 5 |
 | 3 | frontier and next topics: inequalities, inverses, domain/range, concavity, ogives, 3D trig, optimisation | 100 | 70 | 30 | 0 |
 | 4 | next topics: arithmetic sequences, hyperbola, tangents/rates, analytic circles, cubic-graph distances, cyclic quads, identities | 100 | 69 | 28 | 3 |
-| 5 | turning points, annuities, statistics (mean/SD, regression), trig graphs, counting, parallelograms | 100 | 69 | 30 | 1 |
-| 6 | lines and inclination, first principles, stationary points, trig equations, counting, loan balances | 100 | 67 | 33 | 0 |
+| 5 | turning points, annuities, statistics (mean/SD, regression), trig graphs, counting, parallelograms | 100 | 70 | 29 | 1 |
+| 6 | lines and inclination, first principles, stationary points, trig equations, counting, loan balances | 100 | 72 | 28 | 0 |
 | 7 | quadratic equations and roots, analytic geometry basics, power rule, sine/cosine rule | 100 | 73 | 27 | 0 |
 | 8 | remaining: simultaneous equations, geometric and quadratic sequences, compound/reduction trig, circle tangents, probability tables | 98 | 66 | 30 | 2 |
 
@@ -65,7 +65,7 @@ Served now: 579 parts. Held back: 245 (0 unchecked, 245 checked with a gap).
 | M7 Calculus | 89 | 59 | 30 | 0 |
 | M8 Probability | 75 | 60 | 12 | 3 |
 | M9 Analytical geometry | 131 | 105 | 26 | 0 |
-| M10 Trigonometry | 69 | 28 | 41 | 0 |
+| M10 Trigonometry | 69 | 34 | 35 | 0 |
 | M11 Sine, cosine & area rules | 24 | 16 | 8 | 0 |
 | M12 Euclidean geometry | 59 | 46 | 10 | 3 |
 | M13 Statistics | 68 | 53 | 15 | 0 |
@@ -74,7 +74,6 @@ Served now: 579 parts. Held back: 245 (0 unchecked, 245 checked with a gap).
 
 | Skill type | parts | marks | status | taught by now | what's missing |
 |---|---|---|---|---|---|
-| Trig equation solved by double angle and factorising | 7 | 37 | partial | General solution in degrees, Double-angle formulas | general-solution items are single-ratio equations; none factorise. |
 | Find a cubic by matching coefficients of its derivative | 7 | 35 | partial | Rules of differentiation | No KP compares coefficients of a derivative with a given one. |
 | Area of a triangle or parallelogram from coordinates | 7 | 29 | partial | Midpoint and distance, Slope & equations of lines | No analytic-geometry KP asks for an area. |
 | Values of k for which a shifted graph has roots of a given kind | 7 | 17 | partial | Transformations of graphs | No KP reads root conditions off a shifted graph. |
@@ -100,6 +99,7 @@ Served now: 579 parts. Held back: 245 (0 unchecked, 245 checked with a gap).
 | Read values or a rate off a scatter plot or curve | 4 | 7 | partial | Scatter plots and least-squares lines | No KP reads values off a drawn scatter plot. |
 | Read intersections, shifted intersections or increasing/decreasing intervals off trig graphs | 4 | 7 | partial | Trigonometric graphs, including tangent, Where trig graphs meet | graph-intersections solves sin x = c algebraically; no reading or shifting from a sketch. |
 | Calculate the correlation coefficient r | 4 | 5 | partial | Correlation | correlation KPs only interpret r; none calculate it. |
+| Recognise a compound-angle expansion, then solve or find an extreme | 3 | 16 | partial | Sum & difference formulas, General solution in degrees | sum-diff items only evaluate exact values. |
 | Simplify by recognising a compound-angle expansion | 3 | 16 | partial | Sum & difference formulas, Reduction formulae | No KP contracts sin A cos B ± cos A sin B. |
 | Vertical distance between two graphs as an expression (and solve or maximise it) | 3 | 13 | partial | Cubic graphs, Function notation | No KP writes the vertical distance between two graphs. |
 | Circles touching internally or externally (distance between centres) | 3 | 13 | partial | Circles, Midpoint and distance | No KP covers touching circles. |
@@ -169,11 +169,11 @@ Served now: 579 parts. Held back: 245 (0 unchecked, 245 checked with a gap).
 | 2012-nov-p2-8.1.2 | Write down the value of $\cos\alpha$. | Trig ratios and the angle from a point P(x; y): r by Pythagoras, signs from the quadrant | reduction.kp2 | covered |
 | 2012-nov-p2-8.1.3 | If it is further given that $\alpha+\beta=180^{\circ}$, determine $\cos\beta$. | Write a reduced ratio in terms of p = sin of an acute angle (no root) | reduction.kp0 | covered |
 | 2012-nov-p2-8.1.4 | Hence, determine the value of $\sin(\beta-\alpha)$. | Compound-angle value from given ratios | sum-diff.kp0 | covered |
-| 2012-nov-p2-8.2.2 | The above expression is undefined if $\sin 2x-\cos x=0$. Solve this equation in the interval $0^{\circ}\leq x\leq 360^{\ | Trig equation solved by double angle and factorising | general-solution double-angle | partial |
+| 2012-nov-p2-8.2.2 | The above expression is undefined if $\sin 2x-\cos x=0$. Solve this equation in the interval $0^{\circ}\leq x\leq 360^{\ | Trig equation solved by a double-angle identity and factorising | general-solution.kp2 | covered |
 | 2012-nov-p2-9.1 | Simplify as far as possible: $\dfrac{\sin^{2}\theta}{\sin(180^{\circ}-\theta)\cdot\cos(90^{\circ}+\theta)+\tan 45^{\circ | Simplify an expression of several reduction terms with identities | reduction.kp0 | partial |
 | 2012-nov-p2-9.2 | Simplify without the use of a calculator: $\dfrac{\sin 104^{\circ}(2\cos^{2}15^{\circ}-1)}{\tan 38^{\circ}\cdot\sin^{2}4 | Evaluate without a calculator by reduction, co-functions and double angles | double-angle.kp0 | partial |
 | 2012-nov-p2-10.1 | Calculate $f(0)-g(0)$. | Evaluate trig functions at special or related angles | special-angles.kp0 reduction.kp0 | covered |
-| 2012-nov-p2-10.2 | Calculate the $x$-coordinates of point $\mathrm{P}$ and point $\mathrm{Q}$. | Trig equation solved by double angle and factorising | general-solution double-angle | partial |
+| 2012-nov-p2-10.2 | Calculate the $x$-coordinates of point $\mathrm{P}$ and point $\mathrm{Q}$. | Recognise a compound-angle expansion, then solve or find an extreme | sum-diff general-solution | partial |
 | 2012-nov-p2-10.3 | For which values of $x$ will $f(x)\geq g(x)$? | Read f(x) ≥ g(x) from drawn trig graphs on a given interval | graph-ineq.kp0 trig-graphs-deg.kp0 trig-graphs-deg.kp1 | covered |
 | 2012-nov-p2-11.2 | Calculate the value of $\theta$ for which the area of the parallelogram is $3\sqrt{3}$ square units. | An angle from a given area (parallelogram = two triangles) | area-rule.kp1 | partial |
 | 2012-nov-p2-11.3 | Determine the value of $\theta$ for which the parallelogram has the maximum area. | Maximum area using sin θ ≤ 1 | area-rule | partial |
@@ -242,7 +242,7 @@ Served now: 579 parts. Held back: 245 (0 unchecked, 245 checked with a gap).
 | 2013-nov-p2-10.1 | $\cos\alpha$ | Trig ratios and the angle from a point P(x; y): r by Pythagoras, signs from the quadrant | reduction.kp2 | covered |
 | 2013-nov-p2-10.2 | $\tan(180^{\circ}-\alpha)$ | Write a reduced ratio in terms of p = sin of an acute angle (no root) | reduction.kp0 | covered |
 | 2013-nov-p2-10.3 | $\sin(30^{\circ}-\alpha)$ | Compound-angle value where the ratios come from a point or a double angle | sum-diff.kp0 | partial |
-| 2013-nov-p2-11.2 | Determine the general solution of: $\tan x\sin x+\cos x\tan x=0$. | Trig equation solved by double angle and factorising | general-solution double-angle | partial |
+| 2013-nov-p2-11.2 | Determine the general solution of: $\tan x\sin x+\cos x\tan x=0$. | Trig equation solved by a common factor or the square identity, then factorising | general-solution.kp2 | covered |
 | 2013-nov-p2-11.3.1 | Simplify the expression to a single trigonometric ratio of $x$. | Evaluate without a calculator by reduction, co-functions and double angles | double-angle.kp0 | partial |
 | 2013-nov-p2-11.3.2 | Write down the maximum value of the expression. | Maximum of an expression after simplifying with identities | basic-identities trig-graphs-deg | partial |
 | 2013-nov-p2-12.2 | Write down the period of $g$. | Period or amplitude of a trig graph | trig-graphs-deg.kp0 trig-graphs-deg.kp1 | covered |
@@ -322,7 +322,7 @@ Served now: 579 parts. Held back: 245 (0 unchecked, 245 checked with a gap).
 | 2014-nov-p2-6.1 | Prove the identity: $\cos^{2}(180^{\circ}+x)+\tan(x-180^{\circ})\sin(720^{\circ}-x)\cos x=\cos 2x$ | Evaluate without a calculator by reduction, co-functions and double angles | double-angle.kp0 | partial |
 | 2014-nov-p2-6.3 | If $\sin 76^{\circ}=x$ and $\cos 76^{\circ}=y$, show that $x^{2}-y^{2}=\sin 62^{\circ}$. | Evaluate without a calculator by reduction, co-functions and double angles | double-angle.kp0 | partial |
 | 2014-nov-p2-7.1 | Write down the range of $f$. | Range or maximum of a shifted/scaled trig function | trig-graphs-deg | partial |
-| 2014-nov-p2-7.2 | Show that $\sin x+1=\cos 2x$ can be rewritten as $(2\sin x+1)\sin x=0$. | Trig equation solved by double angle and factorising | general-solution double-angle | partial |
+| 2014-nov-p2-7.2 | Show that $\sin x+1=\cos 2x$ can be rewritten as $(2\sin x+1)\sin x=0$. | Trig equation solved by a double-angle identity and factorising | general-solution.kp2 | covered |
 | 2014-nov-p2-7.3 | Hence, or otherwise, determine the general solution of $\sin x+1=\cos 2x$. | General solution of single-ratio equations (after factorising is given) | general-solution.kp0 general-solution.kp1 | covered |
 | 2014-nov-p2-7.5 | Determine the value(s) of $x$ for which $f(x+30^{\circ})=g(x+30^{\circ})$ in the interval $-90^{\circ}\leq x\leq 270^{\c | Read intersections, shifted intersections or increasing/decreasing intervals off trig graphs | trig-graphs-deg graph-intersections | partial |
 | 2014-nov-p2-7.6 | $1+2\cos 2x+4\cos^{2} 2x+\ldots$ Use the graph of $g$ to determine the value(s) of $x$ in the interval $0^{\circ}\leq x\ | Convergence condition with a trig ratio | seq-infinite trig-graphs-deg | partial |
@@ -561,7 +561,7 @@ Served now: 579 parts. Held back: 245 (0 unchecked, 245 checked with a gap).
 | 2017-nov-p2-5.2.1 | $t$ | Trig ratios and the angle from a point P(x; y): r by Pythagoras, signs from the quadrant | reduction.kp2 | covered |
 | 2017-nov-p2-5.2.2 | $\tan\beta$ | Trig ratios and the angle from a point P(x; y): r by Pythagoras, signs from the quadrant | reduction.kp2 | covered |
 | 2017-nov-p2-5.2.3 | $\cos 2\beta$ | cos 2θ or sin 2θ from a point or a given ratio | double-angle.kp0 double-angle.kp1 | covered |
-| 2017-nov-p2-6.2 | Let $\mathrm{A}$ be a point of intersection of the graphs of $f$ and $g$. Show that the $x$-coordinate of $\mathrm{A}$ s | Trig equation solved by double angle and factorising | general-solution double-angle | partial |
+| 2017-nov-p2-6.2 | Let $\mathrm{A}$ be a point of intersection of the graphs of $f$ and $g$. Show that the $x$-coordinate of $\mathrm{A}$ s | Trig equation solved by a double-angle identity and factorising | general-solution.kp2 | covered |
 | 2017-nov-p2-6.3 | Hence, calculate the coordinates of the points of intersection of graphs of $f$ and $g$ for the interval $x\in[-270^{\ci | General solution of single-ratio equations (after factorising is given) | general-solution.kp0 general-solution.kp1 | covered |
 | 2017-nov-p2-7.1 | Write down the size of $\mathrm{A}\hat{\mathrm{B}}\mathrm{C}$. | 3D problem solved with right triangles and Pythagoras | trig-3d.kp0 trig-3d.kp1 | covered |
 | 2017-nov-p2-7.3 | If it is further given that $\mathrm{D}\hat{\mathrm{A}}\mathrm{C}=2x$ and $\mathrm{AD}=\mathrm{AC}$, show that the dista | Derive a symbolic expression in 3D with the sine/cosine rule (and double angles) | trig-3d oblique | partial |
@@ -822,7 +822,7 @@ Served now: 579 parts. Held back: 245 (0 unchecked, 245 checked with a gap).
 | 2020-nov-p2-6.1.2 | Calculate the value of $\cos\theta$ | Trig ratios and the angle from a point P(x; y): r by Pythagoras, signs from the quadrant | reduction.kp2 | covered |
 | 2020-nov-p2-6.1.3 | $\mathrm{S}(a\,;\,b)$ is a point in the third quadrant such that $\mathrm{T}\hat{\mathrm{O}}\mathrm{S}=\theta+90^{\circ} | Write a reduced ratio in terms of p = sin of an acute angle (no root) | reduction.kp0 | covered |
 | 2020-nov-p2-6.2 | Determine, **without using a calculator**, the value of the following trigonometric expression: $\dfrac{\sin 2x\cdot\cos | Simplify by recognising a compound-angle expansion | sum-diff reduction | partial |
-| 2020-nov-p2-6.3 | Determine the general solution of the following equation: $6\sin^{2}x+7\cos x-3=0$ | Trig equation solved by double angle and factorising | general-solution double-angle | partial |
+| 2020-nov-p2-6.3 | Determine the general solution of the following equation: $6\sin^{2}x+7\cos x-3=0$ | Trig equation solved by a common factor or the square identity, then factorising | general-solution.kp2 | covered |
 | 2020-nov-p2-6.4 | Given: $x+\dfrac{1}{x}=3\cos A$ and $x^{2}+\dfrac{1}{x^{2}}=2$ Determine the value of $\cos 2A$ **without using a calcul | Algebra with x + 1/x, then a double-angle value | quad-k.kp0 double-angle.kp0 | covered |
 | 2020-nov-p2-7.1 | Show that $\mathrm{QS}=3r$ | Angle or side in a right triangle with special angles | right-tri.kp0 special-angles.kp0 | covered |
 | 2020-nov-p2-7.2 | Determine, in terms of $r$, the area of the flower garden. | Area or volume formula in a trig context | trig-3d | partial |
@@ -913,7 +913,7 @@ Served now: 579 parts. Held back: 245 (0 unchecked, 245 checked with a gap).
 | 2021-nov-p2-5.3.1 | $\tan 36^{\circ}$ | Express another ratio in terms of p when sin or cos of an angle is given | basic-identities | partial |
 | 2021-nov-p2-5.3.2 | $\cos 108^{\circ}$ | Double-angle plus reduction in terms of p or m | double-angle reduction | partial |
 | 2021-nov-p2-6.1.2 | Simplify completely: $2\cos 6x\cos 4x-\cos 10x+2\sin^{2}x$ | Simplify by recognising a compound-angle expansion | sum-diff reduction | partial |
-| 2021-nov-p2-6.2 | Determine the general solution of $\tan x=2\sin 2x$ where $\cos x<0$. | Trig equation solved by double angle and factorising | general-solution double-angle | partial |
+| 2021-nov-p2-6.2 | Determine the general solution of $\tan x=2\sin 2x$ where $\cos x<0$. | Trig equation solved by a double-angle identity and factorising | general-solution.kp2 | covered |
 | 2021-nov-p2-7.2 | Write down the period of $f(3x)$. | Period or amplitude of a trig graph | trig-graphs-deg.kp0 trig-graphs-deg.kp1 | covered |
 | 2021-nov-p2-7.3 | Use the graphs to determine the value of $x$ in the interval $x\in[-180^{\circ}\,;\,180^{\circ}]$ for which $f(x)-g(x)=1 | Read intersections, shifted intersections or increasing/decreasing intervals off trig graphs | trig-graphs-deg graph-intersections | partial |
 | 2021-nov-p2-7.4 | Write down the range of $k$, if $k(x)=\dfrac{1}{2}g(x)+1$. | Range or maximum of a shifted/scaled trig function | trig-graphs-deg | partial |
