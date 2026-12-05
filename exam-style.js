@@ -121,14 +121,15 @@ function prereqClosure(db, topicId) {
 
 // A part belongs to a topic when that topic teaches it first (its primary cover), or
 // when everything else it needs sits below the topic in the graph.
+// A part belongs to a topic only when every other topic it needs comes before that topic:
+// exam-style is not gated on mastery, so it must never assume a lesson from elsewhere.
 function belongsTo(cov, topicId, below) {
-  if (cov.primary === topicId) return true;
   return cov.covers.includes(topicId) && cov.covers.every(id => id === topicId || below.has(id));
 }
 
 // Pre-2022 memo-keyed practice parts that this topic teaches, scaffolded. A part belongs
-// to the topic whose knowledge points teach it (its primary cover in exam-coverage.json,
-// else its first skill tag), never to a topic it only touches: a derivative question
+// to a topic only when it is checked, covered, and every other topic it needs comes
+// before that topic, never to a topic it only touches: a derivative question
 // that rewrites a root is not an integer-exponents question. Held-back parts never show.
 function paperItems(db, topicId) {
   const index = examCoverage.primaryIndex(db);
@@ -142,21 +143,19 @@ function paperItems(db, topicId) {
       AND COALESCE(n.on_syllabus, 1) != 0 AND COALESCE(n.marks, 0) >= 2
     ORDER BY n.marks DESC, n.id
   `).all(nsc.EXAM_FROM_YEAR);
-  const strict = [], topUp = [];
+  const out = [];
   for (const row of rows) {
     if (row.year >= nsc.EXAM_FROM_YEAR || row.pool !== 'practice') continue;
     const cov = index.get(row.id);
     if (!cov || cov.held || !cov.covers.includes(topicId)) continue;
-    // A part this topic only touches may top up a short set, but only while it is
-    // unaudited: an audited part belongs to the topics that teach it.
-    const own = belongsTo(cov, topicId, below);
-    if (!own && examCoverage.typeOf(row.id)) continue;
+    // Only checked, covered parts reach here; a part belongs to the topics that teach it.
+    if (!belongsTo(cov, topicId, below)) continue;
     let spec;
     try { spec = JSON.parse(row.answer_json); } catch (err) { continue; }
     if (!spec || spec.type === 'memo' || spec.checkable === false) continue;
     const steps = memoSteps(spec);
     if (!steps) continue;
-    (own ? strict : topUp).push({
+    out.push({
       id: 'nsc:' + row.id,
       topic: topicId,
       kind: 'paper',
@@ -174,9 +173,7 @@ function paperItems(db, topicId) {
       },
     });
   }
-  const room = Math.max(0, MIN_PER_TOPIC - originals().filter(item => item.topic === topicId).length - strict.length);
-  const out = [...strict, ...topUp.slice(0, room)].slice(0, MAX_PAPER_PER_TOPIC);
-  return out;
+  return out.slice(0, MAX_PAPER_PER_TOPIC);
 }
 
 function originalItems(topicId) {

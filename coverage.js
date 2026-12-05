@@ -1,15 +1,15 @@
 // Exam coverage (TOG-41): which knowledge points teach each past-paper part.
 // A learner should never meet an exam question unlike anything they practised, so
 // quizzes and the exam-style step ask this module what a part covers and whether it
-// is held back. Audited parts carry a skill type from data/nsc/taxonomy/exam-coverage.json;
-// the rest keep their skill-tag topics (status "provisional") until they are audited.
+// is held back. Checked parts carry a skill type from data/nsc/taxonomy/exam-coverage.json.
+// Only checked AND covered parts are served; unchecked, partial and missing parts are held.
 'use strict';
 const fs = require('node:fs');
 const path = require('node:path');
 const nsc = require('./nsc.js');
 
 const FILE = path.join(__dirname, 'data', 'nsc', 'taxonomy', 'exam-coverage.json');
-const SERVED = new Set(['covered', 'provisional']);
+const SERVED = new Set(['covered']);
 
 let DATA = null;
 function data() {
@@ -36,10 +36,10 @@ function coversFor(db, leafId) {
 
 function statusOf(leafId) {
   const type = typeOf(leafId);
-  return type ? type.status : 'provisional';
+  return type ? type.status : 'unchecked';
 }
 
-// Held back: audited, and no knowledge point teaches its type at exam level yet.
+// Held back: not checked against the memo yet, or no knowledge point teaches its type fully.
 function isHeld(leafId) {
   return !SERVED.has(statusOf(leafId));
 }

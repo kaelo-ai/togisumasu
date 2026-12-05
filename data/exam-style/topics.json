@@ -2780,6 +2780,105 @@
    "source": {
     "modelledOn": "Problem type chosen from the CAPS Gr 10-12 syllabus; worked-solution layout in the style of Paul's Online Notes (style only). Numbers and wording are our own."
    }
+  },
+  {
+   "id": "fe-poly-value",
+   "topic": "func-eval",
+   "title": "Substitute a negative into a polynomial",
+   "marks": 3,
+   "prompt": "Given $f(x)=2x^{2}-3x+1$, calculate $f(-2)$.",
+   "steps": [
+    {
+     "s": "$f(-2)=2(-2)^{2}-3(-2)+1$",
+     "r": "substitute in brackets",
+     "h": "Replace every x with (−2)."
+    },
+    {
+     "s": "$=2(4)+6+1$",
+     "r": "powers first, then signs",
+     "h": "(−2)² = 4 and −3 × (−2) = +6."
+    },
+    {
+     "s": "$=15$",
+     "r": "final answer",
+     "h": "8 + 6 + 1."
+    }
+   ],
+   "answer": {
+    "type": "num",
+    "val": 15,
+    "ans": "15",
+    "tol": 0.001
+   },
+   "source": {
+    "modelledOn": "Problem type chosen from the CAPS Gr 10-12 syllabus; worked-solution layout in the style of Paul's Online Notes (style only). Numbers and wording are our own."
+   }
+  },
+  {
+   "id": "fe-piecewise",
+   "topic": "func-eval",
+   "title": "A piecewise function at two inputs",
+   "marks": 3,
+   "prompt": "$f(x)=\\begin{cases}x^{2}-1 & \\text{if } x<2\\\\ 3x-4 & \\text{if } x\\geq 2\\end{cases}$ Calculate $f(2)+f(-1)$.",
+   "steps": [
+    {
+     "s": "$f(2)=3(2)-4=2$",
+     "r": "x = 2 uses the rule for x ≥ 2",
+     "h": "2 is not less than 2."
+    },
+    {
+     "s": "$f(-1)=(-1)^{2}-1=0$",
+     "r": "x = −1 uses the rule for x < 2",
+     "h": "(−1)² = 1."
+    },
+    {
+     "s": "$f(2)+f(-1)=2$",
+     "r": "final answer",
+     "h": "2 + 0."
+    }
+   ],
+   "answer": {
+    "type": "num",
+    "val": 2,
+    "ans": "2",
+    "tol": 0.001
+   },
+   "source": {
+    "modelledOn": "Problem type chosen from the CAPS Gr 10-12 syllabus; worked-solution layout in the style of Paul's Online Notes (style only). Numbers and wording are our own."
+   }
+  },
+  {
+   "id": "fe-height-model",
+   "topic": "func-eval",
+   "title": "Read a value from a height formula",
+   "marks": 3,
+   "prompt": "A ball is thrown upwards from a balcony. Its height above the ground after $t$ seconds is $h(t)=20+15t-5t^{2}$ metres. How high is the ball after $2$ seconds?",
+   "steps": [
+    {
+     "s": "$h(2)=20+15(2)-5(2)^{2}$",
+     "r": "substitute t = 2",
+     "h": "The question asks for h when t = 2."
+    },
+    {
+     "s": "$=20+30-20$",
+     "r": "powers first, then multiply",
+     "h": "5 × 4 = 20."
+    },
+    {
+     "s": "$h(2)=30$ m",
+     "r": "final answer",
+     "h": "Height in metres."
+    }
+   ],
+   "answer": {
+    "type": "num",
+    "val": 30,
+    "ans": "30",
+    "tol": 0.001
+   },
+   "source": {
+    "modelledOn": "Problem type chosen from the CAPS Gr 10-12 syllabus; worked-solution layout in the style of Paul's Online Notes (style only). Numbers and wording are our own."
+   }
   }
  ]
 }

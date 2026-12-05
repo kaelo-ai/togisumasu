@@ -7,6 +7,7 @@ const { mailbox, registerVerified } = require('./helpers.js');
 const sent = mailbox();
 const { server, db } = require('../server.js');
 const quiz = require('../quiz.js');
+const coverage = require('../coverage.js');
 const nsc = require('../nsc.js');
 const catalog = require('../catalog.js');
 const keys = require('../keys.js');
@@ -31,10 +32,11 @@ function t(name, fn) {
 const capsIds = catalog.learner(db, 'gr12-caps').topics.map(topic => topic.id);
 
 t('a past-paper question is locked until its topics and prerequisites are mastered', () => {
-  const blocked = quiz.eligibleLeaves(db, ['quad-factor'], 'gr12-caps');
-  assert.ok(!blocked.some(leaf => leaf.id === '2016-nov-p1-1.1.1'));
-  const open = quiz.eligibleLeaves(db, ['quad-factor', 'factoring', 'poly-mult'], 'gr12-caps');
-  assert.ok(open.some(leaf => leaf.id === '2016-nov-p1-1.1.1'));
+  // 2013 P1 Q4.2: x-intercepts of a parabola, checked and covered by func-eval + quad-factor.
+  const blocked = quiz.eligibleLeaves(db, ['quad-factor', 'factoring', 'poly-mult'], 'gr12-caps');
+  assert.ok(!blocked.some(leaf => leaf.id === '2013-nov-p1-4.2'));
+  const open = quiz.eligibleLeaves(db, ['quad-factor', 'factoring', 'poly-mult', 'func-eval'], 'gr12-caps');
+  assert.ok(open.some(leaf => leaf.id === '2013-nov-p1-4.2'));
   const none = quiz.assembleQuiz(db, { mastered: ['quad-factor'], courseId: 'gr12-caps', shuffle: false });
   assert.equal(none.ok, true, 'the quiz still runs on generated questions');
   assert.equal(none.paper, false);
@@ -140,7 +142,8 @@ t('a question tagged with two topics waits for both', () => {
   const leaves = nsc.practiceLeaves(db);
   let multi = null;
   for (const leaf of leaves) {
-    const topics = nsc.topicsForNode(db, leaf.id);
+    if (coverage.isHeld(leaf.id)) continue;
+    const topics = coverage.coversFor(db, leaf.id);
     if (new Set(topics).size >= 2) { multi = { id: leaf.id, topics }; break; }
   }
   assert.ok(multi, 'expected a practice leaf tagged with two topics');

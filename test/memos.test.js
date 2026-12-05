@@ -155,7 +155,8 @@ t('a memo-keyed 2021 leaf enters a quiz only once its prerequisites are mastered
 t('practice memos make 2012–2021 leaves quiz-servable; unscored memo parts are not served', () => {
   const all = db.prepare('SELECT id FROM topics').all().map(row => row.id);
   const open = quiz.eligibleLeaves(db, all, 'gr12-caps');
-  assert.ok(open.length > 300, 'only ' + open.length);
+  // Only checked-and-covered parts are served (TOG-41); exam-coverage.test.js tracks the floor.
+  assert.ok(open.length >= 100, 'only ' + open.length);
   for (const leaf of open) {
     assert.ok(leaf.year <= 2021, leaf.id);
     assert.equal(spec(leaf.id).checkable, true, leaf.id);
@@ -259,7 +260,7 @@ t('linear programming and transformation geometry are stored but flagged out of 
   const open = quiz.eligibleLeaves(db, mastered, 'gr12-caps');
   const leaked = open.filter(leaf => off.includes(leaf.id)).map(leaf => leaf.id);
   assert.deepEqual(leaked, []);
-  assert.ok(open.some(leaf => leaf.id.startsWith('2012-nov-p1-1.')), 'on-syllabus 2012 leaves still enter quizzes');
+  assert.ok(open.some(leaf => leaf.id.startsWith('2012-nov-p1-4.')), 'on-syllabus 2012 leaves still enter quizzes');
   // 2012 and 2013 Paper 2 have no Euclidean geometry riders. 2012 P2 fig-11 is a
   // parallelogram drawn for the area-rule trig question, and 2012 P2 6.1 only uses
   // tangent ⊥ radius as a reason in an analytic-geometry figure.

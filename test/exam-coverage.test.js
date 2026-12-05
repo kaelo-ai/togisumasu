@@ -26,17 +26,11 @@ function t(name, fn) {
   catch (e) { results.push(['FAIL', name, e.message]); }
 }
 
-// Parts held back on purpose until a knowledge point teaches their kind of question.
-// Shrink this list as content lands; growing it needs a reason in exam-coverage.json.
-const HELD = [
-  '2015-nov-p1-2.4',   // S∞ − Sn in the form ab^n
-  '2018-nov-p1-1.3',   // evaluate a power from a given exponential equation
-  '2019-nov-p1-1.1.4', // product of nested surds
-  '2019-nov-p1-1.3',   // powers of 3 in 30!
-  '2019-nov-p1-5.5',   // exponential equation via k = 2^x
-  '2020-nov-p1-1.3',   // n^200 < 5^300
-];
-const MAX_HELD = 10;
+// Held back is a tracked report, not a hard cap: a part is served only once it has been
+// checked against its memo and a knowledge point covers it. The floor below rises as
+// batches are checked, so a change that silently un-covers checked parts fails here.
+const MIN_SERVABLE = 104;
+const KAELO = ['exp-int', 'exp-rat', 'euc-revision', 'radicals', 'euc-proportion', 'euc-similar', 'poly-mult', 'func-eval'];
 
 const course = catalog.learner(db, 'gr12-caps');
 const byId = new Map(course.topics.map(topic => [topic.id, topic]));
@@ -73,11 +67,19 @@ t('every quiz-eligible part has a covering knowledge point, or is on the held li
   assert.deepEqual(bad, []);
 });
 
-t('the held-back list is explicit and short', () => {
-  const held = keyed.filter(id => coverage.isHeld(id)).sort();
-  assert.deepEqual(held, [...HELD].sort());
-  assert.ok(held.length <= MAX_HELD);
-  for (const id of held) assert.ok(coverage.typeOf(id).gap, id + ' needs a recorded gap');
+t('held parts are tracked: unchecked, or checked with a recorded gap', () => {
+  const report = { unchecked: 0, partial: 0, missing: 0, covered: 0 };
+  for (const id of keyed) {
+    const status = coverage.statusOf(id);
+    report[status] = (report[status] || 0) + 1;
+    if (status === 'unchecked') assert.ok(coverage.isHeld(id), id + ' is unchecked but served');
+    else if (status !== 'covered') {
+      assert.ok(coverage.isHeld(id), id + ' is ' + status + ' but served');
+      assert.ok(coverage.typeOf(id).gap, id + ' needs a recorded gap');
+    } else assert.ok(!coverage.isHeld(id), id + ' is covered but held');
+  }
+  console.log('  held report:', JSON.stringify(report));
+  assert.ok(report.covered >= MIN_SERVABLE, `only ${report.covered} checked-and-covered parts (floor ${MIN_SERVABLE})`);
 });
 
 t('every audited type names real topics and knowledge points', () => {
@@ -101,7 +103,7 @@ t('every audited type names real topics and knowledge points', () => {
 t('the gate never serves a held part or one whose covering topics are not mastered', () => {
   let seed = 41;
   const rand = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; };
-  const sets = [capsIds, ['exp-int', 'exp-rat', 'euc-revision', 'radicals', 'euc-proportion', 'euc-similar', 'poly-mult']];
+  const sets = [capsIds, KAELO];
   for (let i = 0; i < 60; i++) sets.push([...closure(capsIds.filter(() => rand() < 0.3))]);
   for (const mastered of sets) {
     const have = new Set(mastered);
@@ -120,7 +122,7 @@ t('2x^(-5/3) = 64: never under integer exponents, only after the equation lesson
   assert.ok(!xs.list(db, 'exp-int').some(item => item.id === 'nsc:' + id));
   assert.ok(!xs.list(db, 'exp-rat').some(item => item.id === 'nsc:' + id));
   assert.ok(xs.list(db, 'exp-rat-eq').some(item => item.id === 'nsc:' + id));
-  const kaelo = ['exp-int', 'exp-rat', 'euc-revision', 'radicals', 'euc-proportion', 'euc-similar', 'poly-mult'];
+  const kaelo = KAELO;
   assert.ok(!quiz.eligibleLeaves(db, kaelo, 'gr12-caps').some(leaf => leaf.id === id));
   assert.ok(quiz.eligibleLeaves(db, [...kaelo, 'exp-rat-eq'], 'gr12-caps').some(leaf => leaf.id === id));
 });
@@ -139,6 +141,13 @@ t('exam-style offers an audited part only under a topic that teaches it, and nev
   // Integer exponents only offers questions its own knowledge points teach.
   const paper = xs.itemsFor(db, 'exp-int').filter(i => i.kind === 'paper');
   assert.deepEqual(paper.map(i => i.id), []);
+});
+
+t('every topic Kaelo has mastered still offers exam-style practice', () => {
+  for (const topicId of KAELO) {
+    const items = xs.itemsFor(db, topicId);
+    assert.ok(items.length >= xs.MIN_PER_TOPIC, `${topicId}: ${items.length} exam-style items`);
+  }
 });
 
 t('each new exponent knowledge point has a worked lesson and a generator with exact answers', () => {
@@ -169,7 +178,7 @@ t('each new exponent knowledge point has a worked lesson and a generator with ex
 
 t('existing progress: new topics open as new work, nothing mastered is lost', () => {
   const now = Date.now(), DAY = 86400000;
-  const mastered = ['exp-int', 'exp-rat', 'euc-revision', 'radicals', 'euc-proportion', 'euc-similar', 'poly-mult'];
+  const mastered = KAELO;
   const progress = Mastery.emptyProgress();
   for (const id of mastered) progress.skills[id] = { a: 10, c: 9, lv: 2, due: now + 5 * DAY, last: now - DAY };
   const migrated = Mastery.migrateProgress(JSON.parse(JSON.stringify(progress))) || progress;

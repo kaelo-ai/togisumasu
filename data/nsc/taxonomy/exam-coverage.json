@@ -1,92 +1,764 @@
 {
-  "version": 1,
-  "about": "Which knowledge points teach each past-paper part (TOG-41). A quiz or exam-style step serves a part only when the learner has mastered every topic in its type's covers list (plus prerequisites, diagram context and memo extras). Types with status partial or missing are held back. Parts not listed under leaves are not audited yet and keep their skill-tag topics (status provisional). Classified from the question text and the Dipalo memo working, which is authoritative.",
-  "types": {
-    "exp.common-factor-simplify": {
-      "name": "Simplify a sum of powers by taking out the smallest power",
-      "covers": ["exp-solve"], "kps": ["exp-solve.kp1"], "status": "covered"
-    },
-    "exp.common-factor-equation": {
-      "name": "Solve p^(x+a) ± p^(x+b) = c by taking out a common power",
-      "covers": ["exp-solve"], "kps": ["exp-solve.kp2"], "status": "covered"
-    },
-    "exp.rational-exponent-equation": {
-      "name": "Solve a·x^(±p/q) = c exactly",
-      "covers": ["exp-rat-eq"], "kps": ["exp-rat-eq.kp1"], "status": "covered"
-    },
-    "exp.same-base-from-graph": {
-      "name": "Read a point off an exponential graph, then solve a same-base equation",
-      "covers": ["exp-graph", "exp-solve"], "kps": ["exp-graph.kp1", "exp-solve.kp0"], "status": "covered"
-    },
-    "exp.base-from-point": {
-      "name": "Find the base or a parameter of an exponential graph from a point on it",
-      "covers": ["exp-graph"], "kps": ["exp-graph.kp2"], "status": "covered",
-      "note": "exp-graph part 3 (added in TOG-41) substitutes a point into k^x or p·b^x + q."
-    },
-    "exp.substitution-given-power": {
-      "name": "Use a given exponential equation (3^(9x) = 64) to evaluate another power",
-      "covers": ["exp-int"], "kps": [], "status": "missing",
-      "gap": "No KP rewrites one power in terms of another given power."
-    },
-    "exp.prime-factor-count": {
-      "name": "Count the powers of a prime in a product (30!)",
-      "covers": ["exp-int"], "kps": [], "status": "missing",
-      "gap": "Number-theory style question; nothing in the course teaches it. Low frequency (once in 10 years)."
-    },
-    "exp.compare-powers": {
-      "name": "Compare powers by writing them with a common exponent (n^200 < 5^300)",
-      "covers": ["exp-int"], "kps": [], "status": "missing",
-      "gap": "Needs a short KP on (a^m)^n with a common outer exponent."
-    },
-    "exp.k-substitution": {
-      "name": "Exponential equation that becomes a quadratic in k = 2^x",
-      "covers": ["quad-k", "exp-solve"], "kps": [], "status": "missing",
-      "gap": "quad-k practises x + 1/x = k only; no KP substitutes k = a^x."
-    },
-    "alg.radical-equation": {
-      "name": "Solve a radical equation by squaring, then check",
-      "covers": ["radical-eq"], "kps": ["radical-eq.kp0"], "status": "covered"
-    },
-    "alg.radical-equation-nested": {
-      "name": "Radical equation with a product of nested surds",
-      "covers": ["radical-eq"], "kps": [], "status": "partial",
-      "gap": "radical-eq practises sqrt(x+a) = x+b. Combining sqrt(a+x)·sqrt(a-x) first is not taught."
-    },
-    "calc.rewrite-then-differentiate": {
-      "name": "Rewrite roots, reciprocals or a squared bracket as powers of x, then differentiate",
-      "covers": ["power-rule", "exp-rat"], "kps": ["power-rule.kp1", "exp-rat.kp0", "exp-rat.kp1"], "status": "covered"
-    },
-    "seq.sinf-minus-sn": {
-      "name": "Write S∞ − Sn of a geometric series in the form ab^n",
-      "covers": ["seq-infinite", "seq-geometric"], "kps": [], "status": "partial",
-      "gap": "seq-infinite finds S∞; simplifying S∞ − Sn into one power is not practised."
-    }
+ "version": 1,
+ "about": "Which knowledge points teach each past-paper part (TOG-41). A quiz or exam-style step serves a part only when the learner has mastered every topic in its type's covers list (plus prerequisites, diagram context and memo extras). Types with status partial or missing are held back. Parts not listed under leaves are not audited yet and keep their skill-tag topics (status provisional). Classified from the question text and the Dipalo memo working, which is authoritative.",
+ "types": {
+  "exp.common-factor-simplify": {
+   "name": "Simplify a sum of powers by taking out the smallest power",
+   "covers": [
+    "exp-solve"
+   ],
+   "kps": [
+    "exp-solve.kp1"
+   ],
+   "status": "covered"
   },
-  "leaves": {
-    "2013-nov-p1-1.3": "exp.common-factor-simplify",
-    "2014-nov-p1-1.1.3": "exp.common-factor-equation",
-    "2016-nov-p1-1.1.4": "exp.common-factor-equation",
-    "2015-nov-p1-1.1.3": "exp.rational-exponent-equation",
-    "2016-nov-p1-4.4": "exp.same-base-from-graph",
-    "2016-nov-p1-4.3": "exp.base-from-point",
-    "2019-nov-p1-5.1": "exp.base-from-point",
-    "2013-nov-p1-5.1.1": "exp.base-from-point",
-    "2013-nov-p1-6.2": "exp.base-from-point",
-    "2018-nov-p1-1.3": "exp.substitution-given-power",
-    "2019-nov-p1-1.3": "exp.prime-factor-count",
-    "2020-nov-p1-1.3": "exp.compare-powers",
-    "2019-nov-p1-5.5": "exp.k-substitution",
-    "2015-nov-p1-1.1.4": "alg.radical-equation",
-    "2016-nov-p1-1.1.3": "alg.radical-equation",
-    "2017-nov-p1-1.1.3": "alg.radical-equation",
-    "2018-nov-p1-1.1.4": "alg.radical-equation",
-    "2020-nov-p1-1.1.4": "alg.radical-equation",
-    "2021-nov-p1-1.1.4": "alg.radical-equation",
-    "2019-nov-p1-1.1.4": "alg.radical-equation-nested",
-    "2015-nov-p1-8.2.1": "calc.rewrite-then-differentiate",
-    "2019-nov-p1-7.2": "calc.rewrite-then-differentiate",
-    "2020-nov-p1-7.2.1": "calc.rewrite-then-differentiate",
-    "2021-nov-p1-9.2.2": "calc.rewrite-then-differentiate",
-    "2015-nov-p1-2.4": "seq.sinf-minus-sn"
+  "exp.common-factor-equation": {
+   "name": "Solve p^(x+a) ± p^(x+b) = c by taking out a common power",
+   "covers": [
+    "exp-solve"
+   ],
+   "kps": [
+    "exp-solve.kp2"
+   ],
+   "status": "covered"
+  },
+  "exp.rational-exponent-equation": {
+   "name": "Solve a·x^(±p/q) = c exactly",
+   "covers": [
+    "exp-rat-eq"
+   ],
+   "kps": [
+    "exp-rat-eq.kp1"
+   ],
+   "status": "covered"
+  },
+  "exp.same-base-from-graph": {
+   "name": "Read a point off an exponential graph, then solve a same-base equation",
+   "covers": [
+    "exp-graph",
+    "exp-solve"
+   ],
+   "kps": [
+    "exp-graph.kp1",
+    "exp-solve.kp0"
+   ],
+   "status": "covered"
+  },
+  "exp.base-from-point": {
+   "name": "Find the base or a parameter of an exponential graph from a point on it",
+   "covers": [
+    "exp-graph"
+   ],
+   "kps": [
+    "exp-graph.kp2"
+   ],
+   "status": "covered",
+   "note": "exp-graph part 3 (added in TOG-41) substitutes a point into k^x or p·b^x + q."
+  },
+  "exp.substitution-given-power": {
+   "name": "Use a given exponential equation (3^(9x) = 64) to evaluate another power",
+   "covers": [
+    "exp-int"
+   ],
+   "kps": [],
+   "status": "missing",
+   "gap": "No KP rewrites one power in terms of another given power."
+  },
+  "exp.prime-factor-count": {
+   "name": "Count the powers of a prime in a product (30!)",
+   "covers": [
+    "exp-int"
+   ],
+   "kps": [],
+   "status": "missing",
+   "gap": "Number-theory style question; nothing in the course teaches it. Low frequency (once in 10 years)."
+  },
+  "exp.compare-powers": {
+   "name": "Compare powers by writing them with a common exponent (n^200 < 5^300)",
+   "covers": [
+    "exp-int"
+   ],
+   "kps": [],
+   "status": "missing",
+   "gap": "Needs a short KP on (a^m)^n with a common outer exponent."
+  },
+  "exp.k-substitution": {
+   "name": "Exponential equation that becomes a quadratic in k = 2^x",
+   "covers": [
+    "quad-k",
+    "exp-solve"
+   ],
+   "kps": [],
+   "status": "missing",
+   "gap": "quad-k practises x + 1/x = k only; no KP substitutes k = a^x."
+  },
+  "alg.radical-equation": {
+   "name": "Solve a radical equation by squaring, then check",
+   "covers": [
+    "radical-eq"
+   ],
+   "kps": [
+    "radical-eq.kp0"
+   ],
+   "status": "covered"
+  },
+  "alg.radical-equation-nested": {
+   "name": "Radical equation with a product of nested surds",
+   "covers": [
+    "radical-eq"
+   ],
+   "kps": [],
+   "status": "partial",
+   "gap": "radical-eq practises sqrt(x+a) = x+b. Combining sqrt(a+x)·sqrt(a-x) first is not taught."
+  },
+  "calc.rewrite-then-differentiate": {
+   "name": "Rewrite roots, reciprocals or a squared bracket as powers of x, then differentiate",
+   "covers": [
+    "power-rule",
+    "exp-rat"
+   ],
+   "kps": [
+    "power-rule.kp1",
+    "exp-rat.kp0",
+    "exp-rat.kp1"
+   ],
+   "status": "covered"
+  },
+  "seq.sinf-minus-sn": {
+   "name": "Write S∞ − Sn of a geometric series in the form ab^n",
+   "covers": [
+    "seq-infinite",
+    "seq-geometric"
+   ],
+   "kps": [],
+   "status": "partial",
+   "gap": "seq-infinite finds S∞; simplifying S∞ − Sn into one power is not practised."
+  },
+  "fn.y-intercept": {
+   "name": "y-intercept: evaluate f(0)",
+   "covers": [
+    "func-eval"
+   ],
+   "kps": [
+    "func-eval.kp0",
+    "func-eval.kp1"
+   ],
+   "status": "covered"
+  },
+  "fn.y-intercept-power": {
+   "name": "y-intercept of an exponential graph: f(0) with b^0=1",
+   "covers": [
+    "func-eval",
+    "exp-int"
+   ],
+   "kps": [
+    "func-eval.kp0",
+    "exp-int.kp0"
+   ],
+   "status": "covered"
+  },
+  "fn.read-value-context": {
+   "name": "Read a value off a described graph",
+   "covers": [
+    "func-eval"
+   ],
+   "kps": [
+    "func-eval.kp2"
+   ],
+   "status": "covered"
+  },
+  "fn.x-intercept-linear": {
+   "name": "x-intercept of a line: solve f(x)=0",
+   "covers": [
+    "func-eval",
+    "linear-eq"
+   ],
+   "kps": [
+    "func-eval.kp0",
+    "linear-eq.kp0"
+   ],
+   "status": "covered"
+  },
+  "fn.x-intercept-quadratic": {
+   "name": "x-intercepts of a parabola by factoring",
+   "covers": [
+    "func-eval",
+    "quad-factor"
+   ],
+   "kps": [
+    "quad-factor.kp0",
+    "quad-factor.kp1"
+   ],
+   "status": "covered"
+  },
+  "fn.x-intercept-quadratic-root": {
+   "name": "x-intercept of ax^2+c to two decimals",
+   "covers": [
+    "func-eval",
+    "quad-formula"
+   ],
+   "kps": [
+    "quad-formula.kp0"
+   ],
+   "status": "covered"
+  },
+  "fn.x-intercept-exponential": {
+   "name": "x-intercept of a·b^x+q by same bases",
+   "covers": [
+    "func-eval",
+    "exp-solve"
+   ],
+   "kps": [
+    "exp-solve.kp0"
+   ],
+   "status": "covered"
+  },
+  "fn.x-intercept-hyperbola": {
+   "name": "x-intercept of a hyperbola",
+   "covers": [
+    "hyperbola"
+   ],
+   "kps": [
+    "hyperbola.kp1"
+   ],
+   "status": "covered"
+  },
+  "fn.x-intercept-cubic-factored": {
+   "name": "x-intercepts of a cubic by taking out a common factor",
+   "covers": [
+    "cubic-graph"
+   ],
+   "kps": [
+    "cubic-graph.kp0"
+   ],
+   "status": "covered"
+  },
+  "fn.area-from-intercepts": {
+   "name": "Area of a region bounded by graphs and the axes",
+   "covers": [
+    "func-eval",
+    "lines"
+   ],
+   "kps": [],
+   "status": "partial",
+   "gap": "No KP finds the area of a triangle/trapezium whose vertices are intercepts and intersection points of graphs."
+  },
+  "fn.hyperbola-params-from-points": {
+   "name": "Find a and b of graphs from given points and asymptotes",
+   "covers": [
+    "hyperbola"
+   ],
+   "kps": [
+    "hyperbola.kp0"
+   ],
+   "status": "partial",
+   "gap": "Hyperbola KPs read asymptotes and intercepts but never substitute a point to find a."
+  },
+  "fn.transform-composite": {
+   "name": "Parameters of a combined reflection and translation f(m-x)+q",
+   "covers": [
+    "transform"
+   ],
+   "kps": [
+    "transform.kp0"
+   ],
+   "status": "partial",
+   "gap": "transform KP shifts/stretches/reflects one at a time; no f(m-x) reflection-plus-shift."
+  },
+  "fn.cubic-repeated-root": {
+   "name": "Cubic from an x-intercept and a turning point on the x-axis (double root)",
+   "covers": [
+    "zeros",
+    "cubic-graph"
+   ],
+   "kps": [
+    "zeros.kp1"
+   ],
+   "status": "partial",
+   "gap": "zeros.kp1 builds from distinct zeros; no repeated root at a turning point."
+  },
+  "calc.coefficients-from-derivative": {
+   "name": "Find a cubic by matching coefficients of its derivative",
+   "covers": [
+    "power-rule"
+   ],
+   "kps": [
+    "power-rule.kp0"
+   ],
+   "status": "partial",
+   "gap": "No KP compares coefficients of a derivative with a given one."
+  },
+  "euc.angle-reason-cyclic": {
+   "name": "Angle with reason: centre, same segment, semicircle, cyclic quad, isosceles radii",
+   "covers": [
+    "euc-cyclic"
+   ],
+   "kps": [
+    "euc-cyclic.kp0",
+    "euc-cyclic.kp1"
+   ],
+   "status": "covered"
+  },
+  "euc.angle-reason-chord": {
+   "name": "Reason: line from centre to midpoint of chord",
+   "covers": [
+    "euc-chords"
+   ],
+   "kps": [
+    "euc-chords.kp1"
+   ],
+   "status": "covered"
+  },
+  "euc.angle-reason-tangent": {
+   "name": "Angle with reason: tan-chord, tangent ⊥ radius, tangents from a point",
+   "covers": [
+    "euc-tan-chord"
+   ],
+   "kps": [
+    "euc-tan-chord.kp0",
+    "euc-tan-chord.kp1"
+   ],
+   "status": "covered"
+  },
+  "euc.parallel-reason": {
+   "name": "Angle or parallel lines with reason: corresponding, alternate, co-interior, ext ∠ of △",
+   "covers": [
+    "euc-revision"
+   ],
+   "kps": [
+    "euc-revision.kp0"
+   ],
+   "status": "covered"
+  },
+  "euc.circle-rider-proof": {
+   "name": "Multi-step circle angle chase or proof (equal sides, bisector)",
+   "covers": [
+    "euc-circle-riders"
+   ],
+   "kps": [
+    "euc-circle-riders.kp0",
+    "euc-circle-riders.kp1"
+   ],
+   "status": "covered"
+  },
+  "euc.converse-cyclic-opp": {
+   "name": "Prove a quad is cyclic: opposite angles supplementary",
+   "covers": [
+    "euc-circle-riders"
+   ],
+   "kps": [
+    "euc-circle-riders.kp1"
+   ],
+   "status": "covered"
+  },
+  "euc.converse-same-segment": {
+   "name": "Prove concyclic by the converse of ∠s in the same segment",
+   "covers": [
+    "euc-circle-riders"
+   ],
+   "kps": [],
+   "status": "partial",
+   "gap": "Only the opposite-angles converse is practised; no \"converse ∠s in the same segment\" item."
+  },
+  "euc.similar-aaa-circle": {
+   "name": "Prove △s similar (∠∠∠) with angles from circle theorems",
+   "covers": [
+    "euc-similar",
+    "euc-tan-chord"
+   ],
+   "kps": [
+    "euc-similar.kp0",
+    "euc-tan-chord.kp1"
+   ],
+   "status": "covered"
+  },
+  "euc.similar-sss": {
+   "name": "Prove △s similar from sides in proportion",
+   "covers": [
+    "euc-similar"
+   ],
+   "kps": [],
+   "status": "partial",
+   "gap": "euc-similar only proves similarity by ∠∠∠; no sides-in-proportion item."
+  },
+  "euc.similar-length": {
+   "name": "A length from one pair of similar triangles",
+   "covers": [
+    "euc-similar"
+   ],
+   "kps": [
+    "euc-similar.kp1"
+   ],
+   "status": "covered"
+  },
+  "euc.similar-identity-proof": {
+   "name": "Prove a ratio/product identity combining two similar pairs or similarity with proportion",
+   "covers": [
+    "euc-similar-riders"
+   ],
+   "kps": [],
+   "status": "partial",
+   "gap": "No KP chains two similar pairs (or similarity plus the proportion theorem) into an identity such as DC²=AB·MD."
+  },
+  "euc.prop-length": {
+   "name": "A ratio or length from the proportionality theorem",
+   "covers": [
+    "euc-proportion"
+   ],
+   "kps": [
+    "euc-proportion.kp0"
+   ],
+   "status": "covered"
+  },
+  "euc.prop-converse": {
+   "name": "Prove lines parallel by the converse of the proportionality theorem",
+   "covers": [
+    "euc-proportion"
+   ],
+   "kps": [
+    "euc-proportion.kp1"
+   ],
+   "status": "covered"
+  },
+  "euc.prop-then-similar": {
+   "name": "Proportionality then a similar-triangle or rectangle step to a length",
+   "covers": [
+    "euc-similar"
+   ],
+   "kps": [
+    "euc-proportion.kp0",
+    "euc-similar.kp1"
+   ],
+   "status": "covered"
+  },
+  "euc.area-ratio-heights": {
+   "name": "Ratio of areas of triangles with equal heights",
+   "covers": [
+    "euc-proportion"
+   ],
+   "kps": [],
+   "status": "partial",
+   "gap": "Only exam-style original prop-area-ratio; no KP or generator for area ratios."
+  },
+  "euc.prove-theorem": {
+   "name": "Prove a prescribed theorem (proportionality by areas)",
+   "covers": [
+    "euc-proportion"
+   ],
+   "kps": [],
+   "status": "missing",
+   "gap": "No KP teaches the examinable theorem proofs."
+  },
+  "euc.midpoint-length": {
+   "name": "Length from the midpoint theorem",
+   "covers": [
+    "euc-revision"
+   ],
+   "kps": [
+    "euc-revision.kp2"
+   ],
+   "status": "covered"
+  },
+  "euc.chord-pythagoras": {
+   "name": "Perpendicular from centre bisects a chord, then Pythagoras with algebra",
+   "covers": [
+    "euc-chords"
+   ],
+   "kps": [
+    "euc-chords.kp0"
+   ],
+   "status": "covered"
+  },
+  "euc.mixed-midpoint-pythagoras": {
+   "name": "Midpoint theorem, radii and Pythagoras in one rider",
+   "covers": [
+    "euc-mixed"
+   ],
+   "kps": [
+    "euc-mixed.kp1"
+   ],
+   "status": "covered"
+  },
+  "alg.quadratic-inequality-factor": {
+   "name": "Quadratic inequality: rearrange, factorise, critical values",
+   "covers": [
+    "poly-ineq"
+   ],
+   "kps": [
+    "poly-ineq.kp0"
+   ],
+   "status": "covered"
   }
+ },
+ "leaves": {
+  "2013-nov-p1-1.3": "exp.common-factor-simplify",
+  "2014-nov-p1-1.1.3": "exp.common-factor-equation",
+  "2016-nov-p1-1.1.4": "exp.common-factor-equation",
+  "2015-nov-p1-1.1.3": "exp.rational-exponent-equation",
+  "2016-nov-p1-4.4": "exp.same-base-from-graph",
+  "2016-nov-p1-4.3": "exp.base-from-point",
+  "2019-nov-p1-5.1": "exp.base-from-point",
+  "2013-nov-p1-5.1.1": "exp.base-from-point",
+  "2013-nov-p1-6.2": "exp.base-from-point",
+  "2018-nov-p1-1.3": "exp.substitution-given-power",
+  "2019-nov-p1-1.3": "exp.prime-factor-count",
+  "2020-nov-p1-1.3": "exp.compare-powers",
+  "2019-nov-p1-5.5": "exp.k-substitution",
+  "2015-nov-p1-1.1.4": "alg.radical-equation",
+  "2016-nov-p1-1.1.3": "alg.radical-equation",
+  "2017-nov-p1-1.1.3": "alg.radical-equation",
+  "2018-nov-p1-1.1.4": "alg.radical-equation",
+  "2020-nov-p1-1.1.4": "alg.radical-equation",
+  "2021-nov-p1-1.1.4": "alg.radical-equation",
+  "2019-nov-p1-1.1.4": "alg.radical-equation-nested",
+  "2015-nov-p1-8.2.1": "calc.rewrite-then-differentiate",
+  "2019-nov-p1-7.2": "calc.rewrite-then-differentiate",
+  "2020-nov-p1-7.2.1": "calc.rewrite-then-differentiate",
+  "2021-nov-p1-9.2.2": "calc.rewrite-then-differentiate",
+  "2015-nov-p1-2.4": "seq.sinf-minus-sn",
+  "2012-nov-p1-4.1.1": "fn.y-intercept-power",
+  "2016-nov-p1-4.2": "fn.y-intercept-power",
+  "2020-nov-p1-5.1": "fn.y-intercept-power",
+  "2012-nov-p1-4.1.2": "fn.x-intercept-exponential",
+  "2013-nov-p1-4.1": "fn.y-intercept",
+  "2015-nov-p1-6.1.1": "fn.y-intercept",
+  "2021-nov-p1-5.4": "fn.y-intercept",
+  "2013-nov-p1-4.2": "fn.x-intercept-quadratic",
+  "2015-nov-p1-6.1.2": "fn.x-intercept-quadratic",
+  "2017-nov-p1-4.2": "fn.x-intercept-quadratic",
+  "2018-nov-p1-6.2": "fn.x-intercept-quadratic",
+  "2021-nov-p1-7.1": "fn.x-intercept-quadratic",
+  "2014-nov-p1-4.2": "fn.x-intercept-hyperbola",
+  "2021-nov-p1-5.3": "fn.x-intercept-hyperbola",
+  "2014-nov-p1-6.1": "fn.x-intercept-quadratic-root",
+  "2014-nov-p2-4.1": "fn.x-intercept-linear",
+  "2015-nov-p1-5.1": "fn.x-intercept-linear",
+  "2014-nov-p2-4.5": "fn.area-from-intercepts",
+  "2020-nov-p1-4.2.4": "fn.area-from-intercepts",
+  "2019-nov-p1-8.1": "fn.read-value-context",
+  "2019-nov-p1-4.2": "fn.hyperbola-params-from-points",
+  "2019-nov-p1-4.7": "fn.transform-composite",
+  "2018-nov-p1-9.1.1": "fn.cubic-repeated-root",
+  "2020-nov-p1-8.4": "calc.coefficients-from-derivative",
+  "2021-nov-p1-10.2": "fn.x-intercept-cubic-factored",
+  "2014-nov-p2-8.1.1": "euc.angle-reason-cyclic",
+  "2014-nov-p2-8.1.2": "euc.angle-reason-cyclic",
+  "2014-nov-p2-8.2.2": "euc.angle-reason-cyclic",
+  "2016-nov-p2-8.1.2.1": "euc.angle-reason-cyclic",
+  "2017-nov-p2-11.2.1.1": "euc.angle-reason-cyclic",
+  "2017-nov-p2-8.1.2": "euc.angle-reason-cyclic",
+  "2018-nov-p2-8.1.2": "euc.angle-reason-cyclic",
+  "2018-nov-p2-8.1.3": "euc.angle-reason-cyclic",
+  "2018-nov-p2-8.1.5": "euc.angle-reason-cyclic",
+  "2018-nov-p2-9.2.1.1": "euc.angle-reason-cyclic",
+  "2018-nov-p2-9.2.1.2": "euc.angle-reason-cyclic",
+  "2019-nov-p2-8.1.2": "euc.angle-reason-cyclic",
+  "2019-nov-p2-8.1.3": "euc.angle-reason-cyclic",
+  "2020-nov-p2-8.1.1.1": "euc.angle-reason-cyclic",
+  "2014-nov-p2-8.2.1": "euc.angle-reason-chord",
+  "2017-nov-p2-10.1": "euc.angle-reason-chord",
+  "2016-nov-p2-8.1.2.2": "euc.angle-reason-tangent",
+  "2016-nov-p2-9.1.1": "euc.angle-reason-tangent",
+  "2017-nov-p2-10.2.1": "euc.angle-reason-tangent",
+  "2017-nov-p2-11.2.1.3": "euc.angle-reason-tangent",
+  "2018-nov-p2-8.1.1": "euc.angle-reason-tangent",
+  "2019-nov-p2-10.2.1": "euc.angle-reason-tangent",
+  "2020-nov-p2-9.2.1.2": "euc.angle-reason-tangent",
+  "2016-nov-p2-10.2.1": "euc.parallel-reason",
+  "2016-nov-p2-8.1.1": "euc.parallel-reason",
+  "2016-nov-p2-9.1.2": "euc.parallel-reason",
+  "2017-nov-p2-8.1.1": "euc.parallel-reason",
+  "2018-nov-p2-8.1.4": "euc.parallel-reason",
+  "2018-nov-p2-8.2.1": "euc.parallel-reason",
+  "2019-nov-p2-8.1.1": "euc.parallel-reason",
+  "2019-nov-p2-8.1.4": "euc.parallel-reason",
+  "2020-nov-p2-9.2.1.1": "euc.parallel-reason",
+  "2016-nov-p2-9.4": "euc.circle-rider-proof",
+  "2017-nov-p2-11.2.2.1": "euc.circle-rider-proof",
+  "2019-nov-p2-10.2.2.2": "euc.circle-rider-proof",
+  "2020-nov-p2-10.1.2": "euc.circle-rider-proof",
+  "2020-nov-p2-8.1.1.2": "euc.circle-rider-proof",
+  "2020-nov-p2-8.1.2": "euc.circle-rider-proof",
+  "2020-nov-p2-10.1.1": "euc.converse-cyclic-opp",
+  "2019-nov-p2-10.2.2.1": "euc.converse-same-segment",
+  "2019-nov-p2-8.2.2": "euc.converse-same-segment",
+  "2014-nov-p2-10.5": "euc.similar-aaa-circle",
+  "2016-nov-p2-10.2.2.2": "euc.similar-aaa-circle",
+  "2017-nov-p2-11.2.2.2": "euc.similar-aaa-circle",
+  "2018-nov-p2-10.1.2": "euc.similar-aaa-circle",
+  "2019-nov-p2-10.2.2.3": "euc.similar-aaa-circle",
+  "2020-nov-p2-10.1.3": "euc.similar-aaa-circle",
+  "2021-nov-p2-11.2.2": "euc.similar-aaa-circle",
+  "2019-nov-p2-8.2.1": "euc.similar-sss",
+  "2015-nov-p2-10.2.3": "euc.similar-length",
+  "2016-nov-p2-10.2.2.3": "euc.similar-length",
+  "2020-nov-p2-10.2.1": "euc.similar-length",
+  "2020-nov-p2-10.2.2": "euc.similar-length",
+  "2021-nov-p2-11.2.3": "euc.similar-length",
+  "2015-nov-p2-11.2.2": "euc.similar-identity-proof",
+  "2016-nov-p2-10.2.3": "euc.similar-identity-proof",
+  "2018-nov-p2-10.2.1": "euc.similar-identity-proof",
+  "2019-nov-p2-10.2.2.4": "euc.similar-identity-proof",
+  "2020-nov-p2-9.2.2": "euc.similar-identity-proof",
+  "2014-nov-p2-9.2.1": "euc.prop-length",
+  "2014-nov-p2-9.2.2": "euc.prop-length",
+  "2015-nov-p2-10.2.1": "euc.prop-length",
+  "2016-nov-p2-10.2.2.1": "euc.prop-length",
+  "2017-nov-p2-9.1.2": "euc.prop-length",
+  "2017-nov-p2-9.2": "euc.prop-length",
+  "2018-nov-p1-10.1": "euc.prop-length",
+  "2020-nov-p2-8.2.2": "euc.prop-length",
+  "2021-nov-p2-11.2.4": "euc.prop-length",
+  "2017-nov-p2-9.1.1": "euc.prop-converse",
+  "2018-nov-p2-8.2.2": "euc.prop-then-similar",
+  "2014-nov-p2-9.2.3": "euc.area-ratio-heights",
+  "2016-nov-p2-10.1": "euc.prove-theorem",
+  "2015-nov-p2-3.3": "euc.midpoint-length",
+  "2016-nov-p2-8.2.2": "euc.chord-pythagoras",
+  "2021-nov-p2-10.4": "euc.mixed-midpoint-pythagoras",
+  "2021-nov-p1-1.1.3": "alg.quadratic-inequality-factor"
+ },
+ "batches": [
+  {
+   "batch": 0,
+   "checked": "2026-12-05",
+   "scope": "pilot: exponents, surds and exponent-law parts of other units",
+   "ids": [
+    "2013-nov-p1-1.3",
+    "2013-nov-p1-5.1.1",
+    "2013-nov-p1-6.2",
+    "2014-nov-p1-1.1.3",
+    "2015-nov-p1-1.1.3",
+    "2015-nov-p1-1.1.4",
+    "2015-nov-p1-2.4",
+    "2015-nov-p1-8.2.1",
+    "2016-nov-p1-1.1.3",
+    "2016-nov-p1-1.1.4",
+    "2016-nov-p1-4.3",
+    "2016-nov-p1-4.4",
+    "2017-nov-p1-1.1.3",
+    "2018-nov-p1-1.1.4",
+    "2018-nov-p1-1.3",
+    "2019-nov-p1-1.1.4",
+    "2019-nov-p1-1.3",
+    "2019-nov-p1-5.1",
+    "2019-nov-p1-5.5",
+    "2019-nov-p1-7.2",
+    "2020-nov-p1-1.1.4",
+    "2020-nov-p1-1.3",
+    "2020-nov-p1-7.2.1",
+    "2021-nov-p1-1.1.4",
+    "2021-nov-p1-9.2.2"
+   ]
+  },
+  {
+   "batch": 1,
+   "checked": "2026-12-05",
+   "scope": "parts tagged with Kaelo's mastered topics",
+   "ids": [
+    "2012-nov-p1-4.1.1",
+    "2012-nov-p1-4.1.2",
+    "2013-nov-p1-4.1",
+    "2013-nov-p1-4.2",
+    "2014-nov-p1-4.2",
+    "2014-nov-p1-6.1",
+    "2014-nov-p2-10.5",
+    "2014-nov-p2-4.1",
+    "2014-nov-p2-4.5",
+    "2014-nov-p2-8.1.1",
+    "2014-nov-p2-8.1.2",
+    "2014-nov-p2-8.2.1",
+    "2014-nov-p2-8.2.2",
+    "2014-nov-p2-9.2.1",
+    "2014-nov-p2-9.2.2",
+    "2014-nov-p2-9.2.3",
+    "2015-nov-p1-5.1",
+    "2015-nov-p1-6.1.1",
+    "2015-nov-p1-6.1.2",
+    "2015-nov-p2-10.2.1",
+    "2015-nov-p2-10.2.3",
+    "2015-nov-p2-11.2.2",
+    "2015-nov-p2-3.3",
+    "2016-nov-p1-4.2",
+    "2016-nov-p2-10.1",
+    "2016-nov-p2-10.2.1",
+    "2016-nov-p2-10.2.2.1",
+    "2016-nov-p2-10.2.2.2",
+    "2016-nov-p2-10.2.2.3",
+    "2016-nov-p2-10.2.3",
+    "2016-nov-p2-8.1.1",
+    "2016-nov-p2-8.1.2.1",
+    "2016-nov-p2-8.1.2.2",
+    "2016-nov-p2-8.2.2",
+    "2016-nov-p2-9.1.1",
+    "2016-nov-p2-9.1.2",
+    "2016-nov-p2-9.4",
+    "2017-nov-p1-4.2",
+    "2017-nov-p2-10.1",
+    "2017-nov-p2-10.2.1",
+    "2017-nov-p2-11.2.1.1",
+    "2017-nov-p2-11.2.1.3",
+    "2017-nov-p2-11.2.2.1",
+    "2017-nov-p2-11.2.2.2",
+    "2017-nov-p2-8.1.1",
+    "2017-nov-p2-8.1.2",
+    "2017-nov-p2-9.1.1",
+    "2017-nov-p2-9.1.2",
+    "2017-nov-p2-9.2",
+    "2018-nov-p1-10.1",
+    "2018-nov-p1-6.2",
+    "2018-nov-p1-9.1.1",
+    "2018-nov-p2-10.1.2",
+    "2018-nov-p2-10.2.1",
+    "2018-nov-p2-8.1.1",
+    "2018-nov-p2-8.1.2",
+    "2018-nov-p2-8.1.3",
+    "2018-nov-p2-8.1.4",
+    "2018-nov-p2-8.1.5",
+    "2018-nov-p2-8.2.1",
+    "2018-nov-p2-8.2.2",
+    "2018-nov-p2-9.2.1.1",
+    "2018-nov-p2-9.2.1.2",
+    "2019-nov-p1-4.2",
+    "2019-nov-p1-4.7",
+    "2019-nov-p1-8.1",
+    "2019-nov-p2-10.2.1",
+    "2019-nov-p2-10.2.2.1",
+    "2019-nov-p2-10.2.2.2",
+    "2019-nov-p2-10.2.2.3",
+    "2019-nov-p2-10.2.2.4",
+    "2019-nov-p2-8.1.1",
+    "2019-nov-p2-8.1.2",
+    "2019-nov-p2-8.1.3",
+    "2019-nov-p2-8.1.4",
+    "2019-nov-p2-8.2.1",
+    "2019-nov-p2-8.2.2",
+    "2020-nov-p1-4.2.4",
+    "2020-nov-p1-5.1",
+    "2020-nov-p1-8.4",
+    "2020-nov-p2-10.1.1",
+    "2020-nov-p2-10.1.2",
+    "2020-nov-p2-10.1.3",
+    "2020-nov-p2-10.2.1",
+    "2020-nov-p2-10.2.2",
+    "2020-nov-p2-8.1.1.1",
+    "2020-nov-p2-8.1.1.2",
+    "2020-nov-p2-8.1.2",
+    "2020-nov-p2-8.2.2",
+    "2020-nov-p2-9.2.1.1",
+    "2020-nov-p2-9.2.1.2",
+    "2020-nov-p2-9.2.2",
+    "2021-nov-p1-1.1.3",
+    "2021-nov-p1-10.2",
+    "2021-nov-p1-5.3",
+    "2021-nov-p1-5.4",
+    "2021-nov-p1-7.1",
+    "2021-nov-p2-10.4",
+    "2021-nov-p2-11.2.2",
+    "2021-nov-p2-11.2.3",
+    "2021-nov-p2-11.2.4"
+   ],
+   "note": "plus 2021-nov-p1-1.1.3, checked early because the memo-import test uses it as its region-form fixture"
+  }
+ ]
 }
