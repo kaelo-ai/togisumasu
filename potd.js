@@ -46,6 +46,167 @@ function courseFor(name) {
 const plain = html => String(html).replace(/<svg[\s\S]*?<\/svg>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/&[a-z#0-9]+;/gi, ' ').replace(/\s+/g, ' ').trim();
 const GIVES_ANSWER = /\b(show that|prove|verify|hence show|sketch|draw)\b/i;
 
+// A part with a figure may only stay in the pool if every point the (full) stem and
+// question name is actually labelled on the drawing. The rule is conservative: when
+// unsure, the part is dropped. Shared context is included because quiz.promptHtml
+// already walks the parent chain (the 6.1 stem is attached to 6.1.3).
+
+const ENGLISH = new Set(`
+  AN AND ARE AT AS BE BY FOR FROM IF IN IS IT NO NOT OF ON OR SO THE TO UP
+  TWO THREE FOUR FIVE SIX SEVEN EIGHT NINE TEN ONE ELEVEN TWELVE
+  DIAGRAM SHEET FIGURE FIGURES CLASS TABLE GIVEN BELOW ANSWER SHOW HENCE
+  QUESTION PAPER GRADE MATH MATHEMATICS FREQUENCY CUMULATIVE AMOUNT INCOME
+  SPEED RANGE DATA GRAPH GRAPHS POINT POINTS LINE LINES VALUE VALUES
+  FIRST SECOND THIRD TRUE FALSE THEN THAN THIS THAT THEY THEM WITH WITHOUT
+  AREA BASE APEX FACE SIDE SIDES ANGLE ANGLES DECIMAL LETTER LETTERS WORD
+  WORDS CODE CODES DIGIT DIGITS CLIENTS LEARNERS NEWSPAPER WEIGHT MONTHLY
+  REPAYMENT PHYSICAL SCIENCES CALCULATE DETERMINE POSSIBLE REPEATED RANDOMLY
+  ARRANGEMENTS SURVEY AVERAGE STANDARD DEVIATION HISTOGRAM
+`.trim().split(/\s+/));
+
+function decodeHtml(s) {
+  return String(s).replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&nbsp;/g, ' ');
+}
+
+function svgBlocks(html) { return String(html).match(/<svg[\s\S]*?<\/svg>/gi) || []; }
+
+// A real drawing has ink (lines, curves, points). A fallback "illustrative" figure is
+// only a caption in a <text>, and does not count as a figure the student can read.
+function figureDrawn(html) {
+  return svgBlocks(html).some(s => /<(?:line|circle|path|polygon|polyline|ellipse|rect)\b/i.test(s));
+}
+
+function figureTexts(html) {
+  const out = [];
+  for (const s of svgBlocks(html)) for (const m of s.matchAll(/<text\b[^>]*>([\s\S]*?)<\/text>/g)) out.push(decodeHtml(m[1]));
+  return out;
+}
+
+// Flatten TeX in the stem and part so P\hat{O}T, \mathrm{S}(a;b) and TÔS become
+// letter sequences a matcher can read. Hats are replaced by spaces so the three
+// letters of an angle stay separate.
+function flattenPrompt(html) {
+  let s = ' ' + decodeHtml(String(html).replace(/<svg[\s\S]*?<\/svg>/gi, ' ').replace(/<[^>]+>/g, ' ')) + ' ';
+  s = s.replace(/\$+/g, ' ');
+  s = s.replace(/\\mathrm\s*\{([^}]*)\}/g, '$1');
+  s = s.replace(/\\mathbf\s*\{([^}]*)\}/g, '$1');
+  s = s.replace(/\\text(?:rm|it|bf)?\s*\{([^}]*)\}/g, '$1');
+  s = s.replace(/\\operatorname\s*\{([^}]*)\}/g, '$1');
+  s = s.replace(/\\widehat\s*\{([^}]*)\}/g, ' $1 ');
+  s = s.replace(/\\hat\s*\{([^}]*)\}/g, ' $1 ');
+  s = s.replace(/\\hat\s+([A-Za-z])/g, ' $1 ');
+  s = s.replace(/\\angle\s*\{?([^}]*)\}?/g, ' $1 ');
+  s = s.replace(/\\triangle\s*\{?([^}]*)\}?/g, ' triangle $1 ');
+  s = s.replace(/\\Delta\b/g, ' triangle ');
+  s = s.replace(/\\(?:overrightarrow|overleftrightarrow|overline|vec)\s*\{([^}]*)\}/g, ' $1 ');
+  s = s.replace(/\\circ/g, ' ');
+  s = s.replace(/\\,|\\;|\\!|\\quad|\\qquad|~/g, ' ');
+  s = s.replace(/\\left\s*|\\right\s*/g, '');
+  s = s.replace(/\\[a-zA-Z]+/g, ' ');
+  s = s.replace(/[{}]/g, ' ');
+  s = s.replace(/[ÂÊÎÔÛŶẐĤŜ]/g, c => ({ Â: 'A', Ê: 'E', Î: 'I', Ô: 'O', Û: 'U', Ŷ: 'Y', Ẑ: 'Z', Ĥ: 'H', Ŝ: 'S' }[c]));
+  s = s.replace(/\u0302/g, '');
+  s = s.replace(/′/g, "'");
+  s = s.replace(/[–—]/g, '-');
+  s = s.replace(/\s+/g, ' ');
+  return s;
+}
+
+const PT_ONE = "([A-Z](?:''|'|_\\d|[₀-₉])?)";
+function isPointName(p) { return !!p && /^[A-Z](?:''|'|_\d|[₀-₉])?$/.test(p); }
+function addPoint(found, p) { if (isPointName(p)) found.add(p.replace(/"/g, "'")); }
+function addRun(found, run) {
+  const tok = String(run || '').replace(/\s+/g, '');
+  if (!tok || ENGLISH.has(tok.toUpperCase()) || /[a-z]/.test(tok)) return;
+  if (!/^[A-Z](?:[A-Z]|''|'|_\d|[₀-₉])*$/.test(tok)) return;
+  for (const p of tok.match(/[A-Z](?:''|'|_\d|[₀-₉])?/g) || []) addPoint(found, p);
+}
+
+function namedPoints(html) {
+  const s = flattenPrompt(html);
+  const found = new Set();
+  // P(2; 9) or S(a; b) — coordinates contain a comma or semicolon, so M(t) and P(A) are not points.
+  for (const m of s.matchAll(new RegExp(PT_ONE + '\\s*\\(([^)]{0,80})\\)', 'g'))) {
+    if (/[;,]/.test(m[2])) addPoint(found, m[1]);
+  }
+  // (ABCD) or (E) as a parenthetical label, but not P(A) (a letter sits tight against the '(').
+  for (const m of s.matchAll(/([^A-Za-z])\(\s*([A-Z](?:[A-Z]|''|'|_\d|[₀-₉]){0,7})\s*\)/g)) addRun(found, m[2]);
+  const shapes = 'triangle|quadrilateral|parallelogram|rhombus|rectangle|square|kite|cyclic(?:\\s+quad(?:rilateral)?)?|polygon|prism|pyramid|tetrahedron|hexagon|pentagon|trapezium|trapezoid';
+  for (const m of s.matchAll(new RegExp('(?:' + shapes + ')\\s+([A-Z][A-Z\\s_\\u2080-\\u2089]{0,12})', 'gi'))) addRun(found, m[1]);
+  for (const m of s.matchAll(new RegExp('\\b([A-Z][A-Z_\\u2080-\\u2089]{1,8})\\s+is\\s+(?:a|an)\\s+(?:' + shapes + ')', 'gi'))) addRun(found, m[1]);
+  for (const m of s.matchAll(/\b(?:[Pp]oints?|[Vv]ertices?|[Cc]ent(?:re|er)|[Oo]rigin)\s+([A-Z](?:''|'|_\d)?(?:\s*,\s*[A-Z](?:''|'|_\d)?)*(?:\s+and\s+[A-Z](?:''|'|_\d)?)?)/g)) {
+    addRun(found, m[1].replace(/and/gi, ''));
+  }
+  for (const m of s.matchAll(new RegExp('\\b' + PT_ONE + '\\s+(?:is\\s+(?:a|an|the)\\s+(?:point|vertex|midpoint|origin|centre|center|intersection|x\\s*-?\\s*intercept|y\\s*-?\\s*intercept)|lies|is\\s+on|is\\s+in\\s+the)', 'g'))) {
+    addPoint(found, m[1]);
+  }
+  for (const m of s.matchAll(/\b(?:x\s*-?\s*intercept|y\s*-?\s*intercept|turning point|intercept)\s+(?:of\s+\S+\s+)?is\s+([A-Z](?:''|'|_\d)?)/gi)) addPoint(found, m[1]);
+  for (const m of s.matchAll(/\b(?:line|segment|chord|radius|diameter|arc|side|diagonal|tangent|interval)\s+([A-Z][A-Z_₀-₉]{0,6})\b/g)) addRun(found, m[1]);
+  for (const m of s.matchAll(/\b([A-Z][A-Z_₀-₉]{1,6})\s*=/g)) addRun(found, m[1]);
+  for (const m of s.matchAll(/\b((?:[A-Z](?:''|'|_\d)?(?:,\s*|\s+and\s+))+[A-Z](?:''|'|_\d)?)\s+(?:are|lie|is)\b/g)) addRun(found, m[1].replace(/and/gi, ''));
+  // Flattened angles: "C E B" or "P O T"
+  for (const m of s.matchAll(/\b([A-Z](?:''|'|_\d)?)\s+([A-Z](?:''|'|_\d)?)\s+([A-Z](?:''|'|_\d)?)\b/g)) {
+    if ([m[1], m[2], m[3]].every(isPointName)) { addPoint(found, m[1]); addPoint(found, m[2]); addPoint(found, m[3]); }
+  }
+  // A short run of capitals that is not an English word: ABCD, CEB, OS
+  for (const m of s.matchAll(/\b([A-Z]{2,6})\b/g)) addRun(found, m[1]);
+  for (const m of s.matchAll(/\b(?:of|and|with|from|through|along|join|joins|joined)\s+([A-Z][A-Z_₀-₉]{1,6})\b/g)) addRun(found, m[1]);
+  for (const m of s.matchAll(/\b([A-Z][A-Z_₀-₉]{1,3})\s+(?:is|are|such|intersects|meets|cuts|produced|extended|parallel|perpendicular)\b/g)) addRun(found, m[1]);
+  for (const m of s.matchAll(/\b(?:at|denoted(?:\s+by)?|labelled|labeled)\s+(?:point\s+)?([A-Z](?:''|'|_\d)?)\b/g)) addPoint(found, m[1]);
+  return [...found].sort();
+}
+
+function drawnPoints(html) {
+  const found = new Set();
+  for (let t of figureTexts(html)) {
+    t = t.replace(/\$/g, '').replace(/\\mathrm\s*\{([^}]*)\}/g, '$1').replace(/\\text(?:rm)?\s*\{([^}]*)\}/g, '$1').replace(/[{}\\]/g, '').replace(/\s+/g, ' ').trim();
+    if (!t || t.length > 24) continue;
+    if (/^-?\d+(?:[.,]\d+)?°?$/.test(t)) continue;
+    if (/^[xy]$/i.test(t)) continue;
+    const m = t.match(/^([A-Z](?:''|'|_\d|[₀-₉])?)(?:\s*[\(:].*)?$/);
+    if (m && isPointName(m[1])) found.add(m[1]);
+  }
+  return [...found].sort();
+}
+
+// Tight on purpose: "is shown below" often introduces a list or a table already in the
+// prompt (a row of scores, a frequency table), not a missing drawing.
+const REFERS_FIGURE = /\b(?:in the (?:accompanying )?(?:diagram|sketch|figure)|(?:diagram|sketch|figure|graphs?|ogive|histogram|box(?:[- ]and[- ]whisker)?(?: diagram)?)(?:.{0,40})(?:below|above)|sketched below|drawn below|graphs? of .{0,80} (?:is|are) (?:sketched|drawn|shown|given)|as shown in the (?:diagram|sketch|figure)|following pattern|pattern of dots|FIGURE\s+\d)\b/i;
+
+function refersToFigure(html) { return REFERS_FIGURE.test(flattenPrompt(html)); }
+
+// A missing point is forgiven only when the text never points at a drawing and every
+// mention of the point is a numeric coordinate given as data, not a location on the
+// sketch ("P(2; 9) lies on the graph" still needs P to be drawn).
+function definedWithoutDrawing(html, point) {
+  if (refersToFigure(html) || !isPointName(point)) return false;
+  const s = flattenPrompt(html);
+  const uses = [];
+  const re = new RegExp('\\b' + point.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'g');
+  let m;
+  while ((m = re.exec(s))) uses.push(m.index);
+  if (!uses.length) return false;
+  const numeric = '[-+]?\\d+(?:[.,]\\d+)?';
+  const def = new RegExp('^' + point + '\\s*\\(\\s*' + numeric + '\\s*[;,]\\s*' + numeric + '\\s*\\)$');
+  const defWord = new RegExp('^' + point + '\\s+is\\s+the\\s+point\\s*\\(\\s*' + numeric + '\\s*[;,]\\s*' + numeric + '\\s*\\)$');
+  for (const i of uses) {
+    const window = s.slice(Math.max(0, i - 8), i + point.length + 80).trim();
+    const chunk = (window.match(new RegExp(point + '\\s*(?:\\([^)]{0,40}\\)|\\s+is\\s+the\\s+point\\s*\\([^)]{0,40}\\))')) || ['']).shift();
+    if (!def.test((chunk || '').trim()) && !defWord.test((chunk || '').trim())) return false;
+    const around = s.slice(Math.max(0, i - 40), i + point.length + 40);
+    if (/\b(?:lie[s]? on|in the (?:diagram|sketch|figure)|graph|sketch|diagram)\b/i.test(around)) return false;
+  }
+  return true;
+}
+
+function missingPoints(html) {
+  if (!figureDrawn(html)) return refersToFigure(html) ? ['(figure)'] : [];
+  return namedPoints(html).filter(p => !drawnPoints(html).includes(p) && !definedWithoutDrawing(html, p));
+}
+
+function figureFits(html) { return missingPoints(html).length === 0; }
+
+
 const poolCache = new WeakMap();
 function poolFor(db, courseId) {
   const course = courseFor(courseId);
@@ -73,6 +234,7 @@ function poolFor(db, courseId) {
     const html = quiz.promptHtml(db, row.id);
     const text = plain(html);
     if (!text || text.length > MAX_PROMPT_TEXT || GIVES_ANSWER.test(text)) continue;
+    if (!figureFits(html)) continue;
     pool.push({
       id: row.id, kind: spec.type, marks: row.marks,
       label: `${quiz.paperTitle({ session: row.session, year: row.year, paper: row.paper_no })} · Question ${row.number}`,
@@ -121,7 +283,13 @@ function pickFor(db, courseId, day) {
 // What anyone may see before answering: the question, never the answer or the memo.
 // The paper text carries a little markdown and runs the instruction into the stem; set both right.
 function tidyPrompt(html) {
-  return String(html).replace(/\*\*([^*<]{1,80})\*\*/g, '<strong>$1</strong>').replace(/\s+(Answer the following)\b/g, '<br>$1');
+  return String(html)
+    .replace(/\*\*([^*<]{1,80})\*\*/g, '<strong>$1</strong>')
+    .replace(/\s+(Answer the following)\b/g, '<br>$1')
+    // Keep a trailing punctuation mark with the math it follows, so MathJax cannot
+    // leave a lone '.' on the next line (as in "the value of $b$.").
+    .replace(/(\$[^$]+\$)(\s*)([.,;:!?])/g, '<span class="mjglue">$1$3</span>')
+    .replace(/<table\b/g, '<div class="potd-table"><table').replace(/<\/table>/g, '</table></div>');
 }
 
 function today(db, courseId, now = Date.now()) {
@@ -220,4 +388,4 @@ function checkAnswer(db, body, courseId, now = Date.now()) {
   };
 }
 
-module.exports = { COURSES, DEFAULT_COURSE, MAX_ANSWER, sastDay, dayNumber, courseFor, poolFor, cycleOrder, pickFor, today, repairPath, checkAnswer };
+module.exports = { COURSES, DEFAULT_COURSE, MAX_ANSWER, sastDay, dayNumber, courseFor, poolFor, cycleOrder, pickFor, today, repairPath, checkAnswer, flattenPrompt, namedPoints, drawnPoints, figureDrawn, refersToFigure, definedWithoutDrawing, missingPoints, figureFits, tidyPrompt };

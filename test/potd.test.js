@@ -62,6 +62,44 @@ server.listen(0, async () => {
     }
   });
 
+  await t('a figure contains every point its stem and question name, or the part is not in the pool', () => {
+    const quiz = require('../quiz.js');
+    assert.equal(pool.some(p => p.id === '2020-nov-p2-6.1.3'), false, 'today’s old pick (T and S missing from the figure) is out');
+    assert.equal(pool.some(p => p.id === '2012-nov-p2-10.1'), false, 'P and Q named but not labelled on the trig graphs');
+    assert.equal(pool.some(p => p.id === '2014-nov-p2-5.2'), false, 'in the figure, but the drawing is only a caption');
+    assert.equal(pool.some(p => p.id === '2013-nov-p1-3.2.1'), false, 'a pattern of dots that is not actually drawn');
+    assert.ok(pool.some(p => p.id === '2013-nov-p2-13.1'), 'pyramid ABCD, E are all labelled');
+    assert.ok(pool.some(p => p.id === '2013-nov-p2-10.1'), 'O, P and T are all labelled');
+    assert.ok(pool.some(p => p.id === '2012-nov-p2-2.1'), 'a list of scores "shown below" is not a missing figure');
+    assert.ok(pool.some(p => p.id === '2018-nov-p2-1.2.1.1'), 'a table "given below" is not a missing figure');
+    assert.ok(pool.some(p => p.id === '2014-nov-p2-2.3'), 'a histogram with no named points stays');
+    assert.ok(pool.some(p => p.id === '2014-nov-p1-6.1'), 'S, K, Q and T are labelled');
+    assert.ok(pool.some(p => p.id === '2020-nov-p2-5.1'), 'A is labelled on the intersecting graphs');
+    for (const p of pool) {
+      const html = quiz.promptHtml(db, p.id);
+      const missing = potd.missingPoints(html);
+      assert.deepEqual(missing, [], p.id + ' names ' + potd.namedPoints(html).join(', ') + ' but the figure only has ' + potd.drawnPoints(html).join(', '));
+      if (potd.refersToFigure(html)) assert.ok(potd.figureDrawn(html), p.id + ' refers to a figure that is not drawn');
+    }
+  });
+  await t('point names come from the stem and the part, including angles and P(a; b), and punctuation stays with the math', () => {
+    const html = '<p>In the diagram, $\\mathrm{P}(-5\\,;\\,12)$ and T lies on the positive $x$-axis. $\\mathrm{P}\\hat{\\mathrm{O}}\\mathrm{T}=\\theta$</p><p>$\\mathrm{S}(a\\,;\\,b)$ is a point such that $\\mathrm{T}\\hat{\\mathrm{O}}\\mathrm{S}=\\theta+90^{\\circ}$ and $\\mathrm{OS}=6,5$.</p><svg class="fig"><line x1="0" y1="0" x2="1" y2="1"/><text>x</text><text>y</text><text>O</text><text>P(-5 ; 12)</text></svg>';
+    assert.deepEqual(potd.namedPoints(html), ['O', 'P', 'S', 'T']);
+    assert.deepEqual(potd.drawnPoints(html), ['O', 'P']);
+    assert.deepEqual(potd.missingPoints(html).sort(), ['S', 'T']);
+    assert.equal(potd.figureFits(html), false);
+    const ok = html.replace('</svg>', '<text>T</text><text>S</text></svg>');
+    assert.deepEqual(potd.drawnPoints(ok).sort(), ['O', 'P', 'S', 'T']);
+    assert.equal(potd.figureFits(ok), true);
+    const list = '<p>The scores are shown below.</p><p>$21\\qquad 8\\qquad 19$</p>';
+    assert.equal(potd.refersToFigure(list), false);
+    assert.equal(potd.figureFits(list), true);
+    const captionOnly = '<p>In the figure below, $\\mathrm{ACP}$ is a triangle.</p><svg class="fig"><text>Triangles ACP and ADP sharing side AP.</text></svg>';
+    assert.equal(potd.figureDrawn(captionOnly), false);
+    assert.ok(potd.missingPoints(captionOnly).length > 0);
+    assert.ok(potd.tidyPrompt('Calculate the value of $b$.').includes('class="mjglue">$b$.</span>'));
+  });
+
   /* ---------- the daily pick ---------- */
   await t('the same day gives the same question, for everyone and on every call', () => {
     for (let i = 0; i < 20; i++) assert.equal(potd.pickFor(db, COURSE, dayAt(i)).id, potd.pickFor(db, COURSE, dayAt(i)).id);
