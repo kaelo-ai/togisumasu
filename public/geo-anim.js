@@ -1,4 +1,4 @@
-/* Geometry animations for the Unit 0 lessons. Dependency-free: each scene is a
+/* Animations for the Unit 0 geometry lessons and the graph-transform key-idea card. Dependency-free: each scene is a
    pure state(t) -> numbers function plus a draw(state) -> SVG string, so the
    maths can be tested in Node and the browser just repaints an <svg> per frame.
    Conventions match the static figures (caps-gen.js FIG): angles in degrees,
@@ -751,6 +751,193 @@
       g += name(A, 'A', { x: A.x, y: A.y + 40 }, 13) + name(B, 'B', { x: B.x + 20, y: B.y - 20 }) + name(C, 'C', { x: C.x - 20, y: C.y - 20 });
       g += name(D, 'D', { x: D.x + 30, y: D.y + 6 }, 13) + name(E, 'E', { x: E.x - 30, y: E.y + 6 }, 13);
       g += readout(s.locked ? `DE ∥ BC, so AE = EC = ${(s.ae / CM).toFixed(1)}` : `AE = ${(s.ae / CM).toFixed(1)}   EC = ${(s.ec / CM).toFixed(1)}`, 160, 206);
+      return g;
+    },
+  };
+
+
+  // ---------- graph scenes ----------
+  // Shared coordinate plane: axes with arrowheads, tick marks, axis letters,
+  // and a curve builder that lifts the pen when the curve leaves the window.
+  function plane(OX, OY, U, o) {
+    const P = (x, y) => ({ x: OX + x * U, y: OY - y * U });
+    const arr = (p, q, cls) => {
+      const L = Math.hypot(q.x - p.x, q.y - p.y) || 1;
+      const u = { x: (q.x - p.x) / L, y: (q.y - p.y) / L }, nr = { x: -u.y, y: u.x };
+      const back = { x: q.x - u.x * 6, y: q.y - u.y * 6 };
+      return seg(p, q, cls) + `<polyline class="${cls}" fill="none" points="${f(back.x + nr.x * 4)},${f(back.y + nr.y * 4)} ${f(q.x)},${f(q.y)} ${f(back.x - nr.x * 4)},${f(back.y - nr.y * 4)}"/>`;
+    };
+    const axes = () => {
+      let g = arr(P(o.x[0], 0), P(o.x[1], 0), 'ga-ln') + arr(P(0, o.y[0]), P(0, o.y[1]), 'ga-ln');
+      for (let i = o.tx[0]; i <= o.tx[1]; i++) if (i) g += seg(P(i, -0.14), P(i, 0.14), 'ga-mk');
+      for (let i = o.ty[0]; i <= o.ty[1]; i++) if (i) g += seg(P(-0.14, i), P(0.14, i), 'ga-mk');
+      return g + txt(P(o.x[1] + 0.3, 0.45), 'x') + txt(P(0.4, o.y[1] + 0.25), 'y') + txt(P(-0.4, -0.45), '0');
+    };
+    const path = (fn, xa, xb, yLo, yHi, n = 80) => {
+      let d = '', pen = false;
+      for (let i = 0; i <= n; i++) {
+        const x = xa + (xb - xa) * i / n, y = fn(x);
+        if (!(y >= yLo && y <= yHi)) { pen = false; continue; }
+        const p = P(x, y);
+        d += (pen ? ' L' : 'M') + f(p.x) + ',' + f(p.y);
+        pen = true;
+      }
+      return d;
+    };
+    return { P, arr, axes, path };
+  }
+  const minus = v => (v < 0 ? '−' + (-v) : String(v));
+
+  // Key idea for basic-graphs: the four shapes to know by sight, one at a time,
+  // each with the features that identify it.
+  SCENES['basic-shapes'] = {
+    title: 'Graphs of basic functions',
+    view: '0 0 300 240', dur: 12000,
+    alt: 'Four basic graphs, one at a time: the line y = x, the parabola y = x², the hyperbola y = 1/x with the axes as asymptotes, and the exponential y = 2^x through (0; 1).',
+    steps: [
+      { t: 0, text: 'y = x is a straight line through the origin. It rises from left to right.' },
+      { t: 0.25, text: 'y = x² is a parabola. Its turning point (a minimum) is the origin: it falls for x < 0 and rises for x > 0.' },
+      { t: 0.5, text: 'y = 1/x has two pieces. The axes are its asymptotes: the graph gets close but never touches them, so it has no intercepts.' },
+      { t: 0.75, text: 'y = 2ˣ always passes through (0; 1), rises for all x, and has the x-axis as its asymptote.' },
+    ],
+    state(t) {
+      const b = [0, 0.25, 0.5, 0.75, 1];
+      const w = b.slice(0, 4).map((s, i) => (i ? phase(t, s - 0.04, s) : 1) * (i < 3 ? 1 - phase(t, b[i + 1] - 0.04, b[i + 1]) : 1));
+      return { t, w, i: stepAt(SCENES['basic-shapes'].steps, t) };
+    },
+    draw(s) {
+      const pl = plane(150, 122, 26, { x: [-4.2, 4.3], y: [-3.2, 4.3], tx: [-4, 4], ty: [-3, 4] });
+      const { P } = pl, lo = -3, hi = 4.1;
+      const crv = (fn, xa, xb, n = 90) => `<path class="ga-ln ga-k2" fill="none" d="${pl.path(fn, xa, xb, lo, hi, n)}"/>`;
+      const asym = seg(P(-4.2, 0), P(4.3, 0), 'ga-ln ga-dash ga-k3') + seg(P(0, -3.2), P(0, 4.3), 'ga-ln ga-dash ga-k3');
+      const panels = [
+        () => crv(x => x, -3, 4.1) + dot(P(0, 0)) + txt(P(1.0, -0.6), '(0 ; 0)'),
+        () => crv(x => x * x, -2.02, 2.02) + dot(P(0, 0)) + txt(P(2.3, -0.75), 'turning point (0 ; 0)'),
+        () => asym + crv(x => 1 / x, 0.24, 4.2, 140) + crv(x => 1 / x, -4.2, -0.24, 140) + txt(P(-0.95, 3.6), 'x = 0') + txt(P(3.3, -0.7), 'y = 0'),
+        () => seg(P(-4.2, 0), P(4.3, 0), 'ga-ln ga-dash ga-k3') + crv(x => Math.pow(2, x), -4.2, 2.03) + dot(P(0, 1)) + txt(P(-1.05, 1.5), '(0 ; 1)') + txt(P(3.3, -0.7), 'y = 0'),
+      ];
+      let g = pl.axes();
+      s.w.forEach((w, i) => { if (w > 0.02) g += `<g opacity="${f(w * 10) / 10}">${panels[i]()}</g>`; });
+      g += readout(['y = x', 'y = x²', 'y = 1/x', 'y = 2ˣ'][s.i], 150, 226);
+      return g;
+    },
+  };
+
+  // Lesson scene: build a graph from a table of values.
+  SCENES['plot-table'] = {
+    title: 'Plot a graph from a table of values',
+    view: '0 0 300 240', dur: 11000,
+    alt: 'For y = x² − 1, the x-values −2, −1, 0, 1, 2 give y-values 3, 0, −1, 0, 3. The five points are plotted one at a time and joined by a smooth curve.',
+    steps: [
+      { t: 0, text: 'To graph y = x² − 1, choose some x-values: −2, −1, 0, 1 and 2.' },
+      { t: 0.10, text: 'Put each x into the rule to find y, then plot the point (x ; y).' },
+      { t: 0.74, text: 'Join the points with a smooth curve. This is the parabola y = x² − 1.' },
+    ],
+    state(t) {
+      const n = Math.max(0, Math.min(5, Math.floor((t - 0.10) / 0.125) + 1));
+      return { t, n, prog: phase(t, 0.74, 0.94) };
+    },
+    draw(s) {
+      const pl = plane(150, 140, 26, { x: [-4.2, 4.3], y: [-2.3, 4.5], tx: [-4, 4], ty: [-2, 4] });
+      const { P } = pl, xs = [-2, -1, 0, 1, 2], fy = x => x * x - 1;
+      let g = pl.axes();
+      if (s.prog > 0.01) g += `<path class="ga-ln ga-k2" fill="none" d="${pl.path(fy, -2.25, -2.25 + 4.5 * s.prog, -2.2, 4.3)}"/>`;
+      xs.forEach((x, i) => {
+        if (i >= s.n) return;
+        const cur = i === s.n - 1 && s.t < 0.74;
+        g += cur ? `<circle class="ga-dot ga-c2" cx="${f(P(x, fy(x)).x)}" cy="${f(P(x, fy(x)).y)}" r="3.4"/>` : dot(P(x, fy(x)));
+        if (cur) g += txt(P(x + 1.0, fy(x) + 0.4), `(${minus(x)} ; ${minus(fy(x))})`);
+      });
+      const x = xs[Math.max(0, s.n - 1)];
+      g += readout(s.n > 0 && s.t < 0.74 ? `x = ${minus(x)}:  y = ${x < 0 ? '(' + minus(x) + ')' : x}² − 1 = ${minus(fy(x))}` : 'y = x² − 1', 150, 226);
+      return g;
+    },
+  };
+
+  // Lesson scene: y = a^x. Slide the base from 2 down to 1/2 and watch the graph
+  // flip from rising to falling while it stays pinned to (0; 1).
+  SCENES['exp-shape'] = {
+    title: 'The exponential graph y = aˣ',
+    view: '0 0 300 240', dur: 9000,
+    alt: 'The graph of y = a^x passes through (0; 1) for every base. For a = 2 it rises, for a = 1 it is the flat line y = 1, and for a = 1/2 it falls. The x-axis is always its asymptote.',
+    steps: [
+      { t: 0, text: 'y = aˣ with a > 1 (here a = 2) rises as x increases. Every such graph passes through (0 ; 1), because a⁰ = 1.' },
+      { t: 0.48, text: 'Make the base smaller. At a = 1 the graph is the flat line y = 1.' },
+      { t: 0.82, text: 'With 0 < a < 1 (here a = ½) the graph falls as x increases. It still passes through (0 ; 1) and never reaches the x-axis.' },
+    ],
+    state(t) {
+      const sl = sample([[0, 1], [0.28, 1], [0.48, 0], [0.62, 0], [0.82, -1], [1, -1]], t);
+      return { t, sl, a: Math.pow(2, sl) };
+    },
+    draw(s) {
+      const pl = plane(150, 140, 26, { x: [-4.2, 4.3], y: [-2.3, 4.5], tx: [-4, 4], ty: [-2, 4] });
+      const { P } = pl;
+      let g = pl.axes() + seg(P(-4.2, 0), P(4.3, 0), 'ga-ln ga-dash ga-k3');
+      g += `<path class="ga-ln ga-k2" fill="none" d="${pl.path(x => Math.exp(s.sl * Math.LN2 * x), -4.2, 4.3, -0.2, 4.2, 120)}"/>`;
+      g += dot(P(0, 1)) + txt(P(-1.05 * clamp(s.sl * 2.5, -1, 1), 1.55), '(0 ; 1)') + txt(P(3.3, -0.7), 'y = 0');
+      g += readout(s.sl > 0.97 ? 'a = 2 (a > 1): increasing' : s.sl < -0.97 ? 'a = ½ (0 < a < 1): decreasing' : `a = ${s.a.toFixed(2)}`, 150, 226);
+      return g;
+    },
+  };
+
+  // Key-idea card for `transform`. The faded parent f(x)=x² stays put while
+  // g(x)=a f(x-h)+k is built one move at a time. The horizontal shift is the
+  // one learners often get backwards: f(x-3) moves right, opposite the sign.
+  SCENES['graph-transform'] = {
+    title: 'Transformations of graphs',
+    view: '0 -6 300 258', dur: 10000,
+    alt: 'A faded parabola y = x². It shifts 3 units to the right, 2 units up, then reflects across the x-axis and stretches to become y = −2(x − 3)² + 2.',
+    steps: [
+      { t: 0, text: 'Start with the parent graph y = f(x). Here f(x) = x².' },
+      { t: 0.16, text: 'h = 3: f(x − 3) shifts the graph right by 3, opposite to the sign you see.' },
+      { t: 0.40, text: 'k = 2: adding k shifts the graph up.' },
+      { t: 0.58, text: 'a < 0 reflects the graph across the x-axis.' },
+      { t: 0.76, text: '|a| > 1 stretches the graph vertically. Here a = −2.' },
+      { t: 0.92, text: 'Together: g(x) = a f(x − h) + k, here g(x) = −2f(x − 3) + 2.' },
+    ],
+    state(t) {
+      const h = sample([[0, 0], [0.16, 0], [0.36, 3], [1, 3]], t);
+      const k = sample([[0, 0], [0.40, 0], [0.56, 2], [1, 2]], t);
+      const sgn = sample([[0, 1], [0.58, 1], [0.74, -1], [1, -1]], t);
+      const mag = sample([[0, 1], [0.76, 1], [0.90, 2], [1, 2]], t);
+      return { t, h, k, a: sgn * mag, sgn, mag };
+    },
+    draw(s) {
+      const pl = plane(108, 148, 24, { x: [-3.2, 6.25], y: [-3.35, 5.2], tx: [-3, 6], ty: [-3, 5] });
+      const { P, arr } = pl;
+      const curve = (h, k, a) => pl.path(x => a * (x - h) * (x - h) + k, -3.2, 6.15, -3.25, 5.05);
+      let g = pl.axes();
+      const moving = s.h > 0.05 || s.k > 0.05 || s.a < 0.95;
+      if (moving) g += `<path class="ga-ln ga-dash" fill="none" opacity=".4" d="${curve(0, 0, 1)}"/>`;
+      g += `<path class="ga-ln ga-k2" fill="none" d="${curve(s.h, s.k, s.a)}"/>`;
+      g += txt(P(-2.55, 2.85), 'f(x)');
+      const V = P(s.h, s.k);
+      g += `<circle class="ga-dot ga-c2" cx="${f(V.x)}" cy="${f(V.y)}" r="2.6"/>`;
+      if (s.h > 0.12) {
+        g += arr(P(0, -0.55), P(s.h, -0.55), 'ga-ln ga-k1');
+        g += txt(P(s.h, -1.15), s.h > 2.85 ? 'h = 3' : 'h');
+      }
+      if (s.k > 0.12) {
+        g += arr(P(s.h, 0), P(s.h, s.k), 'ga-ln ga-k3');
+        // Label beside the arrow, on the side inside the curve. Once the graph is
+        // reflected the curve crosses that height, so the label glides out past it.
+        const lw = s.k > 1.85 ? 0.7 : 0.2, yk = s.k / 2;
+        const cross = s.a < -0.05 ? Math.sqrt(yk / -s.a) : 0;
+        g += txt(P(s.h + 0.3 + lw + (cross ? clamp(cross, 0, 2.2) * phase(s.t, 0.58, 0.74) : 0), yk), s.k > 1.85 ? 'k = 2' : 'k');
+      }
+      if (s.sgn < -0.15) {
+        // Below the axis, beside the right branch, which the label tracks inwards as it narrows.
+        const lab = s.mag > 1.85 ? 'a = −2' : s.mag > 1.15 ? '|a| &gt; 1' : 'a &lt; 0';
+        const edge = Math.sqrt((s.k + 0.9) / -s.a);
+        g += txt(P(Math.min(s.h + edge + 0.9, 6.0), -0.9), lab);
+      }
+      if (moving) g += txt(P(s.h + 2.15, s.k + 0.9), 'g(x)');
+      const eq = s.t >= 0.76 ? 'y = −2f(x − 3) + 2'
+        : s.t >= 0.58 ? 'y = −f(x − 3) + 2'
+        : s.t >= 0.40 ? 'y = f(x − 3) + 2'
+        : s.t >= 0.16 ? 'y = f(x − 3)'
+        : 'y = f(x)';
+      g += readout(eq, 150, 244);
       return g;
     },
   };

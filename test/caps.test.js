@@ -160,7 +160,7 @@ t('CAPS Units 0, 1 and 3 follow the intended teaching order', () => {
   ]);
   assert.deepEqual(idsIn('c1').slice(0, 4), ['quad-factor', 'complete-square', 'quad-formula', 'nature-of-roots']);
   assert.deepEqual(idsIn('c3'), [
-    'transform', 'vertex', 'hyperbola', 'exp-graph', 'log-eval', 'log-graph', 'inverse', 'cubic-graph', 'graph-ineq',
+    'basic-graphs', 'transform', 'vertex', 'hyperbola', 'exp-graph', 'log-eval', 'log-graph', 'inverse', 'cubic-graph', 'graph-ineq',
   ]);
 });
 
@@ -169,7 +169,7 @@ t('re-seeding CAPS updates stored topic positions', () => {
   caps.seed(db);
   const ids = catalog.learner(db, 'gr12-caps').topics.filter(topic => topic.unit === 'c3').map(topic => topic.id);
   assert.deepEqual(ids, [
-    'transform', 'vertex', 'hyperbola', 'exp-graph', 'log-eval', 'log-graph', 'inverse', 'cubic-graph', 'graph-ineq',
+    'basic-graphs', 'transform', 'vertex', 'hyperbola', 'exp-graph', 'log-eval', 'log-graph', 'inverse', 'cubic-graph', 'graph-ineq',
   ]);
 });
 
@@ -230,6 +230,82 @@ t('Inverse mastered without Composition is held in Algebra & Trig but mastered i
   assert.ok(candidates.some(topic => topic.id === 'composition'));
   assert.equal(Mastery.pickRecommended(candidates).id, 'composition');
   assert.equal(Mastery.skillOf(p, 'inverse').lv, 1, 'Inverse progress is kept');
+});
+
+t('Graphs of basic functions comes before Transformations in both courses, and Transformations needs it and Lines', () => {
+  for (const id of ['algebra', 'gr12-caps']) {
+    const course = catalog.learner(db, id);
+    const ids = course.topics.map(topic => topic.id);
+    const bg = course.topics.find(topic => topic.id === 'basic-graphs');
+    const tr = course.topics.find(topic => topic.id === 'transform');
+    assert.ok(bg && tr, `${id} has both topics`);
+    assert.deepEqual(bg.pre.slice().sort(), ['func-eval', 'lines'], `${id} basic-graphs pre`);
+    assert.deepEqual(tr.pre.slice().sort(), ['basic-graphs', 'func-eval', 'lines'], `${id} transform pre`);
+    assert.ok(ids.indexOf('basic-graphs') < ids.indexOf('transform'), `${id} order`);
+    for (const dep of tr.pre) assert.ok(ids.indexOf(dep) < ids.indexOf('transform'), `${id}: ${dep} comes before transform`);
+    for (const dep of bg.pre) assert.ok(ids.indexOf(dep) < ids.indexOf('basic-graphs'), `${id}: ${dep} comes before basic-graphs`);
+  }
+  assert.ok(catalog.learner(db, 'gr12-caps').topics.find(topic => topic.id === 'basic-graphs').unit === 'c3');
+  assert.ok(catalog.learner(db, 'algebra').topics.find(topic => topic.id === 'basic-graphs').unit === 'D');
+});
+
+t('Graphs of basic functions has three knowledge points, graph edges and key prerequisites', () => {
+  const kps = db.prepare(`SELECT name, key_prereq FROM lesson_kps WHERE topic_id = 'basic-graphs' ORDER BY position`).all();
+  assert.equal(kps.length, 3);
+  assert.deepEqual(kps.map(kp => kp.key_prereq), ['func-eval', 'lines', 'func-eval']);
+  assert.equal(db.prepare(`SELECT key_prereq FROM lesson_kps WHERE topic_id = 'transform'`).get().key_prereq, 'basic-graphs');
+  const edge = (from, to) => db.prepare('SELECT weight FROM encompassing WHERE from_id = ? AND to_id = ?').get(from, to);
+  assert.equal(edge('transform', 'basic-graphs').weight, 0.7);
+  const stored = db.prepare('SELECT 1 FROM topic_prereqs WHERE topic_id = ? AND prereq_id = ?');
+  for (const [from, to] of [['transform', 'lines'], ['transform', 'basic-graphs'], ['basic-graphs', 'func-eval'], ['basic-graphs', 'lines']]) assert.ok(stored.get(from, to), `${from} needs ${to}`);
+});
+
+t('a database from before this change picks up the new topic and prerequisites, and an edited one is left alone', () => {
+  const pre = () => JSON.parse(db.prepare(`SELECT pre FROM topics WHERE id = 'transform'`).get().pre);
+  const setPre = value => db.prepare(`UPDATE topics SET pre = ? WHERE id = 'transform'`).run(JSON.stringify(value));
+  // An admin has edited the prerequisites: the migration must not overwrite that.
+  setPre(['func-eval', 'circles']);
+  catalog.init(db);
+  assert.deepEqual(pre(), ['func-eval', 'circles']);
+  // The old default, with the new topic missing: both are filled in.
+  setPre(['func-eval']);
+  db.prepare(`DELETE FROM course_topics WHERE topic_id = 'basic-graphs'`).run();
+  db.prepare(`DELETE FROM topics WHERE id = 'basic-graphs'`).run();
+  catalog.init(db);
+  assert.deepEqual(pre(), ['func-eval', 'lines', 'basic-graphs']);
+  for (const id of ['algebra', 'gr12-caps']) {
+    const course = catalog.learner(db, id);
+    assert.ok(course.topics.some(topic => topic.id === 'basic-graphs'), `${id} has basic-graphs again`);
+    assert.ok(course.topics.some(topic => topic.id === 'transform'), `${id} still has transform`);
+  }
+});
+
+t('a learner part-way through Transformations keeps their progress; it asks for Lines and Graphs of basic functions first', () => {
+  const algebra = catalog.learner(db, 'algebra');
+  let p = Mastery.emptyProgress();
+  p = masterAncestors(p, 'func-eval', algebra);
+  p = masterAncestors(p, 'linear-eq', algebra);
+  p = Mastery.writeSkill(p, 'transform', { a: 7, c: 5, s: 0, lv: 0, due: 0 });
+  assert.deepEqual(Mastery.missingCoursePrereqs(p, 'transform', algebra).sort(), ['basic-graphs', 'lines']);
+  const skill = id => Mastery.skillOf(p, id);
+  assert.equal(skill('transform').a, 7, 'answers kept');
+  assert.equal(skill('transform').c, 5, 'correct count kept');
+  // Lines opens first, because Linear equations is mastered.
+  const open = algebra.topics.filter(topic => skill(topic.id).lv === 0 && (topic.pre || []).every(pre => Mastery.isCourseMastered(p, pre, algebra))).map(topic => topic.id);
+  assert.ok(open.includes('lines'));
+  assert.ok(!open.includes('basic-graphs') && !open.includes('transform'));
+  // After Lines, Graphs of basic functions opens; after that, Transformations.
+  p = Mastery.writeSkill(p, 'lines', { a: 6, c: 6, s: 0, lv: 1, due: 1 });
+  assert.deepEqual(Mastery.missingCoursePrereqs(p, 'transform', algebra), ['basic-graphs']);
+  p = Mastery.writeSkill(p, 'basic-graphs', { a: 6, c: 6, s: 0, lv: 1, due: 1 });
+  assert.deepEqual(Mastery.missingCoursePrereqs(p, 'transform', algebra), []);
+  assert.equal(skill('transform').a, 7, 'still kept');
+  // A learner who had already mastered Transformations keeps it as held, not wiped.
+  let q = masterAncestors(Mastery.emptyProgress(), 'func-eval', algebra);
+  q = Mastery.writeSkill(q, 'transform', { a: 6, c: 6, s: 0, lv: 1, due: 1 });
+  assert.equal(Mastery.skillOf(q, 'transform').lv, 1);
+  assert.equal(Mastery.isCourseMastered(q, 'transform', algebra), false);
+  assert.ok(!Mastery.courseMasteredIds(q, algebra).includes('transform'));
 });
 
 t('NSC import is idempotent and every paper is 150 marks', () => {

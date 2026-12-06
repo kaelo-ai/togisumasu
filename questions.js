@@ -41,6 +41,12 @@ function fingerprint(prompt) {
   return h.toString(36);
 }
 
+// A graph drawn as an answer choice: an inline svg only, kept whole (never cut part-way).
+function safeFig(value) {
+  const s = safeHtml(value, 20000);
+  return /^<svg[\s\S]*<\/svg>$/.test(s) && s.length < 20000 ? s : '';
+}
+
 function searchText(question) {
   return String(question.prompt || '')
     .replace(/<svg[\s\S]*?<\/svg>/gi, ' ')
@@ -74,7 +80,7 @@ function normalizeQuestion(input) {
   if (!TYPES.has(type)) throw qerr('Type must be one of: mc, num, set, expr, fields, geom, trig, tuple, eqn, points, region.');
 
   const q = { type };
-  q.prompt = safeHtml(input.prompt, 4000);
+  q.prompt = safeHtml(input.prompt, 16000);
   if (!q.prompt) throw qerr('Prompt is required.');
   const hint = safeHtml(input.hint, 2000);
   if (hint) q.hint = hint;
@@ -88,7 +94,11 @@ function normalizeQuestion(input) {
   if (type === 'mc') {
     if (!Array.isArray(input.options) || input.options.length < 2 || input.options.length > 8)
       throw qerr('Multiple-choice questions need 2 to 8 options.');
-    q.options = input.options.map(o => ({ tex: safeHtml(o && o.tex, 500), ok: !!(o && o.ok) }));
+    q.options = input.options.map(o => {
+      const opt = { tex: safeHtml(o && o.tex, 500), ok: !!(o && o.ok) };
+      if (o && o.fig) opt.fig = safeFig(o.fig);
+      return opt;
+    });
     if (q.options.some(o => !o.tex)) throw qerr('Every choice needs some text.');
     if (q.options.filter(o => o.ok).length !== 1) throw qerr('Mark exactly one choice as correct.');
   } else if (type === 'num') {

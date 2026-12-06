@@ -3613,6 +3613,308 @@
       'First find $BC$ with Pythagoras, then use the similar pair that contains the side you need.',
       [`$BC=\\sqrt{${AB}^2+${AC}^2}=${BC}$ (Pythagoras).`, askDC ? `$AC^2=DC\\cdot BC$ (|||△s), so $DC=\\dfrac{${AC * AC}}{${BC}}=${DC}$.` : `$AB^2=BD\\cdot BC$ (|||△s), so $BD=\\dfrac{${AB * AB}}{${BC}}=${BD}$.`]);
   }
+
+  // ---- TOG-43: graph pictures for Graphs of basic functions and Transformations ----
+  // Static graphs in the geo-anim look: same classes (ga-ln, ga-k2, ga-dash, ga-dot), colours
+  // from --ga1..4 (set on .gfig and .optfig in the page CSS), centred labels only, faint grid
+  // paper, numbers in the margins so no label sits on a curve. Every curve is a polyline that
+  // runs exactly to the edge of the window, so the label checker (LAY) can read it.
+  const mn = v => (v < 0 ? '−' + (-v) : String(v));
+  const GR = (() => {
+    const r1 = n => Math.round(n * 10) / 10;
+    function kit(o) {
+      const [x0, x1] = o.x, [y0, y1] = o.y, m = o.m, ux = o.u, uy = o.uy || o.u, fs = o.fs || 11;
+      const W = m.l + (x1 - x0) * ux + m.r, H = m.t + (y1 - y0) * uy + m.b;
+      const X = x => r1(m.l + (x - x0) * ux), Y = y => r1(m.t + (y1 - y) * uy);
+      const text = (x, y, s, cls = 'ga-n') => `<text class="${cls}" x="${r1(x)}" y="${r1(y)}" font-size="${fs}" text-anchor="middle" dominant-baseline="middle" fill="currentColor">${s}</text>`;
+      const arrowHead = (tx, ty, dx, dy) => `<polyline class="ga-mk" fill="none" points="${r1(tx - dx * 6 - dy * 4)},${r1(ty - dy * 6 + dx * 4)} ${r1(tx)},${r1(ty)} ${r1(tx - dx * 6 + dy * 4)},${r1(ty - dy * 6 - dx * 4)}"/>`;
+      function frame() {
+        let grid = '';
+        for (let i = Math.floor(x0) + 1; i < x1; i++) grid += `M${X(i)},${Y(y1)}L${X(i)},${Y(y0)}`;
+        for (let j = Math.floor(y0) + 1; j < y1; j++) grid += `M${X(x0)},${Y(j)}L${X(x1)},${Y(j)}`;
+        let g = `<path class="ga-grid" fill="none" d="${grid}"/>`;
+        g += `<line class="ga-ln" x1="${X(x0)}" y1="${Y(0)}" x2="${X(x1)}" y2="${Y(0)}"/>${arrowHead(X(x1), Y(0), 1, 0)}`;
+        g += `<line class="ga-ln" x1="${X(0)}" y1="${Y(y0)}" x2="${X(0)}" y2="${Y(y1)}"/>${arrowHead(X(0), Y(y1), 0, -1)}`;
+        for (const n of (o.nums && o.nums.x) || []) g += text(X(n), Y(y0) + fs * 0.5 + 5, mn(n));
+        for (const n of (o.nums && o.nums.y) || []) g += text(m.l - 10, Y(n), mn(n));
+        return g + text(X(x1) + 8, Y(0), 'x') + text(X(0) + 10, Y(y1) - 8, 'y');
+      }
+      // Pieces of fn on [xa, xb] that stay inside the window, each cut exactly at the edge.
+      function pieces(fn, xa = x0, xb = x1, n = 200) {
+        const inside = y => Number.isFinite(y) && y >= y0 && y <= y1;
+        const edge = (xin, xout) => {
+          let a = xin, b = xout;
+          for (let i = 0; i < 40; i++) { const mid = (a + b) / 2; if (inside(fn(mid))) a = mid; else b = mid; }
+          return [a, Math.min(y1, Math.max(y0, fn(a)))];
+        };
+        const out = []; let cur = null, prevX = null, prevIn = false;
+        for (let i = 0; i <= n; i++) {
+          const x = xa + (xb - xa) * i / n, y = fn(x), ok = inside(y);
+          if (ok) {
+            if (!cur) { cur = []; out.push(cur); if (prevX != null && !prevIn) cur.push(edge(x, prevX)); }
+            cur.push([x, y]);
+          } else if (cur) { cur.push(edge(prevX, x)); cur = null; }
+          prevX = x; prevIn = ok;
+        }
+        return out.filter(p => p.length > 1);
+      }
+      const curve = (fn, cls = 'ga-ln ga-k2', xa, xb) => pieces(fn, xa, xb).map(p => `<polyline class="${cls}" fill="none" points="${p.map(q => X(q[0]) + ',' + Y(q[1])).join(' ')}"/>`).join('');
+      const dot = (x, y) => `<circle class="ga-dot ga-c2" cx="${X(x)}" cy="${Y(y)}" r="3.4"/>`;
+      const svgOf = (body, alt) => `<svg class="ga-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${alt}" data-win="${[x0, x1, y0, y1, m.l, m.t, ux, uy].join(' ')}">${body}</svg>`;
+      // First of the candidate spots (px) where a centred label touches no line, dot or other label.
+      function place(body, s, spots) {
+        for (const [x, y] of spots) {
+          const el = text(x, y, s, 'ga-lb'), b = LAY.grow(LAY.read(el).texts[0], 1), w = LAY.read(body);
+          if (!w.segs.some(([p, q]) => LAY.segTouchesBox(p, q, b)) && !w.dots.some(d => LAY.boxesTouch(b, { x0: d.x - d.r, y0: d.y - d.r, x1: d.x + d.r, y1: d.y + d.r })) && !w.texts.some(t => LAY.boxesTouch(b, t))) return el;
+        }
+        return null;
+      }
+      return { W, H, X, Y, text, frame, curve, dot, svgOf, place, fs };
+    }
+    const ints = (a, b, skip = [0]) => { const r = []; for (let i = a; i <= b; i++) if (!skip.includes(i)) r.push(i); return r; };
+    const SMALL = { x: [-3, 3], y: [-3, 3], u: 21, m: { l: 24, t: 14, r: 14, b: 17 }, fs: 11, nums: { x: [-2, -1, 1, 2], y: [-2, -1, 1, 2] } };
+    const BIG = { x: [-4, 4], y: [-3, 3], u: 30, m: { l: 30, t: 24, r: 18, b: 20 }, fs: 11, nums: { x: ints(-3, 3), y: ints(-2, 2) } };
+    const TF_SMALL = { x: [-5, 5], y: [-5, 5], u: 14, m: { l: 24, t: 14, r: 14, b: 17 }, fs: 11, nums: { x: [-4, -2, 2, 4], y: [-4, -2, 2, 4] } };
+    const TF_BIG = { x: [-5, 5], y: [-4, 5], u: 24, m: { l: 30, t: 26, r: 18, b: 20 }, fs: 11, nums: { x: ints(-4, 4), y: ints(-3, 4) } };
+    const figure = (svg) => `<figure class="qfig gfig">${svg}</figure>`;
+    return { kit, SMALL, BIG, TF_SMALL, TF_BIG, ints, figure };
+  })();
+
+  // A graph option: the picture, with a plain-words description for screen readers and the review page.
+  const figOpt = (svg, alt, ok) => ({ tex: alt, fig: svg, ok: !!ok });
+  const decodeWin = svg => { const m = String(svg).match(/data-win="([^"]+)"/); const [x0, x1, y0, y1, l, t, ux, uy] = m[1].split(' ').map(Number); return { x0, x1, y0, y1, l, t, ux, uy }; };
+  // Does the curve of the given class in this picture pass within `tol` units of (x; y)?
+  function onCurve(svg, cls, x, y, tol = 0.15) {
+    const w = decodeWin(svg);
+    for (const m of String(svg).matchAll(/<polyline class="([^"]*)"[^>]*points="([^"]*)"/g)) {
+      if (!m[1].split(' ').includes(cls)) continue;
+      const pts = m[2].trim().split(/\s+/).map(q => { const [px, py] = q.split(',').map(Number); return [w.x0 + (px - w.l) / w.ux, w.y1 - (py - w.t) / w.uy]; });
+      for (let i = 1; i < pts.length; i++) {
+        const [ax, ay] = pts[i - 1], [bx, by] = pts[i];
+        if (x >= Math.min(ax, bx) - 1e-9 && x <= Math.max(ax, bx) + 1e-9 && Math.abs(bx - ax) > 1e-9) {
+          const yy = ay + (by - ay) * (x - ax) / (bx - ax);
+          if (Math.abs(yy - y) <= tol) return true;
+        } else if (Math.abs(bx - ax) <= 1e-9 && Math.abs(ax - x) <= tol && y >= Math.min(ay, by) - tol && y <= Math.max(ay, by) + tol) return true;
+      }
+    }
+    return false;
+  }
+
+  // The basic graphs, with the mistakes learners make between them.
+  const BASIC = {
+    lin: () => ({ key: 'lin', eq: 'y=x', fn: x => x, alt: 'a straight line through the origin that rises from left to right', pts: [[-2, -2], [1, 1], [2, 2]], why: 'a straight line through $(0\\,;0)$ and $(1\\,;1)$' }),
+    nlin: () => ({ key: 'nlin', eq: 'y=-x', fn: x => -x, alt: 'a straight line through the origin that falls from left to right', pts: [[-2, 2], [1, -1], [2, -2]], why: 'a straight line through $(0\\,;0)$ and $(1\\,;-1)$' }),
+    sq: () => ({ key: 'sq', eq: 'y=x^2', fn: x => x * x, alt: 'a U-shaped curve opening upwards with its turning point at the origin', pts: [[-1.5, 2.25], [-1, 1], [1, 1], [1.5, 2.25]], why: 'a parabola opening up with turning point $(0\\,;0)$, through $(1\\,;1)$ and $(-1\\,;1)$' }),
+    nsq: () => ({ key: 'nsq', eq: 'y=-x^2', fn: x => -x * x, alt: 'an upside-down U-shaped curve opening downwards with its turning point at the origin', pts: [[-1.5, -2.25], [-1, -1], [1, -1], [1.5, -2.25]], why: 'a parabola opening down with turning point $(0\\,;0)$, through $(1\\,;-1)$ and $(-1\\,;-1)$' }),
+    inv: () => ({ key: 'inv', eq: 'y=\\frac{1}{x}', fn: x => 1 / x, alt: 'a curve in two separate pieces, one in the top right and one in the bottom left, that never touches the axes', pts: [[0.5, 2], [1, 1], [2, 0.5], [-0.5, -2], [-1, -1], [-2, -0.5]], why: 'a hyperbola in the first and third quadrants, through $(1\\,;1)$ and $(-1\\,;-1)$, with the axes as asymptotes' }),
+    ninv: () => ({ key: 'ninv', eq: 'y=-\\frac{1}{x}', fn: x => -1 / x, alt: 'a curve in two separate pieces, one in the top left and one in the bottom right, that never touches the axes', pts: [[0.5, -2], [1, -1], [2, -0.5], [-0.5, 2], [-1, 1], [-2, 0.5]], why: 'a hyperbola in the second and fourth quadrants, through $(1\\,;-1)$ and $(-1\\,;1)$' }),
+    exp: b => ({ key: 'exp', eq: `y=${b}^x`, fn: x => b ** x, alt: 'a curve that rises from left to right, cuts the y-axis above the origin and gets very close to the x-axis on the left', pts: [[-1, 1 / b], [0, 1], [0.5, b ** 0.5]], why: `a curve through $(0\\,;1)$ and $(1\\,;${b})$ that rises, with the $x$-axis as its asymptote` }),
+    dec: b => ({ key: 'dec', eq: `y=\\left(\\frac{1}{${b}}\\right)^x`, fn: x => b ** -x, alt: 'a curve that falls from left to right, cuts the y-axis above the origin and gets very close to the x-axis on the right', pts: [[1, 1 / b], [0, 1], [-0.5, b ** 0.5]], why: `a curve through $(0\\,;1)$ and $(-1\\,;${b})$ that falls, with the $x$-axis as its asymptote` }),
+    nexp: b => ({ key: 'nexp', eq: `y=-${b}^x`, fn: x => -(b ** x), alt: 'a curve below the x-axis that falls from left to right and gets very close to the x-axis on the left', pts: [[-1, -1 / b], [0, -1], [0.5, -(b ** 0.5)]], why: `a curve below the $x$-axis through $(0\\,;-1)$, because $-${b}^x<0$` }),
+  };
+  // Wrong graphs a learner picks for each target: the ones that must appear, then extras.
+  const CONFUSE = {
+    lin: [['nlin', 'sq'], ['inv']],
+    sq: [['nsq', 'inv'], ['lin']],
+    inv: [['ninv', 'sq'], ['lin']],
+    exp: [['dec', 'nexp'], ['sq', 'inv']],
+    dec: [['exp', 'nexp'], ['inv', 'lin']],
+  };
+  const basicSpec = (key, b) => BASIC[key](b);
+  const confusions = (key, b, n = 3) => {
+    const [must, more] = CONFUSE[key];
+    return must.concat(shuffle(more)).slice(0, n).map(k => basicSpec(k, b));
+  };
+  const bigFigure = (spec, kitOpts = GR.BIG) => {
+    const K = GR.kit(kitOpts);
+    return { K, svg: K.svgOf(K.frame() + K.curve(spec.fn), spec.alt) };
+  };
+  const optionFor = (spec, ok) => { const K = GR.kit(GR.SMALL); return figOpt(K.svgOf(K.frame() + K.curve(spec.fn), spec.alt), spec.alt, ok); };
+  const letterOf = options => 'ABCD'[options.findIndex(o => o.ok)];
+
+  // 1. Equation to graph: "Which graph is y = …?" with four small graphs.
+  function gqEqToGraph(targets) {
+    const key = pick(targets), b = pick([2, 3]), t = basicSpec(key, b);
+    const options = shuffle([optionFor(t, true)].concat(confusions(key, b).map(s => optionFor(s, false))));
+    return { type: 'mc', prompt: `Which graph is $${t.eq}$?`, options, ansTex: `\\text{Graph ${letterOf(options)}}`,
+      hint: 'Test a few points: put in $x=0$, $x=1$ and $x=-1$ and see which graph passes through them.',
+      steps: [`$${t.eq}$ is ${t.why}.`, `Graph ${letterOf(options)} is the only one that matches these points.`],
+      meta: { kind: 'eq2graph', pts: t.pts, alts: options.map(o => o.tex) } };
+  }
+  // 2. Graph to equation: one graph, four equations.
+  function gqGraphToEq(targets) {
+    const key = pick(targets), b = pick([2, 3]), t = basicSpec(key, b), { svg } = bigFigure(t);
+    const wrong = confusions(key, b);
+    const options = shuffle([{ tex: `$${t.eq}$`, ok: true }].concat(wrong.map(s => ({ tex: `$${s.eq}$`, ok: false }))));
+    return { type: 'mc', prompt: `Which equation matches the graph drawn?${GR.figure(svg)}`, options, ansTex: t.eq,
+      hint: 'Pick two or three points on the graph and test them in each equation. Look at the shape first: line, parabola, hyperbola or exponential.',
+      steps: [`The graph is ${t.why}.`, `$${t.eq}$ matches; ${wrong.map(s => `$${s.eq}$`).join(', ')} do not.`],
+      meta: { kind: 'graph2eq', pts: t.pts, svg } };
+  }
+  // 3a. Read a feature off a drawn basic graph (line, parabola, hyperbola).
+  const GFEATURES = {
+    lin: { xi: 1, as: 0, tp: 0, inc: 'all real $x$' },
+    sq: { xi: 1, as: 0, tp: 1, inc: '$x>0$' },
+    inv: { xi: 0, as: 2, tp: 0, inc: null },
+  };
+  const GFACTS = [
+    ['is a straight line', ['lin']],
+    ['has its turning point at $(0\\,;0)$', ['sq']],
+    ['is symmetric about the $y$-axis', ['sq']],
+    ['has the $y$-axis as a vertical asymptote', ['inv']],
+    ['never cuts or touches either axis', ['inv']],
+    ['passes through the origin', ['lin', 'sq']],
+    ['is never below the $x$-axis', ['sq']],
+    ['has the $x$-axis as a horizontal asymptote', ['inv']],
+  ];
+  function gqFeature() {
+    const key = pick(['lin', 'sq', 'inv']), t = basicSpec(key), { svg } = bigFigure(t), F = GFEATURES[key];
+    const kind = pick(['fact', 'count', 'count', key === 'sq' ? 'inc' : 'count']);
+    const note = { svg, sub: kind, pts: t.pts };
+    if (kind === 'fact') {
+      const good = pick(GFACTS.filter(f => f[1].includes(key))), bad = shuffle(GFACTS.filter(f => !f[1].includes(key))).slice(0, 3);
+      const options = shuffle([{ tex: `The graph ${good[0]}`, ok: true }].concat(bad.map(f => ({ tex: `The graph ${f[0]}`, ok: false }))));
+      return { type: 'mc', prompt: `Which statement is true for the graph drawn?${GR.figure(svg)}`, options, ansTex: `\\text{The graph ${good[0].replace(/\$/g, '')}}`,
+        hint: 'Look for where the graph cuts the axes, where it turns, and which lines it never touches.',
+        steps: [`The graph drawn is ${t.why}.`, `Only one statement fits that shape.`], meta: { kind: 'feature', ...note } };
+    }
+    if (kind === 'inc') {
+      const options = shuffle([['$x>0$', 1], ['$x<0$', 0], ['all real $x$', 0], ['$x\\ne 0$', 0]].map(([tex, ok]) => ({ tex, ok: !!ok })));
+      return { type: 'mc', prompt: `For which values of $x$ is the graph drawn increasing?${GR.figure(svg)}`, options, ansTex: 'x>0',
+        hint: 'Move your finger along the graph from left to right: where does it rise?',
+        steps: ['Turning point at $(0\\,;0)$.', 'To the left of the turning point the graph falls; to the right it rises.', 'Increasing for $x>0$.'], meta: { kind: 'feature', ...note } };
+    }
+    const w = pick([['$x$-intercepts', 'xi'], ['asymptotes', 'as'], ['turning points', 'tp']]);
+    return { type: 'num', val: F[w[1]], ans: String(F[w[1]]), ansTex: String(F[w[1]]), prompt: `How many ${w[0]} does the graph drawn have?${GR.figure(svg)}`,
+      hint: 'Count them on the picture: only count a point or line the graph really reaches or approaches.',
+      steps: [`The graph drawn is ${t.why}.`, `Number of ${w[0]}: $${F[w[1]]}$.`], meta: { kind: 'feature', ...note } };
+  }
+  // 3b. Read the base of y = a^x from a marked point.
+  function gqReadBase() {
+    const [b, x0] = pick([[2, 1], [2, 2], [2, 3], [3, 1], [3, 2], [4, 1]]), y0 = b ** x0;
+    const K = GR.kit({ x: [-3, 3], y: [-1, 9], u: 30, uy: 22, m: { l: 30, t: 24, r: 18, b: 20 }, fs: 11, nums: { x: GR.ints(-3, 3), y: GR.ints(1, 8) } });
+    const lab = `(${x0} ; ${y0})`;
+    let body = K.frame() + K.curve(x => b ** x) + K.dot(x0, y0);
+    const spots = [[K.X(x0) - 28, K.Y(y0) - 4], [K.X(x0) - 30, K.Y(y0) + 14], [K.X(x0) + 30, K.Y(y0) + 14], [K.X(x0) - 36, K.Y(y0) + 4]];
+    const el = K.place(body, lab, spots);
+    if (!el) return gqReadBase();
+    const alt = `the graph of y equals a to the power x, rising from left to right through (0, 1), with the point (${x0}, ${y0}) marked`;
+    const svg = K.svgOf(body + el, alt);
+    return { type: 'num', val: b, ans: String(b), ansTex: String(b), prompt: `The graph of $y=a^{x}$, with $a>0$, is drawn with one point marked. Find $a$.${GR.figure(svg)}`,
+      hint: 'Substitute the marked point into $y=a^x$: the $x$-value is the exponent.',
+      steps: [`Point on the graph: $(${x0}\\,;${y0})$.`, `$${y0}=a^{${x0}}$ (substitute the point).`, `$${b}^{${x0}}=${y0}$ and $a>0$, so $a=${b}$.`], meta: { kind: 'readbase', pts: [[0, 1], [x0, y0]], svg } };
+  }
+  // 4. Table of values to graph: lines and parabolas with the sign mistakes.
+  function gqLinQuad() {
+    const lin = Math.random() < 0.5, c = Rnz(-2, 2);
+    let mk, eq, why;
+    if (lin) {
+      const m = pick([-2, -1, 1, 2]);
+      mk = (s, d) => { const mm = s * m, cc = d * c; return { eq: `y=${poly([mm, cc])}`, fn: x => mm * x + cc, alt: `a straight line that ${mm > 0 ? 'rises' : 'falls'} from left to right and cuts the y-axis at ${cc}`, pts: [[0, cc]].concat([-1, 1, -0.5, 0.5].filter(x => Math.abs(mm * x + cc) <= 2.9).slice(0, 2).map(x => [x, mm * x + cc])) }; };
+      why = t => `$x=0$ gives $y=${c}$ and $x=1$ gives $y=${m + c}$: a line through $(0\\,;${c})$ that ${m > 0 ? 'rises' : 'falls'}.`;
+    } else {
+      const a = pick([-1, 1]);
+      mk = (s, d) => { const aa = s * a, cc = d * c; return { eq: `y=${aa < 0 ? '-' : ''}x^2${sg(cc)}`, fn: x => aa * x * x + cc, alt: `${aa > 0 ? 'a U-shaped curve opening upwards' : 'an upside-down U-shaped curve opening downwards'} with its turning point at (0, ${cc})`, pts: [[0, cc], [0.5, aa / 4 + cc], [-0.5, aa / 4 + cc]] }; };
+      why = t => `$x=0$ gives $y=${c}$ and $x=\\pm 1$ gives $y=${a + c}$: a parabola opening ${a > 0 ? 'up' : 'down'} with turning point $(0\\,;${c})$.`;
+    }
+    const t = mk(1, 1), wrong = [mk(-1, 1), mk(1, -1), mk(-1, -1)];
+    const options = shuffle([optionFor(t, true)].concat(wrong.map(s => optionFor(s, false))));
+    return { type: 'mc', prompt: `A table of values is made for $${t.eq}$. Which graph shows these points joined up?`, options, ansTex: `\\text{Graph ${letterOf(options)}}`,
+      hint: 'Make the table yourself for $x=0$ and $x=1$, then see which graph passes through both points.',
+      steps: [why(), `Graph ${letterOf(options)} is the only one that passes through those points.`], meta: { kind: 'eq2graph', pts: t.pts, alts: options.map(o => o.tex) } };
+  }
+
+  // Transformations: f is drawn dashed, g solid.
+  const PARENTS = {
+    sq: { name: 'x^2', fn: x => x * x, tex: u => `(${u})^2`, pt: 'turning point', shape: (a) => a > 0 ? 'a U-shaped curve opening upwards' : 'an upside-down U-shaped curve opening downwards', at: 'turning point' },
+    abs: { name: '|x|', fn: x => Math.abs(x), tex: u => `|${u}|`, pt: 'turning point', shape: (a) => a > 0 ? 'a V-shaped curve opening upwards' : 'an upside-down V-shaped curve opening downwards', at: 'corner' },
+    sqrt: { name: '\\sqrt{x}', fn: x => Math.sqrt(x), tex: u => `\\sqrt{${u}}`, pt: 'starting point', shape: (a) => a > 0 ? 'a curve that starts at a point and rises to the right' : 'a curve that starts at a point and falls to the right', at: 'starting point' },
+  };
+  const tfAlt = (P, h, k, a) => `${P.shape(a)} with its ${P.at} at (${mn(h)}, ${mn(k)})`;
+  const tfTex = (P, h, k, a) => `${a < 0 ? '-' : ''}${P.tex(`x${h ? sg(-h) : ''}`)}${k ? sg(k) : ''}`;
+  function tfPicture(P, h, k, a, big) {
+    const K = GR.kit(big ? GR.TF_BIG : GR.TF_SMALL);
+    let body = K.frame() + K.curve(P.fn, 'ga-ln ga-dash ga-f') + K.curve(x => a * P.fn(x - h) + k) + K.dot(h, k);
+    if (big) body += `<line class="ga-ln ga-dash ga-f" x1="34" y1="11" x2="52" y2="11"/>${K.text(70, 11, 'f(x)')}<line class="ga-ln ga-k2" x1="94" y1="11" x2="112" y2="11"/>${K.text(130, 11, 'g(x)')}`;
+    return K.svgOf(body, tfAlt(P, h, k, a));
+  }
+  function tfDraw() {
+    const P = PARENTS[pick(['sq', 'sq', 'abs', 'sqrt'])];
+    const h = Rnz(-3, 3), k = Rnz(-3, 3), a = pick([1, 1, -1]);
+    return { P, h, k, a };
+  }
+  // The wrong g's: shift in the wrong direction, reflection missing or added, both shifts flipped.
+  const tfWrong = ({ h, k, a }) => {
+    const dirH = { h: -h, k, a }, dirK = { h, k: -k, a }, refl = { h, k, a: -a }, both = { h: -h, k: -k, a };
+    return [dirH, refl, pick([dirK, both])];
+  };
+  const tfSteps = ({ P, h, k, a }) => [
+    `${P.pt[0].toUpperCase() + P.pt.slice(1)} of $g$: $(${h}\\,;${k})$.`,
+    `$g(x)=${a < 0 ? '-' : ''}f(x-h)+k$ with $h=${h}$ and $k=${k}$${a < 0 ? ', and the graph is reflected in the $x$-axis' : ''}.`,
+    `$f(x${sg(-h)})$: the graph moves ${h > 0 ? 'right' : 'left'} ${Math.abs(h)}, because the shift is opposite to the sign in the bracket.`,
+  ];
+  const tfPts = ({ P, h, k, a }) => [[h, k], [h + 1, a * P.fn(1) + k]].concat(P === PARENTS.sqrt ? [] : [[h - 1, a * P.fn(-1) + k]]);
+  // 5a. Graph to equation: which g(x) is drawn?
+  function gqTfGraphToEq() {
+    const s = tfDraw(), svg = tfPicture(s.P, s.h, s.k, s.a, true);
+    const eqs = [s].concat(tfWrong(s)).map(v => `$g(x)=${tfTex(s.P, v.h, v.k, v.a)}$`);
+    const options = shuffle(eqs.map((tex, i) => ({ tex, ok: i === 0 })));
+    return { type: 'mc', prompt: `The dashed graph is $f(x)=${s.P.name}$. The solid graph is $g$. Which equation gives $g(x)$?${GR.figure(svg)}`, options, ansTex: eqs[0].replace(/\$/g, ''),
+      hint: 'Read the ' + s.P.pt + ' of $g$ first. Inside the bracket the sign is opposite: $f(x+2)$ moves left. Then check whether $g$ is reflected.',
+      steps: tfSteps(s), meta: { kind: 'tf-graph2eq', pts: tfPts(s), svg } };
+  }
+  // 5b. Graph to h and k.
+  function gqTfHK() {
+    const s = tfDraw(); s.a = 1;
+    const svg = tfPicture(s.P, s.h, s.k, 1, true);
+    const shape = `$g(x)=f(x-h)+k$`;
+    return { type: 'fields', prompt: `The dashed graph is $f(x)=${s.P.name}$. The solid graph is $g(x)=f(x-h)+k$. Find $h$ and $k$.${GR.figure(svg)}`,
+      fields: [{ label: 'h', name: 'h', ans: s.h }, { label: 'k', name: 'k', ans: s.k }], ansTex: `h=${s.h},\\ k=${s.k}`,
+      hint: `Read the ${s.P.pt} of $g$: it is $(h\\,;k)$. Careful: $f(x+2)$ means $h=-2$.`,
+      steps: tfSteps(s).slice(0, 2).concat([`So $h=${s.h}$ and $k=${s.k}$.`]), meta: { kind: 'tf-hk', pts: tfPts(s), svg } };
+  }
+  // 5c. Equation to graph: which picture is g?
+  function gqTfEqToGraph() {
+    const s = tfDraw(), tex = tfTex(s.P, s.h, s.k, s.a);
+    const all = [s].concat(tfWrong(s));
+    const options = shuffle(all.map((v, i) => figOpt(tfPicture(s.P, v.h, v.k, v.a, false), tfAlt(s.P, v.h, v.k, v.a), i === 0)));
+    return { type: 'mc', prompt: `The dashed graph is $f(x)=${s.P.name}$. Which solid graph is $g(x)=${tex}$?`, options, ansTex: `\\text{Graph ${letterOf(options)}}`,
+      hint: 'Find where the ' + s.P.pt + ' goes: the shift inside the bracket is opposite to its sign ($f(x-2)$ moves right), and a minus in front reflects the graph.',
+      steps: [`$g(x)=${a_(s)}f(x-h)+k$ with $h=${s.h}$ and $k=${s.k}$.`, `The ${s.P.pt} moves to $(${s.h}\\,;${s.k})$${s.a < 0 ? ', and the graph is reflected in the $x$-axis' : ''}.`, `Graph ${letterOf(options)} has its ${s.P.pt} there.`],
+      meta: { kind: 'tf-eq2graph', pts: tfPts(s), alts: options.map(o => o.tex) } };
+  }
+  const a_ = s => (s.a < 0 ? '-' : '');
+  const GQ = { gqEqToGraph, gqGraphToEq, gqFeature, gqReadBase, gqLinQuad, gqTfGraphToEq, gqTfHK, gqTfEqToGraph, onCurve, decodeWin };
+
+  const GQ_BASIC = [
+    () => gqLinQuad(),
+    () => pick([() => gqEqToGraph(['lin', 'sq', 'inv']), () => gqGraphToEq(['lin', 'sq', 'inv']), gqFeature])(),
+    () => pick([() => gqEqToGraph(['exp', 'dec']), () => gqGraphToEq(['exp', 'dec']), gqReadBase])(),
+  ];
+  function genBasicGraphs(kp){const k=wantKp(2,kp);
+ if(Math.random()<.5)return GQ_BASIC[k]();
+ if(k===0){const rules=[
+  ()=>{const m=Rnz(-3,3),c=R(-5,5);return {tex:poly([m,c]),xs:[-2,-1,0,1,2,3],f:x=>m*x+c,sub:x=>`${m}(${x})${c?sg(c):''}`}},
+  ()=>{const a=Rnz(-2,2),c=R(-6,6);return {tex:poly([a,0,c]),xs:[-3,-2,-1,0,1,2,3],f:x=>a*x*x+c,sub:x=>`${a}(${x})^2${c?sg(c):''}`}},
+  ()=>{const a=pick([6,8,12]),c=R(-3,3);return {tex:`\\frac{${a}}{x}${c?sg(c):''}`,xs:[-a,-2,-1,1,2,a/2,a].filter(v=>a%v===0),f:x=>a/x+c,sub:x=>`\\frac{${a}}{${x}}${c?sg(c):''}`}},
+  ()=>{const b=pick([2,3,5]);return {tex:`${b}^{x}`,xs:[0,1,2,3,4],f:x=>b**x,sub:x=>`${b}^{${x}}`}}];
+  const r=pick(rules)(),x=pick(r.xs),y=r.f(x),at=x<0?`(${x})`:`${x}`;
+  if(Math.random()<.5)return {type:'num',val:y,ans:String(y),ansTex:String(y),prompt:`A table of values is being made for $y=${r.tex}$. Find the missing $y$-value when $x=${x}$.`,hint:'Substitute the $x$-value into the rule and work out $y$.',steps:[`Substitute $x=${x}$: $y=${r.sub(at)}$`,`$y=${y}$, so the point is $(${x}\\,;${y})$`]};
+  const wrong=shuffle([y+1,y-1,y+2,y-2,-y,2*y].filter((v,i,a)=>v!==y&&a.indexOf(v)===i)).slice(0,3);
+  return {type:'mc',prompt:`Which point lies on the graph of $y=${r.tex}$?`,options:shuffle([[y,1]].concat(wrong.map(v=>[v,0])).map(([v,ok])=>({tex:`$(${x}\\,;${v})$`,ok:!!ok}))),ansTex:`(${x}\\,;${y})`,hint:'Substitute the $x$-value and see which $y$-value comes out.',steps:[`Substitute $x=${x}$: $y=${r.sub(at)}=${y}$`,`The point is $(${x}\\,;${y})$`]}}
+ const G={x:{tex:'x',xi:1,as:0,tp:0,why:'a straight line crossing the $x$-axis once, with no turning point and no asymptotes'},x2:{tex:'x^2',xi:1,as:0,tp:1,why:'a parabola that touches the $x$-axis once, at its turning point $(0\\,;0)$'},inv:{tex:'\\frac{1}{x}',xi:0,as:2,tp:0,why:'a hyperbola that never meets the axes: they are its two asymptotes'}};
+ if(k===1){const f=pick(Object.keys(G)),g=G[f];
+  if(Math.random()<.5){const FACTS=[['is a straight line',['x']],['has its turning point at $(0\\,;0)$',['x2']],['is symmetric about the $y$-axis',['x2']],['has the $y$-axis as a vertical asymptote',['inv']],['never cuts or touches either axis',['inv']],['passes through the origin',['x','x2']],['is never below the $x$-axis',['x2']],['has the $x$-axis as a horizontal asymptote',['inv']]];
+   const good=pick(FACTS.filter(q=>q[1].includes(f))),bad=shuffle(FACTS.filter(q=>!q[1].includes(f))).slice(0,3);
+   return {type:'mc',prompt:`Which statement is true for the graph of $y=${g.tex}$?`,options:shuffle([[good,1]].concat(bad.map(b=>[b,0])).map(([q,ok])=>({tex:`The graph ${q[0]}`,ok:!!ok}))),ansTex:`\\text{The graph ${good[0].replace(/\$/g,'')}}`,hint:'Picture the basic shape and its features: intercepts, turning point, asymptotes.',steps:[`$y=${g.tex}$ is ${g.why}`,`Only one of the statements matches that shape`]}}
+  const w=pick([['$x$-intercepts','xi'],['asymptotes','as'],['turning points','tp']]);
+  return {type:'num',val:g[w[1]],ans:String(g[w[1]]),ansTex:String(g[w[1]]),prompt:`How many ${w[0]} does the graph of $y=${g.tex}$ have?`,hint:'Picture the basic shape and count.',steps:[`$y=${g.tex}$ is ${g.why}`,`Number of ${w[0]}: $${g[w[1]]}$`]}}
+ if(Math.random()<.5){let b,x0;do{b=R(2,5);x0=R(1,3)}while(b**x0>130);const y0=b**x0;
+  return {type:'num',val:b,ans:String(b),ansTex:String(b),prompt:`The graph of $y=a^{x}$, with $a>0$, passes through the point $(${x0}\\,;${y0})$. Find $a$.`,hint:'Substitute the point: the $x$-value is the exponent and the $y$-value is the answer.',steps:[`$${y0}=a^{${x0}}$ (substitute the point)`,`$${b}^{${x0}}=${y0}$ and $a>0$, so $a=${b}$`]}}
+ const a=pick([2,3,4,[1,2],[1,3],[1,4]]),up=!Array.isArray(a),aTex=up?String(a):`\\frac{${a[0]}}{${a[1]}}`;
+ const combos=[[1,1],[0,1],[1,0],[0,0]],txt=([u,p])=>`It is ${u?'increasing':'decreasing'} for all $x$ and passes through ${p?'$(0\\,;1)$':'$(1\\,;0)$'}`;
+ return {type:'mc',prompt:`Which statement is true for the graph of $y=\\left(${aTex}\\right)^{x}$?`,options:shuffle(combos.map(c=>({tex:txt(c),ok:c[0]===(up?1:0)&&c[1]===1}))),ansTex:'\\text{'+txt([up?1:0,1]).replace(/\$/g,'')+'}',hint:'$a^0=1$ for every base. Is the base bigger or smaller than 1?',steps:[`$a^0=1$, so the graph passes through $(0\\,;1)$`,up?`The base ${a} is bigger than 1, so the graph is increasing`:`The base is between 0 and 1, so the graph is decreasing`]}}
+
   const GENERATORS = {
     'exp-solve': genExpSolve,
     'graph-ineq': genGraphIneq,
@@ -3634,6 +3936,7 @@
     'finance-n': genFinanceN,
     'hyperbola': genHyperbola,
     'exp-graph': genExpGraph,
+    'basic-graphs': genBasicGraphs,
     'log-graph': genLogGraph,
     'cubic-graph': genCubicGraph,
     'avg-gradient': genAvgGradient,
@@ -3687,7 +3990,7 @@
     'seq-infinite': 2, 'seq-sum-proof': 2, 'seq-mixed': 2,
     'quad-k': 2, 'nature-of-roots': 3, 'simultaneous-nonlinear': 2,
     'growth-decay': 3, 'nominal-effective': 2, 'annuity-fv': 2, 'annuity-pv': 2, 'finance-n': 2,
-    'hyperbola': 2, 'exp-graph': 3, 'log-graph': 2, 'cubic-graph': 2,
+    'basic-graphs': 3, 'hyperbola': 2, 'exp-graph': 3, 'log-graph': 2, 'cubic-graph': 2,
     'avg-gradient': 2, 'first-principles': 3, 'power-rule': 2, 'tangent-calc': 2,
     'cubic-derivative': 2, 'derivative-graph': 2, 'optimisation': 2,
     'venn': 2, 'dep-indep': 2, 'trees-tables': 2, 'counting': 2, 'word-arrangements': 2, 'count-prob': 2,
@@ -3729,7 +4032,7 @@
     }
   }
 
-  const CapsGen = { GENERATORS, BRANCHED, attach, wantKp, FIG, GF, LAY, scene, plotFig };
+  const CapsGen = { GENERATORS, BRANCHED, attach, wantKp, FIG, GF, LAY, scene, plotFig, GQ };
   if (typeof module !== 'undefined' && module.exports) module.exports = CapsGen;
   root.CapsGen = CapsGen;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

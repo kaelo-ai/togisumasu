@@ -133,6 +133,7 @@ const TOPICS = [
     notes: p('Decide which kind of pattern you have before you choose a formula. A question may mix a quadratic sequence with a series, or ask which term is the first to pass a value.') },
 
   // Unit 3
+  { id: 'basic-graphs', unit: 'c3', existing: true },
   { id: 'transform', unit: 'c3', existing: true },
   { id: 'vertex', unit: 'c3', existing: true },
   { id: 'hyperbola', unit: 'c3', name: 'Hyperbolas $y=\\frac{a}{x+p}+q$', pre: ['rational-expr', 'transform'],
