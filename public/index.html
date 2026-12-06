@@ -173,6 +173,19 @@ code{font-family:var(--f-mono);font-size:.88em;background:var(--grid);padding:.0
 .opt.ok{border-color:var(--good);background:var(--good-soft)}
 .opt.no{border-color:var(--bad);background:var(--bad-soft)}
 .opt:disabled{cursor:default}
+.gfig,.optfig{--ga1:#D99A00;--ga2:#3B7DDD;--ga3:#1F9D63;--ga4:#9A5BC6;color:var(--ink)}
+.gfig{margin:12px 0 4px;text-align:center}
+.gfig .ga-svg{display:block;margin:0 auto;width:100%;max-width:340px;height:auto}
+.gfig .ga-svg,.optfig .ga-svg{background:var(--surface);border:1px solid var(--line);border-radius:8px}
+.ga-grid{stroke:currentColor;stroke-opacity:.13;stroke-width:1}
+.ga-n{fill:var(--muted);font-family:var(--f-mono,ui-monospace,monospace)}
+.ga-lb{fill:var(--ink);font-weight:600}
+.ga-ln.ga-dash.ga-f{stroke:var(--muted);stroke-width:1.8}
+.opts.figopts{grid-template-columns:1fr 1fr}
+.opt.hasfig{position:relative;grid-template-columns:1fr;justify-items:center;padding:8px;min-height:44px;overflow:hidden}
+.opt.hasfig .k{position:absolute;top:8px;left:8px;z-index:1}
+.optfig{display:block;width:100%}
+.optfig .ga-svg{display:block;width:100%;height:auto;max-height:190px}
 .actions{margin-top:14px}
 details.help{font-size:.84rem;color:var(--muted)}
 details.help summary{cursor:pointer;width:max-content}
@@ -1001,7 +1014,7 @@ async function mountExample(){const s=SKM[view.id],host=$('#exHost');if(!host)re
   if(!host.isConnected)return;
   const kp=Mastery.currentKp(Store.data,s.id,catView());const total=(s.kps||[]).length;const part=kp&&total?`Part ${kp.position+1} of ${total}: ${esc(kp.name)}`:'Worked example';
   host.innerHTML=exampleCard(q,'Worked example',part);typeset(host)}
-function ansDisplay(q){if(q.type==='mc'){const o=q.options.find(o=>o.ok);return o.tex}
+function ansDisplay(q){if(q.type==='mc'){const i=q.options.findIndex(o=>o.ok),o=q.options[i];return o.fig?`Graph ${'ABCD'[i]}: ${esc(o.tex)}`:o.tex}
   if(q.type==='geom')return q.chain.map((step,i)=>{const st=q.statements.find(s=>s.id===step.statement),rs=q.reasons.find(s=>s.id===step.reason);return `${i+1}. ${esc(st?st.text:'')} (${esc(rs?rs.text:'')})`}).join('<br>');
   if(q.type==='fields')return q.fields.map(f=>`$${f.label}=${f.ansTex!=null?f.ansTex:f.ans}$`).join(', ');return `$${q.ansTex}$`}
 function lockHTML(id,a){if(a.why==='pre'&&a.held){const names=a.miss.map(p=>`<b>${esc(SKM[p].name)}</b>`).join(' and ');return `<div class="lock"><div class="eyebrow">Needs a prerequisite</div><h3>Needs ${a.miss.map(p=>esc(SKM[p].name)).join(' and ')}</h3><p>You have already mastered this topic. It will count as mastered in this course once ${names} ${a.miss.length>1?'are':'is'} mastered. Your progress is kept.</p><div class="row">${a.miss.map(p=>`<button class="btn${p===a.miss[0]?' primary':''}" type="button" data-skill="${p}">Go to ${esc(SKM[p].name)}</button>`).join('')}</div></div>`}if(a.why==='pre')return `<div class="lock"><div class="eyebrow">Locked</div><h3>Master the prerequisites first</h3><p>This topic builds on ${a.miss.map(p=>`<b>${esc(SKM[p].name)}</b>`).join(' and ')}. Practice opens as soon as ${a.miss.length>1?'they are':'it is'} mastered. You can read the Learn tab any time.</p><div class="row">${a.miss.map(p=>`<button class="btn${p===a.miss[0]?' primary':''}" type="button" data-skill="${p}">Go to ${esc(SKM[p].name)}</button>`).join('')}</div></div>`;
@@ -1057,7 +1070,7 @@ function syncPrevBtn(){const btn=$('#qPrev');if(!btn)return;const show=ReviewHis
 function closeReview(){qReviewI=-1;const rev=$('#qReview');if(rev){rev.hidden=true;rev.innerHTML=''}const sessHost=$('#sessHost');if(sessHost)sessHost.classList.remove('is-reviewing');const app=$('#app');if(app)app.classList.remove('is-reviewing');const sq=$('#sq');if(sq)sq.hidden=false;const ph=$('#pHost');if(ph)ph.hidden=false;syncPrevBtn()}
 function openReview(i){if(i<0||!qHist.items[i]){closeReview();return}qReviewI=i;const host=$('#qReview');if(!host)return;const sessHost=$('#sessHost');if(sessHost)sessHost.classList.add('is-reviewing');else if($('#app'))$('#app').classList.add('is-reviewing');const sq=$('#sq');if(sq)sq.hidden=true;const ph=$('#pHost');if(ph)ph.hidden=true;host.hidden=false;host.innerHTML=ReviewHistory.card(qHist.items[i],{index:i,total:qHist.items.length});typeset(host);const back=host.querySelector('#qReviewBack');if(back){back.onclick=()=>closeReview();back.focus({preventScroll:true})}const older=host.querySelector('#qReviewOlder');if(older)older.onclick=()=>openReview(i-1);const newer=host.querySelector('#qReviewNewer');if(newer)newer.onclick=()=>openReview(i+1);syncPrevBtn();window.scrollTo(0,0)}
 function goPrevQuestion(){if(canGoKeyIdea()){sess.keyIdeaReturn();window.scrollTo(0,0);return}if(!ReviewHistory.canGoPrev(qHist,qReviewI,liveQuestionAnswered()))return;if(qReviewI>=0){openReview(qReviewI-1);return}openReview(ReviewHistory.startIndex(qHist,liveQuestionAnswered()))}
-function givenText(q,inp){if(inp==null)return '<em>Skipped</em>';if(q.type==='mc')return q.options[inp].tex;
+function givenText(q,inp){if(inp==null)return '<em>Skipped</em>';if(q.type==='mc'){const o=q.options[inp];return o.fig?`Graph ${'ABCD'[inp]}: ${esc(o.tex)}`:o.tex}
   if(q.type==='geom')return Array.isArray(inp)?inp.map((step,i)=>`${i+1}. ${esc((q.statements.find(s=>s.id===step.statement)||{}).text||step.statement)} (${esc((q.reasons.find(s=>s.id===step.reason)||{}).text||step.reason)})`).join('<br>'):'';
   if(q.type==='fields')return q.fields.map((f,i)=>`$${f.label}=$ <code>${esc(inp[i])}</code>`).join(', ');return `<code>${esc(inp)}</code>`}
 async function similarBankQuestion(q){
@@ -1070,7 +1083,7 @@ async function similarBankQuestion(q){
 }
 function mountQuestion(host,q,ctx){let done=false,sel=null,lastIn=null,geomChain=[],usedHint=false,tick=null;const startedAt=Date.now();const elapsed=()=>Date.now()-startedAt;const inputs=()=>[...host.querySelectorAll('.mathin')];
   const geomUI=q.type==='geom'?`<div class="geom"><div class="row"><label>Statement <select id="geomStmt">${q.statements.map(s=>`<option value="${esc(s.id)}">${esc(plainTex(s.text))}</option>`).join('')}</select></label><label>Reason <select id="geomReason">${q.reasons.map(s=>`<option value="${esc(s.id)}">${esc(plainTex(s.text))}</option>`).join('')}</select></label><button class="btn" type="button" id="geomAdd">Add step</button></div><ol id="geomChain" class="steps"></ol><p class="gnote">Add the statements in order. Each one needs the reason you would write next to it.</p></div>`:'';
-  const ui=q.type==='geom'?geomUI:q.type==='mc'?`<div class="opts" role="group" aria-label="Choices">${q.options.map((o,i)=>`<button class="opt" type="button" aria-pressed="false" data-i="${i}"><span class="k">${'ABCD'[i]}</span><span>${o.tex}</span></button>`).join('')}</div>`
+  const ui=q.type==='geom'?geomUI:q.type==='mc'?`<div class="opts${q.options.some(o=>o.fig)?' figopts':''}" role="group" aria-label="Choices">${q.options.map((o,i)=>o.fig?`<button class="opt hasfig" type="button" aria-pressed="false" data-i="${i}" aria-label="Graph ${'ABCD'[i]}: ${esc(o.tex)}"><span class="k" aria-hidden="true">${'ABCD'[i]}</span><span class="optfig" aria-hidden="true">${o.fig}</span></button>`:`<button class="opt" type="button" aria-pressed="false" data-i="${i}"><span class="k">${'ABCD'[i]}</span><span>${o.tex}</span></button>`).join('')}</div>`
    :q.type==='fields'?`<div class="fields">${q.fields.map((f,i)=>`<label class="field" for="qf${i}"><span class="fl">$${f.label}=$</span><input class="mathin" id="qf${i}" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></label>`).join('')}</div>${keys(true)}${help()}`
    :`<label class="l" for="qIn">Your answer</label><input class="mathin" id="qIn" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="${PH[q.type]}"><div class="preview" id="qPrev" aria-live="polite"></div>${keys(q.type==='set'||q.type==='num')}${help()}`;
   const acts=ctx.test?`<button class="btn primary" type="button" id="qCheck">Submit answer</button><button class="btn ghost" type="button" id="qGive">I don't know</button>`

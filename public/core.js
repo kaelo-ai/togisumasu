@@ -353,7 +353,8 @@ anims:['basic-shapes']});
 S({id:'transform',unit:'D',name:'Transformations of graphs',pre:['func-eval','lines','basic-graphs'],paul:P+'Transformations.aspx',os:['Precalculus 1.5',OSP+'1-5-transformation-of-functions'],
 notes:`$$g(x)=a\\,f(x-h)+k$$<p>$h$ shifts right (left if negative), $k$ shifts up (down if negative), $a<0$ reflects across the $x$-axis, and $|a|>1$ stretches vertically. The horizontal shift runs opposite to the sign you see: $f(x-3)$ moves right.</p>`,
 anims:['graph-transform'],
-gen(){const bases=[['x^2',u=>`(${u})^2`],['\\sqrt{x}',u=>`\\sqrt{${u}}`],['|x|',u=>`|${u}|`],['x^3',u=>`(${u})^3`]];const [bn,bf]=pick(bases);const h=Rnz(-5,5),k=Rnz(-6,6),a=pick([1,-1,2,-1]);
+gen(){const CG=globalThis.CapsGen;if(CG&&CG.GQ&&Math.random()<.75)return pick([CG.GQ.gqTfGraphToEq,CG.GQ.gqTfHK,CG.GQ.gqTfEqToGraph])();
+ const bases=[['x^2',u=>`(${u})^2`],['\\sqrt{x}',u=>`\\sqrt{${u}}`],['|x|',u=>`|${u}|`],['x^3',u=>`(${u})^3`]];const [bn,bf]=pick(bases);const h=Rnz(-5,5),k=Rnz(-6,6),a=pick([1,-1,2,-1]);
  const g=`${a===1?'':a===-1?'-':a}${bf(`x${sg(-h)}`)}${sg(k)}`;const d=(H,K,A)=>[H>0?`right ${H}`:`left ${-H}`,A<0?'reflect across the $x$-axis':null,Math.abs(A)===2?'stretch vertically by 2':null,K>0?`up ${K}`:`down ${-K}`].filter(Boolean).join(', ');
  const opts=[[d(h,k,a),1],[d(-h,k,a),0],[d(h,-k,a),0],[d(-h,-k,a),0]];
  return {type:'mc',prompt:`How is $g(x)=${g}$ obtained from $f(x)=${bn}$?`,options:shuffle(opts.map(([t,ok])=>({tex:t[0].toUpperCase()+t.slice(1),ok:!!ok}))),ansTex:'\\text{'+d(h,k,a).replace(/\$/g,'')+'}',hint:'Inside the function affects $x$ (opposite direction). Outside affects $y$.',
