@@ -18,6 +18,7 @@ const quizEngine = require('./quiz.js');
 const examStyle = require('./exam-style.js');
 const keys = require('./keys.js');
 const email = require('./email.js');
+const potd = require('./potd.js');
 
 const PORT = Number(process.env.PORT || 3000);
 const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data');
@@ -270,11 +271,11 @@ function send(res, status, body, headers = {}) {
   });
   res.end(isJson ? JSON.stringify(body) : body);
 }
-function readJson(req) {
+function readJson(req, maxBody = MAX_BODY) {
   return new Promise((resolve, reject) => {
     if (!/^application\/json\b/i.test(req.headers['content-type'] || '')) return reject(Object.assign(new Error('Send JSON'), { status: 415 }));
     let size = 0; const chunks = [];
-    req.on('data', c => { size += c.length; if (size > MAX_BODY) { reject(Object.assign(new Error('Too large'), { status: 413 })); req.destroy(); } else chunks.push(c); });
+    req.on('data', c => { size += c.length; if (size > maxBody) { reject(Object.assign(new Error('Too large'), { status: 413 })); req.destroy(); } else chunks.push(c); });
     req.on('end', () => { try { resolve(JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}')); } catch { reject(Object.assign(new Error('Invalid JSON'), { status: 400 })); } });
     req.on('error', reject);
   });
@@ -738,6 +739,21 @@ async function api(req, res, url) {
   const route = `${req.method} ${url.pathname}`;
 
   if (route === 'GET /api/health') return send(res, 200, { ok: true });
+
+  // Problem of the day: open to everyone, so no account, no stored data and never a model.
+  // Marking, the memo and the repair path are all read from the database (potd.js).
+  if (route === 'GET /api/potd') {
+    if (rateLimited('potd:' + clientIp(req), 300)) return send(res, 429, { error: 'Too many requests. Try again in a few minutes.' });
+    try { return send(res, 200, { potd: potd.today(db, url.searchParams.get('course')) }); }
+    catch (err) { return send(res, err.status || 500, { error: err.status ? err.message : 'Could not load the problem of the day.' }); }
+  }
+  if (route === 'POST /api/potd/check') {
+    if (rateLimited('potdcheck:' + clientIp(req), 60)) return send(res, 429, { error: 'Too many attempts. Try again in a few minutes.' });
+    try {
+      const body = await readJson(req, 2048);
+      return send(res, 200, potd.checkAnswer(db, body, body && body.course));
+    } catch (err) { return send(res, err.status || 500, { error: err.status ? err.message : 'Could not check that answer.' }); }
+  }
 
   if (route === 'GET /api/auth/config') return send(res, 200, { registration: ALLOW_REGISTRATION, ai: AI.enabled, verifyEmail: verificationRequired() });
 

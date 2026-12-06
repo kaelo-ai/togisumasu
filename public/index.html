@@ -517,6 +517,29 @@ details.help ul{margin:6px 0 0;padding-left:18px}
 .notes.washi-paper{padding:24px;margin-top:22px;max-width:65ch}
 .authcard.washi-paper{background:var(--paper)}
 
+/* ---------- problem of the day (TOG-44) ---------- */
+.potd .qcard{margin-top:6px;max-width:760px;padding:clamp(16px,3vw,26px)}
+.potd .qmeta .tag{background:var(--accent);color:var(--accent-ink);padding:1px 9px;border-radius:99px}
+.potd .prompt{overflow-x:auto}
+.potd .prompt svg.fig{display:block;max-width:min(100%,440px);height:auto;margin:12px auto 0}
+.potd .answer{margin-top:14px}
+.potd-res{margin-top:16px;border-top:1px dashed var(--paper-line);padding-top:14px}
+.potd-res .verdict{font-size:1.4rem}
+.potd-seal{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:8px;background:var(--good);color:#fff;font-family:var(--f-display);font-size:1.05rem}
+@media (prefers-reduced-motion:no-preference){.potd-res.ok .potd-seal{animation:potdpop .5s cubic-bezier(.2,1.4,.4,1)}@keyframes potdpop{from{transform:scale(.4) rotate(-14deg);opacity:0}}}
+.potd-path{margin-top:18px}
+.potd-path .eyebrow{margin-bottom:6px}
+.potdmapwrap{margin:10px 0 6px;padding:8px;border:1px solid var(--paper-line);border-radius:10px;background:var(--paper-input,var(--surface));overflow-x:auto;text-align:center}
+.potdmap{display:block;margin:0 auto;max-width:100%;height:auto}
+.potdmap .node{cursor:default}.potdmap .node .lbl{font-size:11.5px}
+.potdmap .node.base .box,.potdmap .node.open .box{fill:var(--surface);stroke:var(--muted)}
+.potdmap .potdtag{font:700 9.5px var(--f-mono);letter-spacing:.05em;fill:var(--muted)}.potdmap .potdtag.rp{fill:var(--bad)}
+.potdmap .edge.up{stroke:var(--bad)}
+.potd-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.76rem;color:var(--paper-muted,var(--muted))}
+.potd-legend i{display:inline-block;width:12px;height:12px;border-radius:3px;border:1.5px solid var(--muted);margin-right:5px;vertical-align:-2px}
+.potd-legend i.rp{background:var(--bad-soft);border-color:var(--bad)}
+.potd-cta{margin-top:14px}
+@media (max-width:420px){.potd-cta .btn{flex:1 1 100%}}
 /* ---------- landing ---------- */
 .landing{margin-top:clamp(18px,4vw,48px)}
 .landing-hero{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(300px,.88fr);gap:clamp(26px,5vw,72px);align-items:center;min-height:calc(100vh - 160px);padding-bottom:clamp(40px,7vw,96px)}
@@ -694,6 +717,7 @@ window.MathJax={tex:{inlineMath:[['$','$'],['\\(','\\)']]},svg:{fontCache:'globa
 <script src="/pace.js"></script>
 <script src="/review-history.js"></script>
 <script src="/memo-solution.js"></script>
+<script src="/potd.js"></script>
 <script src="/shelf-layout.js"></script>
 <script src="/course-catalog.js"></script>
 <script src="/courses.js"></script>
@@ -896,7 +920,7 @@ function render(){if(view.name!=='exam'&&window.ExamUI)ExamUI.stop();renderStats
   if(view.name==='auth'){app.innerHTML=authHTML(view);const f=$('#authForm input, #forgotForm input, #resetForm input');if(f)f.focus();return}
   if(view.name==='verify'){app.innerHTML=verifyHTML(view);if(view.token&&!view.error&&!view.pending){view.pending=true;consumeVerify(view.token)}return}
   if(view.name==='reset'){app.innerHTML=resetHTML(view);const f=$('#resetForm input');if(f)f.focus();return}
-  if(view.name==='landing'){app.innerHTML=landingHTML();typeset(app);mountHowSteps();return}
+  if(view.name==='landing'){app.innerHTML=landingHTML();typeset(app);mountHowSteps();mountPotd();return}
   if(view.name==='home'){G.refill=Object.keys(REFILL).length?REFILL:null;REFILL={};app.innerHTML=homeHTML()}
   else if(view.name==='skill')app.innerHTML=skillHTML(view.id,view.tab);
   else if(view.name==='session')app.innerHTML=`<div id="sessHost"></div>`;
@@ -1526,6 +1550,7 @@ function landingHTML(){
         <div class="row landing-actions">
           <button class="btn primary" type="button" data-auth="login">Sign in</button>
           ${join}
+          <a class="btn ghost" href="#potd">Try today’s problem</a>
           <a class="btn ghost" href="#how">How it works</a>
         </div>
         ${joinNote}
@@ -1543,6 +1568,12 @@ function landingHTML(){
         </ol>
         <div class="sample-foot"><span>Algebra</span><span>Mastery</span><span>One idea at a time</span></div>
       </div>
+    </section>
+    <section class="landing-section potd" id="potd" aria-labelledby="potdH">
+      <div class="eyebrow">Problem of the day · Grade 12 Maths</div>
+      <h2 id="potdH">Try today’s problem.</h2>
+      <p>A real past-paper question, the same for everyone, with no account needed. You get one try a day.</p>
+      <div id="potdHost" class="potd-host"><p class="gnote">Loading today’s problem…</p></div>
     </section>
     <section class="landing-section" id="how">
       <div class="eyebrow">How it works</div>
@@ -1656,12 +1687,65 @@ function pathInsideApp(){
   if(base && (path===base || path.startsWith(base+'/'))) path=path.slice(base.length) || '/';
   return path.replace(/\/$/,'') || '/';
 }
+/* ---- Problem of the day (TOG-44): open to everyone, no account, never a model ---- */
+const POTD_COURSE='gr12-caps';
+const potdDay=d=>{try{return new Date(d+'T12:00:00Z').toLocaleDateString('en-ZA',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'})}catch(e){return d}};
+function potdResultHTML(t,rec){
+  if(rec.correct)return `<div class="potd-res ok"><div class="verdict ok"><span class="potd-seal" aria-hidden="true">研</span>Correct</div>
+    <p>Well done. That was a real ${esc(t.label)} question, worth ${t.marks} mark${t.marks===1?'':'s'}. Sign up and Togi will keep the next one coming.</p>
+    <div class="row potd-cta">${REG_OPEN?'<button class="btn primary" type="button" data-auth="register">Create a free account</button>':''}<button class="btn ghost" type="button" data-auth="login">Sign in</button></div>
+    <p class="gnote">A new problem arrives at midnight, South African time.</p></div>`;
+  const sol=rec.solution?MemoSolution.html(rec.solution,true):'';
+  const path=rec.repair&&rec.repair.nodes&&rec.repair.nodes.length?`<div class="potd-path"><div class="eyebrow">What this builds on</div><p class="gnote" style="margin:0">${esc(Potd.explain(rec.repair))}</p>
+    <div class="potdmapwrap" id="potdMapWrap"></div>
+    <div class="potd-legend" aria-hidden="true"><span><i class="rp"></i>Repair</span><span><i></i>Builds on</span><span>Work from the top down</span></div></div>`:'';
+  const start=rec.repair&&rec.repair.primary?`<div class="row potd-cta"><button class="btn primary" type="button" id="potdStart">${REG_OPEN?'Start on this path':'Sign in to start on this path'}</button><button class="btn ghost" type="button" data-auth="login">Sign in</button></div><p class="gnote">${REG_OPEN?'You will sign up, then land on the first topic of this path, with the path set as your goal.':'Sign in and you will land on the first topic of this path.'}</p>`:`<div class="row potd-cta">${REG_OPEN?'<button class="btn primary" type="button" data-auth="register">Create a free account</button>':''}<button class="btn ghost" type="button" data-auth="login">Sign in</button></div>`;
+  return `<div class="potd-res no"><div class="verdict no">Not quite</div>
+    ${rec.memoAnswer?`<div class="ansline"><b>Answer:</b> ${esc(rec.memoAnswer)}</div>`:''}${sol}${path}${start}
+    <p class="gnote">A new problem arrives at midnight, South African time.</p></div>`}
+function potdPaintResult(host,t,rec){const out=host.querySelector('#potdOut');out.innerHTML=potdResultHTML(t,rec);
+  const wrap=out.querySelector('#potdMapWrap');if(wrap){const avail=Math.min(Math.round(wrap.clientWidth-18),720);wrap.innerHTML=Potd.mapSVG(rec.repair,avail)}
+  const st=out.querySelector('#potdStart');if(st)st.onclick=()=>{const note=Potd.makeHandoff(t.course,rec.repair);if(note)Potd.saveHandoff(localStorage,note);go({name:'auth',mode:REG_OPEN?'register':'login'})};
+  typeset(out)}
+async function mountPotd(){
+  const host=$('#potdHost');if(!host)return;
+  let t;try{t=(await API.req('GET','/api/potd?course='+POTD_COURSE)).potd}catch(e){if(host.isConnected)host.innerHTML='<p class="warn">Today’s problem could not load.</p><button class="btn ghost sm" type="button" id="potdRetry">Try again</button>';const r=$('#potdRetry');if(r)r.onclick=()=>{host.innerHTML='<p class="gnote">Loading today’s problem…</p>';mountPotd()};return}
+  if(!host.isConnected)return;
+  const done=Potd.readAttempt(localStorage,t.date,t.course);
+  host.innerHTML=`<article class="qcard washi-paper potdcard"><div class="qmeta"><span class="tag">Problem of the day</span><span>${esc(potdDay(t.date))} · ${esc(t.label)} · ${t.marks} mark${t.marks===1?'':'s'}</span></div>
+    <div class="prompt">${t.prompt}</div>
+    <div class="answer"><label class="l" for="potdIn">Your answer</label><input class="mathin" id="potdIn" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" maxlength="120" placeholder="${PH[t.kind==='expr'?'expr':'num']||'e.g. 3/4, -2, sqrt(3)/2'}"${done?` value="${esc(done.answer)}" readonly`:''}><div class="preview" id="potdPrev" aria-live="polite"></div>${done?'':keys(false)+help()}</div>
+    <div class="actions row">${done?'':'<button class="btn primary" type="button" id="potdCheck">Check</button>'}</div>
+    <div id="potdOut" aria-live="polite"></div>
+    <p class="gnote">${done?'You have had today’s try. Your result stays here on this device.':'No account needed. One try a day. Nothing is saved except in this browser.'}</p></article>`;
+  typeset(host);
+  const inp=host.querySelector('#potdIn'),prev=host.querySelector('#potdPrev');
+  if(done){inp.classList.add(done.correct?'ok':'no');potdPaintResult(host,t,done);typeset(host);return}
+  let pt;inp.addEventListener('input',()=>{clearTimeout(pt);pt=setTimeout(()=>{const v=inp.value;if(!v.trim()){prev.innerHTML='';return}try{prev.innerHTML='\\('+toTex(parse(v))+'\\)';typeset(prev)}catch(e){prev.innerHTML=`<span class="pe">${esc(e.message)}</span>`}},220)});
+  host.querySelectorAll('.key').forEach(k=>k.onclick=()=>{const ins=k.dataset.k,s0=inp.selectionStart??inp.value.length,s1=inp.selectionEnd??s0;inp.value=inp.value.slice(0,s0)+ins+inp.value.slice(s1);const pos=s0+(ins.endsWith('()')?ins.length-1:ins.length);inp.focus();inp.setSelectionRange(pos,pos);inp.dispatchEvent(new Event('input'))});
+  const btn=host.querySelector('#potdCheck'),err=document.createElement('p');err.className='warn';err.setAttribute('role','alert');btn.parentNode.after(err);
+  let busy=false;const check=async()=>{if(busy)return;const v=inp.value.trim();err.textContent='';if(!v){err.textContent='Type an answer first.';return}
+    busy=true;btn.disabled=true;btn.textContent='Checking…';
+    try{const r=await API.req('POST','/api/potd/check',{course:t.course,id:t.id,answer:v});const rec=Potd.saveAttempt(localStorage,t.date,t.course,t,v,r)||{correct:r.correct,answer:v,solution:r.solution,memoAnswer:r.answer,repair:r.repair};
+      inp.readOnly=true;inp.classList.add(rec.correct?'ok':'no');btn.style.display='none';host.querySelectorAll('.keys,.help').forEach(x=>x.remove());prev.innerHTML='';potdPaintResult(host,t,rec);
+      const note=host.querySelector('.potdcard>.gnote:last-child');if(note)note.textContent='That was today’s try. Your result stays here on this device.'}
+    catch(x){err.textContent=x.status===422?x.message:x.message||'Could not check that. Try again.';busy=false;btn.disabled=false;btn.textContent='Check'}};
+  btn.onclick=check;inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();check()}})}
+// After signing in or up: a path started from the problem of the day becomes the goal and opens its first topic.
+async function afterAuth(){
+  const note=window.Potd&&Potd.takeHandoff(localStorage);
+  if(note){try{
+    if(note.course!==COURSE)await loadCatalog(note.course);
+    if(SKM[note.topic]){Store.data=MemoryMap.setGoalTopic(Store.data,courseId(),note.topic);Store.save();
+      const p=goalPathOf(note.topic);go({name:'skill',id:(p&&p.next)||note.topic});return}
+  }catch(e){}}
+  go({name:'home'})}
 async function consumeVerify(token){
   try{
     const r=await API.req('POST','/api/auth/verify',{token});
     USER=r.user;await loadCatalog();await Store.load();sess=null;quiz=null;
     history.replaceState({},'',bp('/')+(location.hash||''));
-    go({name:'home'});
+    await afterAuth();
   }catch(x){go({name:'verify',error:x.message})}
 }
 document.addEventListener('click',e=>{const a=e.target.closest('[data-auth]');if(a)go({name:'auth',mode:a.dataset.auth})});
@@ -1708,7 +1792,7 @@ document.addEventListener('submit',async e=>{
   try{
     const r=await API.req('POST','/api/auth/'+mode,body);
     if(mode==='register'&&!(r&&r.user)){go({name:'auth',mode:'check-email',email:body.email});return}
-    USER=r.user;await loadCatalog();await Store.load();sess=null;quiz=null;go({name:'home'})
+    USER=r.user;await loadCatalog();await Store.load();sess=null;quiz=null;await afterAuth()
   }
   catch(x){err.textContent=x.message;btn.disabled=false;btn.textContent=mode==='register'?'Create account':'Sign in'}});
 async function logout(){if(Store.dirty)await Store.push();try{await API.req('POST','/api/auth/logout')}catch(e){}

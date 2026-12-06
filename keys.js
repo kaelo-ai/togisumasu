@@ -5,7 +5,9 @@
 'use strict';
 const fs = require('node:fs');
 const path = require('node:path');
-const ai = require('./ai.js');
+// The model client is loaded only when an offline solve runs, so marking an answer never pulls it in.
+let aiModule = null;
+const ai = () => aiModule || (aiModule = require('./ai.js'));
 const core = require('./public/core.js');
 
 const PROVENANCE = new Set(['memo', 'llm_double', 'flagged']);
@@ -145,13 +147,13 @@ async function solveMissing(db, options = {}) {
 }
 
 function defaultComplete() {
-  const cfg = ai.loadConfig();
+  const cfg = ai().loadConfig();
   if (!cfg.enabled) {
     const err = new Error(cfg.reason || 'AI is off.');
     err.status = 400;
     throw err;
   }
-  return (system, user) => ai.complete(cfg, system, user, { temperature: 0 });
+  return (system, user) => ai().complete(cfg, system, user, { temperature: 0 });
 }
 
 const PAPER_ID = /^\d{4}-(nov|jun|mar)-p[1-3]$/;
