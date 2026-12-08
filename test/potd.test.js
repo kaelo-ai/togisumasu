@@ -187,11 +187,16 @@ server.listen(0, async () => {
     assert.ok(r.json.repair.nodes.length >= 2 && r.json.repair.repair.length >= 1);
   });
   await t('only today’s question (or yesterday’s) can be marked, so the endpoint is no memo oracle', async () => {
-    const other = pool.find(p => p.id !== today.id && p.id !== potd.pickFor(db, COURSE, dayAt(-1)).id);
-    const r = await call('POST', '/api/potd/check', { course: COURSE, id: other.id, answer: '1' });
+    // Use the real clock, as the server does: DAY0 is a fixed day and drifts away from today.
+    const now = Date.now();
+    const yesterday = potd.pickFor(db, COURSE, potd.sastDay(now - 86400000));
+    const older = [2, 3, 4].map(k => potd.pickFor(db, COURSE, potd.sastDay(now - k * 86400000)))
+      .find(p => p.id !== today.id && p.id !== yesterday.id);
+    assert.ok(older, 'a part from before yesterday that is not live');
+    const r = await call('POST', '/api/potd/check', { course: COURSE, id: older.id, answer: '1' });
     assert.equal(r.status, 404);
     assert.ok(!JSON.stringify(r.json).includes('solution'));
-    const y = potd.pickFor(db, COURSE, dayAt(-1));
+    const y = yesterday;
     assert.equal((await call('POST', '/api/potd/check', { course: COURSE, id: y.id, answer: '1' })).status, 200);
   });
   await t('input is validated: shape, length, characters, course, size', async () => {
