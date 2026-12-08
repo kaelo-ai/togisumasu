@@ -15,6 +15,7 @@ This folder holds the research behind Togisumasu ("Togi") and the PhD it feeds i
 | [review-system.md](review-system.md) | **Start here for reviews.** How Togi's whole review system works in plain language: FSRS memory, ratings, FIRe, repair, the memory map, goal path, review order, the review log, defaults and fitting thresholds, XP, and a trade-off table for each choice | Understanding or explaining how reviews work, or deciding what to change |
 | [fsrs-design.md](fsrs-design.md) | FSRS scheduling (TOG-40): why FSRS, the rating mapping, FIRe as partial reviews, the migration, the review log, the export, optimizer and benchmark scripts, and how much data fitting needs, with checked references | Changing review spacing, ratings, FIRe, the review log, or fitting FSRS weights |
 | [knowledge-map-design.md](knowledge-map-design.md) | The knowledge map (TOG-39): memory fill from a forgetting curve, visible FIRe refills, shortest path to a topic, goals, and lowest-memory-first reviews, with what was skipped and checked references | Changing the course map, goals, review order or how memory is shown |
+| [just-in-time-prerequisites.md](just-in-time-prerequisites.md) | **Approved 8 Dec 2026 and built in [PR #58](https://github.com/kaelo-ai/togisumasu/pull/58) (TOG-47).** Design (TOG-46) for a hidden layer of Grade 8–9 key ideas (Pythagoras first) that slide in only when repeated failures trace back to them: evidence from memos and diagnostic reports, the literature, how ALEKS, Math Academy, Khan and PLACEments handle missing foundations, trigger rule, starter bank and evaluation plan Ends with a dated decision record | Working on remediation, shore-ups, foundations below Grade 10, Key idea cards, or the potd repair path |
 
 **How to work with it:**
 1. Read the *Start here* list in order and keep notes in Zotero.
@@ -22,6 +23,12 @@ This folder holds the research behind Togisumasu ("Togi") and the PhD it feeds i
 3. Add new readings to `reading-list.md` and `references.bib` together, only after checking that the DOI or arXiv link resolves.
 
 > This repo is public. Keep anything personal, unpublished data, learner information, supervisor feedback and draft chapters out of this folder.
+
+## Design milestones
+
+Dated decisions that change how Togi models learning, newest first. Each entry links to the note that records the rationale.
+
+- **8 December 2026: just-in-time foundations (Key ideas).** Kaelo approved a hidden layer of five Grade 8–9 foundations below the course: Pythagoras, fractions, signs, area and volume, and ratio. Each slides in only when repeated, tagged misses point at it and the course's own prerequisites are ruled out. The order is probe first, then the card. The learner sees the label "Key idea", never a grade. Inserted cards show on the map, and they never become prerequisites, so nothing relocks. This is the first part of the graph that lies outside the course. For the PhD, it adds a testable intervention between "in-graph shore-up" and "AI explanation". Record: [just-in-time-prerequisites.md, decision record](just-in-time-prerequisites.md#decision-record-8-december-2026). Build: [PR #58](https://github.com/kaelo-ai/togisumasu/pull/58). Still open: tuning the trigger numbers, and whether offline LLM proposals for new foundations are allowed.
 
 ## PhD framing: from Togi to Dipalo
 
