@@ -1105,6 +1105,21 @@ function tutorContextFor(userId, body) {
 
 /* ---------------- static files ---------------- */
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon', '.json': 'application/json' };
+const LandingPage = require('./public/landing-page.js');
+// The landing is built on the server too, so the first paint is the page itself and not a
+// loading line: same module the browser uses, so the two can never drift.
+function injectLanding(html, signedIn) {
+  const boot = '<div class="boot">Loading…</div>';
+  // A signed-in reader is taken to their home by the app, so they keep the loading line
+  // instead of a flash of the landing page.
+  if (signedIn || !html.includes(boot)) return html;
+  const markup = LandingPage.html({ registrationOpen: ALLOW_REGISTRATION });
+  // A function replacement: the markup contains $…$ maths, which a string replacement would mangle.
+  return html
+    .replace(boot, () => markup)
+    .replace('<body>', '<body data-view="landing">');
+}
+
 function injectBasePath(buf, rel) {
   if (rel !== '/index.html' && rel !== '/admin.html') return buf;
   const snippet = `<script>window.BASE_PATH=${JSON.stringify(BASE_PATH)};</script>`;
@@ -1120,7 +1135,7 @@ function serveStatic(req, res, url) {
   if (!file.startsWith(PUBLIC_DIR + path.sep)) return send(res, 403, 'Forbidden');
   fs.readFile(file, (err, buf) => {
     if (err) return send(res, 404, 'Not found');
-    const body = injectBasePath(buf, rel);
+    const body = rel === '/index.html' ? Buffer.from(injectLanding(injectBasePath(buf, rel).toString('utf8'), !!currentUser(req))) : injectBasePath(buf, rel);
     const ext = path.extname(file);
     // HTML is no-cache already; JS/CSS must be too, otherwise a refresh after
     // deploy can keep serving the previous bundle for up to an hour.
