@@ -734,6 +734,21 @@ li.refresh{color:var(--good)}
 @media (min-width:62rem) and (pointer:fine){.iconbtn{width:40px;height:40px}}
 .checkwhy{align-self:center;font-size:var(--app-13);color:var(--muted)}
 .mjglue{white-space:nowrap}
+
+/* just-in-time Key idea cards (TOG-47) */
+.keyidea.jit h3{font-family:var(--f-body);font-size:var(--app-16);font-weight:700;margin:0 0 var(--space-2xs)}
+.keyidea.jit .jit-ex,.keyidea.jit .jit-mis{margin-top:var(--space-md);padding-top:var(--space-sm);border-top:1px solid var(--line)}
+.keyidea.jit .jit-ex .steps{margin-top:var(--space-2xs)}
+.keyidea.jit .jit-mis .wrong{text-decoration:line-through;text-decoration-color:var(--seal);text-decoration-thickness:2px}
+.keyidea.jit .jit-from{margin:0 0 var(--space-sm);color:var(--muted);font-size:var(--app-14)}
+.kistrip{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-xs);margin:var(--space-sm) 0}
+.kistrip .eyebrow{margin-right:var(--space-2xs)}
+.kistrip .uchip b{color:var(--seal)}
+.unit.kimap .unit-head{cursor:default}
+.unit.kimap .ul{color:var(--seal)}
+.kitag{font-size:10px;font-weight:700;fill:var(--seal);letter-spacing:.02em}
+.potd-ki{margin:var(--space-md) 0;padding:var(--space-sm) var(--space-md);border-radius:var(--r);background:var(--accent-soft)}
+.potd-ki p{margin:var(--space-2xs) 0 0}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
@@ -782,6 +797,7 @@ window.MathJax={tex:{inlineMath:[['$','$'],['\\(','\\)']]},svg:{fontCache:'globa
 <script src="/caps-gen.js"></script>
 <script src="/geo-anim.js"></script>
 <script src="/geo-anim-gr12.js"></script>
+<script src="/geo-anim-keyideas.js"></script>
 <script src="/kp-lessons-gr12.js"></script>
 <script src="/kp-lessons-exp.js"></script>
 <script src="/kp-lessons-gaps.js"></script>
@@ -790,6 +806,7 @@ window.MathJax={tex:{inlineMath:[['$','$'],['\\(','\\)']]},svg:{fontCache:'globa
 <script src="/vendor/ts-fsrs.umd.js"></script>
 <script src="/mastery.js"></script>
 <script src="/memory-map.js"></script>
+<script src="/foundations.js"></script>
 <script src="/session-plan.js"></script>
 <script src="/pace.js"></script>
 <script src="/review-history.js"></script>
@@ -924,7 +941,7 @@ async function loadFresh(id){const S=Store.data.seen=Store.data.seen||{};const a
 const freshChains={};
 function fresh(id){const prev=freshChains[id]||Promise.resolve();const p=prev.catch(()=>{}).then(()=>loadFresh(id));freshChains[id]=p;return p}
 async function exampleQuestion(id){try{const q=await fetchQuestion(id,[]);cacheQuestion(id,q);return q}catch(e){if(!networkFailure(e))throw e;const c=cachedQuestions(id);if(c.length)return c[Math.floor(Math.random()*c.length)];if(SKM[id]&&typeof SKM[id].gen==='function')return SKM[id].gen();throw new Error('No example is available for this topic yet.')}}
-function record(id,ok,mode,extra){const before=Store.data;const out=Mastery.applyAnswer(Store.data,{id,ok,mode,now:Date.now(),ms:extra&&extra.ms,hint:!!(extra&&extra.hint),idk:!!(extra&&extra.idk),marks:extra&&extra.marks},catView());Store.data=out.progress;Store.save();noteRefills(id,before,out);renderStats();return out.event}
+function record(id,ok,mode,extra){const before=Store.data;const out=Mastery.applyAnswer(Store.data,{id,ok,mode,now:Date.now(),ms:extra&&extra.ms,hint:!!(extra&&extra.hint),idk:!!(extra&&extra.idk),marks:extra&&extra.marks},catView());Store.data=out.progress;Store.data=jitNote(id,ok,mode,extra,before);Store.save();noteRefills(id,before,out);renderStats();return out.event}
 /* ---------- memory map (TOG-39): fill levels, visible implicit-review refills, goal paths ---------- */
 let REFILL={},RUN_REFILL={};
 const goalId=()=>{const g=MemoryMap.goalOf(Store.data,courseId());return g&&SKM[g]?g:null};
@@ -1023,6 +1040,7 @@ function render(){if(view.name!=='exam'&&window.ExamUI)ExamUI.stop();document.bo
   if(view.name==='home'){G.refill=Object.keys(REFILL).length?REFILL:null;REFILL={};app.innerHTML=homeHTML()}
   else if(view.name==='skill')app.innerHTML=skillHTML(view.id,view.tab);
   else if(view.name==='session')app.innerHTML=`<div id="sessHost"></div>`;
+  else if(view.name==='keyidea')app.innerHTML=keyIdeaViewHTML(view.id);
   else if(view.name==='quiz')app.innerHTML=`<div id="quizHost"></div>`;
   else if(view.name==='exams')app.innerHTML=ExamUI.listHTML();
   else if(view.name==='courses'){app.innerHTML=Courses.coursesHTML();Courses.mount()}
@@ -1086,6 +1104,7 @@ function homeHTML(){const due=dueList(),rec=recommended(),m=masteredCount(),rep=
       const dot=k==='learning'?`<svg class="dot" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" fill="none" stroke="var(--line)" stroke-width="3"/><circle cx="10" cy="10" r="8" fill="none" stroke="var(--accent)" stroke-width="3" stroke-dasharray="${Math.min(3,x.s)/3*50.3} 60" transform="rotate(-90 10 10)"/></svg>`:`<span class="dot ${k}"></span>`;
       h+=`<li><button class="sk${k==='locked'||k==='held'?' is-locked':''}" type="button" data-skill="${s.id}">${dot}<span class="nm">${esc(s.name)}</span>${meta}</button></li>`}
     h+='</ul></div>'}
+  h+=keyIdeasListHTML();
   if(!any)h+=`<div class="map-empty">No topics match this filter yet.</div>`;
   return h+'</section>'}
 
@@ -1162,7 +1181,7 @@ function lockHTML(id,a){if(a.why==='pre'&&a.held){const names=a.miss.map(p=>`<b>
   if(a.why==='shore')return `<div class="lock shore"><h3>Let's shore up ${esc(SKM[a.shore[0].id].name)} first</h3><p>A miss here pointed back at this earlier skill. Do a short review, then return.</p><div class="row"><button class="btn primary" type="button" data-skill="${a.shore[0].id}">Open ${esc(SKM[a.shore[0].id].name)}</button></div></div>`;
   return `<div class="lock"><div class="eyebrow">Quiz waiting</div><h3>Confirm what this builds on first</h3><p>This topic builds on ${a.on.map(p=>`<b>${esc(SKM[p].name)}</b>`).join(' and ')}, which you mastered since your last quiz. Take the quiz to check it has stuck. Topics on other routes stay open.</p><div class="row"><button class="btn primary" type="button" data-act="quiz">Take the quiz</button></div></div>`}
 async function mountPractice(){const s=SKM[view.id];const a=access(s.id);if(!a.ok){$('#pHost').innerHTML=lockHTML(s.id,a);return}
-  const host=$('#pHost');if(!host)return;host.innerHTML='<div class="boot">Loading question…</div>';
+  const host=$('#pHost');if(!host)return;const jt=jitTask(false);if(jt&&jt.stage!=='return'){mountJit(host,jt,()=>mountPractice());return}let jitBack='';if(jt){const fid=jt.fid;Store.data=Foundations.finishReturn(Store.data,Date.now());Store.save();if(jt.from===s.id)jitBack=jitBackHTML(fid,s.id)}host.innerHTML='<div class="boot">Loading question…</div>';
   let q;try{q=await fresh(s.id)}catch(e){host.innerHTML=`<p class="warn">Could not load a question. ${esc(e.message)}</p>`;return}
   if(!host.isConnected)return;
   const x=st(s.id);const rep=!!x.fix;const staged=Mastery.isStaged(s)&&!x.lv&&!rep;
@@ -1175,7 +1194,7 @@ async function mountPractice(){const s=SKM[view.id];const a=access(s.id);if(!a.o
     const btn=$('#tryLikeThis');if(btn)btn.onclick=()=>{Store.data=Mastery.markExampleSeen(Store.data,s.id);Store.save();mountPractice()};
     return;
   }
-  mountQuestion(host,q,{topicId:s.id,meta:()=>`<span class="tag${rep?' rep':''}">${rep?'Repair':'Practice'}</span>${staged?kpMeta(s.id):`<span>${rep?'Get 2 in a row to repair this topic':x.lv>0?(isDue(s.id)?'This counts as your review':'Extra practice'):'Get 3 in a row to master this topic'}</span>${x.lv>0&&!rep?'':`<span class="streakdots">${Array.from({length:need},(_,i)=>`<i class="${i<Math.min(need,x.s||0)?'on':''}"></i>`).join('')}</span>`}`}`,
+  mountQuestion(host,q,{topicId:s.id,intro:jitBack,meta:()=>`<span class="tag${rep?' rep':''}">${rep?'Repair':'Practice'}</span>${staged?kpMeta(s.id):`<span>${rep?'Get 2 in a row to repair this topic':x.lv>0?(isDue(s.id)?'This counts as your review':'Extra practice'):'Get 3 in a row to master this topic'}</span>${x.lv>0&&!rep?'':`<span class="streakdots">${Array.from({length:need},(_,i)=>`<i class="${i<Math.min(need,x.s||0)?'on':''}"></i>`).join('')}</span>`}`}`,
     mode:'practice',answered:(ok,extra)=>{const ev=record(s.id,ok,'practice',extra);if(ev&&ev.xp)revRun.xp+=ev.xp.xp;if(ev&&ev.k==='failedReview')revRun.flagged.push(s.id);$('#pill').innerHTML=pillOf(s.id);return ev},next:()=>mountPractice(),
     onEvent:(ev,info)=>{if(ev.k==='reviewed'||ev.k==='repaired')showReviewDone(info.host,s.id,ev)},
     onMastered:(ev,info)=>showMasteryComplete(info.host,{id:s.id,name:s.name,session:false})})}
@@ -1194,7 +1213,7 @@ function showMasteryComplete(host,info){
 /* ---------- question card ---------- */
 const PH={num:'e.g. 3/4, -2, sqrt(3)/2, 5pi/6',set:'e.g. -2, 5   (or none)',expr:'e.g. 2k^2 - 1',trig:HINTS.trig,tuple:HINTS.tuple,eqn:HINTS.eqn,points:HINTS.points,region:HINTS.region};
 const inDays=d=>d==null||d<=1?'tomorrow':`in ${d} days`;
-const EVT={mastered:e=>`<div class="event mastery">Topic mastered · review level 1<span class="sub">It will come back for review ${inDays(e&&e.d)} and in quizzes.</span></div>`,reviewed:e=>`<div class="event">Review passed. Next review in ${e.d} day${e.d===1?'':'s'}.</div>`,
+const EVT={jit:e=>e.html||'',mastered:e=>`<div class="event mastery">Topic mastered · review level 1<span class="sub">It will come back for review ${inDays(e&&e.d)} and in quizzes.</span></div>`,reviewed:e=>`<div class="event">Review passed. Next review in ${e.d} day${e.d===1?'':'s'}.</div>`,
   failedReview:()=>'<div class="event bad">Review missed. This topic now needs repair: 2 in a row before you move on. Its memory estimate drops, so reviews will come sooner for a while.</div>',repaired:()=>'<div class="event">Repaired. This topic is back on your review schedule.</div>',
   repairing:e=>`<div class="event ${e.n?'':'miss'}">Repair: ${e.n}/2 in a row.</div>`,pulled:()=>'<div class="event miss">Missed. This topic comes back for review tomorrow.</div>',
   shore:e=>e&&e.reason==='rate'?`<div class="event miss">Accuracy on this topic is under ${Math.round(Mastery.RATE.minAccuracy*100)}% over the last ${Mastery.RATE.window} tries. Let's shore up a key foundation first.</div>`:''};
@@ -1246,7 +1265,7 @@ function mountQuestion(host,q,ctx){let done=false,sel=null,lastIn=null,geomChain
     inp.value=inp.value.slice(0,s0)+ins+inp.value.slice(s1);const pos=s0+(ins.endsWith('()')?ins.length-1:ins.length);inp.focus();inp.setSelectionRange(pos,pos);inp.dispatchEvent(new Event('input'))});
   const hb=host.querySelector('#qHint');if(hb)hb.onclick=()=>{usedHint=true;const b=host.querySelector('#qHintBox');b.hidden=false;hb.hidden=true;typeset(b)};  if(ctx.timed){const target=+ctx.timed;const paint=()=>{const n=host.querySelector('#qTimer');if(!n||done)return;const left=target-elapsed();n.textContent=left>=0?`${Math.ceil(left/1000)}s left`:`${Math.ceil(-left/1000)}s over target`;n.classList.toggle('over',left<0)};paint();tick=setInterval(paint,200)}
   function finish(ok,gaveUp,per,inp){done=true;activeQ.done=true;if(tick)clearInterval(tick);const card=host.querySelector('.qcard');if(card)card.classList.add('done');
-    const extra={ms:elapsed(),hint:usedHint||(!ctx.test&&gaveUp),idk:!!(ctx.test&&gaveUp)};
+    const extra={ms:elapsed(),hint:usedHint||(!ctx.test&&gaveUp),idk:!!(ctx.test&&gaveUp),q,given:gaveUp?null:inp};
     if(ctx.test){ctx.answered(ok,givenText(q,gaveUp?null:inp),extra);ctx.next();return}
     inputs().forEach((el,i)=>{el.readOnly=true;if(!gaveUp)el.classList.add(per?(per[i]?'ok':'no'):ok?'ok':'no')});
     host.querySelectorAll('.opt').forEach((b,i)=>{b.disabled=true;if(q.options[i].ok)b.classList.add('ok');else if(i===sel)b.classList.add('no')});
@@ -1254,7 +1273,7 @@ function mountQuestion(host,q,ctx){let done=false,sel=null,lastIn=null,geomChain
     const xpA=(ev&&ev.xp)||null;const xp=xpA?xpA.xp:0;
     const canSimilar=!ctx.test&&q.id&&view.name==='skill'&&view.tab==='practice';
     fb.hidden=false;fb.innerHTML=`<div class="verdict ${ok?'ok':'no'}">${ok?'Correct':gaveUp?'Here is how it works':'Not quite'}${xpChip(xpA)}</div>${xpLine(xpA)}
-      ${ok?'':`<div class="ansline"><b>Answer:</b> ${ansDisplay(q)}</div>`}<details open><summary>Worked solution</summary><ol class="steps">${q.steps.map(x=>`<li>${tipStep(x)}</li>`).join('')}</ol></details>${!ok&&AI_ON?`<div class="row" style="margin-top:10px"><button class="btn ghost sm" type="button" id="qAi">${gaveUp?'Explain it another way':'Explain my mistake'}</button></div><div id="qAiOut"></div>`:''}${!ok&&canSimilar?`<div class="row" style="margin-top:10px"><button class="btn sm" type="button" id="qSimilar">Try a similar question</button><span class="warn" id="qSimMsg" role="status"></span></div>`:''}${evh}`;
+      ${ok?'':`<div class="ansline"><b>Answer:</b> ${ansDisplay(q)}</div>`}<details open><summary>Worked solution</summary><ol class="steps">${q.steps.map(x=>`<li>${tipStep(x)}</li>`).join('')}</ol></details>${!ok&&AI_ON&&!ctx.noAi?`<div class="row" style="margin-top:10px"><button class="btn ghost sm" type="button" id="qAi">${gaveUp?'Explain it another way':'Explain my mistake'}</button></div><div id="qAiOut"></div>`:''}${!ok&&canSimilar?`<div class="row" style="margin-top:10px"><button class="btn sm" type="button" id="qSimilar">Try a similar question</button><span class="warn" id="qSimMsg" role="status"></span></div>`:''}${evh}`;
     const live=host.querySelector('#qLive');if(live)live.textContent=ok?'Correct. Review the worked solution before you go on.':gaveUp?'Solution shown. Review the worked solution.':'Not quite. Review the answer and worked solution.';
     rememberAnswered({prompt:q.prompt,ok,gaveUp,given:givenText(q,gaveUp?null:inp),answer:ansDisplay(q),steps:(q.steps||[]).map(tipStep),topicName:(SKM[q.skillId]||SKM[view.id]||{}).name||'',topicId:q.skillId||view.id||'',mode:ctx.mode||'',xp});
     const aib=fb.querySelector('#qAi');if(aib){const aiTopic=ctx.topicId||q.skillId||(view&&view.id)||'',aiCourse=COURSE||'algebra';
@@ -1376,7 +1395,7 @@ function restItem(ok){const noQ=sess.noQ||[];
   return {id:sess.cur,kind:'new',first:sess.curN===1&&st(sess.cur).a===0}}
 const KIND={new:['New',''],review:['Review','rev'],mixed:['Mixed review','mix'],fluency:['Fluency','flu'],repair:['Repair','rep'],shore:['Shore up','shore'],example:['Example','']};
 let sessBusy=false;
-async function sessionStep(){if(sessBusy)return;qReviewI=-1;if(sess){sess.onKeyIdea=false;sess.keyIdeaReturn=null}sessBusy=true;try{const host=$('#sessHost');const it=nextItem();
+async function sessionStep(){if(sessBusy)return;qReviewI=-1;if(sess){sess.onKeyIdea=false;sess.keyIdeaReturn=null}sessBusy=true;try{const host=$('#sessHost');const jt=jitTask(!repairList().length);if(jt&&jt.stage!=='return'){host.innerHTML=`<div class="sbar"><button class="btn ghost sm" type="button" data-act="home">End session</button></div><div id="sq"></div>`;mountJit($('#sq'),jt,()=>{sessionStep();window.scrollTo(0,0)});return}const it=jitReturnItem(jt)||nextItem();
   if(it&&it.quiz){const now=Date.now();Store.data=Mastery.noteQuizDue(Store.data,now,true,courseId());Store.save();const must=Mastery.mustTakeQuiz(Store.data,now,true,courseId());const left=Math.max(0,Mastery.DAILY.quiz.maxDefers-((courseQuiz().defers)||0));const skip=must?'':`<button class="btn" type="button" id="skipQuiz">Not now, keep going</button>`;const note=must?`You've put this quiz off as often as the course allows. New work on this route waits until you take it.`:`You can put this off ${left} more time${left===1?'':'s'}, or for up to ${Mastery.DAILY.quiz.deferDays} days from when it first came due. Until you take it, only topics that build on your newly mastered ones wait. Other routes stay open.`;host.innerHTML=`<section class="summary panel"><div class="eyebrow">Quiz time</div><h1>Show what you've kept</h1><p>You've mastered new topics since your last quiz. This one mixes ${Math.min(8,Math.max(5,masteredIds().length))} fresh questions from across everything you've mastered, in random order. No hints; solutions come at the end.</p><p>Any topic you miss goes into repair. You'll answer a few questions on it before anything that builds on it opens.</p><div class="row" style="margin-top:14px"><button class="btn primary" type="button" data-act="quiz">Start the quiz</button>${skip}</div>${xsNudge()}<p style="margin:10px 0 0;font-size:.86rem;color:var(--muted)">${note}</p></section>`;if($('#skipQuiz'))$('#skipQuiz').onclick=()=>{const out=Mastery.deferQuiz(Store.data,Date.now(),courseId());Store.data=out.progress;Store.save();if(out.ok){sess.skipQuiz=true;sessionStep()}};return}
   if(it&&it.caughtUp){const f=Mastery.flushSets(Store.data,Date.now());Store.data=f.progress;Store.save();renderStats();sess.xp+=f.xp;
     host.innerHTML=caughtUpHTML({reviewed:sess.reviewed,repaired:sess.repaired,flagged:sess.flagged,mastered:sess.mastered,xp:sess.xp,newWork:!!recommended()});
@@ -1405,7 +1424,7 @@ async function sessionStep(){if(sessBusy)return;qReviewI=-1;if(sess){sess.onKeyI
   const renderQuestion=q=>{
     const rateShore=it.kind==='shore'&&(it.reason==='rate'||sess.shoreWhy==='rate')&&(it.from&&SKM[it.from]||sess.shoreFrom&&SKM[sess.shoreFrom]);
     const shoreBanner=it.kind==='shore'?`<div class="lock shore" style="margin-bottom:12px"><div class="eyebrow">Foundation first</div><h3>Let's shore up ${esc(s.name)} first</h3><p>${rateShore?`Accuracy on <b>${esc((SKM[it.from]||SKM[sess.shoreFrom]).name)}</b> was under ${Math.round(Mastery.RATE.minAccuracy*100)}% over the last ${Mastery.RATE.window} tries. Do a short review of this key prerequisite, then continue.`:it.from&&SKM[it.from]?`A miss on <b>${esc(SKM[it.from].name)}</b> pointed back at this skill. Do a short review, then continue.`:'This earlier skill needs a short review before you retry the harder topic.'}</p></div>`:'';
-    const intro=shoreBanner+(it.kind==='repair'&&it.first?noteBox('Repair: a quick refresher','<p style="margin:8px 0 0">You missed this topic. Get 2 in a row to put it back on your schedule.</p>'):'');
+    const intro=(it.jitFrom?jitBackHTML(it.jitFrom,s.id):'')+shoreBanner+(it.kind==='repair'&&it.first?noteBox('Repair: a quick refresher','<p style="margin:8px 0 0">You missed this topic. Get 2 in a row to put it back on your schedule.</p>'):'');
     const staged=Mastery.isStaged(s)&&it.kind==='new';
     mountQuestion($('#sq'),q,{intro,topicId:s.id,mode:it.kind,timed:it.kind==='fluency'?Mastery.FLUENCY.targetMs:0,noHint:it.kind==='fluency',meta:()=>`<span class="tag ${cls}">${lab}</span><button class="btn ghost sm" type="button" data-skill="${s.id}" style="padding:0 6px;min-height:0">${esc(s.name)}</button>${it.kind==='fluency'?`<span class="target">Aim for ${Mastery.FLUENCY.targetMs/1000}s. No auto-submit.</span>`:''}${staged?kpMeta(s.id):''}`,
       answered:(ok,extra)=>{sess.n++;if(ok)sess.right++;const ev=record(s.id,ok,it.kind,extra);if(ev&&ev.xp)sess.xp+=ev.xp.xp;if(ev){if(ev.k==='mastered')sess.mastered.push(s.id);if(ev.k==='reviewed')sess.reviewed++;if(ev.k==='failedReview')sess.flagged.push(s.id);if(ev.k==='repaired'){sess.repaired.push(s.id);sess.flagged=sess.flagged.filter(x=>x!==s.id)}if(ev.k==='shore'){sess.shoreWhy=ev.reason;sess.shoreFrom=s.id;sess.shoreRate=ev.rate}}return ev},
@@ -1432,6 +1451,60 @@ async function sessionStep(){if(sessBusy)return;qReviewI=-1;if(sess){sess.onKeyI
   let q;try{q=await qPromise}catch(e){failQuestion(e);return}
   if(!host.isConnected)return;
   if(it.kind==='example')renderExample(q);else renderQuestion(q)}finally{sessBusy=false}}
+
+/* ---------- just-in-time key ideas (TOG-47) ----------
+   Foundations below the course (Pythagoras, fractions, signs, area, ratio). Logic and data live in
+   foundations.js; this is the screen. A probe of 2, then the Key idea card, then typed checks, then a
+   fresh question on the topic that triggered it. Rule-based only: no tutor button, no model calls. */
+function jitNote(id,ok,mode,extra,before){if(!window.Foundations)return Store.data;try{const kp=Mastery.currentKp(before,id,catView());
+  return Foundations.noteAnswer(Store.data,{topicId:id,kp:kp?kp.position:0,ok,mode,now:Date.now(),q:extra&&extra.q,given:extra&&extra.given},catView()).progress}catch(e){console.warn('[jit]',e&&e.message);return Store.data}}
+function jitTask(reviews){if(!window.Foundations||!Store.data)return null;const now=Date.now();const m=Foundations.maybeFire(Store.data,now,catView());if(m.fired){Store.data=m.progress;Store.save()}return Foundations.task(Store.data,now,{reviews:!!reviews})}
+function jitReturnItem(jt){if(!jt||jt.stage!=='return')return null;const fid=jt.fid;Store.data=Foundations.finishReturn(Store.data,Date.now());Store.save();
+  if(!SKM[jt.from]||!access(jt.from).ok)return null;const x=st(jt.from);return {id:jt.from,kind:x.fix?'repair':x.lv>0?'mixed':'new',first:false,jitFrom:fid}}
+function jitBackHTML(fid,topicId){const F=Foundations.BY_ID[fid];if(!F||!SKM[topicId])return '';
+  return `<div class="lock shore" style="margin-bottom:12px"><div class="eyebrow">Key idea</div><h3>Now use it</h3><p>Back to <b>${esc(SKM[topicId].name)}</b> with ${esc(F.name)} fresh. This is a new question, not the one you missed.</p></div>`}
+function jitCardHTML(F,o){o=o||{};const from=o.from&&SKM[o.from]?SKM[o.from].name:'';
+  return `<section class="keyidea jit" id="jitCard"><div class="eyebrow">Key idea</div><h1>${esc(F.name)}</h1>${from?`<p class="jit-from">${o.read?'Added while you worked on':'This sits underneath'} ${esc(from)}.</p>`:''}
+   <div class="notes">${F.rule}<div class="jit-ex"><h3>Worked example</h3><p>${F.example.prompt}</p><ol class="steps">${F.example.steps.map(x=>`<li>${x}</li>`).join('')}</ol></div>
+   <div class="jit-mis"><h3>The classic mistake</h3><p><span class="wrong">${F.mistake.wrong}</span></p><p>${F.mistake.why}</p></div></div>
+   ${window.GeoAnim&&F.anims.length?GeoAnim.lessonFigure({anims:F.anims}):''}
+   <div class="row keyidea-act">${o.read?'<button class="btn primary" type="button" data-act="home">Course map</button>':`<button class="btn primary" type="button" id="jitContinue">${esc(o.cta||'Try it')}</button>`}</div></section>`}
+function jitTrapWhy(q,given){if(given==null||typeof given!=='string')return null;try{const v=q.type==='set'?splitSet(given).map(x=>ev(parse(x),{})):ev(parse(given),{});return Foundations.trapFor(q,v)}catch(e){return null}}
+function mountJit(host,t,done){if(!t){done();return}const F=Foundations.BY_ID[t.fid];if(!F){done();return}const from=t.from&&SKM[t.from]?SKM[t.from].name:'';
+  if(t.stage==='card'){host.innerHTML=jitCardHTML(F,{from:t.from,cta:'Try a few questions'});typeset(host);window.scrollTo(0,0);
+    const b=host.querySelector('#jitContinue');if(b)b.onclick=()=>{Store.data=Foundations.cardSeen(Store.data,Date.now());Store.save();mountJit(host,jitTask(false),done)};return}
+  const q=Foundations.question(t);if(!q){done();return}
+  const probe=t.stage==='probe',review=t.stage==='review';
+  const intro=probe&&!t.n?`<div class="lock shore" style="margin-bottom:12px"><div class="eyebrow">Key idea</div><h3>A quick check on ${esc(F.name)}</h3><p>${from?`Your recent misses on <b>${esc(from)}</b> may come from something underneath it. `:''}Two short questions. Get both right and you carry on.</p></div>`
+   :review?`<div class="lock shore" style="margin-bottom:12px"><div class="eyebrow">Key idea</div><h3>Review: ${esc(F.name)}</h3><p>One question to keep it fresh.</p></div>`:'';
+  const label=probe?`Question ${(t.n||0)+1} of ${Foundations.JIT.probeN}`:review?'Review':`Check ${(t.n||0)+1} · get ${Foundations.JIT.checkPass} right, the last 2 in a row`;
+  let outcome=null;
+  mountQuestion(host,q,{intro,noAi:true,mode:'jit',topicId:'',meta:()=>`<span class="tag">Key idea</span><span>${esc(F.name)}</span><span>${label}</span>`,
+    answered:(ok,extra)=>{const now=Date.now();let msg='';
+      if(review){Store.data=Foundations.review(Store.data,t.fid,ok,now,extra&&extra.ms);outcome='review'}
+      else{const r=Foundations.answer(Store.data,ok,now,extra&&extra.ms);Store.data=r.progress;outcome=r.outcome}
+      Store.save();const why=!ok?jitTrapWhy(q,extra&&extra.given):null;
+      if(why)msg+=`<div class="event miss">${why}</div>`;
+      if(outcome==='clear')msg+=`<div class="event">Both right. No card needed${from?`: carry on with ${esc(from)}`:''}.</div>`;
+      else if(outcome==='card')msg+=`<div class="event miss">Here is the key idea behind it. It takes a minute.</div>`;
+      else if(outcome==='pass')msg+=`<div class="event">Key idea added to your course map. It comes back for review on its own schedule.${from?` Now back to ${esc(from)}.`:''}</div>`;
+      else if(outcome==='retry')msg+=`<div class="event miss">Not yet. The card comes back tomorrow, with new questions.</div>`;
+      return {k:'jit',html:msg}},
+    next:()=>{if(outcome==='next')mountJit(host,jitTask(false),done);else if(outcome==='card')mountJit(host,jitTask(false),done);else done();window.scrollTo(0,0)},
+    nextLabel:'Continue'})}
+function jitItems(){return window.Foundations&&Store.data?Foundations.mapItems(Store.data,Date.now()):[]}
+function jitWhen(i){const d=Math.max(0,Math.round((i.due-Date.now())/DAY));return i.due<=Date.now()?'Review due':d<=0?'Review later today':d===1?'Review in 1 day':`Review in ${d} days`}
+function keyIdeasListHTML(){const items=jitItems();if(!items.length)return '';
+  return `<div class="unit kimap"><h2><span class="unit-head"><span class="ul">◆</span><span>Key ideas</span><span class="ct tnum">${items.length}</span></span></h2><ul class="skills">${items.map(i=>`<li><button class="sk" type="button" data-keyidea="${i.fid}"><span class="dot mastered"></span><span class="nm">${esc(i.name)}</span><span class="mt">Key idea${i.from&&SKM[i.from]?` · added from ${esc(SKM[i.from].name)}`:''} · ${jitWhen(i)}</span></button></li>`).join('')}</ul></div>`}
+function keyIdeasStripHTML(){const items=jitItems();if(!items.length)return '';
+  return `<div class="kistrip" aria-label="Key ideas"><span class="eyebrow">Key ideas</span>${items.map(i=>`<button type="button" class="uchip" data-keyidea="${i.fid}"><b>◆</b>${esc(i.name)}${i.from&&SKM[i.from]?`<span>under ${esc(SKM[i.from].name)}</span>`:''}</button>`).join('')}</div>`}
+function jitNodeTag(id,x,y){const {NW,NH}=LAYOUT;const items=jitItems().filter(i=>i.from===id);if(!items.length)return '';
+  return `<text x="${x+NW-8}" y="${y+NH+12}" text-anchor="end" class="kitag">◆ ${esc(items.map(i=>i.name).join(', '))}</text>`}
+function keyIdeaViewHTML(fid){const F=window.Foundations&&Foundations.BY_ID[fid];if(!F)return '<p class="warn">That key idea is not available.</p>';const c=(Store.data.jit&&Store.data.jit.cards||{})[fid];
+  return jitCardHTML(F,{from:c&&c.from,read:true})}
+function potdKeyIdeaHTML(rec){const F=window.Foundations&&Foundations.potdKeyIdea(rec);if(!F)return '';
+  return `<div class="potd-ki"><div class="eyebrow">Key idea</div><p><b>${esc(F.name)}.</b> ${esc(F.short)}</p></div>`}
+/* ---------- end just-in-time key ideas ---------- */
 
 /* ---------- quiz: one gated past-paper question, plus generated questions. Never 2022+. ---------- */
 let quizBusy=false;
@@ -1502,7 +1575,7 @@ function nodeState(id,rec){const k=stateOf(id);if(k==='held')return 'held';if(k!
 function lines(t){if(t.length<=22)return [t];const w=t.split(' ');let best=null;for(let i=1;i<w.length;i++){const a=w.slice(0,i).join(' '),b=w.slice(i).join(' ');const sc=Math.max(a.length,b.length);if(!best||sc<best[0])best=[sc,a,b]}return best.slice(1)}
 function graphShellHTML(){const rows=UNITS.map(([u,n])=>{const l=SK.filter(s=>s.unit===u),m=l.filter(s=>courseMastered(s.id)).length;return `<button type="button" class="uchip" data-unit="${u}" aria-pressed="${G.unit===u}"><b>${u}</b>${esc(n)}<span class="tnum">${m}/${l.length}</span></button>`}).join('');
   return `<section class="graph"><p class="gintro">Arrows run from a topic to the topics that build on it, left to right. A mastered topic's fill shows how well you're likely to remember it: it drains as its review comes due and refills when you review it or something built on it. Tap a topic to see the shortest path to it.</p>
-  <div class="uchips" aria-label="Highlight a unit">${rows}</div>
+  <div class="uchips" aria-label="Highlight a unit">${rows}</div>${keyIdeasStripHTML()}
   <div class="gframe"><div class="gtools"><button type="button" class="key" data-z="out" aria-label="Zoom out">−</button><button type="button" class="key" data-z="in" aria-label="Zoom in">+</button><button type="button" class="key" data-z="fit">Fit</button></div><div class="gscroll" id="gscroll"></div></div>
   <div class="glegend"><span><i class="lg memfill"></i>Fill = memory</span><span><i class="lg mastered"></i>Mastered</span><span><i class="lg due"></i>Review due</span><span><i class="lg repair"></i>Needs repair</span><span><i class="lg learning"></i>Learning</span><span><i class="lg next"></i>Up next</span><span><i class="lg open"></i>Ready to start</span><span><i class="lg held"></i>Needs a prerequisite</span><span><i class="lg locked"></i>Locked</span></div>
   <div id="gdetail"></div></section>`}
@@ -1518,7 +1591,7 @@ function graphSVG(){const {xy,NW,NH,W,H,cols,CW,PAD}=LAYOUT,rec=recommended();co
     const ring=k==='learning'?`<rect x="${x+30}" y="${y+NH-5}" width="${(NW-38)*Math.min(3,x0.s)/3}" height="3" rx="1.5" class="prog"/>`:'';
     n+=`<g class="${cls}" data-node="${s.id}" tabindex="0" role="button" aria-label="${esc(s.name)}: ${k}${memAria(s.id)}"><title>${esc(s.name)}</title><rect x="${x}" y="${y}" width="${NW}" height="${NH}" rx="8" class="box"/>${memRect(s.id,x,y,NW,NH)}
      <text x="${x+15}" y="${y+NH/2+4}" class="ul" text-anchor="middle">${esc(unitLabel(s.unit))}</text><line x1="${x+28}" y1="${y+8}" x2="${x+28}" y2="${y+NH-8}" class="sep"/>
-     ${L.map((t,i)=>`<text x="${x+36}" y="${ty[i]}" class="lbl">${esc(t)}</text>`).join('')}${ring}${gid===s.id?`<text x="${x+2}" y="${y-5}" class="goaltag">★ Goal</text>`:''}${k==='next'?`<text x="${x+NW-8}" y="${y-5}" text-anchor="end" class="nexttag">UP NEXT</text>`:''}</g>`}
+     ${L.map((t,i)=>`<text x="${x+36}" y="${ty[i]}" class="lbl">${esc(t)}</text>`).join('')}${ring}${gid===s.id?`<text x="${x+2}" y="${y-5}" class="goaltag">★ Goal</text>`:''}${k==='next'?`<text x="${x+NW-8}" y="${y-5}" text-anchor="end" class="nexttag">UP NEXT</text>`:''}${jitNodeTag(s.id,x,y)}</g>`}
   const mk=(id,c)=>`<marker id="${id}" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="${c}"/></marker>`;
   return `<svg id="gsvg" viewBox="0 0 ${W} ${H}" width="${W*G.zoom}" height="${H*G.zoom}" role="img" aria-label="Topic dependency graph"><defs>${mk('ar','var(--edge)')}${mk('aru','var(--accent)')}${mk('ard','var(--mark)')}</defs>${hdr}<g>${e}</g><g>${n}</g></svg>`}
 function detailHTML(){if(!G.sel)return `<p class="gempty">${G.unit?`Showing unit ${G.unit}. Tap it again to clear.`:'Select a topic to see what it builds on and what it leads to.'}</p>`;
@@ -1550,7 +1623,7 @@ document.addEventListener('keydown',e=>{const n=e.target.closest&&e.target.close
   document.addEventListener('pointerup',()=>{if(drag){drag.sc.classList.remove('grab');drag=null}})})();
 
 /* ---------- events ---------- */
-document.addEventListener('click',e=>{const x=e.target.closest('[data-xs]');if(x&&SKM[x.dataset.xs]){e.preventDefault();go({name:'skill',id:x.dataset.xs,tab:'exam'});return}const t=e.target.closest('[data-skill],[data-act],[data-tab]');if(!t)return;
+document.addEventListener('click',e=>{const ki=e.target.closest('[data-keyidea]');if(ki&&window.Foundations&&Foundations.BY_ID[ki.dataset.keyidea]){e.preventDefault();go({name:'keyidea',id:ki.dataset.keyidea});return}const x=e.target.closest('[data-xs]');if(x&&SKM[x.dataset.xs]){e.preventDefault();go({name:'skill',id:x.dataset.xs,tab:'exam'});return}const t=e.target.closest('[data-skill],[data-act],[data-tab]');if(!t)return;
   if(t.dataset.skill){e.preventDefault();const id=t.dataset.skill;go({name:'skill',id,tab:st(id).a>0?'practice':'learn'});return}
   if(t.dataset.tab){go({...view,tab:t.dataset.tab});return}
   const a=t.dataset.act;if(a==='home')go({name:'home'});if(a==='session')startSession();if(a==='reviews')startSession('review');if(a==='quiz')startQuiz();if(a==='exams')ExamUI.openList();if(a==='another')mountExample();if(a==='place')openPlacement();if(a==='place-start'||a==='place-retake')beginPlacement();if(a==='courses')go({name:'courses'})});
@@ -1663,7 +1736,7 @@ function potdResultHTML(t,rec){
     <div class="potd-legend" aria-hidden="true"><span><i class="rp"></i>Repair</span><span><i></i>Builds on</span><span>Work from the top down</span></div></div>`:'';
   const start=rec.repair&&rec.repair.primary?`<div class="row potd-cta"><button class="btn primary" type="button" id="potdStart">${REG_OPEN?'Start on this path':'Sign in to start on this path'}</button><button class="btn ghost" type="button" data-auth="login">Sign in</button></div><p class="gnote">${REG_OPEN?'You will sign up, then land on the first topic of this path, with the path set as your goal.':'Sign in and you will land on the first topic of this path.'}</p>`:`<div class="row potd-cta">${REG_OPEN?'<button class="btn primary" type="button" data-auth="register">Create a free account</button>':''}<button class="btn ghost" type="button" data-auth="login">Sign in</button></div>`;
   return `<div class="potd-res no"><div class="verdict no">Not quite</div>
-    ${rec.memoAnswer?`<div class="ansline"><b>Answer:</b> ${esc(rec.memoAnswer)}</div>`:''}${sol}${path}${start}
+    ${rec.memoAnswer?`<div class="ansline"><b>Answer:</b> ${esc(rec.memoAnswer)}</div>`:''}${sol}${potdKeyIdeaHTML(rec)}${path}${start}
     <p class="gnote">A new problem arrives at midnight, South African time.</p></div>`}
 function potdPaintResult(host,t,rec){const out=host.querySelector('#potdOut');out.innerHTML=potdResultHTML(t,rec);
   const wrap=out.querySelector('#potdMapWrap');if(wrap){const avail=Math.min(Math.round(wrap.clientWidth-18),720);wrap.innerHTML=Potd.mapSVG(rec.repair,avail)}
