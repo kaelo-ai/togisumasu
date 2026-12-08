@@ -148,9 +148,9 @@
   }
   function shelfHTML(shelf, si) {
     const live = shelf.books.filter(b => b.live).length, soon = shelf.books.length - live;
-    const ct = [live ? `${live} open` : '', soon ? `${soon} coming soon` : ''].filter(Boolean).join(' · ');
+    const ct = [live ? `${live} open` : '', soon ? `${soon} coming soon` : ''].filter(Boolean);
     return `<section class="shelf" data-shelf-sec="${shelf.id}" aria-labelledby="shelf-${shelf.id}">
-      <div class="shelf-h"><h2 id="shelf-${shelf.id}">${h(shelf.name)}</h2><span class="sub">${h(shelf.sub)}</span><span class="ct">${ct}</span></div>
+      <div class="shelf-h"><h2 id="shelf-${shelf.id}">${h(shelf.name)}</h2><span class="sub">${h(shelf.sub)}</span><span class="ct">${ct.map(t=>`<span>${t}</span>`).join('')}</span></div>
       <div class="case is-entering" data-shelf="${shelf.id}" role="list">${shelfBooks(shelf).map((b, i) => spineHTML(b, shelf, i)).join('')}</div></section>`;
   }
   function coursesHTML() {
@@ -158,9 +158,12 @@
     const cur = CourseCatalog.find(COURSE);
     const enrolled = enrolledIds().map(id => CourseCatalog.find(id)).filter(Boolean);
     return `<div class="library">
-      <header class="lib-head"><div class="eyebrow">Library</div><h1>Courses</h1>
+      <header class="lib-head"><h1>Courses</h1>
         <p class="lib-lead">Every course is a book. Pull one off the shelf to see its contents, then enrol. Shelves run from school foundations to honours.</p>
-        <div class="lib-now">${cur ? `<span>Studying <b>${h(cur.title)}</b></span>` : ''}${enrolled.length > 1 ? `<span>${enrolled.length} courses enrolled</span>` : ''}<button class="btn ghost sm" type="button" data-act="home">Open course map</button></div>
+        <div class="lib-now">${cur ? `<span>Studying <b>${h(cur.title)}</b></span>` : ''}${enrolled.length > 1 ? `<span>${enrolled.length} courses enrolled</span>` : ''}
+          <span class="lib-open">${CourseCatalog.SHELVES.flatMap(sh => sh.books.filter(b => b.live)).map(b => b.id === COURSE
+            ? `<button class="btn sm" type="button" data-act="home">Open course map</button>`
+            : `<button class="btn sm" type="button" data-live-book="${h(b.id)}">Open ${h(b.title)}</button>`).join('')}</span></div>
         ${chipsHTML()}
       </header>
       ${CourseCatalog.SHELVES.map(shelfHTML).join('')}
@@ -527,6 +530,8 @@
   document.addEventListener('click', e => {
     const chip = e.target.closest && e.target.closest('.lchip[data-filter]');
     if (chip) { setFilter(chip.dataset.filter); return; }
+    const want = e.target.closest('[data-live-book]');
+    if (want) { const target = qs('.book[data-book="' + want.dataset.liveBook + '"]'); if (target) { target.click(); } return; }
     const spine = e.target.closest('.book[data-book]');
     if (spine && !spine.classList.contains('face')) { e.preventDefault(); hideTip(); openBook(spine); return; }
     const act = e.target.closest('[data-bk]');

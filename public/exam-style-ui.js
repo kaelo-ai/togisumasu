@@ -70,14 +70,14 @@
     const rows = items.map(i => `<li class="xs-row${done.has(i.id) ? ' is-done' : ''}">
         <button class="xs-open" type="button" data-xs-open="${h(i.id)}">
           <span class="xs-row-t">${h(i.title)}</span>
-          <span class="xs-row-m">${i.steps} steps · ${i.marks} mark${i.marks === 1 ? '' : 's'} · ${i.kind === 'paper' ? 'Past paper' : 'Original'}</span>
+          <span class="xs-row-m">${i.steps} steps, ${i.marks} mark${i.marks === 1 ? '' : 's'}, ${i.kind === 'paper' ? 'past paper' : 'original'}</span>
           <span class="xs-row-s" aria-label="${done.has(i.id) ? 'Passed' : 'Not passed yet'}">${done.has(i.id) ? '✓' : ''}</span>
         </button></li>`).join('');
     host.innerHTML = `<section class="xst panel">
-      <div class="xs-head"><div><div class="eyebrow">Exam-style step · optional</div>
+      <div class="xs-head"><div>
         <h2>Bridge to real exam questions</h2>
         <p class="gnote">Exam questions mix ideas on one diagram and want a reason for every line. These questions build that up step by step. They don't affect your quizzes.</p></div>
-        <div class="xs-meter" aria-label="Passes on this topic: ${st.p}">${LEVELS.map((L, i) => `<span class="xs-tick${i <= lvl ? ' on' : ''}" title="${h(L.name)}">${h(L.name)}</span>`).join('')}</div></div>
+        <div class="xs-meter" aria-label="Level on this topic: ${h(LEVELS[lvl].name)}. Passed ${st.p} of ${items.length}.">${LEVELS.map((L, i) => `<span class="xs-tick${i <= lvl ? ' on' : ''}" title="${h(L.name)}">${h(L.name)}</span>`).join('')}<span class="xs-meter-k tnum">Passed ${st.p} of ${items.length}</span></div></div>
       <p class="xs-now">Now: ${levelPill(lvl)} <span class="gnote">${h(LEVELS[lvl].note)}${lvl < 2 ? ` Pass ${lvl === 0 ? 'one question' : 'one more'} to move on.` : ''}</span></p>
       ${items.length ? `<div class="row"><button class="btn primary" type="button" data-xs-open="${h(next.id)}">${st.a ? 'Next question' : 'Start'}</button><span class="gnote">${st.p} passed · ${st.a} tried</span></div>
       <ol class="xs-list">${rows}</ol>` : '<p class="gnote">No exam-style questions for this topic yet.</p>'}

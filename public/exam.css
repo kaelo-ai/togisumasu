@@ -289,3 +289,6 @@ body.exam-focus .wrap{padding-bottom:96px}
 .xevidence h2{font-size:1rem;margin:0 0 6px}
 .xev{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px;font-size:.9rem}
 .xev .muted{color:var(--muted)}
+
+/* Picker text uses combining hats (T\u0302). The body font and system-ui place them off the letter; the fonts below put them on it. */
+.geom select,.geom li{font-family:"Helvetica Neue",Arial,"Noto Sans","Liberation Sans",sans-serif}

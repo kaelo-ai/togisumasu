@@ -2,7 +2,7 @@
    Calm tonal page, serif titles, books standing on open planks (techniques studied from
    Gloss's library; all code and art here are our own). Spines and covers are drawn in CSS/SVG. */
 :root{
-  --f-serif:"Fraunces","Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  --f-serif:var(--f-display); /* the library keeps one display face with the rest of the app */
   --wood-hi:#DDB585; --wood:#C49461; --wood-lo:#9A6B3B; --wood-edge:#7E5530;
   --shelf-back:#F6F1E7; --shelf-back-lo:#EDE4D3; --shelf-shadow:rgba(60,40,15,.22);
   --sp-maths-1:#24345F; --sp-maths-2:#1F4D73; --sp-maths-3:#3A3D84; --sp-maths-4:#2D2A4F;
@@ -20,10 +20,11 @@
   --shelf-back:#16130F; --shelf-back-lo:#110F0C; --shelf-shadow:rgba(0,0,0,.6);}}
 
 .lib-head{margin:28px 0 8px;display:grid;gap:10px}
-.lib-head h1{font-family:var(--f-serif);font-weight:400;font-size:clamp(2rem,5vw,3rem);letter-spacing:-.01em;line-height:1.1}
-.lib-lead{margin:0;color:var(--muted);font-family:var(--f-serif);font-size:1.06rem;max-width:40rem}
+.lib-head h1{font-family:var(--f-display);font-weight:700;font-size:var(--app-30);letter-spacing:-.025em;line-height:1.1}
+.lib-lead{margin:0;color:var(--muted);font-size:var(--app-16);line-height:1.55;max-width:52ch}
 .lib-now{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:4px;font-size:.9rem;color:var(--muted)}
 .lib-now b{color:var(--ink);font-weight:600}
+.lib-open{display:flex;flex-wrap:wrap;gap:var(--space-xs);margin-left:auto}
 :root{--plank-top:color-mix(in oklab,var(--surface,#fff) 80%,var(--wood) 20%);--plank-front:color-mix(in oklab,var(--wood-hi) 55%,var(--wood) 45%);
   --wall-shade:rgba(60,40,15,.10);--lib-ease:cubic-bezier(.22,1,.36,1);--lib-spring:cubic-bezier(.34,1.36,.64,1);--lib-swing:cubic-bezier(.77,0,.175,1)}
 :root[data-theme="dark"]{--plank-top:#6A4B2F;--plank-front:#4A3420;--wall-shade:rgba(0,0,0,.35)}
@@ -41,9 +42,9 @@
 .shelf{margin-top:34px}
 .shelf.is-empty{display:none}
 .shelf-h{display:flex;align-items:baseline;gap:6px 14px;flex-wrap:wrap;margin-bottom:6px}
-.shelf-h h2{font-family:var(--f-serif);font-weight:400;font-size:clamp(1.3rem,2.6vw,1.7rem);letter-spacing:-.005em}
-.shelf-h .sub{color:var(--muted);font-family:var(--f-serif);font-size:.95rem;flex:1 1 18rem}
-.shelf-h .ct{margin-left:auto;font-size:.68rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:600;white-space:nowrap}
+.shelf-h h2{font-family:var(--f-display);font-weight:700;font-size:var(--app-20);letter-spacing:-.02em}
+.shelf-h .sub{color:var(--muted);font-size:var(--app-13);flex:1 1 18rem}
+.shelf-h .ct{margin-left:auto;display:flex;gap:var(--space-md);font-size:var(--app-13);color:var(--muted);font-weight:600;white-space:nowrap}
 
 /* ---------- the bookcase: an open wall, planks, and books placed by ShelfLayout ---------- */
 .case{position:relative;margin-top:26px;min-height:200px;transition:height .6s var(--lib-ease)}
@@ -270,3 +271,9 @@
 }
 .acct .btn[aria-current]{color:var(--ink);border-color:var(--line)}
 .top:has(#logoutBtn) .brand-sub{display:none}
+
+/* the map header control keeps the touch target the app sets */
+.coursechip{min-height:44px}
+
+/* library filter chips keep the app touch target */
+.lchip{min-height:44px;display:inline-flex;align-items:center}
