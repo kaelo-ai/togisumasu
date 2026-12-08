@@ -363,6 +363,30 @@ Suggested path: start with 1 for the design vision, then read 2-3 for the promis
   report · [www.unicef.org/globalinsight/reports/policy-guidance-ai-children](https://www.unicef.org/globalinsight/reports/policy-guidance-ai-children) · open access  
   Child-rights requirements for AI systems. Useful for the ethics application and Dipalo's design principles.
 
+### Prerequisite remediation and foundations below the course
+
+- **Logue, A. W., Watanabe-Rose, M., & Douglas, D. (2016). *Should Students Assessed as Needing Remedial Mathematics Take College-Level Quantitative Courses Instead? A Randomized Controlled Trial*. Educational Evaluation and Policy Analysis, 38(3), 578-598.**  
+  paper · [doi.org/10.3102/0162373716649056](https://doi.org/10.3102/0162373716649056) · paywalled (open copy at [academicworks.cuny.edu](https://academicworks.cuny.edu/gc_pubs/244/))  
+  Corequisite beats sending learners back: +16 points pass rate. The main argument for just-in-time foundations over a remedial course.
+- **Bailey, T., Jeong, D. W., & Cho, S.-W. (2010). *Referral, Enrollment, and Completion in Developmental Education Sequences in Community Colleges*. Economics of Education Review, 29(2), 255-270.**  
+  paper · [doi.org/10.1016/j.econedurev.2009.09.002](https://doi.org/10.1016/j.econedurev.2009.09.002) · open working paper at [ccrc.tc.columbia.edu](https://ccrc.tc.columbia.edu/wp-content/uploads/2010/09/referral-enrollment-completion-developmental_V2.pdf)  
+  The attrition cost of long remedial sequences.
+- **Adjei, S. A., Botelho, A. F., & Heffernan, N. T. (2016, 2017). PLACEments papers, LAK '16 and LAK '17.**  
+  papers · [doi.org/10.1145/2883851.2883867](https://doi.org/10.1145/2883851.2883867), [doi.org/10.1145/3027385.3027412](https://doi.org/10.1145/3027385.3027412)  
+  Prerequisite-graph testing and remediation in ASSISTments, and using data to refine prerequisite links.
+- **Sadler, P. M. (1998). *Psychometric Models of Student Conceptions in Science*. Journal of Research in Science Teaching, 35(3), 265-296.**  
+  paper · [ERIC EJ563185](https://eric.ed.gov/?id=EJ563185) · paywalled  
+  Distractors written from misconceptions as diagnostic instruments.
+- **Bian, R., Geng, Y., Yang, Z., & Cheng, B. (2025). *AutoMathKG*. arXiv:2505.13406.**  
+  preprint · [arxiv.org/html/2505.13406v1](https://arxiv.org/html/2505.13406v1) · open access  
+  Definition/Theorem/Problem graph with typed reference edges, built with LLMs. Ideas for typed hidden edges and offline edge proposals.
+- **Skycak, J. (2024). *How Math Academy Creates its Knowledge Graph*.**  
+  blog · [justinmath.com](https://www.justinmath.com/how-math-academy-creates-its-knowledge-graph/) · open access  
+  Hand-built graph: ~2,500 topics, 3-4 knowledge points each, weighted prerequisite links.
+- **Department of Basic Education (2011). *CAPS Senior Phase Grades 7-9: Mathematics*.**  
+  curriculum · [education.gov.za](https://www.education.gov.za/Portals/0/CD/National%20Curriculum%20Statements%20and%20Vocational/CAPS%20SP%20%20MATHEMATICS%20GR%207-9.pdf) · open access  
+  Where each Grade 8-9 key idea sits (Pythagoras: Grade 8 Term 3, Grade 9 Term 2).
+
 ### Math Academy's own writing
 
 - **Skycak, J. (2024). *The Math Academy Way: Using the Power of Science to Supercharge Student Learning (working draft)*. Self-published; free PDF draft, updated regularly.** ⭐  
