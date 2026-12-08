@@ -1,6 +1,6 @@
 # Just-in-time prerequisites: a hidden layer of Grade 8–9 key ideas (TOG-46)
 
-*Research and design note, December 2026. Status: proposal. No app code yet. Overview of the current review loop: [review-system.md](review-system.md). Related: [skills-misconceptions-exam-evidence.md](skills-misconceptions-exam-evidence.md), [knowledge-map-design.md](knowledge-map-design.md), [fsrs-design.md](fsrs-design.md). Code this would touch later: `caps.js`, `catalog.js`, `public/mastery.js` (`keyPrereqsOf`, `shoreTargets`, `queueShore`), `potd.js` (`repairPath`), `data/nsc/taxonomy/exam-coverage.json`.*
+*Research and design note, December 2026. Status: **approved by Kaelo on 8 December 2026 and built in [PR #58](https://github.com/kaelo-ai/togisumasu/pull/58) (TOG-47, not yet merged).** See [Decision record: 8 December 2026](#decision-record-8-december-2026) for what was decided, what was built and what is still open. Overview of the current review loop: [review-system.md](review-system.md). Related: [skills-misconceptions-exam-evidence.md](skills-misconceptions-exam-evidence.md), [knowledge-map-design.md](knowledge-map-design.md), [fsrs-design.md](fsrs-design.md). Code this would touch later: `caps.js`, `catalog.js`, `public/mastery.js` (`keyPrereqsOf`, `shoreTargets`, `queueShore`), `potd.js` (`repairPath`), `data/nsc/taxonomy/exam-coverage.json`.*
 
 ## The problem in one paragraph
 
@@ -127,7 +127,7 @@ None of these change. Foundations aren't course members, so: no topic gets a new
 
 ### 8. Problem of the day
 
-The potd is public, anonymous, deterministic and LLM-free, and can't accumulate evidence. It can still use the layer statically: if today's part has an exam-coverage type or memo cue that names a foundation, the repair path gets a third, labelled step ("Grade 8 key idea: Pythagoras' theorem") with the card's rule and worked example inline. That needs only a lookup table, adds no DB writes, and stays inside the no-LLM test guard.
+The potd is public, anonymous, deterministic and LLM-free, and can't accumulate evidence. It can still use the layer statically: if today's part has an exam-coverage type or memo cue that names a foundation, the repair path gets a third, labelled step ("Key idea: Pythagoras' theorem"; see the decision record for the label) with the card's rule and worked example inline. That needs only a lookup table, adds no DB writes, and stays inside the no-LLM test guard.
 
 ### 9. Telemetry that grows the bank
 
@@ -142,7 +142,7 @@ Ranked by (repo evidence × examiner evidence) among ideas not already taught in
 | # | Foundation | CAPS (SP) | Evidence | Hidden edges to |
 |---|---|---|---|---|
 | 1 | **Pythagoras' theorem** (and its converse; positive root; surd answers) | Gr 8 T3 Measurement 4.3, 5 h; Gr 9 T2, 5 h | 27 memo parts / 12 papers; 6 examiner examples; 2024 $r=-5$ error | `reduction`, `right-tri`, `trig-2d`, `trig-3d`, `midpoint-distance`, `circles`, `tangents-circle`, `euc-chords`, `euc-tan-chord`, `euc-similar`, `euc-mixed` |
-| 2 | **Fractions**: LCD, adding/subtracting, dividing = multiply by the reciprocal | Gr 7–9 Common fractions (Gr 8 T2, Gr 9 T1) | 6 examiner examples; 2024 report pp. 225, 229, 239 | `rational-expr`, `seq-geometric`, hyperbola topics, `basic-identities`, calculus rules |
+| 2 | **Fractions**: LCD, adding/subtracting, dividing = multiply by the reciprocal | Gr 7–9 Common fractions (Gr 8 T2, Gr 9 T1) | 6 examiner examples; 2024 report pp. 225, 229, 239 | `rational-expr`, `seq-geometric`, `hyperbola`, `basic-identities`, `first-principles`, `power-rule` |
 | 3 | **Integers and signs**: sign rules, $-x^2$ vs $(-x)^2$, $\pm\sqrt{\ }$ | Gr 7–8 Integers (Gr 8 T1, 9 h) | 2024 square-root sign error; 3 examiner examples; CAPS names the $-3x^2$ misconception | `quad-formula`, `poly-ineq`, `transform`, `inclination` |
 | 4 | **Area, perimeter and volume formulas** | Gr 8–9 Measurement 4.1–4.2 | 41 parts / 22 papers; 8 examiner examples | `midpoint-distance`/`lines` (triangle areas), `area-rule`, `optimisation`, `trig-3d` |
 | 5 | **Ratio and proportion** (equivalent ratios, cross-multiplying, dividing in a ratio) | Gr 7–9 Whole numbers: ratio and rate | 45 parts / 14 papers | `euc-proportion`, `euc-similar`, `inclination` |
@@ -161,7 +161,7 @@ Hidden edges, strongest first: `euc-chords` and `euc-tan-chord` (step), `reducti
 
 - **False positives.** A miss on a chord question may be about the circle theorem, not Pythagoras. Mitigation: step tags over topic edges, the probe, the in-graph-first rule. Track the probe pass rate; if most probes pass, raise the threshold.
 - **Over-teaching** (expertise reversal) and **detour fatigue** (Bailey et al. 2010). Mitigation: one card, one minute, return immediately, at most one per day.
-- **Stigma.** "Grade 8" on screen may embarrass a Grade 12 learner. Should the label say "Key idea" instead of the grade? (Open.)
+- **Stigma.** "Grade 8" on screen may embarrass a Grade 12 learner. Resolved 8 Dec 2026: the label is "Key idea" and no grade is ever shown.
 - **Tagging cost.** Step-level tags across ~1,400 memo parts are manual work. Start with regex cues plus the exam-coverage types; hand-check only the parts the potd and quizzes actually use.
 - **Distractor tags don't exist yet.** Most questions are typed; graph-picture MC has per-option descriptions but no misconception tag. Add a `mis` field to new MC options first.
 - **Two graphs drifting.** Foundation `uses` edges must be validated against topic ids in tests, like the topic graph.
@@ -200,12 +200,52 @@ Hidden edges, strongest first: `euc-chords` and `euc-tan-chord` (step), `reducti
 
 ## Decisions for Kaelo
 
+*Asked in the proposal; answered on 8 December 2026. See the decision record below.*
+
+
 1. Approve the 5-node starter bank, or trim it (Pythagoras alone first?).
 2. Trigger threshold (score ≥ 3, 2 questions, 21 days) and the one-per-day cap.
 3. Probe first (recommended) or card first.
 4. Label: "Grade 8 key idea" or just "Key idea".
 5. Show inserted foundations on the map, or keep them in the topic page only.
 6. Whether an offline LLM may *propose* new foundations and edges for you to approve (runtime stays rule-based).
+
+## Decision record: 8 December 2026
+
+**A design milestone.** Togi's graph gains its first layer *below* the course: foundation nodes that are never prerequisites, only evidence-triggered detours. Before this, a gap below Grade 10 could only show up as repeated repairs of a Grade 12 topic, or as a new course prerequisite that relocked mastered topics (TOG-42). Kaelo approved the build on 8 December 2026 and it is implemented in [PR #58](https://github.com/kaelo-ai/togisumasu/pull/58) (branch `tog47-jit-key-ideas`, not yet merged or deployed).
+
+### What Kaelo decided, and why
+
+| # | Question (above) | Decision | Rationale |
+|---|---|---|---|
+| 1 | Starter bank | **All five starter cards**: Pythagoras' theorem; fractions (LCD, add and subtract, divide = multiply by the reciprocal); integers and signs ($-x^2$ vs $(-x)^2$, $\pm$ roots); area, perimeter and volume; ratio and proportion | Each one is backed by memo counts and examiner examples (see *Starter bank*). Building them together tests whether the layer generalises beyond Pythagoras. |
+| 3 | Probe or card first | **Probe first**: 2 questions; both right means no card | Expertise reversal (Kalyuga et al.): don't teach what the learner already knows. The probe pass rate also measures false alarms. |
+| 4 | Label | **"Key idea"**, and **never show a grade** | Calling it "Grade 8" risks stigma for a Grade 12 learner. "Key idea" matches the label Togi already uses for a new topic's intro, so the card reads as part of the course, not a demotion. |
+| 5 | Map | **Inserted cards show on the map** | The map is where learners see what they know and what is fading. A foundation they have learned should be visible and reviewable like any topic, and seeing it under the topic that pulled it in explains why it appeared. |
+
+### Questions now resolved
+
+- The size of the starter bank (1), probe vs card first (3), the label (4) and map visibility (5) are settled as above.
+- **No relocking.** The build keeps hidden edges in `foundations.js` (`uses`), outside every `pre`. A test runs a whole episode and checks that skills, the shore queue, held topics and the next task are unchanged.
+- **Content rules.** Card text is original Togi writing. CAPS, the DBE diagnostic reports and this note are recorded in each card's `sources`. algebrica is link only. No university names. Nothing calls a model at runtime: evidence, trigger, probe, checks and feedback are all rule-based.
+
+### Still open
+
+- **Trigger numbers (decision 2).** The build uses this note's starting values: score ≥ 3 over a rolling 21 days, from ≥ 2 different questions, at most one new probe a day. The weights are +2 for a step or distractor tag, +weight for an edge, +1 for two failed repairs with fresh prerequisites, and −1 or −weight for a right answer. They are not tuned yet. Revisit them once the probe pass rate and return-to-origin success are known (see *Evaluation plan*).
+- **Offline LLM proposals (decision 6).** Should an offline LLM propose new foundations and edges for Kaelo to approve? Not decided. The runtime stays rule-based either way.
+
+### What the build does (PR #58), and where it differs from the proposal above
+
+- **Foundations and edges:** five nodes in `public/foundations.js` with the edges in the *Starter bank* table. Fractions links to `first-principles` and `power-rule` for "calculus rules". Pythagoras links to `euc-chords`, `euc-tan-chord`, `reduction`, `trig-2d`, `midpoint-distance`, `circles`, `trig-3d`, `tangents-circle`, `euc-similar`, `right-tri` and `euc-mixed`.
+- **Evidence:** as in the trigger table. A step tag is a regex cue on the question's worked steps or hint, e.g. "(Pythagoras)" in the circle-geometry generators. Distractor tags (`mis` on an MC option) are supported, but no options are tagged yet. Exam-coverage types are listed on each foundation, but the evidence path does not read them yet.
+- **In-graph causes first:** no probe while a key prerequisite of the failing topic is in repair, due, or queued for shoring up. Once it is healthy, the waiting evidence can fire.
+- **Probe:** a miss on the first question opens the card at once (the second question can't change the outcome). A passed probe clears the evidence and waits 21 days before probing that foundation again.
+- **Card and checks:** the rule, one worked example (in a Grade 8–9 setting rather than the triggering Grade 12 context) and the classic mistake. Pythagoras also gets a geo-anim figure (squares on 3, 4 and 5). Then 3–4 generated, typed, numeric checks. Each check knows its classic wrong answers and explains them when typed. A pass is 3 right with the last 2 right. A failed set brings the card back the next day.
+- **Return to origin:** a fresh question on the triggering topic under a "Now use it" banner.
+- **FSRS:** a passed card gets an FSRS card in `progress.jit.cards`, rated Good if every check was right and Hard otherwise. It stays out of course progress. Right answers on linked topics give partial-review credit. A due card comes back as one question, and a miss is an FSRS Again, not a 2-in-a-row repair. Reviews go to `review_log` with mode `jit`.
+- **Map:** a "Key ideas" group in the list view, plus a strip and a ◆ tag under the origin node in the graph view.
+- **Problem of the day:** a static "Key idea" line in the result, computed in the browser from the memo text and repair path the server already returns. It makes no server change and no DB writes, so the potd module guard stays as it was. It is a one-line rule summary, not the full worked example.
+- **Telemetry, deferred:** there is no `jit_events` table yet. Each learner's progress document keeps a capped event log (trigger, probe result, card, pass, return), alongside the `review_log` rows. The experiment arms (A–D) and the unexplained-failure clustering are also deferred.
 
 ## References
 
