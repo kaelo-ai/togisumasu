@@ -42,12 +42,12 @@ t('every topic has a decision: an animation or a stated reason to skip, never bo
     if (skip) assert.ok(String(KEY_IDEA_SKIP[id]).length > 8, `${id}: give a reason`);
   }
   for (const id of [...Object.keys(KEY_IDEAS), ...Object.keys(KEY_IDEA_SKIP)]) assert.ok(topicIds.includes(id), `${id} is a real topic`);
-  assert.equal(caps.TOPICS.length, 93);
+  assert.equal(caps.TOPICS.length, 94); // TOG-51: euc-proof-chains
 });
 
 t('most of the course gets a picture, and every geometry, trig, calculus and graph topic does', () => {
   const capsIds = caps.TOPICS.map(x => x.id), animated = capsIds.filter(id => KEY_IDEAS[id]);
-  assert.ok(animated.length >= 70, `${animated.length} of 93 CAPS topics animated`);
+  assert.ok(animated.length >= 70, `${animated.length} of ${caps.TOPICS.length} CAPS topics animated`);
   const must = ['lines', 'midpoint-distance', 'inclination', 'circles', 'tangents-circle', 'right-tri', 'special-angles', 'reduction', 'trig-graphs-deg',
     'general-solution', 'oblique', 'area-rule', 'basic-graphs', 'transform', 'vertex', 'hyperbola', 'exp-graph', 'log-graph', 'cubic-graph',
     'avg-gradient', 'first-principles', 'power-rule', 'tangent-calc', 'derivative-graph', 'optimisation', 'seq-arithmetic', 'seq-geometric',

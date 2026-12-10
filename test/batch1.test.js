@@ -24,7 +24,7 @@ const CAPS_ONLY = [
   'correlation', 'inclination', 'tangents-circle', 'collinear-proof', 'ageo-riders', 'trig-graphs-deg',
   'reduction', 'general-solution', 'graph-intersections', 'trig-2d', 'trig-3d', 'euc-chords', 'euc-cyclic',
   'euc-tan-chord', 'euc-proportion', 'euc-similar', 'euc-circle-riders', 'euc-similar-riders', 'euc-mixed',
-  'exp-solve', 'exp-rat-eq', 'graph-ineq', 'basic-graphs',
+  'exp-solve', 'exp-rat-eq', 'graph-ineq', 'basic-graphs', 'euc-proof-chains',
 ];
 
 const GROUPS = {
@@ -37,7 +37,7 @@ const GROUPS = {
   statistics: ['five-number', 'histograms', 'variance-sd', 'scatter-ls', 'correlation'],
   analytic: ['midpoint-distance', 'inclination', 'tangents-circle', 'collinear-proof', 'ageo-riders'],
   trigonometry: ['area-rule', 'trig-graphs-deg', 'reduction', 'general-solution', 'graph-intersections', 'trig-2d', 'trig-3d'],
-  euclidean: ['euc-revision', 'euc-chords', 'euc-cyclic', 'euc-tan-chord', 'euc-proportion', 'euc-similar', 'euc-circle-riders', 'euc-similar-riders', 'euc-mixed'],
+  euclidean: ['euc-revision', 'euc-proof-chains', 'euc-chords', 'euc-cyclic', 'euc-tan-chord', 'euc-proportion', 'euc-similar', 'euc-circle-riders', 'euc-similar-riders', 'euc-mixed'],
 };
 
 const results = [];
@@ -47,7 +47,7 @@ function t(name, fn) {
 }
 
 t('every CAPS-only topic has a generator and matching knowledge points', () => {
-  assert.equal(Object.keys(CapsGen.GENERATORS).length, 62); // TOG-41: exp-solve, exp-rat-eq, graph-ineq; TOG-42: basic-graphs
+  assert.equal(Object.keys(CapsGen.GENERATORS).length, 63); // TOG-51: euc-proof-chains; TOG-41: exp-solve, exp-rat-eq, graph-ineq; TOG-42: basic-graphs
   assert.deepEqual(Object.keys(CapsGen.GENERATORS).sort(), [...CAPS_ONLY].sort());
   assert.deepEqual(Object.keys(CAPS_KPS).sort(), [...CAPS_ONLY].sort());
   for (const id of CAPS_ONLY) {
@@ -265,7 +265,7 @@ t('coverage by topic group is complete', () => {
     assert.equal(missing.length, 0, group + ': ' + missing.join(', '));
   }
   const listed = new Set(Object.values(GROUPS).flat());
-  assert.equal(listed.size, 62);
+  assert.equal(listed.size, 63);
 });
 
 const failed = results.filter(r => r[0] === 'FAIL');
