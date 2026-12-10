@@ -12,7 +12,7 @@
   const S = G.SCENES;
   const V = '0 0 300 240';
   const ang = (v, p, q) => { const [a, b] = between(v, p, q); return b - a; };
-  const wedgeAt = (v, p, q, r, c, lab) => { const [a, b] = between(v, p, q); return wedge(v, r, a, b, c, lab); };
+  const wedgeAt = (v, p, q, r, c, lab, lr) => { const [a, b] = between(v, p, q); return wedge(v, r, a, b, c, lab, lr); };
   const tri = (P, cls = 'ga-face') => `<polygon class="${cls}" points="${P.map(p => f(p.x) + ',' + f(p.y)).join(' ')}"/>`;
 
   // ---------- angle at the centre = 2 × angle at the circumference ----------
@@ -117,6 +117,40 @@
       g += label({ x: (big[0].x + big[1].x) / 2, y: B.y + 12 }, num(4 * k, k % 1 ? 1 : 0)) + label({ x: B.x - 14, y: (big[0].y + big[2].y) / 2 }, num(3 * k, k % 1 ? 1 : 0)) + label({ x: (big[1].x + big[2].x) / 2 + 14, y: (big[1].y + big[2].y) / 2 - 8 }, num(5 * k, k % 1 ? 1 : 0));
       const r = s.t >= 0.76 ? 'area: 6 → 24, × 2² = × 4' : s.t >= 0.5 ? '6/3 = 8/4 = 10/5 = 2' : `scale × ${num(k, 2)}: angles unchanged`;
       return g + say(r, 150, 222);
+    },
+  };
+
+  // ---------- TOG-51: a proof written row by row, each row lighting up the fact it uses ----------
+  S['chain-build'] = {
+    title: 'A proof, one statement and one reason at a time',
+    view: V, dur: 16000,
+    alt: 'Triangle ABC with AB = AC marked by ticks, DE parallel to BC marked by arrows, and angle A = 40°. Row 1: angle B = angle C because the angles opposite equal sides are equal. Row 2: angle B = half of 180° minus 40°, which is 70°, by the angle sum of a triangle. Row 3: angle D1 = 70° by corresponding angles, DE parallel to BC. Row 4: angle E1 = 180° − 40° − 70° = 70° by the angle sum of triangle ADE.',
+    steps: [
+      { t: 0, text: 'Givens first: AB = AC (one tick each), DE ∥ BC (one arrow each) and Â = 40°. Each row of the proof adds one fact, and each fact needs a reason.' },
+      { t: 0.2, text: 'Row 1: B̂ = Ĉ, reason “∠s opp equal sides”. The equal sides AB and AC face the angles at C and B.' },
+      { t: 0.42, text: 'Row 2: B̂ = ½(180° − 40°) = 70°, reason “sum of ∠s in △”. B̂ and Ĉ share what is left after Â.' },
+      { t: 0.62, text: 'Row 3: D̂₁ = 70°, reason “corresp ∠s; DE ∥ BC”. D̂₁ and B̂ make an F shape with the parallel lines.' },
+      { t: 0.82, text: 'Row 4: Ê₁ = 180° − 40° − 70° = 70°, reason “sum of ∠s in △” in △ADE. Every row has a reason, and each row only uses rows above it.' },
+    ],
+    state(t) { return { t, r1: phase(t, 0.2, 0.3), r2: phase(t, 0.42, 0.52), r3: phase(t, 0.62, 0.72), r4: phase(t, 0.82, 0.92) }; },
+    draw(s) {
+      const B = { x: 90, y: 192 }, C = { x: 210, y: 192 }, A = { x: 150, y: 192 - 60 * Math.tan(70 * Math.PI / 180) };
+      const k = 0.6, D = { x: lerp(A.x, B.x, k), y: lerp(A.y, B.y, k) }, E = { x: lerp(A.x, C.x, k), y: lerp(A.y, C.y, k) };
+      const mid = { x: 150, y: 140 };
+      let g = tri([A, B, C]);
+      if (s.r4 > 0.01) g += fade(s.r4, tri([A, D, E], 'ga-w ga-c4'));
+      g += seg(A, B, s.r1 > 0.5 && s.r3 < 0.5 ? 'ga-ln ga-k1' : s.r3 > 0.5 && s.r4 < 0.5 ? 'ga-ln ga-k3' : 'ga-ln');
+      g += seg(A, C, s.r1 > 0.5 && s.r3 < 0.5 ? 'ga-ln ga-k1' : 'ga-ln');
+      g += seg(B, C, s.r3 > 0.5 && s.r4 < 0.5 ? 'ga-ln ga-k3' : 'ga-ln') + seg(D, E, s.r3 > 0.5 && s.r4 < 0.5 ? 'ga-ln ga-k3' : 'ga-ln');
+      g += ticks({ x: lerp(A.x, B.x, 0.7), y: lerp(A.y, B.y, 0.7) }, { x: lerp(A.x, B.x, 0.9), y: lerp(A.y, B.y, 0.9) }) + ticks({ x: lerp(A.x, C.x, 0.7), y: lerp(A.y, C.y, 0.7) }, { x: lerp(A.x, C.x, 0.9), y: lerp(A.y, C.y, 0.9) });
+      g += arrow(D, E) + arrow(B, C);
+      g += wedgeAt(A, B, C, 16, 2, '40°');
+      if (s.r1 > 0.01) g += fade(s.r1, wedgeAt(B, C, A, 20, 1, s.r2 > 0.5 ? '70°' : '') + wedgeAt(C, A, B, 20, 1, s.r2 > 0.5 ? '70°' : ''));
+      if (s.r3 > 0.01) g += fade(s.r3, wedgeAt(D, E, A, 12, 3, '1', 9));
+      if (s.r4 > 0.01) g += fade(s.r4, wedgeAt(E, A, D, 12, 4, '1', 9));
+      g += name(A, 'A', mid) + name(B, 'B', mid) + name(C, 'C', mid) + name(D, 'D', { x: 200, y: D.y }) + name(E, 'E', { x: 100, y: E.y });
+      const r = s.t >= 0.82 ? 'Row 4: Ê₁ = 70°  (sum of ∠s in △)' : s.t >= 0.62 ? 'Row 3: D̂₁ = 70°  (corresp ∠s; DE ∥ BC)' : s.t >= 0.42 ? 'Row 2: B̂ = 70°  (sum of ∠s in △)' : s.t >= 0.2 ? 'Row 1: B̂ = Ĉ  (∠s opp equal sides)' : 'Given: AB = AC, DE ∥ BC, Â = 40°';
+      return g + say(r, 150, 226);
     },
   };
 

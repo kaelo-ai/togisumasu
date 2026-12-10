@@ -329,7 +329,8 @@
     const x0 = Math.floor(Math.min(Math.min(...xs) - pad, ...lx)), y0 = Math.floor(Math.min(Math.min(...ys) - pad, ...ly));
     const w = Math.ceil(Math.max(Math.max(...xs) + pad, ...lx) - x0), h = Math.ceil(Math.max(Math.max(...ys) + pad, ...ly) - y0);
     const cap = spec.caption ? `<figcaption>${spec.caption}</figcaption>` : '';
-    const aria = spec.caption ? ` aria-label="${String(spec.caption).replace(/[$"\\]/g, '')}"` : '';
+    // alt (TOG-51): a description for screen readers only, when the figure needs no visible caption.
+    const aria = spec.caption || spec.alt ? ` aria-label="${String(spec.caption || spec.alt).replace(/[$"\\]/g, '')}"` : '';
     return `<figure class="qfig"><svg xmlns="http://www.w3.org/2000/svg" viewBox="${x0} ${y0} ${w} ${h}" width="${Math.min(w, 360)}" role="img"${aria}>${body}</svg>${cap}</figure>`;
   }
 
@@ -3987,6 +3988,11 @@
     'euc-similar-riders': genEucSimilarRiders,
     'euc-mixed': genEucMixed,
   };
+  // TOG-51: the statement-and-reason ladder (public/proof-chains.js, loaded before this file).
+  const PC = root.ProofChains || (typeof require === 'function' ? require('./proof-chains.js') : null);
+  const CHAINS = PC ? PC.make({ scene, R, pick, shuffle, wantKp }) : null;
+  if (CHAINS) GENERATORS['euc-proof-chains'] = CHAINS.generate;
+
   const BRANCHED = Object.fromEntries(Object.entries(GENERATORS).map(([id, fn]) => {
     // peek max kp by convention: try wantKp range encoded in first line of each function is not available;
     // use a conservative 4 and let wantKp clamp. For coverage we set explicit counts below.
@@ -4008,6 +4014,7 @@
     'trig-2d': 2, 'trig-3d': 2,
     'euc-revision': 3, 'euc-chords': 2, 'euc-cyclic': 2, 'euc-tan-chord': 2, 'euc-proportion': 2,
     'euc-similar': 2, 'euc-circle-riders': 2, 'euc-similar-riders': 2, 'euc-mixed': 2,
+    'euc-proof-chains': 5,
   };
   Object.assign(BRANCHED, BRANCHED_COUNTS);
 
@@ -4040,7 +4047,7 @@
     }
   }
 
-  const CapsGen = { GENERATORS, BRANCHED, attach, wantKp, FIG, GF, LAY, scene, plotFig, GQ };
+  const CapsGen = { GENERATORS, BRANCHED, attach, wantKp, FIG, GF, LAY, scene, plotFig, GQ, CHAINS };
   if (typeof module !== 'undefined' && module.exports) module.exports = CapsGen;
   root.CapsGen = CapsGen;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -285,10 +285,11 @@
   const GR12 = root.KpLessonsGr12 || (typeof require === 'function' ? require('./kp-lessons-gr12.js') : {});
   const EXP = root.KpLessonsExp || (typeof require === 'function' ? require('./kp-lessons-exp.js') : {});
   const GAPS = root.KpLessonsGaps || (typeof require === 'function' ? require('./kp-lessons-gaps.js') : {});
+  const CHAINS = root.KpLessonsChains || (typeof require === 'function' ? require('./kp-lessons-chains.js') : {});
   // Gap lessons sit at their KP's position, after any lessons the topic already
   // has. BY_POS lays both out by KP position; LESSONS keeps dense lists (for
   // anything that walks every lesson); get() reads by position.
-  const BASE = Object.assign({ 'euc-revision': EUC }, GR12, EXP);
+  const BASE = Object.assign({ 'euc-revision': EUC }, GR12, EXP, CHAINS);
   const BY_POS = {}, DENSE = {};
   for (const [id, list] of Object.entries(GAPS)) {
     const merged = (BASE[id] || []).slice();

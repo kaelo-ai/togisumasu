@@ -26,7 +26,9 @@ const cov = xs.coverage(db, 'gr12-caps');
 // topic whose parts are still unchecked has few or no items. This is a tracked ceiling that
 // must only go down as batches are checked and originals are written.
 // TOG-42: +1 for basic-graphs, a new topic no exam skill maps to yet (practice and lessons only).
-const MAX_SHORT_TOPICS = 29;
+// TOG-51: +1 for euc-proof-chains, a format bridge whose practice is generated (the past-paper
+// chain questions stay with the topics that teach their theorems).
+const MAX_SHORT_TOPICS = 30;
 t('topics short of three exam-style items are tracked and only shrink', () => {
   assert.ok(cov.length > 50);
   const short = cov.filter(row => row.total < 3).map(row => `${row.id}:${row.total}`);

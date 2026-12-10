@@ -447,6 +447,10 @@ details.help ul{margin:6px 0 0;padding-left:18px}
 .linkish:hover{border-color:var(--accent)}
 .none{color:var(--muted);font-size:.86rem}
 .gnote{margin:0;color:var(--muted);font-size:.86rem}
+.chain-gap{display:inline-block;min-width:3.2em;padding:0 8px;border:2px dashed var(--accent);border-radius:6px;text-align:center;color:var(--muted);font-weight:600}
+.srt tr.chain-ask td{background:var(--accent-soft)}
+.srt .chain-n{display:inline-block;min-width:1.6em;color:var(--muted);font-variant-numeric:tabular-nums}
+.yrows{margin:4px 0 0;padding-left:22px}.yrows li{margin:2px 0}.yrows li.ok>span:first-child{color:var(--good)}.yrows li.no{color:var(--bad)}.chainq{margin:10px 0}.chainpool{margin:0 0 10px}.chainpool ul{margin:4px 0 0;padding-left:20px}.chainpool li{margin:2px 0}
 
 /* gates, repairs, quizzes */
 .tasks{list-style:none;margin:0 0 var(--space-md);padding:0;display:grid;gap:6px}
@@ -804,6 +808,7 @@ window.MathJax={tex:{inlineMath:[['$','$'],['\\(','\\)']]},svg:{fontCache:'globa
 
 <script src="/landing-page.js"></script>
 <script src="/core.js"></script>
+<script src="/proof-chains.js"></script>
 <script src="/caps-gen.js"></script>
 <script src="/geo-anim.js"></script>
 <script src="/geo-anim-gr12.js"></script>
@@ -818,6 +823,7 @@ window.MathJax={tex:{inlineMath:[['$','$'],['\\(','\\)']]},svg:{fontCache:'globa
 <script src="/kp-lessons-gr12.js"></script>
 <script src="/kp-lessons-exp.js"></script>
 <script src="/kp-lessons-gaps.js"></script>
+<script src="/kp-lessons-chains.js"></script>
 <script src="/kp-lessons.js"></script>
 <script src="/geo-key-ideas.js"></script>
 <script src="/worked-example.js"></script>
@@ -947,7 +953,7 @@ function cachedQuestions(id){const c=readQCache();return Array.isArray(c[id])?c[
 function cacheQuestion(id,q){if(!q||!q.prompt)return;try{const c=readQCache();const list=c[id]=Array.isArray(c[id])?c[id]:[];
   if(!list.some(x=>x.fingerprint===q.fingerprint||(q.id!=null&&x.id===q.id))){list.push(q);if(list.length>12)list.shift()}
   localStorage.setItem(QCACHE,JSON.stringify(c))}catch(e){}}
-async function fetchQuestion(id,exclude){const p=new URLSearchParams({skill:id});if(exclude.length)p.set('exclude',exclude.slice(-150).join(','));const kp=Mastery.currentKp(Store.data,id,catView());if(kp&&Mastery.isStaged(SKM[id]))p.set('kp',String(kp.position));
+async function fetchQuestion(id,exclude){const p=new URLSearchParams({skill:id});if(exclude.length)p.set('exclude',exclude.slice(-150).join(','));const kp=Mastery.questionKp(Store.data,id,catView());if(kp&&Mastery.isStaged(SKM[id]))p.set('kp',String(kp.position));
   const r=await API.req('GET','/api/questions/next?'+p.toString());return r.question}
 const networkFailure=e=>!e||!e.status||e.status>=500;
 async function loadFresh(id){const S=Store.data.seen=Store.data.seen||{};const a=S[id]=S[id]||[];let q=null,h=null;
@@ -1157,7 +1163,11 @@ function rtip(r){const base=String(r).split(';')[0].trim(),m=reasonGloss().get(b
 function tipStep(x){return String(x).replace(/\(([^()$<>]+)\)(\.?)$/,(all,r,dot)=>reasonGloss().has(r.split(';')[0].trim())?`(${rtip(r)})${dot}`:all)}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.rtip');if(!b)return;const d=b.nextElementSibling;if(!d||!d.classList.contains('rdef'))return;const open=d.hidden;d.hidden=!open;b.setAttribute('aria-expanded',String(open))});
 function srTable(rows){return WorkedExample.srTable(rows.map(([a,b])=>[`$${a}$`,b]),rtip)}
-function wexHTML(e,i,n,hide,label){return WorkedExample.lessonBlock(e,i,n,{hide,label,esc,rtip,tipStep,animSlot:window.GeoAnim?GeoAnim.slot:null})}
+// Plain text for a chain row, with a true minus sign between numbers (180°−70°, not 180°-70°).
+function ptx(x){return plainTex(x).replace(/(\d°?)-(?=\d)/g,'$1−')}
+// A way back from a statement-and-reason question to the lesson that teaches the format (TOG-51).
+function chainLink(){return SKM['euc-proof-chains']?`<p class="gnote chainlink">New to writing statements with reasons? <button class="btn ghost sm" type="button" data-skill="euc-proof-chains">Practise the format</button></p>`:''}
+function wexHTML(e,i,n,hide,label,reveal){return WorkedExample.lessonBlock(e,i,n,{hide,label,reveal,esc,rtip,tipStep,animSlot:window.GeoAnim?GeoAnim.slot:null})}
 function stepIntroHTML(S,k,m,hide){const label=m>1?`Step ${k+1} of ${m}: ${S.title}`:S.title;return `<section class="kstep kblk${hide?' is-hidden':''}"${hide?' hidden':''} data-next="${esc(label)}">${m>1?`<div class="kstepk">Step ${k+1} of ${m}</div><h4 class="ksteph">${esc(S.title)}</h4>`:''}
   ${WorkedExample.keyIdea(S.key)}${S.words&&S.words.length?`<div class="kwords"><h4>Key words</h4><dl>${S.words.map(([w,d])=>`<div><dt><mark>${esc(w)}</mark></dt><dd>${d}</dd></div>`).join('')}</dl></div>`:''}
   <div class="notes kplx">${S.explain}</div>${window.GeoAnim?GeoAnim.lessonFigure(S):S.fig()+(S.figNote?`<p class="fignote"><span aria-hidden="true">↑ </span>${S.figNote}</p>`:'')}
@@ -1168,7 +1178,7 @@ function stepIntroHTML(S,k,m,hide){const label=m>1?`Step ${k+1} of ${m}: ${S.tit
 function kpLessonHTML(L,part,opts={}){const stepped=opts.stepped!==false,steps=L.steps||[L],m=steps.length;let first=true,count=0;
   const body=steps.map((S,k)=>{const n=S.examples.length;
     const intro=stepIntroHTML(S,k,m,stepped&&k>0);count++;
-    return intro+S.examples.map((e,i)=>{const hide=stepped&&!(k===0&&i===0);count++;return wexHTML(e,i,n,hide,`Worked example ${i+1} of ${n}`+(m>1?` (step ${k+1})`:''))}).join('')}).join('');
+    return intro+S.examples.map((e,i)=>{const hide=stepped&&!(k===0&&i===0);count+=1+(stepped&&e.build?e.rows.length-1:0);return wexHTML(e,i,n,hide,`Worked example ${i+1} of ${n}`+(m>1?` (step ${k+1})`:''),stepped)}).join('')}).join('');
   const sources=[...new Set(steps.flatMap(S=>S.sources||[]))];
   const eb=part?part.replace(': '+esc(L.title),''):'';
   return `<article class="qcard washi-paper example-card kpl">${eb?`<div class="eyebrow">${eb}</div>`:''}<h3>${esc(L.title)}</h3>${body}
@@ -1177,7 +1187,7 @@ function kpLessonHTML(L,part,opts={}){const stepped=opts.stepped!==false,steps=L
 function bindKpLesson(root){const btn=root&&root.querySelector('[data-kpl-next]');if(!btn)return;const act=root.querySelector('.kplnav .btn:not([data-kpl-next])');
   const label=()=>{const nx=root.querySelector('.kblk.is-hidden');if(!nx){btn.remove();if(act)act.classList.add('primary');return}btn.textContent='Next: '+nx.dataset.next};label();
   btn.onclick=()=>{const next=root.querySelector('.kblk.is-hidden');if(!next)return;next.hidden=false;next.classList.remove('is-hidden');requestAnimationFrame(()=>next.classList.add('is-in'));label();
-    next.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})}}
+    next.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:next.classList.contains('srrow')?'nearest':'start'})}}
 function kpPartsHTML(s){if(!Mastery.isStaged(s)||!kpLesson(s.id,0))return '';const kps=s.kps||[];const cur=Mastery.currentKp(Store.data,s.id,catView());
   return `<div class="kpparts"><h2>The lessons, part by part</h2>${kps.map((k,i)=>{const L=kpLesson(s.id,k.position!=null?k.position:i);if(!L)return '';return `<details class="kppart-d"${cur&&cur.position===k.position?' open':''}><summary><span class="kpn">Part ${i+1} of ${kps.length}</span> ${esc(k.name||L.title)}</summary>${kpLessonHTML(L,'',{stepped:false})}</details>`}).join('')}</div>`}
 // The theorems a generated geometry example leans on, recapped above it (at most three).
@@ -1189,6 +1199,10 @@ async function mountExample(){const s=SKM[view.id],host=$('#exHost');if(!host)re
   if(!host.isConnected)return;
   const kp=Mastery.currentKp(Store.data,s.id,catView());const total=(s.kps||[]).length;const part=kp&&total?`Part ${kp.position+1} of ${total}: ${esc(kp.name)}`:'Worked example';
   host.innerHTML=exampleCard(q,'Worked example',part);typeset(host)}
+// The learner's own answer on a ladder item, each row marked, so the feedback can point at it (TOG-51).
+function yourAnswerHTML(q,inp,per){if(q.type==='mc'){const o=q.options[inp];return o?`<div class="ansline yours"><b>You chose:</b> ${o.tex}</div>`:''}
+  if(q.type!=='geom'||!Array.isArray(inp))return '';const t=(l,id)=>esc(ptx(((l||[]).find(x=>x.id===id)||{}).text||''));
+  return `<div class="ansline yours"><b>Your rows:</b><ol class="yrows">${inp.map((g,i)=>{const okr=per&&per[i];return `<li class="${okr?'ok':'no'}"><span aria-hidden="true">${okr?'✓':'✗'}</span> ${t(q.statements,g.statement)} (${t(q.reasons,g.reason)})<span class="sr-only">${okr?' right':' wrong'}</span></li>`}).join('')}</ol></div>`}
 function ansDisplay(q){if(q.type==='mc'){const i=q.options.findIndex(o=>o.ok),o=q.options[i];return o.fig?`Graph ${'ABCD'[i]}: ${esc(o.tex)}`:o.tex}
   if(q.type==='geom')return q.chain.map((step,i)=>{const st=q.statements.find(s=>s.id===step.statement),rs=q.reasons.find(s=>s.id===step.reason);return `${i+1}. ${esc(st?st.text:'')} (${esc(rs?rs.text:'')})`}).join('<br>');
   if(q.type==='fields')return q.fields.map(f=>`$${f.label}=${f.ansTex!=null?f.ansTex:f.ans}$`).join(', ');return `$${q.ansTex}$`}
@@ -1257,7 +1271,11 @@ async function similarBankQuestion(q){
   return full.question;
 }
 function mountQuestion(host,q,ctx){let done=false,sel=null,lastIn=null,geomChain=[],usedHint=false,tick=null;const startedAt=Date.now();const elapsed=()=>Date.now()-startedAt;const inputs=()=>[...host.querySelectorAll('.mathin')];
-  const geomUI=q.type==='geom'?`<div class="geom"><div class="row"><label>Statement <select id="geomStmt">${q.statements.map(s=>`<option value="${esc(s.id)}">${esc(plainTex(s.text))}</option>`).join('')}</select></label><label>Reason <select id="geomReason">${q.reasons.map(s=>`<option value="${esc(s.id)}">${esc(plainTex(s.text))}</option>`).join('')}</select></label><button class="btn" type="button" id="geomAdd">Add step</button></div><ol id="geomChain" class="steps"></ol><p class="gnote">Add the statements in order. Each one needs the reason you would write next to it.</p></div>`:'';
+  const chainTip=q.type==='geom'&&!q.ladder&&(q.skillId||(view&&view.id))!=='euc-proof-chains'?chainLink():'';
+  // paired (TOG-51 "put the rows in order"): each statement comes with its reason, so one select picks a whole row.
+  const pairText=sid=>{const st=q.statements.find(s=>s.id===sid),rs=q.reasons.find(r=>r.id===(q.pairs||{})[sid]);return ptx(st?st.text:'')+(rs?` (${rs.text})`:'')};
+  const geomUI=q.type!=='geom'?'':q.paired?`<div class="geom"><div class="chainpool"><div class="eyebrow">The rows, out of order</div><ul>${q.statements.map(s=>`<li>${esc(pairText(s.id))}</li>`).join('')}</ul></div><div class="row"><label>Row <select id="geomStmt">${q.statements.map(s=>`<option value="${esc(s.id)}">${esc(pairText(s.id))}</option>`).join('')}</select></label><button class="btn" type="button" id="geomAdd">Add row</button></div><ol id="geomChain" class="steps"></ol><p class="gnote">Add every row once. A row can only use the givens and the rows above it.</p></div>`
+    :`<div class="geom"><div class="row"><label>Statement <select id="geomStmt">${q.statements.map(s=>`<option value="${esc(s.id)}">${esc(ptx(s.text))}</option>`).join('')}</select></label><label>Reason <select id="geomReason">${q.reasons.map(s=>`<option value="${esc(s.id)}">${esc(ptx(s.text))}</option>`).join('')}</select></label><button class="btn" type="button" id="geomAdd">Add step</button></div><ol id="geomChain" class="steps"></ol><p class="gnote">Add the statements in order. Each one needs the reason you would write next to it.${q.anyOrder?' A row can only use the givens and the rows above it.':''}</p>${chainTip}</div>`;
   const ui=q.type==='geom'?geomUI:q.type==='mc'?`<div class="opts${q.options.some(o=>o.fig)?' figopts':''}" role="group" aria-label="Choices">${q.options.map((o,i)=>o.fig?`<button class="opt hasfig" type="button" aria-pressed="false" data-i="${i}" aria-label="Graph ${'ABCD'[i]}: ${esc(o.tex)}"><span class="k" aria-hidden="true">${'ABCD'[i]}</span><span class="optfig" aria-hidden="true">${o.fig}</span></button>`:`<button class="opt" type="button" aria-pressed="false" data-i="${i}"><span class="k">${'ABCD'[i]}</span><span>${o.tex}</span></button>`).join('')}</div>`
    :q.type==='fields'?`<div class="fields">${q.fields.map((f,i)=>`<label class="field" for="qf${i}"><span class="fl">$${f.label}=$</span><input class="mathin" id="qf${i}" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></label>`).join('')}</div>${keys(true)}${help()}`
    :`<label class="l" for="qIn">Your answer</label><input class="mathin" id="qIn" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="${PH[q.type]}"><div class="preview" id="qPrev" aria-live="polite"></div>${keys(q.type==='set'||q.type==='num')}${help()}`;
@@ -1290,7 +1308,7 @@ function mountQuestion(host,q,ctx){let done=false,sel=null,lastIn=null,geomChain
     const xpA=(ev&&ev.xp)||null;const xp=xpA?xpA.xp:0;
     const canSimilar=!ctx.test&&q.id&&view.name==='skill'&&view.tab==='practice';
     fb.hidden=false;fb.innerHTML=`<div class="verdict ${ok?'ok':'no'}">${ok?'Correct':gaveUp?'Here is how it works':'Not quite'}${xpChip(xpA)}</div>${xpLine(xpA)}
-      ${ok?'':`<div class="ansline"><b>Answer:</b> ${ansDisplay(q)}</div>`}${!ok&&why?`<p class="gwhy">${esc(why)}</p>`:''}<details open><summary>Worked solution</summary><ol class="steps">${q.steps.map(x=>`<li>${tipStep(x)}</li>`).join('')}</ol></details>${!ok&&AI_ON&&!ctx.noAi?`<div class="row" style="margin-top:10px"><button class="btn ghost sm" type="button" id="qAi">${gaveUp?'Explain it another way':'Explain my mistake'}</button></div><div id="qAiOut"></div>`:''}${!ok&&canSimilar?`<div class="row" style="margin-top:10px"><button class="btn sm" type="button" id="qSimilar">Try a similar question</button><span class="warn" id="qSimMsg" role="status"></span></div>`:''}${evh}`;
+      ${!ok&&!gaveUp&&q.ladder?yourAnswerHTML(q,inp,per)+(why?`<p class="gwhy">${esc(why)}</p>`:''):''}${ok?'':`<div class="ansline"><b>Answer:</b> ${ansDisplay(q)}</div>`}${!ok&&why&&!q.ladder?`<p class="gwhy">${esc(why)}</p>`:''}<details open><summary>Worked solution</summary><ol class="steps">${q.steps.map(x=>`<li>${tipStep(x)}</li>`).join('')}</ol></details>${!ok&&AI_ON&&!ctx.noAi?`<div class="row" style="margin-top:10px"><button class="btn ghost sm" type="button" id="qAi">${gaveUp?'Explain it another way':'Explain my mistake'}</button></div><div id="qAiOut"></div>`:''}${!ok&&canSimilar?`<div class="row" style="margin-top:10px"><button class="btn sm" type="button" id="qSimilar">Try a similar question</button><span class="warn" id="qSimMsg" role="status"></span></div>`:''}${evh}`;
     const live=host.querySelector('#qLive');if(live)live.textContent=ok?'Correct. Review the worked solution before you go on.':gaveUp?'Solution shown. Review the worked solution.':'Not quite. Review the answer and worked solution.';
     rememberAnswered({prompt:q.prompt,ok,gaveUp,given:givenText(q,gaveUp?null:inp),answer:ansDisplay(q),steps:(q.steps||[]).map(tipStep),topicName:(SKM[q.skillId]||SKM[view.id]||{}).name||'',topicId:q.skillId||view.id||'',mode:ctx.mode||'',xp});
     const aib=fb.querySelector('#qAi');if(aib){const aiTopic=ctx.topicId||q.skillId||(view&&view.id)||'',aiCourse=COURSE||'algebra';
@@ -1301,11 +1319,11 @@ function mountQuestion(host,q,ctx){let done=false,sel=null,lastIn=null,geomChain
     if(sim)sim.onclick=async()=>{const msg=fb.querySelector('#qSimMsg');sim.disabled=true;sim.textContent='Finding a similar question…';if(live)live.textContent='Finding a similar question.';try{const nq=await similarBankQuestion(q);if(!host.isConnected)return;if(!nq){sim.disabled=false;sim.textContent='Try a similar question';if(msg)msg.textContent='No similar question is available yet.';if(live)live.textContent='No similar question is available yet.';return}mountQuestion(host,nq,ctx);host.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});if(live)live.textContent='A similar question is ready.'}catch(e){sim.disabled=false;sim.textContent='Try a similar question';if(msg)msg.textContent=e.message;if(live)live.textContent=e.message}};
     host.querySelector('#qAct').innerHTML=`<button class="btn primary" type="button" id="qNext">${ctx.nextLabel||'Next question'}</button>`;const nextBtn=host.querySelector('#qNext');ReviewHistory.armNext(nextBtn,ctx.next,{ok});nextBtn.focus({preventScroll:true});if(ev&&ev.k==='mastered'&&ctx.onMastered)ctx.onMastered(ev,{xp,host,fb});if(ev&&ctx.onEvent)ctx.onEvent(ev,{xp,host,fb});typeset(fb);
     if(matchMedia('(max-width:640px)').matches)setTimeout(()=>fb.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'}),60)}
-  if(q.type==='geom'){const draw=()=>{const list=$('#geomChain');if(!list)return;list.innerHTML=geomChain.map((step,i)=>{const st=q.statements.find(s=>s.id===step.statement),rs=q.reasons.find(s=>s.id===step.reason);return `<li>${esc(plainTex(st?st.text:step.statement))} <span style="color:var(--muted)">because</span> ${esc(plainTex(rs?rs.text:step.reason))} <button class="btn ghost sm" type="button" data-geom-up="${i}">Up</button> <button class="btn ghost sm" type="button" data-geom-down="${i}">Down</button> <button class="btn ghost sm" type="button" data-geom-del="${i}">Remove</button></li>`}).join('')||'<li class="gnote">No steps yet.</li>';
+  if(q.type==='geom'){const draw=()=>{const list=$('#geomChain');if(!list)return;list.innerHTML=geomChain.map((step,i)=>{const st=q.statements.find(s=>s.id===step.statement),rs=q.reasons.find(s=>s.id===step.reason);return `<li>${esc(ptx(st?st.text:step.statement))} <span style="color:var(--muted)">because</span> ${esc(ptx(rs?rs.text:step.reason))} <button class="btn ghost sm" type="button" data-geom-up="${i}">Up</button> <button class="btn ghost sm" type="button" data-geom-down="${i}">Down</button> <button class="btn ghost sm" type="button" data-geom-del="${i}">Remove</button></li>`}).join('')||'<li class="gnote">No steps yet.</li>';
     list.querySelectorAll('[data-geom-del]').forEach(b=>b.onclick=()=>{geomChain.splice(+b.dataset.geomDel,1);draw()});
     list.querySelectorAll('[data-geom-up]').forEach(b=>b.onclick=()=>{const i=+b.dataset.geomUp;if(i>0){[geomChain[i-1],geomChain[i]]=[geomChain[i],geomChain[i-1]];draw()}});
     list.querySelectorAll('[data-geom-down]').forEach(b=>b.onclick=()=>{const i=+b.dataset.geomDown;if(i<geomChain.length-1){[geomChain[i+1],geomChain[i]]=[geomChain[i],geomChain[i+1]];draw()}})};
-    $('#geomAdd').onclick=()=>{if(done||geomChain.length>=12)return;geomChain.push({statement:$('#geomStmt').value,reason:$('#geomReason').value});draw()};draw()}
+    $('#geomAdd').onclick=()=>{if(done||geomChain.length>=12)return;const sid=$('#geomStmt').value;geomChain.push({statement:sid,reason:q.paired?q.pairs[sid]:$('#geomReason').value});draw()};draw()}
   host.querySelector('#qCheck').onclick=()=>{if(done)return;let inp;if(q.type==='geom'){if(!geomChain.length){showErr('Add at least one statement and reason.');return}inp=geomChain.map(step=>({statement:step.statement,reason:step.reason}))}
     else if(q.type==='mc'){if(sel==null){showErr('Pick one of the choices first.');return}inp=sel}
     else if(q.type==='fields')inp=inputs().map(i=>i.value);else inp=inputs()[0].value;const r=check(q,inp);
@@ -1537,7 +1555,7 @@ function quizStep(){const host=$('#quizHost');if(!quiz){go({name:'home'});return
   host.innerHTML=`<div class="sbar"><button class="btn ghost sm" type="button" data-act="home">Leave quiz</button><div class="meter quizm"><i style="width:${quiz.i/quiz.items.length*100}%"></i></div><span class="tnum" style="font-size:.85rem;color:var(--muted)">${quiz.i+1} / ${quiz.items.length}</span></div><div id="qq"></div>`;
   if(it.kind==='paper'){const box=$('#qq');
     box.innerHTML=`<article class="qcard test washi-paper"><div class="qmeta"><span class="tag qz">Past paper</span><span>${esc(it.paperId)} Q${esc(it.number)} · ${it.marks} mark${it.marks===1?'':'s'}</span></div><div class="prompt">${it.prompt}</div>
-     ${it.geom?`<div class="geom"><div class="row"><label>Statement <select id="paperStmt">${it.geom.statements.map(s=>`<option value="${esc(s.id)}">${esc(plainTex(s.text))}</option>`).join('')}</select></label><label>Reason <select id="paperReason">${it.geom.reasons.map(s=>`<option value="${esc(s.id)}">${esc(plainTex(s.text))}</option>`).join('')}</select></label><button class="btn" type="button" id="paperAdd">Add step</button></div><ol id="paperChain" class="steps"></ol><p class="gnote" id="paperPending" hidden>You hadn't pressed Add step, so the statement and reason you picked were added for you.</p></div>`:`<label class="l" for="paperIn">Your answer</label><textarea class="mathin" id="paperIn" rows="4" style="width:100%;font:inherit" placeholder="${esc(it.hint||'')}"></textarea>`}${it.hint?`<p class="gnote">${esc(it.hint)}</p>`:''}
+     ${it.geom?`<div class="geom"><div class="row"><label>Statement <select id="paperStmt">${it.geom.statements.map(s=>`<option value="${esc(s.id)}">${esc(plainTex(s.text))}</option>`).join('')}</select></label><label>Reason <select id="paperReason">${it.geom.reasons.map(s=>`<option value="${esc(s.id)}">${esc(plainTex(s.text))}</option>`).join('')}</select></label><button class="btn" type="button" id="paperAdd">Add step</button></div><ol id="paperChain" class="steps"></ol><p class="gnote" id="paperPending" hidden>You hadn't pressed Add step, so the statement and reason you picked were added for you.</p>${chainLink()}</div>`:`<label class="l" for="paperIn">Your answer</label><textarea class="mathin" id="paperIn" rows="4" style="width:100%;font:inherit" placeholder="${esc(it.hint||'')}"></textarea>`}${it.hint?`<p class="gnote">${esc(it.hint)}</p>`:''}
      <p class="gnote">This is a real NSC question from before 2022. It is marked on the server from its stored answer key.</p>
      <div class="actions row"><button class="btn primary" type="button" id="paperSave">Save and continue</button></div></article>`;
     typeset(box);

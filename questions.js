@@ -280,6 +280,8 @@ const GEN_REVISIONS = {
   'euc-proportion': 'prop-v3', 'euc-similar-riders': 'simrid-v3',
   // TOG-41: power-rule part 2 also rewrites roots and squared binomials (exam forms).
   'power-rule': 'pr-v2',
+  // TOG-51: the statement-and-reason ladder.
+  'euc-proof-chains': 'chains-v1',
 };
 
 function retireStaleGenerated(db) {

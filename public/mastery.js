@@ -700,6 +700,10 @@ const CORE = {
   // interpretive side-topics may stay supplemental. Ancestors of seed-core
   // topics are then marked core.
   threshold: 28,
+  // Extra score for a topic that every later topic's exam answers depend on without being a hard
+  // prerequisite (TOG-51: the statement-and-reason format is how every geometry rider is answered,
+  // so it is offered before the circle topics, but mastered circle topics are never locked behind it).
+  bonus: { 'euc-proof-chains': 20 },
 };
 
 function descendantsCount(topics, id) {
@@ -728,7 +732,7 @@ function tagCore(topics, nscLeaves) {
     const unitMarks = CORE.unitMarks[t.unit] != null ? CORE.unitMarks[t.unit] : 0;
     const later = descendantsCount(topics, t.id);
     const nsc = Number(leaves[t.id] || 0);
-    const score = unitMarks + CORE.laterTopicWeight * later + CORE.nscLeafWeight * nsc;
+    const score = unitMarks + CORE.laterTopicWeight * later + CORE.nscLeafWeight * nsc + (CORE.bonus[t.id] || 0);
     scores.set(t.id, { score, later, nsc, unitMarks, core: score >= CORE.threshold });
   }
   const preOf = new Map(topics.map(t => [t.id, t.pre || []]));
@@ -1367,6 +1371,19 @@ function currentKp(progress, id, catalog) {
   return kps[Math.min(s.kp || 0, kps.length - 1)] || null;
 }
 
+// The knowledge point a question should come from. While a topic is being learnt (or repaired),
+// the current part. Once it is mastered, reviews cycle through every part by answer count, so
+// spaced reviews practise the whole topic. TOG-51: before this, s.kp was reset to 0 on mastery
+// and every review of every staged topic served part 1 only (for geometry: never the chains).
+function questionKp(progress, id, catalog) {
+  const topic = indexCatalog(catalog).byId[id];
+  const kps = stagedKps(topic);
+  if (!kps.length) return null;
+  const s = skillOf(progress, id);
+  if (s.lv > 0 && !s.fix) return kps[(s.a || 0) % kps.length];
+  return currentKp(progress, id, catalog);
+}
+
 
 function practisedByWork(progress, id) {
   const s = skillOf(progress, id);
@@ -1681,7 +1698,7 @@ const Mastery = {
   indexCatalog, stagedKps, isStaged, keyPrereqsOf, prereqsOf,
   defaultEdges, edgeMap, weightsDown, weightsUp, applyFire,
   queueShore, clearShore, shoreTargets, makeDueForReview, globalShore,
-  applyAnswer, markExampleSeen, exampleDue, currentKp,
+  applyAnswer, markExampleSeen, exampleDue, currentKp, questionKp,
   tagCore, xpKind, taskKey, taskXp, completeTask, completeQuiz, flushSets, resetTask, addXp, canDeferQuiz, noteQuizDue, deferQuiz, clearQuizDefer, mustTakeQuiz, pickRecommended, pickRecommendedFor, goalScopeIds, overdueRatio, isOpenForNew, pickNextTask, intervalMs,
   QUIZ_COURSE_DEFAULT, emptyQuiz, quizState, writeQuizState, markQuizRecent, quizIsDue,
   missingCoursePrereqs, isCourseMastered, courseMasteredIds, courseAnswerStats, holdingPrereqIds,
