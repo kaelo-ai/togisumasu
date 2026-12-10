@@ -70,8 +70,9 @@ t('every figure-marks overlay angle and segment uses points the figure has', () 
     if (id.startsWith('_')) continue;
     const pts = new Set(Object.keys(o.points || {}));
     if (!pts.size) continue;
-    for (const [name, rays] of Object.entries(o.angles || {})) {
-      assert.match(name, /^[A-Z]_\d$/, `${id} ${name}`);
+    for (const [name, def] of Object.entries(o.angles || {})) {
+      const rays = Array.isArray(def) ? def : def.rays;
+      assert.match(name, /^[A-Z](_\d)?$/, `${id} ${name}`);
       assert.equal(rays[1], name[0], `${id} ${name}: the vertex is the angle's letter`);
       for (const p of rays) assert.ok(pts.has(p), `${id} ${name}: ${p}`);
     }
@@ -147,6 +148,29 @@ t('the generated radii riders tick both radii on their figure', () => {
     assert.ok(lines(svg) >= plain + 2, `${id}: radii ticks on ${q.prompt.slice(-90)}`);
   }
   assert.ok(seen > 0);
+});
+
+t('every numbered angle a practice-pool question names is labelled on its diagram', () => {
+  const store = json('data/nsc/figure-marks.json');
+  const missing = [];
+  for (const file of fs.readdirSync(path.join(root, 'data/nsc/papers'))) {
+    const paper = json('data/nsc/papers/' + file);
+    if (paper.year >= 2022) continue;
+    const byId = new Map(paper.questions.map(q => [q.id, q]));
+    const figOf = q => { for (let x = q; x; x = byId.get(x.parent)) if ((x.figure_ids || []).length) return x.figure_ids; return []; };
+    for (const q of paper.questions) {
+      const text = (q.stem_md || '') + ' ' + (q.text_md || '');
+      const names = [...text.matchAll(/\\hat\{(?:\\mathrm\{)?([A-Z])\}?\}_\{?(\d)/g)].map(m => m[1] + '_' + m[2]);
+      for (const fid of figOf(q)) {
+        const fig = (paper.figures || []).find(f => f.id === fid);
+        if (!fig || fig.kind !== 'euclidean') continue;
+        const have = new Set(marks.collect(fig).angles.filter(a => a.n).map(a => a.rays[1] + '_' + a.n));
+        for (const n of names) if (!have.has(n)) missing.push(`${fid} ${n}`);
+      }
+    }
+  }
+  assert.deepEqual(missing, []);
+  for (const [id, o] of Object.entries(store)) if (o.points) assert.ok((o.segments || []).length >= 3, `${id} draws its lines`);
 });
 
 const failed = results.filter(r => r[0] === 'FAIL');

@@ -765,9 +765,11 @@ function plotEuclidean(spec, seed, threeD, fig) {
   }).join('');
   const pts = model.labels.map((_, i) => at(i));
   const cxAll = pts.reduce((s, p) => s + p.x, 0) / n, cyAll = pts.reduce((s, p) => s + p.y, 0) / n;
-  const dots = pts.map(p => `<circle cx="${f(p.x)}" cy="${f(p.y)}" r="2.2" fill="currentColor"/>`).join('');
+  const ghost = model.ghost || new Set();
+  const shown = i => !ghost.has(model.labels[i]);
+  const dots = pts.map((p, i) => shown(i) ? `<circle cx="${f(p.x)}" cy="${f(p.y)}" r="2.2" fill="currentColor"/>` : '').join('');
   // Labels sit just outside the figure, away from its middle, so they do not land on a line.
-  const marks = pts.map((p, i) => {
+  const marks = pts.map((p, i) => [p, i]).filter(([, i]) => shown(i)).map(([p, i]) => {
     const dx = p.x - cxAll, dy = p.y - cyAll, d = Math.hypot(dx, dy) || 1;
     return {
       x: p.x, y: p.y, text: model.labels[i], fontSize: 12,
@@ -776,7 +778,7 @@ function plotEuclidean(spec, seed, threeD, fig) {
   });
   // Givens drawn on the figure (TOG-48): arrows, ticks, right angles, sizes, numbered angles.
   const given = figureMarks.draw(fig || { spec }, find, textBox);
-  const placed = placeLabels(marks, { lines: lineObjs, boxes: given.boxes, dots: pts });
+  const placed = placeLabels(marks, { lines: lineObjs, boxes: given.boxes, dots: pts.filter((_, i) => shown(i)) });
   return shades + circles + segs + given.body + dots + placed.map(textEl).join('');
 }
 

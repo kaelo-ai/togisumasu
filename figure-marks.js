@@ -99,6 +99,9 @@ function collect(figure) {
     const nm = angleName(name) || {};
     const rays = Array.isArray(def) ? def : def.rays;
     const size = (!Array.isArray(def) && def.size) || (nm.n ? sized.get(nm.at + nm.n) : plainNames.get(nm.at)) || '';
+    // The same angle typed as a fact (PŜT = 136°) and numbered here (Ŝ2): one arc, both labels.
+    const same = out.angles.find(a => a.rays[1] === rays[1] && new Set([a.rays[0], a.rays[2]]).has(rays[0]) && new Set([a.rays[0], a.rays[2]]).has(rays[2]));
+    if (same) { same.n = same.n || nm.n || ''; same.size = same.size || plainSize(size); continue; }
     out.angles.push({ rays, n: nm.n || '', size: plainSize(size) });
   }
   // Single-letter angles with a size (T̂ = 78°) need their rays from the overlay too.
@@ -238,10 +241,10 @@ function traced(id) {
     if (c.cx != null) return { cx: c.cx, cy: -c.cy, r: c.r, drawn: true };
     return Object.assign(fitCircle(c.through.map(at)), { drawn: true });
   });
-  const hidden = new Set(t.hide || []);
-  const model = { labels: labels.filter(k => !hidden.has(k)), circles, segmentsDrawn: [] };
-  const keep = labels.map((k, i) => [k, i]).filter(([k]) => !hidden.has(k));
-  const g = { X: i => P[keep[i][1]].x, Y: i => P[keep[i][1]].y, cx: c => c.cx, cy: c => c.cy, rad: c => c.r };
+  // `hide`: unnamed helper points (a line's far end, a produced side). They place
+  // segments and angles but get no dot and no name.
+  const model = { labels, circles, segmentsDrawn: [], ghost: new Set(t.hide || []) };
+  const g = { X: i => P[i].x, Y: i => P[i].y, cx: c => c.cx, cy: c => c.cy, rad: c => c.r };
   const segments = (t.segments || []).map(s => { const l = letters(s); return { from: l[0], to: l[l.length - 1] }; });
   return { model, g, segments };
 }
