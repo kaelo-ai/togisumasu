@@ -37,7 +37,9 @@ function html(sol, open) {
     : '';
   const notes = (sol.notes || []).length
     ? '<p class="gnote">Memo note: ' + sol.notes.map(n => esc(n.where) + ': ' + esc(n.text)).join(' ') + '</p>' : '';
-  return '<details class="mswork"' + (open ? ' open' : '') + '><summary>Worked solution</summary>' + steps(sol.lines)
+  const explain = Array.isArray(sol.explain) && sol.explain.length
+    ? '<p class="msh">Step by step</p>' + steps(sol.explain) + '<p class="msh">The memo’s working</p>' : '';
+  return '<details class="mswork"' + (open ? ' open' : '') + '><summary>Worked solution</summary>' + explain + steps(sol.lines)
     + '<p class="gnote">Worked from the official marking guideline.</p>' + alts + marks + notes + '</details>';
 }
 

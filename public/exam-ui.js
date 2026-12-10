@@ -242,7 +242,7 @@
       }
       after = `<p class="xafter-note"><span class="xafter">After time</span> ${timed}</p>`;
     }
-    return `<div class="xres">${verdict}${after}<div class="xmemo"><span class="k">Memo answer</span> <span class="v">${r.answer || '<em>See the official memo</em>'}</span></div>${notes}</div>`;
+    return `<div class="xres">${verdict}${after}<div class="xmemo"><span class="k">Memo answer</span> <span class="v">${r.answer || '<em>See the official memo</em>'}</span></div>${r.why && r.ok === false ? `<p class="gwhy">${h(r.why)}</p>` : ''}${notes}</div>`;
   }
   function isAnsweredish(v) { return E.isAnswered(v); }
 

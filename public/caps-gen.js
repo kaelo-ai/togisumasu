@@ -97,7 +97,7 @@
         const rr = r + i * 4;
         const s1 = { x: v.x + rr * Math.cos(a1), y: v.y - rr * Math.sin(a1) };
         const s2 = { x: v.x + rr * Math.cos(a1 + d), y: v.y - rr * Math.sin(a1 + d) };
-        stroke += `<path d="M${f1(s1.x)},${f1(s1.y)} A${rr},${rr} 0 0 ${d > 0 ? 0 : 1} ${f1(s2.x)},${f1(s2.y)}" fill="none" stroke="currentColor" stroke-width="1.2"/>`;
+        stroke += `<path${opts.ask ? ' class="fig-ask"' : ''} d="M${f1(s1.x)},${f1(s1.y)} A${rr},${rr} 0 0 ${d > 0 ? 0 : 1} ${f1(s2.x)},${f1(s2.y)}" fill="none" stroke="currentColor" stroke-width="${opts.ask ? 2 : 1.2}"/>`;
       }
       return { stroke, mid: a1 + d / 2, span: Math.abs(d), rOut: r + (n - 1) * 4 };
     }
@@ -108,10 +108,12 @@
     function arc(v, p, q, t, opts = {}) {
       const a = arcParts(v, p, q, opts);
       let s = a.stroke;
-      if (t && opts.at) s += text(opts.at.x, opts.at.y, t, 12.5);
+      // The angle asked for is drawn in the accent, so the eye finds the goal first.
+      const extra = opts.ask ? ' class="fig-ask" font-weight="700"' : '';
+      if (t && opts.at) s += text(opts.at.x, opts.at.y, t, 12.5, extra);
       else if (t) {
         const lr = a.rOut + (opts.lr || 13);
-        s += text(v.x + lr * Math.cos(a.mid), v.y - lr * Math.sin(a.mid), t, 12.5);
+        s += text(v.x + lr * Math.cos(a.mid), v.y - lr * Math.sin(a.mid), t, 12.5, extra);
       }
       return s;
     }
@@ -293,14 +295,15 @@
     for (const s of spec.dashed || []) body += GF.dashed(pt(s[0]), pt(s[1]));
     for (const [s, n] of spec.ticks || []) body += GF.ticks(pt(s[0]), pt(s[1]), n);
     for (const [s, n] of spec.arrows || []) body += GF.arrows(pt(s[0]), pt(s[1]), n);
-    const arcs = (spec.arcs || []).map(([s, t, o]) => ({ v: pt(s[1]), p: pt(s[0]), q: pt(s[2]), t, o: o || {} }));
+    // An arc labelled '?' (or with o.ask) is the angle to find.
+    const arcs = (spec.arcs || []).map(([s, t, o]) => ({ v: pt(s[1]), p: pt(s[0]), q: pt(s[2]), t, o: Object.assign({}, o || {}, t === '?' ? { ask: true } : {}) }));
     for (const a of arcs) { a.parts = GF.arcParts(a.v, a.p, a.q, a.o); body += a.parts.stroke; }
     for (const s of spec.rights || []) body += GF.right(pt(s[1]), pt(s[0]), pt(s[2]));
     for (const k of names) body += GF.dot(P[k]);
     // The figure so far is what labels must keep clear of.
     const world = Object.assign(LAY.read(circ + body), { boxes: [] });
     let labels = '';
-    for (const [x, y, t] of spec.text || []) { const at = placeText(x, y, t, world); labels += GF.text(at.x, at.y, t, 12); }
+    for (const [x, y, t] of spec.text || []) { const at = placeText(x, y, t, world); labels += GF.text(at.x, at.y, t, 12, t === '?' ? ' class="fig-ask" font-weight="700"' : ''); }
     for (const a of arcs) {
       let at = null;
       if (a.t) at = placeAngleLabel(a.v, a.parts, a.t, a.o.lr || 13, world);
@@ -473,19 +476,22 @@
       if (o.oa) segs.push('OA');
       if (o.ob) segs.push('OB');
       if (o.ext) { const u = GF.unit(GF.sub(M, OC)); P.P = GF.at(OC, u, RAD); segs.push('MP'); }
-      const text = (o.lens || []).map(([s, t]) => segLab(P[s[0]], P[s[1]], t, s === 'OM' ? A : OC));
+      // AB's label goes beside MB, so it never lands on M's name.
+      const text = (o.lens || []).map(([s, t]) => s === 'AB' ? segLab(M, B, t, OC) : segLab(P[s[0]], P[s[1]], t, s === 'OM' ? A : OC));
       return cscene({ P, segs, ticks: o.ticks ? [['AM', 1], ['MB', 1]] : [], rights: o.right === false ? [] : ['OMB'],
         arcs: o.arcs || [], text, away: { M: GF.at(M, GF.unit(GF.sub(OC, M)), 20), O: GF.at(OC, GF.unit(GF.sub(OC, M)), -1) } });
     },
     // Two parallel chords AB and CD with midpoints M and N on one line through O.
     // d1, d2 are their distances from O in the question's units; r the radius.
-    twoChords(r, d1, d2, same) {
+    twoChords(r, d1, d2, same, o = {}) {
       const k = RAD / r, y1 = OC.y + d1 * k, y2 = same ? OC.y + d2 * k : OC.y - d2 * k;
       const h1 = Math.sqrt(Math.max(r * r - d1 * d1, 1)) * k, h2 = Math.sqrt(Math.max(r * r - d2 * d2, 1)) * k;
       const P = { O: OC, A: { x: OC.x - h1, y: y1 }, B: { x: OC.x + h1, y: y1 }, M: { x: OC.x, y: y1 },
         C: { x: OC.x - h2, y: y2 }, D: { x: OC.x + h2, y: y2 }, N: { x: OC.x, y: y2 } };
       const far = same ? (d1 > d2 ? 'M' : 'N') : 'M';
-      return cscene({ P, segs: ['AB', 'CD', same ? 'O' + far : 'MN'], rights: ['OMB', 'OND'],
+      const segs = ['AB', 'CD', same ? 'O' + far : 'MN'].concat(o.radii ? ['OB', 'OD'] : []);
+      const text = (o.lens || []).map(([s2, t]) => segLab(P[s2[0]], P[s2[1]], t, s2 === 'OB' || s2 === 'OD' ? { x: OC.x - 40, y: OC.y } : OC));
+      return cscene({ P, segs, rights: ['OMB', 'OND'], text, ticks: o.ticks || [],
         away: { M: { x: OC.x + 30, y: y1 + 20 }, N: { x: OC.x + 30, y: y2 + (same ? 20 : -20) }, O: { x: OC.x + 30, y: OC.y } } });
     },
     // Angle at the centre: A and B on the circle with angle AOB = theta below O,
@@ -542,7 +548,7 @@
       const segs = ['QS', 'TA', 'TB', 'AB'];
       if (o.centre) { P.O = OC; segs.push('OT', 'OA'); }
       if (o.diam) { P.R = on(90); segs.push('TR', 'RA'); }
-      return cscene({ P, segs, arcs: o.arcs || [], rights: o.rights || [], away: { S: { x: T.x + 120, y: T.y - 30 }, Q: { x: T.x - 120, y: T.y - 30 }, T: { x: T.x, y: T.y - 30 } } });
+      return cscene({ P, segs, arcs: o.arcs || [], rights: o.rights || [], ticks: o.ticks || [], away: { S: { x: T.x + 120, y: T.y - 30 }, Q: { x: T.x - 120, y: T.y - 30 }, T: { x: T.x, y: T.y - 30 } } });
     },
     // Circle through A, B, C with M, N the midpoints of AB and AC.
     midChords(o = {}) {
@@ -551,8 +557,10 @@
       const P = { A, B, C, M: GF.mid(A, B), N: GF.mid(A, C) };
       const segs = ['AB', 'AC', 'BC', 'MN'];
       if (o.centre) { P.O = OC; segs.push('OM', 'ON'); }
-      return cscene({ P, segs, ticks: [['AM', 1], ['MB', 1], ['AN', 2], ['NC', 2]], arcs: o.arcs || [],
-        rights: o.centre ? ['OMA', 'ONA'] : [], arrows: o.arrows ? [['MN', 1], ['BC', 1]] : [] });
+      if (o.showO && !P.O) P.O = OC;
+      const text = (o.lens || []).map(([s2, t]) => segLab(P[s2[0]], P[s2[1]], t, s2 === 'OC' || s2 === 'BO' ? { x: OC.x, y: OC.y - 40 } : OC));
+      return cscene({ P, segs, ticks: [['AM', 1], ['MB', 1], ['AN', 2], ['NC', 2]].concat(o.ticks || []), arcs: o.arcs || [], text,
+        rights: (o.centre ? ['OMA', 'ONA'] : []).concat(o.rights || []), arrows: o.arrows ? [['MN', 1], ['BC', 1]] : [] });
     },
     // Two similar triangles side by side: base angles b and c, the second k times larger.
     simPair(b, c, k, o = {}) {
@@ -2334,7 +2342,7 @@
   // ---- Grade 12 Euclidean geometry: circles and similar triangles ----
   // Each knowledge point mixes several kinds of item (find a length or angle,
   // name the reason, build a proof chain) with continuous number ranges.
-  const GR12_REV = 'gr12geo-v2';
+  const GR12_REV = 'gr12geo-v3';
   const TRIPLES = [[3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25], [20, 21, 29], [9, 40, 41]];
   // A right triangle with whole sides: d and h the legs, r the hypotenuse.
   function triple(maxR = 41) {
@@ -2452,7 +2460,7 @@
       }
       if (v === 2) {
         const b = R(20, 65), th = 180 - 2 * b;
-        return tag(angNum(90 - b, FIG.centre(th, { ab: true, arcs: [['OAB', `${b}°`, { r: 20 }], ['ACB', '?', { r: 16 }]] }) +
+        return tag(angNum(90 - b, FIG.centre(th, { ab: true, ticks: [['OA', 1], ['OB', 1]], arcs: [['OAB', `${b}°`, { r: 20 }], ['ACB', '?', { r: 16 }]] }) +
           `$O$ is the centre and $O\\hat AB=${deg(b)}$. $C$ is on the major arc. Find $A\\hat CB$.`,
           '$OA$ and $OB$ are radii, so $\\triangle OAB$ is isosceles. Find $A\\hat OB$ first.',
           ['$OA=OB$ (radii).', `$O\\hat BA=O\\hat AB=${deg(b)}$ (∠s opp equal sides).`, `$A\\hat OB=180^\\circ-2\\times${deg(b)}=${deg(th)}$ (sum of ∠s in △).`,
@@ -2545,10 +2553,10 @@
       }
       if (v === 3) {
         const p = 2 * R(20, 50);
-        return tag(angNum(90 - p / 2, FIG.twoTangents(p, { ab: true, arcs: [['APB', `${p}°`, { r: 26 }], ['PAB', '?', { r: 18 }]] }) +
+        return tag(angNum(90 - p / 2, FIG.twoTangents(p, { ab: true, arcs: [['APB', `${p}°`, { r: 26 }], ['PAB', '?', { r: 18 }], ['PBA', '', { r: 18 }]] }) +
           `$PA$ and $PB$ are tangents from $P$ to the circle with centre $O$. $A\\hat PB=${deg(p)}$. Find $P\\hat AB$.`,
           'Tangents from the same point are equal, so $\\triangle PAB$ is isosceles.',
-          ['$PA=PB$ (tans from common pt).', '$P\\hat AB=P\\hat BA$ (∠s opp equal sides).', `$P\\hat AB=(180^\\circ-${deg(p)})\\div2=${deg(90 - p / 2)}$ (sum of ∠s in △).`]));
+          ['$PA=PB$ (tans from common pt).', '$P\\hat AB=P\\hat BA$ (∠s opp equal sides).', `$P\\hat AB=(180^\\circ-${deg(p)})\\div2=${deg(180 - p)}\\div2=${deg(90 - p / 2)}$ (sum of ∠s in △).`]));
       }
       if (v === 4) {
         const q = R(80, 140);
@@ -2675,27 +2683,27 @@
       const v = R(0, 4);
       if (v === 0 || v === 4) {
         const b = R(20, 65), th = 180 - 2 * b;
-        const fig = FIG.centre(th, { ab: true, arcs: [['OAB', `${b}°`, { r: 20 }], ['ACB', v === 0 ? '?' : '', { r: 16 }]] });
+        const fig = FIG.centre(th, { ab: true, ticks: [['OA', 1], ['OB', 1]], arcs: [['OAB', `${b}°`, { r: 20 }], ['ACB', v === 0 ? '?' : '', { r: 16 }]] });
         if (v === 4) return tag(chainQ(fig, `$O$ is the centre and $O\\hat AB=${deg(b)}$. Prove that $A\\hat CB=${deg(90 - b)}$.`,
           [['OA = OB', 'radii'], [`∠OBA = ${b}°`, '∠s opp equal sides'], [`∠AOB = ${th}°`, 'sum of ∠s in △'], [`∠ACB = ${90 - b}°`, '∠ at centre = 2 × ∠ at circum']],
           `∠ACB = ${th}°`, 'tan chord theorem', `${90 - b} degrees`, `${90 - b}^\\circ`, 'Radii first, then the isosceles triangle, then the centre angle.'));
         return tag(angNum(90 - b, fig + `$O$ is the centre and $O\\hat AB=${deg(b)}$. $C$ is on the major arc. Find $A\\hat CB$.`,
           'Use the radii to find $A\\hat OB$, then halve it.',
-          ['$OA=OB$ (radii).', `$O\\hat BA=${deg(b)}$ (∠s opp equal sides).`, `$A\\hat OB=180^\\circ-2\\times${deg(b)}=${deg(th)}$ (sum of ∠s in △).`, `$A\\hat CB=${deg(90 - b)}$ (∠ at centre = 2 × ∠ at circum).`]));
+          ['$OA=OB$ (radii).', `$O\\hat BA=O\\hat AB=${deg(b)}$ (∠s opp equal sides).`, `$A\\hat OB=180^\\circ-2\\times${deg(b)}=${deg(th)}$ (sum of ∠s in △).`, `$A\\hat CB=\\tfrac12\\times${deg(th)}=${deg(90 - b)}$ (∠ at centre = 2 × ∠ at circum).`]));
       }
       if (v === 1) {
         const c = R(25, 70), th = 2 * c;
-        return tag(angNum(90 - c, FIG.centre(th, { ab: true, arcs: [['ACB', `${c}°`, { r: 16 }], ['OAB', '?', { r: 20 }]] }) +
+        return tag(angNum(90 - c, FIG.centre(th, { ab: true, ticks: [['OA', 1], ['OB', 1]], arcs: [['ACB', `${c}°`, { r: 16 }], ['OAB', '?', { r: 20 }]] }) +
           `$O$ is the centre and $A\\hat CB=${deg(c)}$, with $C$ on the major arc. Find $O\\hat AB$.`,
           'Double to get the angle at the centre, then use the isosceles triangle $OAB$.',
-          [`$A\\hat OB=2\\times${deg(c)}=${deg(th)}$ (∠ at centre = 2 × ∠ at circum).`, '$OA=OB$ (radii).', `$O\\hat AB=(180^\\circ-${deg(th)})\\div2=${deg(90 - c)}$ (∠s opp equal sides; sum of ∠s in △).`]));
+          [`$A\\hat OB=2\\times${deg(c)}=${deg(th)}$ (∠ at centre = 2 × ∠ at circum).`, '$OA=OB$ (radii).', '$O\\hat AB=O\\hat BA$ (∠s opp equal sides).', `$O\\hat AB=(180^\\circ-${deg(th)})\\div2=${deg(180 - th)}\\div2=${deg(90 - c)}$ (sum of ∠s in △).`]));
       }
       if (v === 2) {
         const c = R(25, 70), th = 2 * c;
-        return tag(angNum(90 - c, FIG.centre(th, { c: 125, d: 55, ab: true, arcs: [['ADB', `${c}°`, { r: 16 }], ['OBA', '?', { r: 20 }]] }) +
+        return tag(angNum(90 - c, FIG.centre(th, { c: 125, d: 55, ab: true, ticks: [['OA', 1], ['OB', 1]], arcs: [['ADB', `${c}°`, { r: 16 }], ['OBA', '?', { r: 20 }]] }) +
           `$O$ is the centre, and $C$ and $D$ are on the major arc. $A\\hat DB=${deg(c)}$. Find $O\\hat BA$.`,
           'Get to the centre angle from $D$, then use the radii.',
-          [`$A\\hat OB=2\\times${deg(c)}=${deg(th)}$ (∠ at centre = 2 × ∠ at circum).`, '$OA=OB$ (radii).', `$O\\hat BA=(180^\\circ-${deg(th)})\\div2=${deg(90 - c)}$ (∠s opp equal sides; sum of ∠s in △).`]));
+          [`$A\\hat OB=2\\times${deg(c)}=${deg(th)}$ (∠ at centre = 2 × ∠ at circum).`, '$OA=OB$ (radii).', '$O\\hat BA=O\\hat AB$ (∠s opp equal sides).', `$O\\hat BA=(180^\\circ-${deg(th)})\\div2=${deg(180 - th)}\\div2=${deg(90 - c)}$ (sum of ∠s in △).`]));
       }
       const a = R(20, 65), dd = R(240, 300);
       return tag(angNum(90 - a, FIG.semi(a, { d: dd, arcs: [['CAB', `${a}°`, { r: 22 }], ['ADC', '?', { r: 18 }]] }) +
@@ -2712,7 +2720,7 @@
         `∠CBD = ${a}°`, 'ext ∠ of cyclic quad', `${a / 2} degrees`, `${a / 2}^\\circ`, 'Cross the quadrilateral first, then use the isosceles triangle BCD.'));
       return tag(angNum(a / 2, fig + `$ABCD$ is a cyclic quadrilateral with $BC=CD$ and $\\hat A=${deg(a)}$. Find $C\\hat BD$.`,
         'Find $\\hat C$ from the cyclic quadrilateral, then use the isosceles triangle $BCD$.',
-        [`$B\\hat CD=180^\\circ-${deg(a)}=${deg(180 - a)}$ (opp ∠s of cyclic quad).`, '$C\\hat BD=C\\hat DB$ (∠s opp equal sides).', `$C\\hat BD=${deg(a)}\\div2=${deg(a / 2)}$ (sum of ∠s in △).`]));
+        [`$B\\hat CD=180^\\circ-${deg(a)}=${deg(180 - a)}$ (opp ∠s of cyclic quad).`, '$C\\hat BD=C\\hat DB$ (∠s opp equal sides).', `$C\\hat BD=(180^\\circ-${deg(180 - a)})\\div2=${deg(a)}\\div2=${deg(a / 2)}$ (sum of ∠s in △).`]));
     }
     if (v === 1) {
       const e = R(55, 125);

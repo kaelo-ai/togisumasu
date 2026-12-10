@@ -206,7 +206,18 @@ function paperSolution(db, nodeId) {
   const marking = Array.isArray(spec.steps) ? spec.steps.filter(x => x && typeof x === 'object' && x.description)
     .map(x => ({ marks: Number(x.marks) || 0, text: String(x.description) })) : [];
   const notes = Array.isArray(spec.memo_notes) ? spec.memo_notes : [];
-  return { marks: spec.marks || null, lines, alternatives, marking, notes };
+  return { marks: spec.marks || null, explain: memoExplain(nodeId), lines, alternatives, marking, notes };
+}
+
+// Step-by-step explanations for one-line memo working, written to follow the memo's method.
+let EXPLAIN = null;
+function memoExplain(nodeId) {
+  if (!EXPLAIN) {
+    try { EXPLAIN = JSON.parse(require('node:fs').readFileSync(require('node:path').join(__dirname, 'data', 'nsc', 'memo-explain.json'), 'utf8')); }
+    catch { EXPLAIN = {}; }
+  }
+  const list = EXPLAIN[String(nodeId || '')];
+  return Array.isArray(list) && list.length ? list.slice() : null;
 }
 
 function paperItem(db, leaf) {
@@ -457,6 +468,7 @@ function markExam(db, paperId, answers) {
       ok: marked.ok,
       checkable: !!marked.checkable,
       answer: marked.answer || null,
+      why: marked.why || null,
       memoNotes: question.memoNotes,
       // Course topics this part counts for (via its skills), for exam -> mastery evidence.
       topics: nsc.topicsForNode(db, question.id),

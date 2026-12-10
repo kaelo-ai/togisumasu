@@ -471,9 +471,17 @@ details.help ul{margin:6px 0 0;padding-left:18px}
 .kwords mark{background:color-mix(in srgb,var(--hl-warm) 60%,transparent);padding:0 var(--space-2xs);border-radius:3px;color:inherit}
 .ktip{margin:var(--space-sm) 0 var(--space-2xs);padding:10px 14px;border-left:3px solid var(--tip);border-radius:6px;background:color-mix(in srgb,var(--tip) 12%,transparent);font-size:.95rem}
 .ktip>b:first-child{display:block;color:var(--tip-ink)}
+/* Key idea, first thing in a lesson step (TOG-48): the fact, when to use it, what to look for. Ink on paper, seal rule. */
+.kidea{margin:4px 0 var(--space-sm);padding:12px 16px 10px;border-left:3px solid var(--seal);border-radius:4px 10px 10px 4px;background:var(--paper-input,var(--surface))}
+.kidea-k{font-size:.76rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--seal)}
+.kidea p{margin:6px 0 0}.kidea-rule{font-family:var(--f-display,inherit);font-size:1.12rem;line-height:1.35;font-weight:600}
+.kidea-look{margin-top:6px}.kidea-look ul{margin:4px 0 0;padding-left:1.2em}.kidea-look li{margin:2px 0}
+.wexanim{max-width:22rem}
 .fignote{font-style:italic}
 .kpl .qfig{margin:var(--space-sm) 0 var(--space-2xs)}
 .kpl .qfig svg{max-height:240px;width:auto;max-width:100%}
+/* The angle or length a figure asks for: the one seal-red signal in the diagram (TOG-48). */
+.mswork .msh{margin:10px 0 2px;font-weight:600;font-size:.88em;color:var(--muted)}.gwhy{margin:8px 0 0;padding:8px 10px;border-left:3px solid var(--seal);background:color-mix(in oklch,var(--seal) 6%,transparent);font-size:.92em}#geomChain li.no{text-decoration:underline wavy var(--seal) 1px;text-underline-offset:4px}.qfig path.fig-ask{stroke:var(--seal)}.qfig text.fig-ask{fill:var(--seal)}
 .fignote{font-size:.9rem;color:var(--muted);margin:0 0 var(--space-sm);max-width:65ch}
 /* geometry animations (geo-anim.js) */
 .ganims{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin:6px 0 14px}
@@ -799,6 +807,7 @@ window.MathJax={tex:{inlineMath:[['$','$'],['\\(','\\)']]},svg:{fontCache:'globa
 <script src="/caps-gen.js"></script>
 <script src="/geo-anim.js"></script>
 <script src="/geo-anim-gr12.js"></script>
+<script src="/geo-anim-circles.js"></script>
 <script src="/geo-anim-keyideas.js"></script>
 <script src="/geo-anim-ki-graphs.js"></script>
 <script src="/geo-anim-ki-trig.js"></script>
@@ -810,6 +819,7 @@ window.MathJax={tex:{inlineMath:[['$','$'],['\\(','\\)']]},svg:{fontCache:'globa
 <script src="/kp-lessons-exp.js"></script>
 <script src="/kp-lessons-gaps.js"></script>
 <script src="/kp-lessons.js"></script>
+<script src="/geo-key-ideas.js"></script>
 <script src="/worked-example.js"></script>
 <script src="/vendor/ts-fsrs.umd.js"></script>
 <script src="/mastery.js"></script>
@@ -1147,9 +1157,9 @@ function rtip(r){const base=String(r).split(';')[0].trim(),m=reasonGloss().get(b
 function tipStep(x){return String(x).replace(/\(([^()$<>]+)\)(\.?)$/,(all,r,dot)=>reasonGloss().has(r.split(';')[0].trim())?`(${rtip(r)})${dot}`:all)}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.rtip');if(!b)return;const d=b.nextElementSibling;if(!d||!d.classList.contains('rdef'))return;const open=d.hidden;d.hidden=!open;b.setAttribute('aria-expanded',String(open))});
 function srTable(rows){return WorkedExample.srTable(rows.map(([a,b])=>[`$${a}$`,b]),rtip)}
-function wexHTML(e,i,n,hide,label){return WorkedExample.lessonBlock(e,i,n,{hide,label,esc,rtip,tipStep})}
+function wexHTML(e,i,n,hide,label){return WorkedExample.lessonBlock(e,i,n,{hide,label,esc,rtip,tipStep,animSlot:window.GeoAnim?GeoAnim.slot:null})}
 function stepIntroHTML(S,k,m,hide){const label=m>1?`Step ${k+1} of ${m}: ${S.title}`:S.title;return `<section class="kstep kblk${hide?' is-hidden':''}"${hide?' hidden':''} data-next="${esc(label)}">${m>1?`<div class="kstepk">Step ${k+1} of ${m}</div><h4 class="ksteph">${esc(S.title)}</h4>`:''}
-  ${S.words&&S.words.length?`<div class="kwords"><h4>Key words</h4><dl>${S.words.map(([w,d])=>`<div><dt><mark>${esc(w)}</mark></dt><dd>${d}</dd></div>`).join('')}</dl></div>`:''}
+  ${WorkedExample.keyIdea(S.key)}${S.words&&S.words.length?`<div class="kwords"><h4>Key words</h4><dl>${S.words.map(([w,d])=>`<div><dt><mark>${esc(w)}</mark></dt><dd>${d}</dd></div>`).join('')}</dl></div>`:''}
   <div class="notes kplx">${S.explain}</div>${window.GeoAnim?GeoAnim.lessonFigure(S):S.fig()+(S.figNote?`<p class="fignote"><span aria-hidden="true">↑ </span>${S.figNote}</p>`:'')}
   <div class="rsn"><h4>Reasons you will write</h4><dl>${S.reasons.map(([a,m])=>`<div><dt>${esc(a)}</dt><dd>${esc(m)}</dd></div>`).join('')}</dl></div>
   ${S.tip?`<aside class="ktip"><b>Remember</b> ${S.tip}</aside>`:''}</section>`}
@@ -1270,16 +1280,17 @@ function mountQuestion(host,q,ctx){let done=false,sel=null,lastIn=null,geomChain
   host.querySelectorAll('.key').forEach(k=>k.onclick=()=>{const inp=lastIn||inputs()[0];if(!inp||done)return;const ins=k.dataset.k,s0=inp.selectionStart??inp.value.length,s1=inp.selectionEnd??s0;
     inp.value=inp.value.slice(0,s0)+ins+inp.value.slice(s1);const pos=s0+(ins.endsWith('()')?ins.length-1:ins.length);inp.focus();inp.setSelectionRange(pos,pos);inp.dispatchEvent(new Event('input'))});
   const hb=host.querySelector('#qHint');if(hb)hb.onclick=()=>{usedHint=true;const b=host.querySelector('#qHintBox');b.hidden=false;hb.hidden=true;typeset(b)};  if(ctx.timed){const target=+ctx.timed;const paint=()=>{const n=host.querySelector('#qTimer');if(!n||done)return;const left=target-elapsed();n.textContent=left>=0?`${Math.ceil(left/1000)}s left`:`${Math.ceil(-left/1000)}s over target`;n.classList.toggle('over',left<0)};paint();tick=setInterval(paint,200)}
-  function finish(ok,gaveUp,per,inp){done=true;activeQ.done=true;if(tick)clearInterval(tick);const card=host.querySelector('.qcard');if(card)card.classList.add('done');
+  function finish(ok,gaveUp,per,inp,why){done=true;activeQ.done=true;if(tick)clearInterval(tick);const card=host.querySelector('.qcard');if(card)card.classList.add('done');
     const extra={ms:elapsed(),hint:usedHint||(!ctx.test&&gaveUp),idk:!!(ctx.test&&gaveUp),q,given:gaveUp?null:inp};
     if(ctx.test){ctx.answered(ok,givenText(q,gaveUp?null:inp),extra);ctx.next();return}
     inputs().forEach((el,i)=>{el.readOnly=true;if(!gaveUp)el.classList.add(per?(per[i]?'ok':'no'):ok?'ok':'no')});
+    if(q.type==='geom'&&!gaveUp){host.querySelectorAll('#geomChain > li').forEach((li,i)=>li.classList.add(per&&per[i]?'ok':'no'));host.querySelectorAll('#geomChain button, #geomAdd').forEach(b=>b.disabled=true)}
     host.querySelectorAll('.opt').forEach((b,i)=>{b.disabled=true;if(q.options[i].ok)b.classList.add('ok');else if(i===sel)b.classList.add('no')});
     const ev=ctx.answered(ok,extra);const evh=ev&&EVT[ev.k]?EVT[ev.k](ev):'';
     const xpA=(ev&&ev.xp)||null;const xp=xpA?xpA.xp:0;
     const canSimilar=!ctx.test&&q.id&&view.name==='skill'&&view.tab==='practice';
     fb.hidden=false;fb.innerHTML=`<div class="verdict ${ok?'ok':'no'}">${ok?'Correct':gaveUp?'Here is how it works':'Not quite'}${xpChip(xpA)}</div>${xpLine(xpA)}
-      ${ok?'':`<div class="ansline"><b>Answer:</b> ${ansDisplay(q)}</div>`}<details open><summary>Worked solution</summary><ol class="steps">${q.steps.map(x=>`<li>${tipStep(x)}</li>`).join('')}</ol></details>${!ok&&AI_ON&&!ctx.noAi?`<div class="row" style="margin-top:10px"><button class="btn ghost sm" type="button" id="qAi">${gaveUp?'Explain it another way':'Explain my mistake'}</button></div><div id="qAiOut"></div>`:''}${!ok&&canSimilar?`<div class="row" style="margin-top:10px"><button class="btn sm" type="button" id="qSimilar">Try a similar question</button><span class="warn" id="qSimMsg" role="status"></span></div>`:''}${evh}`;
+      ${ok?'':`<div class="ansline"><b>Answer:</b> ${ansDisplay(q)}</div>`}${!ok&&why?`<p class="gwhy">${esc(why)}</p>`:''}<details open><summary>Worked solution</summary><ol class="steps">${q.steps.map(x=>`<li>${tipStep(x)}</li>`).join('')}</ol></details>${!ok&&AI_ON&&!ctx.noAi?`<div class="row" style="margin-top:10px"><button class="btn ghost sm" type="button" id="qAi">${gaveUp?'Explain it another way':'Explain my mistake'}</button></div><div id="qAiOut"></div>`:''}${!ok&&canSimilar?`<div class="row" style="margin-top:10px"><button class="btn sm" type="button" id="qSimilar">Try a similar question</button><span class="warn" id="qSimMsg" role="status"></span></div>`:''}${evh}`;
     const live=host.querySelector('#qLive');if(live)live.textContent=ok?'Correct. Review the worked solution before you go on.':gaveUp?'Solution shown. Review the worked solution.':'Not quite. Review the answer and worked solution.';
     rememberAnswered({prompt:q.prompt,ok,gaveUp,given:givenText(q,gaveUp?null:inp),answer:ansDisplay(q),steps:(q.steps||[]).map(tipStep),topicName:(SKM[q.skillId]||SKM[view.id]||{}).name||'',topicId:q.skillId||view.id||'',mode:ctx.mode||'',xp});
     const aib=fb.querySelector('#qAi');if(aib){const aiTopic=ctx.topicId||q.skillId||(view&&view.id)||'',aiCourse=COURSE||'algebra';
@@ -1298,7 +1309,7 @@ function mountQuestion(host,q,ctx){let done=false,sel=null,lastIn=null,geomChain
   host.querySelector('#qCheck').onclick=()=>{if(done)return;let inp;if(q.type==='geom'){if(!geomChain.length){showErr('Add at least one statement and reason.');return}inp=geomChain.map(step=>({statement:step.statement,reason:step.reason}))}
     else if(q.type==='mc'){if(sel==null){showErr('Pick one of the choices first.');return}inp=sel}
     else if(q.type==='fields')inp=inputs().map(i=>i.value);else inp=inputs()[0].value;const r=check(q,inp);
-    if(r.err){showErr(r.err);return}finish(r.ok,false,r.per,inp)};
+    if(r.err){showErr(r.err);return}finish(r.ok,false,r.per,inp,r.why)};
   host.querySelector('#qGive').onclick=()=>{if(!done)finish(false,true)};
   function showErr(m){fb.hidden=false;fb.innerHTML=`<p class="warn">${esc(m)}</p>`;const live=host.querySelector('#qLive');if(live)live.textContent=m;if(matchMedia('(max-width:640px)').matches)fb.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest'})}
   activeQ={q,done:false,check:()=>host.querySelector('#qCheck')?.click(),next:ctx.next,pick:i=>host.querySelectorAll('.opt')[i]?.click()};
@@ -1534,7 +1545,7 @@ function quizStep(){const host=$('#quizHost');if(!quiz){go({name:'home'});return
       list.querySelectorAll('[data-chain-del]').forEach(b=>b.onclick=()=>{chain.splice(+b.dataset.chainDel,1);drawChain()})};
     if(it.geom){drawChain();$('#paperAdd').onclick=()=>{if(chain.length<12){chain.push({statement:$('#paperStmt').value,reason:$('#paperReason').value});drawChain()}}}
     $('#paperSave').onclick=async()=>{if(it.geom&&!chain.length){chain.push({statement:$('#paperStmt').value,reason:$('#paperReason').value});drawChain();const n=$('#paperPending');if(n)n.hidden=false}const given=it.geom?chain.slice():$('#paperIn').value;const btn=$('#paperSave');btn.disabled=true;
-      try{const r=await API.req('POST','/api/quiz/mark',{nodeId:it.id,answer:given});it.ok=!!r.ok;it.given=it.geom?given.map(s=>{const st=it.geom.statements.find(x=>x.id===s.statement),rs=it.geom.reasons.find(x=>x.id===s.reason);return plainTex(st?st.text:'')+' ('+plainTex(rs?rs.text:'')+')'}).join('; '):given;it.answer=r.answer||null;it.solution=r.solution||null;it.pending=false;if(it.topics&&it.topics[0])record(it.topics[0],it.ok,'nsc',{marks:it.marks})}
+      try{const r=await API.req('POST','/api/quiz/mark',{nodeId:it.id,answer:given});it.ok=!!r.ok;it.why=r.why||null;it.given=it.geom?given.map(s=>{const st=it.geom.statements.find(x=>x.id===s.statement),rs=it.geom.reasons.find(x=>x.id===s.reason);return plainTex(st?st.text:'')+' ('+plainTex(rs?rs.text:'')+')'}).join('; '):given;it.answer=r.answer||null;it.solution=r.solution||null;it.pending=false;if(it.topics&&it.topics[0])record(it.topics[0],it.ok,'nsc',{marks:it.marks})}
       catch(e){it.pending=true;it.given=given;it.ok=null}
       quiz.i++;quizStep();window.scrollTo(0,0)};
     return}
@@ -1549,7 +1560,7 @@ function quizResults(host){const scored=quiz.items.filter(x=>x.kind!=='paper');c
    <div class="row" style="margin-top:14px"><button class="btn primary" type="button" data-act="session">${bad.length?'Start repairs':'Continue learning'}</button><button class="btn" type="button" data-act="home">Course map</button></div>${papers.some(x=>x.ok===false)?xsNudge():''}</div>
    <ol class="qres">${quiz.items.map((x,i)=>{const paper=x.kind==='paper';const name=paper?(x.paperId+' Q'+x.number):(SKM[x.topicId]?SKM[x.topicId].name:x.topicId);
      return `<li class="${paper&&x.ok==null?'':x.ok?'ok':'no'}"><div class="qrh"><span class="mk">${paper&&x.ok==null?'…':x.ok?'✓':'✗'}</span><span>Question ${i+1}</span><span style="margin-left:auto">${esc(name)}</span></div>
-     <div class="prompt">${paper?x.prompt:x.question.prompt}</div><div class="qra"><span>Your answer: ${paper?(x.given?`<code>${esc(x.given)}</code>`:'<em>Not answered</em>'):(x.given||'<em>Not answered</em>')}</span>${paper?(x.answer?`<span>Official answer: ${x.answer}</span>`:''):`<span>Correct: ${ansDisplay(x.question)}</span>`}</div>
+     <div class="prompt">${paper?x.prompt:x.question.prompt}</div><div class="qra"><span>Your answer: ${paper?(x.given?`<code>${esc(x.given)}</code>`:'<em>Not answered</em>'):(x.given||'<em>Not answered</em>')}</span>${paper?(x.answer?`<span>Official answer: ${x.answer}</span>`:''):`<span>Correct: ${ansDisplay(x.question)}</span>`}</div>${x.why&&!x.ok?`<p class="gwhy">${esc(x.why)}</p>`:''}
      ${paper?MemoSolution.html(x.solution,!x.ok):`<details ${x.ok?'':'open'}><summary>Worked solution</summary><ol class="steps">${x.question.steps.map(t=>`<li>${t}</li>`).join('')}</ol></details>`}</li>`}).join('')}</ol></section>`;typeset(host)}
 
 function unitLabel(u){return /^c\d+$/.test(String(u))?String(u).slice(1):String(u)}
