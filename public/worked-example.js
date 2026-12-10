@@ -76,8 +76,9 @@
     else steps = `<ol class="steps">${(ex.steps || []).map((x, i) => `<li><span class="subgoal">Step ${i + 1}</span> ${o.tipStep ? o.tipStep(x) : x}</li>`).join('')}</ol>`;
     const shown = ex.proof ? ex.rows.map(r => r[0]).join(' ') : plain;
     const so = ex.answer && !ex.noConclusion && !showsAnswer(shown, ex.answer) ? conclHTML(ex.answer) : '';
+    const anim = ex.anim && o.animSlot ? o.animSlot(ex.anim) : '';
     return recapHTML(ex.recap) + warmHTML(ex.warmup) +
-      `<div class="prompt wexq">${ex.text}</div>` + (ex.fig || '') + steps + so + whyHTML(ex.why) +
+      `<div class="prompt wexq">${ex.text}</div>` + (ex.fig || '') + (anim ? `<div class="ganims wexanim">${anim}</div>` : '') + steps + so + whyHTML(ex.why) +
       (ex.note ? `<p class="wexnote">${ex.note}</p>` : '');
   }
 
@@ -100,8 +101,18 @@
   function lessonBlock(e, i, n, o = {}) {
     const esc = o.esc || (x => String(x));
     const rows = e.rows.map(([a, b]) => [`$${a}$`, b]);
-    const inner = body({ recap: e.recap, warmup: e.warmup, text: e.q, fig: dropClaimCaption(e.fig()), rows, proof: true, answer: e.answer, why: e.why, note: e.note }, o);
+    const inner = body({ recap: e.recap, warmup: e.warmup, text: e.q, fig: dropClaimCaption(e.fig()), anim: e.anim, rows, proof: true, answer: e.answer, why: e.why, note: e.note }, o);
     return `<section class="wex kblk${o.hide ? ' is-hidden' : ''}"${o.hide ? ' hidden' : ''} data-next="${esc(o.label || '')}" aria-label="Worked example ${i + 1} of ${n}"><div class="wexhead"><span class="wexk">Worked example ${i + 1} of ${n}</span><span class="wexlv">${esc(e.level)}</span></div>${inner}</section>`;
+  }
+
+  // A lesson step's key idea, stated before anything else: the fact in words,
+  // when to reach for it, and what to look for in a diagram.
+  // k: { rule, use, look } (HTML strings; look may be a list).
+  function keyIdea(k) {
+    if (!k || !k.rule) return '';
+    const look = Array.isArray(k.look) ? `<ul>${k.look.map(x => `<li>${x}</li>`).join('')}</ul>` : (k.look ? `<p>${k.look}</p>` : '');
+    return `<div class="kidea"><div class="kidea-k">Key idea</div><p class="kidea-rule">${k.rule}</p>` +
+      (k.use ? `<p><b>Use it when</b> ${k.use}</p>` : '') + (look ? `<div class="kidea-look"><b>Look for</b>${look}</div>` : '') + '</div>';
   }
 
   // Steps read as a proof when each one gives a reason or is plain working
@@ -112,7 +123,7 @@
       /^[\s.,]*(cm|mm|m|units?|°)?[\s.,]*$/i.test(a.replace(/\$[^$]*\$/g, '')));
   }
 
-  const WorkedExample = { splitFigure, splitStep, showsAnswer, srTable, card, lessonBlock, dropClaimCaption, proofShaped };
+  const WorkedExample = { keyIdea, splitFigure, splitStep, showsAnswer, srTable, card, lessonBlock, dropClaimCaption, proofShaped };
   if (typeof module !== 'undefined' && module.exports) module.exports = WorkedExample;
   root.WorkedExample = WorkedExample;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

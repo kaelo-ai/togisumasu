@@ -469,9 +469,17 @@ details.help ul{margin:6px 0 0;padding-left:18px}
 .kwords mark{background:color-mix(in srgb,var(--hl-warm) 60%,transparent);padding:0 var(--space-2xs);border-radius:3px;color:inherit}
 .ktip{margin:var(--space-sm) 0 var(--space-2xs);padding:10px 14px;border-left:3px solid var(--tip);border-radius:6px;background:color-mix(in srgb,var(--tip) 12%,transparent);font-size:.95rem}
 .ktip>b:first-child{display:block;color:var(--tip-ink)}
+/* Key idea, first thing in a lesson step (TOG-48): the fact, when to use it, what to look for. Ink on paper, seal rule. */
+.kidea{margin:4px 0 var(--space-sm);padding:12px 16px 10px;border-left:3px solid var(--seal);border-radius:4px 10px 10px 4px;background:var(--paper-input,var(--surface))}
+.kidea-k{font-size:.76rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--seal)}
+.kidea p{margin:6px 0 0}.kidea-rule{font-family:var(--f-display,inherit);font-size:1.12rem;line-height:1.35;font-weight:600}
+.kidea-look{margin-top:6px}.kidea-look ul{margin:4px 0 0;padding-left:1.2em}.kidea-look li{margin:2px 0}
+.wexanim{max-width:22rem}
 .fignote{font-style:italic}
 .kpl .qfig{margin:var(--space-sm) 0 var(--space-2xs)}
 .kpl .qfig svg{max-height:240px;width:auto;max-width:100%}
+/* The angle or length a figure asks for: the one seal-red signal in the diagram (TOG-48). */
+.qfig path.fig-ask{stroke:var(--seal)}.qfig text.fig-ask{fill:var(--seal)}
 .fignote{font-size:.9rem;color:var(--muted);margin:0 0 var(--space-sm);max-width:65ch}
 /* geometry animations (geo-anim.js) */
 .ganims{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin:6px 0 14px}
@@ -797,6 +805,7 @@ window.MathJax={tex:{inlineMath:[['$','$'],['\\(','\\)']]},svg:{fontCache:'globa
 <script src="/caps-gen.js"></script>
 <script src="/geo-anim.js"></script>
 <script src="/geo-anim-gr12.js"></script>
+<script src="/geo-anim-circles.js"></script>
 <script src="/geo-anim-keyideas.js"></script>
 <script src="/kp-lessons-gr12.js"></script>
 <script src="/kp-lessons-exp.js"></script>
@@ -1141,9 +1150,9 @@ function rtip(r){const base=String(r).split(';')[0].trim(),m=reasonGloss().get(b
 function tipStep(x){return String(x).replace(/\(([^()$<>]+)\)(\.?)$/,(all,r,dot)=>reasonGloss().has(r.split(';')[0].trim())?`(${rtip(r)})${dot}`:all)}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.rtip');if(!b)return;const d=b.nextElementSibling;if(!d||!d.classList.contains('rdef'))return;const open=d.hidden;d.hidden=!open;b.setAttribute('aria-expanded',String(open))});
 function srTable(rows){return WorkedExample.srTable(rows.map(([a,b])=>[`$${a}$`,b]),rtip)}
-function wexHTML(e,i,n,hide,label){return WorkedExample.lessonBlock(e,i,n,{hide,label,esc,rtip,tipStep})}
+function wexHTML(e,i,n,hide,label){return WorkedExample.lessonBlock(e,i,n,{hide,label,esc,rtip,tipStep,animSlot:window.GeoAnim?GeoAnim.slot:null})}
 function stepIntroHTML(S,k,m,hide){const label=m>1?`Step ${k+1} of ${m}: ${S.title}`:S.title;return `<section class="kstep kblk${hide?' is-hidden':''}"${hide?' hidden':''} data-next="${esc(label)}">${m>1?`<div class="kstepk">Step ${k+1} of ${m}</div><h4 class="ksteph">${esc(S.title)}</h4>`:''}
-  ${S.words&&S.words.length?`<div class="kwords"><h4>Key words</h4><dl>${S.words.map(([w,d])=>`<div><dt><mark>${esc(w)}</mark></dt><dd>${d}</dd></div>`).join('')}</dl></div>`:''}
+  ${WorkedExample.keyIdea(S.key)}${S.words&&S.words.length?`<div class="kwords"><h4>Key words</h4><dl>${S.words.map(([w,d])=>`<div><dt><mark>${esc(w)}</mark></dt><dd>${d}</dd></div>`).join('')}</dl></div>`:''}
   <div class="notes kplx">${S.explain}</div>${window.GeoAnim?GeoAnim.lessonFigure(S):S.fig()+(S.figNote?`<p class="fignote"><span aria-hidden="true">↑ </span>${S.figNote}</p>`:'')}
   <div class="rsn"><h4>Reasons you will write</h4><dl>${S.reasons.map(([a,m])=>`<div><dt>${esc(a)}</dt><dd>${esc(m)}</dd></div>`).join('')}</dl></div>
   ${S.tip?`<aside class="ktip"><b>Remember</b> ${S.tip}</aside>`:''}</section>`}
