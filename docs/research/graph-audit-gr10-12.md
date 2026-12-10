@@ -1,6 +1,6 @@
 # Grade 10–12 knowledge graph audit (TOG-52)
 
-*Research note, 10 December 2026. Status: **findings only, nothing in the graph has changed.** Kaelo reviews this note and decides what to fix. Branch `tog52-graph-audit`, audited on `main` at 4d38c49 (after PR #62). Related notes: [just-in-time-prerequisites.md](just-in-time-prerequisites.md), [review-system.md](review-system.md), [knowledge-map-design.md](knowledge-map-design.md), [skills-misconceptions-exam-evidence.md](skills-misconceptions-exam-evidence.md).*
+*Research note, 10 December 2026. Status: **findings answered and fixes built in TOG-53** (branch `tog53-grade9-graph`, PR pending review; see [section 9](#9-status-after-tog-53-10-december-2026)). Sections 1–8 are kept as written on 10 December 2026, so they still describe `main` before TOG-53. Branch `tog52-graph-audit`, audited on `main` at 4d38c49 (after PR #62). Related notes: [just-in-time-prerequisites.md](just-in-time-prerequisites.md), [review-system.md](review-system.md), [knowledge-map-design.md](knowledge-map-design.md), [skills-misconceptions-exam-evidence.md](skills-misconceptions-exam-evidence.md).*
 
 > **Second pass, 10 December 2026 (evening).** The first version of this note checked the graph against the public CAPS documents only. This version folds in the five teacher guides Kaelo supplied: a Grade 9 guide, two Grade 10 Mathematics guides, a Grade 11 guide and a Grade 12 guide (section 3.1). Every finding that a guide could confirm or overturn was re-checked, the Grade 9 node list (section 7.2) was rebuilt from the Grade 9 guide's own chapters, and the revision advice is quoted exactly (section 2). A Grade 10 Mathematical Literacy guide was also attached; it is **not used anywhere** in this note, at Kaelo's request. Page numbers are the guide's printed page numbers; section 3.1 gives the PDF offset for each file.
 
@@ -278,7 +278,7 @@ This was reproduced with the real engine: `sim.js` calls `Mastery.applyAnswer` a
 **What the guides add.** The guides confirm reason 4 from the teaching side: in G10b, the worked solutions name Pythagoras 7 times in trigonometry, 8 in Euclidean geometry, 1 in trig 2D and 12 in measurement, but **0 times in the analytical geometry chapter**, and the same is true of the G11 and G12 analytical geometry chapters, although G10a's own diagnostic test asks learners to "State the distance formula and use it" (p. 28). G9 gives the reasons a Pythagoras step goes wrong: learners think "the Theorem of Pythagoras applies to all triangles" (p. 171), take the calculator's value of $\sqrt2$ as exact (p. 167), and meet the theorem first as a way to find square roots and irrational numbers (p. 163). So a Pythagoras probe should check three things: the right angle is there, the hypotenuse is the side being found or used, and the root is taken (and left as a surd when asked). G10b also uses Pythagoras to get $r$ from $x$ and $y$ in the Cartesian plane (pp. 260, 267), which is the `reduction` KP in M13.
 
 
-## 7. Proposed fixes (not applied)
+## 7. Proposed fixes (built in TOG-53, see section 9)
 
 ### 7.1 Grade 10–12 edges and nodes
 
@@ -374,6 +374,42 @@ Built from **G9's 25 chapters** (section 4.5) and checked against CAPS Senior Ph
 **D8 (new). Grade tags for `exp-rat` and `radicals`.** G10b says the rational exponent law "is only introduced in grade 11" (p. 98, with an optional preview on p. 104), and surds are G11 chapter 1. The appendix now tags both Grade 11. Confirm, since this decides whether a Grade 10 learner ever sees them in a review.
 
 **D9 (new). A Grade 10 number-basics node (P15).** Add *Real numbers, surds and rounding* as a Grade 10 node, or leave rational/irrational and rounding to the Grade 9 nodes (`g9-number-systems`, `g9-decimals-rounding`) only?
+
+## 9. Status after TOG-53 (10 December 2026)
+
+Kaelo answered D1–D3, D5 and the defaults (D4, D6–D9) on 10 December 2026; the decisions are recorded in [just-in-time-prerequisites.md](just-in-time-prerequisites.md#decision-record-10-december-2026-tog-53). Built on branch `tog53-grade9-graph`:
+
+| Fix | Status |
+|---|---|
+| P1–P8, P12 (and L2–L4) | Built as a guarded `PRE_FIXES` migration in `catalog.js`. Each added `pre` is listed in the topic's `preNew`, and `Mastery.lockingPre` drops it for any topic the learner has already started, so no started or mastered topic is relocked. **One change from the table:** P8's `inverse` → `basic-graphs` is a *support* link, because `inverse` comes before the graphs unit in the Algebra & trig course, so a `pre` would put it out of order. |
+| P3 (H7) | Built: `special-angles` now needs `right-tri`, and `right-tri` is the trig root. A learner who has not started `special-angles` now sees it unlock after `right-tri`; anyone who started it keeps it open. |
+| P9 (M10) | Not split (Kaelo's default: link, don't split). The circle-theorem KPs point at `euc-revision`, and `euc-revision` has support links (topic and KP level) to `g9-angles-lines`, `g9-triangles`, `g9-congruence` and `g9-quadrilaterals`. |
+| P10, P15 (M11, M12, M15) | Built as hidden Grade 10 nodes `g10-measurement`, `g10-central-tendency` and `g10-real-numbers`. They sit beside the 28 Grade 9 nodes and are joined to the course by support links, not new course topics. |
+| P11 (M13) | Built. The distance and P(x;y) KPs → `g9-pythagoras`, coordinate area → `g9-area-perimeter`, angle at the centre → `euc-revision`. |
+| P13 (M1) | Built. Every node has a grade (`public/graph-links.js`). `exp-rat` and `radicals` are Grade 11 (D8). |
+| P14 (H1–H4) | Built. See section 9.1. |
+| P16, P17 (M16, L9, L10) | Built as support links: `special-angles` → `radicals`, `exp-solve` → `g9-prime-factors`, `variance-sd` → `seq-arithmetic`. |
+| P18 (M12) | Built. `five-number` is renamed *Five-number summary and box plots*; the ogive KP is tagged Grade 11. |
+| H8 | Built. `pre` is projected to the course's members in every course; a `pre` outside the course becomes a support link, so tracing still follows it. |
+| L6 | **Deferred.** The coarse bank-skill mappings in `caps.js` `SKILL_TOPIC` are unchanged. They need a pass over the question banks, which is outside the graph. |
+
+### 9.1 The Pythagoras reproduction, before and after
+
+These are the same four scenarios as section 6, run with the real engine (`applyAnswer` followed by `noteAnswer`) on `main` and on the branch. The learner has mastered the circle-geometry, analytical-geometry and trig topics. The threshold is 3.
+
+| Scenario | `main` | TOG-53 |
+|---|---|---|
+| A: three past-paper misses on parts tagged Pythagoras (chord, distance, tangent) | score 0, no Key idea | score 6 from 3 questions, Pythagoras probe |
+| B: practice misses on `euc-chords` whose steps say "(Pythagoras)" | score 4 from 2 questions, probe | unchanged: score 4 from 2 questions, probe |
+| C: four misses on the distance KP, steps don't name Pythagoras | score 2.4 after 4 misses; `lines` shore-up queued; no probe | probe after the 2nd miss (score 4, via the KP's Pythagoras key prerequisite). It stays the active Key idea while the `lines` shore-up is open, because `lines` does not support Pythagoras |
+| D: six misses alternating with six right answers on `trig-3d` over three weeks | score 0 (right answers cancel it) | score 4.4 from 6 questions. The probe waits while the `trig-2d` shore-up is open, because `trig-2d` is `trig-3d`'s key prerequisite and itself supports Pythagoras (cause 3 keeps only *related* holds). Once that shore-up clears, the next answer fires the probe |
+| D2: four misses on the distance KP alternating with four right answers on the midpoint KP | score 0 | score 9, probe (a right answer on another skill no longer wipes the evidence) |
+
+A caveat on D: `trig-3d`'s generated steps don't write "Pythagoras". The evidence comes from the 0.4 support link `trig-3d` → `g9-pythagoras` (3D problems usually need a side from Pythagoras). So it is a judgement on the edge weight, not a tag.
+
+### 9.2 Past-paper tags
+
+`scripts/tag-prereqs.js` is an offline, rule-based pass over the past-paper parts and their memos. No model runs, at build time or at runtime. It writes `data/nsc/taxonomy/prereq-tags.json`, which tags 235 parts with the Key-idea nodes they rely on and records a reason for each. The rules were reviewed by reading the matches and fixing the rules, so the override list is empty. Rules that matched too much were narrowed: "ratio" in "trig ratio", and an identity's "RHS" read as the congruence case. `node scripts/tag-prereqs.js --check` fails if the file is stale, and a test runs it. Quiz, past-paper, exam and mock misses count only for parts tagged with the node (D3). Exam questions (November 2022 onwards) are never added to practice.
 
 ## Appendix: the Grade 10–12 graph as exported
 

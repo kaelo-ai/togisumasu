@@ -255,6 +255,28 @@ Kaelo's direction the same day: extend the graph's nodes and edges back to Grade
 
 The guides support this design. The advice Kaelo called a double-edged sword is in the Grade 12 guide (Polynomials, p. 232): "Be careful of spending too much time on revision. Learners should be familiar with these factorisation methods from Grade 10 and 11." Yet the same guides open most chapters with a short revision section and ask teachers to revise one specific prerequisite just before it is needed (Grade 10 guide p. 172: "it may be necessary to revise plotting graphs of linear equations"; Grade 12 guide p. 326: "Learners must revise the method of completing the square"), and they describe diagnostic assessment as looking at "the type of mistakes the learner has made", not the mark (Grade 10 guides p. 23 / p. 12). That is the Key idea layer's rule: revise only the prerequisite the evidence points at, at the moment it is needed. The Grade 9 guide's misconception notes (signs, exponents, "Pythagoras applies to all triangles", units, simplifying fractions term by term) are listed in audit section 4.3 as candidate probe distractors.
 
+## Decision record: 10 December 2026 (TOG-53)
+
+Kaelo answered the audit's decisions on 10 December 2026. They are built on branch `tog53-grade9-graph`.
+
+**What Kaelo decided**
+- **D1, one graph with two kinds of link.** A `pre` link locks a topic. A *support* link never locks or hides anything. Gap tracing follows both. Support links live in the `topic_links` table and in `public/graph-links.js`. They can also sit at the KP level (`kp.keyBelow`).
+- **D2, keep FIRe and add trace-down.** FIRe still sends credit and penalties upwards for review. A miss is now also traced down, to the prerequisites the question actually relies on: tags first (`q.gaps`, step cues, distractor traps), then support and `pre` links, as far down as Grade 9. Evidence builds up, then a probe, then the card and practice. Two causes from the audit are fixed. A probe waits only for a *related* pending review: a key prerequisite of the topic that itself supports the Key idea (cause 3). A right answer no longer removes evidence gathered on a different skill (cause 4).
+- **D3, past papers.** Past-paper, quiz and mock misses count only for question parts tagged with that node. The tags come from an offline rule pass that Kaelo can review (audit section 9.2). Nothing runs a model at runtime. Exam questions are never added to practice.
+- **D5, ship together, with a guard.** P1–P18 ship with the Grade 9 graph. `Mastery.lockingPre` drops every newly added `pre` for a topic the learner has already started, so no mastered topic is relocked and no progress is lost.
+- **Defaults.** The guides are for checking only, and no guide text goes into the app. `exp-rat` and `radicals` are Grade 11. There is a Grade 10 real-numbers node. Existing nodes are linked rather than split. Every node has a grade.
+
+**What the build does**
+- **31 hidden Key-idea nodes.** There are 28 `g9-*` nodes, plus `g10-real-numbers`, `g10-measurement` and `g10-central-tendency`, in unit `kg`, which no course claims. They never appear in course lists. They show up only when tracing slides one in, and on the course map under the topic it supports.
+- **The five foundation cards became Grade 9 nodes.** For example, `f-pythagoras` became `g9-pythagoras`. Saved `progress.jit` keys migrate when they are first read, in `jitOf`.
+- **Every card has the same shape.** It opens with Togi's own animation or figure; geometry figures mark every given fact. Then come a short key idea in Togi's own words, one worked example and the classic mistake. Each node has 3–6 generated question types.
+- **Topics past the threshold get an earlier review.** When a course topic crosses the threshold, its review is brought forward (a shore-up with reason `trace`). A failed set of checks traces further down the hidden layer.
+- **An admin-only engine graph** (`/admin-graph.html`, `GET /api/admin/graph`). It draws every node from Grade 9 to 12 with both kinds of link, filters, a node detail panel and a learner overlay showing the traced gap. Opening the overlay for a learner writes an admin audit row.
+
+**Results.** The Pythagoras reproduction, before and after, is in audit section 9.1. Scenarios A, C and D now reach a probe; B is unchanged. A no-relock check ran on a copy of a real learner snapshot. No mastered topic lost mastery, and skills and the XP log after load are identical on `main` and the branch. The only change in the topic states is P3: `special-angles` now waits for `right-tri` for learners who have not started it.
+
+**Still open:** tuning the trigger numbers from real data; L6 (coarse bank-skill mappings); Grade 9–11 courses (not planned: the graph is a graph only).
+
 ## References
 
 - Adjei, S. A., Botelho, A. F., & Heffernan, N. T. (2016). Predicting student performance on post-requisite skills using prerequisite skill data: An alternative method for refining prerequisite skill structures. *Proceedings of LAK '16*, 469–473. https://doi.org/10.1145/2883851.2883867
