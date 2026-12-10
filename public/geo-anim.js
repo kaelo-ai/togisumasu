@@ -1101,7 +1101,7 @@
   }
 
   // SVG pieces for scenes that live in other files (geo-anim-gr12.js).
-  const svgKit = { f, seg, dot, txt, name, wedge, ticks, arrow, square, readout, poly };
+  const svgKit = { f, seg, dot, txt, name, wedge, ticks, arrow, square, readout, poly, plane, minus };
   const GeoAnim = { SCENES, svgKit, slot, lessonFigure, mount, mountAll, svgOf, clamp, lerp, ease, phase, sample, stepAt, nextStop, prevStop, polar, angleOf, rotate, apex, between, mid, labelR, place, meet, dist, dist3, fold3, projectFold, quadFacts, ssaFrame, isoFrame, BOW, PARA, KITE };
   if (typeof module !== 'undefined' && module.exports) module.exports = GeoAnim;
   root.GeoAnim = GeoAnim;

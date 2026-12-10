@@ -12,7 +12,7 @@
 (function (root) {
   'use strict';
   const G = root.GeoAnim || (typeof require === 'function' ? require('./geo-anim.js') : null);
-  const { phase } = G;
+  const { phase, polar } = G;
   const { seg, txt, square, readout, poly } = G.svgKit;
 
   const U = 22;                                  // px per unit
@@ -58,5 +58,119 @@
     },
   };
   G.SCENES['pyth-squares'] = SCENE;
-  if (typeof module !== 'undefined' && module.exports) module.exports = { SCENE, A, B, C, U, grow };
+
+  // ---------- small kit shared by the key-idea scene files (geo-anim-ki-*.js) ----------
+  const { f, plane } = G.svgKit;
+  // Text that goes into an SVG <text>: escape the three characters markup cares about.
+  const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  // A number with d decimals and a true minus sign, never "−0".
+  function num(v, d = 0) {
+    const k = Math.pow(10, d), r = Math.round(v * k) / k;
+    return (r < 0 ? '−' : '') + Math.abs(r).toFixed(d);
+  }
+  const say = (s, x = 150, y = 226) => readout(esc(s), x, y);
+  const label = (p, s, cls = 'ga-t') => txt(p, esc(s), cls);
+  // Fade a group in or out; nothing at all when it is (almost) invisible.
+  const fade = (w, g) => (w > 0.02 ? (w > 0.98 ? g : `<g opacity="${f(w)}">${g}</g>`) : '');
+  const curve = (pl, fn, xa, xb, lo, hi, cls = 'ga-ln ga-k2', n = 90) => `<path class="${cls}" fill="none" d="${pl.path(fn, xa, xb, lo, hi, n)}"/>`;
+  // A polyline through screen points, lifting the pen outside the box [x0,x1]×[y0,y1].
+  function trace(pts, box, cls = 'ga-ln ga-k2') {
+    let d = '', pen = false;
+    for (const p of pts) {
+      if (!(p.x >= box[0] && p.x <= box[1] && p.y >= box[2] && p.y <= box[3])) { pen = false; continue; }
+      d += (pen ? ' L' : 'M') + f(p.x) + ',' + f(p.y); pen = true;
+    }
+    return `<path class="${cls}" fill="none" d="${d}"/>`;
+  }
+  const rect = (x, y, w, h, cls = 'ga-face') => `<rect class="${cls}" x="${f(x)}" y="${f(y)}" width="${f(Math.max(0, w))}" height="${f(Math.max(0, h))}"/>`;
+  const ring = (p, r = 3.4, cls = 'ga-dot ga-c2') => `<circle class="${cls}" cx="${f(p.x)}" cy="${f(p.y)}" r="${r}"/>`;
+  const hollow = (p, r = 3.4) => `<circle class="ga-mk" fill="var(--paper-input,#fff)" cx="${f(p.x)}" cy="${f(p.y)}" r="${r}"/>`;
+  // Circle (or arc a0→a1, degrees anticlockwise) as a path.
+  function arcPath(c, r, a0 = 0, a1 = 360, cls = 'ga-ln ga-circ', n = 72) {
+    const pts = [];
+    for (let i = 0; i <= n; i++) pts.push(polar(c, r, a0 + (a1 - a0) * i / n));
+    return `<path class="${cls}" fill="none" d="${pts.map((p, i) => (i ? 'L' : 'M') + f(p.x) + ',' + f(p.y)).join(' ')}"/>`;
+  }
+  G.kiKit = { esc, num, say, label, fade, curve, trace, rect, ring, hollow, arcPath, plane };
+
+  // ---------- which animation opens each topic's key idea card (TOG-50) ----------
+  // Keyed by topic id, not stored on the topic: the session page rebuilds its topics
+  // from the server catalog, which carries names and notes but no animations.
+  // Every topic in the course must appear in exactly one of KEY_IDEAS or
+  // KEY_IDEA_SKIP (a test enforces it), so a new topic cannot ship without a decision.
+  const KEY_IDEAS = {
+    // Unit 0 and algebra
+    'exp-int': ['power-count'], 'poly-mult': ['area-model'], factoring: ['area-model'],
+    'linear-ineq': ['ineq-flip'], systems: ['systems-meet'], 'seq-linear': ['seq-steps'],
+    'func-eval': ['func-machine'], domain: ['domain-holes'], lines: ['slope-lines'],
+    'midpoint-distance': ['midpoint-distance'], 'special-angles': ['cast'], 'right-tri': ['trig-ratios'],
+    'basic-identities': ['unit-point'], oblique: ['sine-rule-h'], 'area-rule': ['area-rule-h'],
+    'euc-revision': ['tri-sum'], 'growth-decay': ['simple-compound'], 'five-number': ['box-whisker'], venn: ['venn-add'],
+    'quad-factor': ['zero-product'], 'complete-square': ['complete-square'], 'nature-of-roots': ['discriminant'],
+    'simultaneous-nonlinear': ['line-parabola'], 'poly-ineq': ['sign-chart'],
+    // sequences
+    'seq-quadratic': ['seq-diffs'], 'seq-arithmetic': ['gauss-pair'], 'seq-geometric': ['seq-ratio'],
+    'seq-infinite': ['half-square'], 'seq-sum-proof': ['gauss-pair'],
+    // functions
+    'basic-graphs': ['basic-shapes'], transform: ['graph-transform'], vertex: ['parabola-vertex'],
+    hyperbola: ['hyperbola-shift'], 'exp-graph': ['exp-shift'], 'log-eval': ['log-read'], 'log-graph': ['log-mirror'],
+    inverse: ['log-mirror'], 'cubic-graph': ['cubic-shape'], 'graph-ineq': ['graph-above'],
+    // finance
+    'annuity-fv': ['annuity-fv'], 'annuity-pv': ['annuity-pv'],
+    // calculus
+    'avg-gradient': ['secant-tangent'], 'first-principles': ['secant-tangent'], 'power-rule': ['slope-trace'],
+    'tangent-calc': ['tangent-roll'], 'cubic-derivative': ['f-and-fprime'], 'derivative-graph': ['f-and-fprime'],
+    optimisation: ['optimise-box'],
+    // probability and statistics
+    'dep-indep': ['prob-tree'], 'trees-tables': ['prob-tree'], counting: ['count-slots'], 'word-arrangements': ['count-slots'],
+    histograms: ['hist-skew'], 'variance-sd': ['sd-spread'], 'scatter-ls': ['least-squares'], correlation: ['corr-morph'],
+    // analytical geometry
+    inclination: ['inclination-angle'], circles: ['circle-eq'], 'tangents-circle': ['tangent-radius'], 'collinear-proof': ['collinear'],
+    // trigonometry
+    'trig-graphs-deg': ['sine-unwrap'], reduction: ['reduction-mirror'], 'double-angle': ['ref-triangle'],
+    'general-solution': ['general-sol'], 'graph-intersections': ['trig-meet'], 'trig-3d': ['trig-3d'],
+    // Euclidean geometry
+    'euc-chords': ['chord-perp'], 'euc-cyclic': ['centre-twice'], 'euc-tan-chord': ['tan-chord'],
+    'euc-proportion': ['prop-parallel'], 'euc-similar': ['similar-grow'], 'euc-similar-riders': ['similar-grow'],
+    // algebra-course topics outside the CAPS slice
+    'unit-circle': ['unit-point'], identities: ['unit-point'], 'trig-graphs': ['sine-unwrap'], 'trig-eq': ['general-sol'],
+    discriminant: ['discriminant'], interest: ['simple-compound'],
+  };
+  // Topics whose key idea is a procedure or a mix of earlier ideas: a moving picture adds nothing.
+  const KEY_IDEA_SKIP = {
+    'exp-rat': 'procedure: roots and powers of numbers',
+    'exp-solve': 'procedure: rewrite both sides with one base',
+    'exp-rat-eq': 'procedure: raise both sides to the reciprocal power',
+    radicals: 'procedure: simplify and rationalise surds',
+    'rational-expr': 'procedure: factor and cancel',
+    'linear-eq': 'procedure: undo operations in order',
+    literal: 'procedure: change the subject of a formula',
+    'quad-formula': 'procedure: substitute into the formula (the picture is on Quadratics by factoring)',
+    'quad-k': 'procedure: substitute k, solve, substitute back',
+    'radical-eq': 'procedure: isolate, square, check',
+    remainder: 'procedure: synthetic division',
+    zeros: 'procedure: rational root candidates',
+    'seq-mixed': 'mix of the sequence ideas, each animated on its own card',
+    'nominal-effective': 'procedure: one conversion formula',
+    'finance-n': 'procedure: logs on the annuity formulas, whose cards are animated',
+    'count-prob': 'procedure: favourable over possible, built on the counting cards',
+    'ageo-riders': 'mix of the analytical geometry ideas, each animated on its own card',
+    'sum-diff': 'formula bookwork; a compound-angle proof figure is deferred',
+    'trig-2d': 'choosing a rule; the rules are animated on their own cards',
+    'euc-circle-riders': 'mix of the circle theorems, each animated on its own card',
+    'euc-mixed': 'mix of the geometry ideas, each animated on its own card',
+    // algebra course only
+    complex: 'procedure: arithmetic with i', 'abs-eq': 'procedure: split into two cases', 'abs-ineq': 'procedure: one interval or two rays',
+    'deg-rad': 'procedure: one conversion factor', 'inv-trig': 'procedure: calculator ranges', composition: 'procedure: inside-out substitution',
+    'log-props': 'procedure: log laws', 'log-eq': 'procedure: convert to exponential form', 'exp-eq': 'procedure: same base or take logs',
+    asymptotes: 'procedure: compare degrees',
+  };
+  const keyIdeaAnims = S => (S && (KEY_IDEAS[S.id] || S.anims)) || [];
+  // The figure that opens a topic's key idea card: its animations, or nothing.
+  function keyIdeaFigure(S) {
+    const have = keyIdeaAnims(S).filter(id => G.SCENES[id]);
+    return have.length ? `<div class="ganims">${have.map(G.slot).join('')}</div>` : '';
+  }
+  Object.assign(G, { KEY_IDEAS, KEY_IDEA_SKIP, keyIdeaAnims, keyIdeaFigure });
+  if (typeof module !== 'undefined' && module.exports) module.exports = { SCENE, A, B, C, U, grow, KEY_IDEAS, KEY_IDEA_SKIP, keyIdeaFigure };
 })(typeof globalThis !== 'undefined' ? globalThis : this);
