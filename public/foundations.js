@@ -74,6 +74,8 @@
     const traps = [];
     for (const t of o.traps || []) {
       if (!Number.isFinite(t.val) || near(t.val, o.val, 1e-3)) continue;
+      // A rounded answer: the trap must sit clearly outside the checker's tolerance.
+      if (o.tol != null && Math.abs(t.val - o.val) <= 2 * o.tol) continue;
       if (traps.some(x => near(x.val, t.val, 1e-3))) continue;
       traps.push(t);
     }
@@ -430,7 +432,10 @@
       return null;
     }
     if (!Number.isFinite(value)) return null;
-    for (const t of q.traps) if (near(value, t.val, 2e-3)) return t.why;
+    // With a tolerance (rounded answers) a trap is matched as tightly as the answer is checked;
+    // otherwise within 0.2%, so 8.91 is never read as the truncation trap 8.9.
+    const close = (a, b) => (q.tol != null ? Math.abs(a - b) <= q.tol + 1e-12 : near(a, b, 2e-3));
+    for (const t of q.traps) if (close(value, t.val)) return t.why;
     return null;
   }
 
@@ -792,11 +797,12 @@
   // and the topics the repair path names. Stateless: reads only what the result already holds.
   function potdKeyIdea(rec) {
     if (!rec || rec.correct) return null;
+    // The part's reviewed static tags first, then a cue in the memo, then the strongest support link.
+    const gaps = Array.isArray(rec.gaps) ? rec.gaps.map(canon).filter(isFoundation) : [];
+    if (gaps.length) return BY_ID[gaps[0]];
     const text = JSON.stringify(rec.solution || '') + ' ' + String(rec.memoAnswer || '');
     for (const F of FOUNDATIONS) if (F.cue.test(text)) return F;
     const ids = rec.repair && Array.isArray(rec.repair.nodes) ? rec.repair.nodes.filter(n => n.role === 'question' || n.role === 'also').map(n => n.id) : [];
-    const gaps = Array.isArray(rec.gaps) ? rec.gaps.map(canon).filter(isFoundation) : [];
-    if (gaps.length) return BY_ID[gaps[0]];
     let best = null;
     for (const e of (GL() ? GL().SUPPORT : [])) if (e.kp == null && ids.includes(e.from) && isFoundation(e.to) && e.w >= 0.4 && (!best || e.w > best.w)) best = { F: BY_ID[e.to], w: e.w };
     return best ? best.F : null;

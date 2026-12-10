@@ -546,6 +546,18 @@
         const rows = (r.results || []).map(row => ({ ...row, answered: E.isAnswered((a.answers || {})[row.id]) }));
         Store.data = Mastery.applyExamEvidence(Store.data, { key: examKey(done), paperId: paper.id, rows, now: Date.now() }, catView()).progress;
       }
+      // Gap evidence for the Key ideas below the course, from tagged parts only (D3): an untagged
+      // miss says nothing about Grade 9 work. Exam questions never enter practice.
+      if (window.Foundations && Foundations.noteAnswer) {
+        const view = typeof jitView === 'function' ? jitView() : catView();
+        for (const row of (r.results || [])) {
+          if (!row.checkable || row.ok == null || !Array.isArray(row.gaps) || !row.gaps.length || !(row.topics || [])[0]) continue;
+          if (!E.isAnswered((a.answers || {})[row.id])) continue;
+          try {
+            Store.data = Foundations.noteAnswer(Store.data, { topicId: row.topics[0], ok: !!row.ok, mode: 'mock', now: Date.now(), q: { key: examKey(done) + ':' + row.id, gaps: row.gaps } }, view).progress;
+          } catch (e) { console.warn('[jit]', e && e.message); }
+        }
+      }
       Store.save(); Store.push();
       S.attempt = null; S.open.clear();
       go({ name: 'exam', id: paper.id, phase: 'results' });
