@@ -422,11 +422,11 @@
   S['ineq-flip'] = {
     title: 'Multiplying by a negative flips the inequality',
     view: '0 40 300 160', dur: 9000,
-    alt: 'On a number line, 2 is left of 5, so 2 < 5. Multiplying both by −1 mirrors them in 0: −2 is now right of −5, so −2 > −5. The order has flipped.',
+    alt: 'On a number line, 2 is left of 5, so 2 is less than 5. Multiplying both by −1 mirrors them in 0: −2 is now right of −5, so −2 is greater than −5. The order has flipped.',
     steps: [
-      { t: 0, text: 'On a number line, 2 is to the left of 5, so 2 < 5.' },
+      { t: 0, text: 'On a number line, 2 is to the left of 5, so 2 is less than 5.' },
       { t: 0.2, text: 'Multiply both by −1. Each number is mirrored in 0.' },
-      { t: 0.6, text: 'Now −2 is to the right of −5, so −2 > −5. Multiplying or dividing by a negative flips the sign.' },
+      { t: 0.6, text: 'Now −2 is to the right of −5, so −2 is greater than −5. Multiplying or dividing by a negative flips the sign.' },
     ],
     state(t) { return { t, k: phase(t, 0.2, 0.55) }; },
     draw(s) {

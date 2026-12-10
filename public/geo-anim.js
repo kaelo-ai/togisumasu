@@ -953,7 +953,8 @@
   function slot(id) {
     const sc = SCENES[id];
     if (!sc) return '';
-    const last = sc.steps[sc.steps.length - 1].text;
+    // Captions are plain text (the controller sets textContent), so escape them here too: maths uses < and >.
+    const last = sc.steps[sc.steps.length - 1].text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     return `<figure class="ganim${sc.handles ? ' ga-live' : ''}" data-geo-anim="${id}" aria-label="Animation: ${sc.title}">${svgOf(sc, 1)}` +
       `<figcaption class="ga-cap">${last}</figcaption>` +
       `<div class="ga-bar"><button class="btn sm ga-play" type="button">Play</button>` +
