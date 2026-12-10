@@ -476,7 +476,8 @@
       if (o.oa) segs.push('OA');
       if (o.ob) segs.push('OB');
       if (o.ext) { const u = GF.unit(GF.sub(M, OC)); P.P = GF.at(OC, u, RAD); segs.push('MP'); }
-      const text = (o.lens || []).map(([s, t]) => segLab(P[s[0]], P[s[1]], t, s === 'OM' ? A : OC));
+      // AB's label goes beside MB, so it never lands on M's name.
+      const text = (o.lens || []).map(([s, t]) => s === 'AB' ? segLab(M, B, t, OC) : segLab(P[s[0]], P[s[1]], t, s === 'OM' ? A : OC));
       return cscene({ P, segs, ticks: o.ticks ? [['AM', 1], ['MB', 1]] : [], rights: o.right === false ? [] : ['OMB'],
         arcs: o.arcs || [], text, away: { M: GF.at(M, GF.unit(GF.sub(OC, M)), 20), O: GF.at(OC, GF.unit(GF.sub(OC, M)), -1) } });
     },
