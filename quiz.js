@@ -457,6 +457,7 @@ function markExam(db, paperId, answers) {
       ok: marked.ok,
       checkable: !!marked.checkable,
       answer: marked.answer || null,
+      why: marked.why || null,
       memoNotes: question.memoNotes,
       // Course topics this part counts for (via its skills), for exam -> mastery evidence.
       topics: nsc.topicsForNode(db, question.id),

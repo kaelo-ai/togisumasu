@@ -292,3 +292,4 @@ body.exam-focus .wrap{padding-bottom:96px}
 
 /* Picker text uses combining hats (T\u0302). The body font and system-ui place them off the letter; the fonts below put them on it. */
 .geom select,.geom li{font-family:"Helvetica Neue",Arial,"Noto Sans","Liberation Sans",sans-serif}
+.xres .gwhy{margin:0;padding:6px 10px;border-left:3px solid var(--seal);font-size:.9rem}

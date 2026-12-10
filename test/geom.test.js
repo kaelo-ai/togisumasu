@@ -92,6 +92,28 @@ t('a memo key of type geom is marked the same way and does not need a model', ()
     === keys.canonical({ type: 'geom', chain: proof.chain }), false);
 });
 
+t('an extra step is still wrong, but the verdict says which row and why (2019 P2 Q8.1.1)', () => {
+  const memo = require('../data/nsc/memos/2019-nov-p2.json').parts.find(p => p.id === '2019-nov-p2-8.1.1');
+  const spec = keys.memoPartToSpec(memo);
+  const radii = spec.statements.find(x => /radii/.test(x.text)).id;
+  const vertOpp = spec.reasons.find(x => /vertically/.test(x.text)).id;
+  const kaelo = core.check(spec, [spec.chain[0], { statement: radii, reason: vertOpp }]);
+  assert.equal(kaelo.ok, false);
+  assert.deepEqual(kaelo.per, [true, false]);
+  assert.match(kaelo.why, /Every step of the memo's answer is here/);
+  assert.match(kaelo.why, /step 2, “the radii are equal” because “vertically opposite angles”/);
+  assert.equal(core.check(spec, spec.chain).ok, true);
+  assert.equal(core.check(spec, spec.chain).why, undefined);
+});
+
+t('a right statement with the wrong reason names the memo reason', () => {
+  const r = core.check(proof, [{ statement: 's1', reason: 'r3' }, { statement: 's2', reason: 'r2' }]);
+  assert.match(r.why, /Step 1: the statement is right, but the memo's reason is “radii”/);
+  const short = core.check(proof, [{ statement: 's1', reason: 'r1' }]);
+  assert.deepEqual(short.per, [true]);
+  assert.match(short.why, /has 2 steps and yours has 1/);
+});
+
 const failed = results.filter(row => row[0] === 'FAIL');
 for (const row of results) console.log(row[0] === 'ok' ? '  ok  ' + row[1] : '  FAIL  ' + row[1] + ' — ' + row[2]);
 console.log(`\n${results.length - failed.length} passed, ${failed.length} failed`);

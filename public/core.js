@@ -77,14 +77,40 @@ const NONE=/^\s*(none|no solutions?|no real solutions?|dne|∅|\{\s*\}|empty|und
 
 function splitSet(s){return s.split(/,|;|\bor\b|\band\b/i).map(x=>x.trim()).filter(Boolean)}
 function parseNum(s,q){const ast=parse(s);const v=ev(ast,{});if(q&&q.exact&&hasDec(ast))throw Error('Give an exact answer: use fractions, sqrt( ) or pi rather than decimals.');return {ast,v}}
+/* A geom chain must match the memo's chain step for step: an extra step is marked wrong even when
+   every memo step is there, because the learner picked a statement or reason the memo does not use
+   (the distractors are offered to be left out). `per` marks each of the learner's rows and `why`
+   says, in words, what kept the chain from matching. */
+function geomVerdict(q,chain,inp){
+  const same=(a,b)=>a&&b&&a.statement===b.statement&&a.reason===b.reason;
+  const txt=(list,id)=>{const f=(list||[]).find(x=>x.id===id);return f?plainTex(f.text):String(id==null?'':id)};
+  const row=g=>`“${txt(q.statements,g&&g.statement)}” because “${txt(q.reasons,g&&g.reason)}”`;
+  let per,why=[];
+  if(inp.length===chain.length){
+    per=chain.map((step,i)=>same(inp[i],step));
+    per.forEach((ok,i)=>{if(ok)return;const g=inp[i]||{},step=chain[i];
+      if(g.statement===step.statement)why.push(`Step ${i+1}: the statement is right, but the memo's reason is “${txt(q.reasons,step.reason)}”.`);
+      else if(chain.some(c=>same(c,g)))why.push(`Step ${i+1} is a memo step, but in the wrong place.`);
+      else why.push(`Step ${i+1}, ${row(g)}, is not a step in the memo's answer.`)});
+  }else{
+    // Match the memo's steps in order inside the learner's rows; anything left over is extra.
+    per=inp.map(()=>false);let j=0;
+    inp.forEach((g,i)=>{if(j<chain.length&&same(g,chain[j])){per[i]=true;j++}});
+    const extra=inp.map((g,i)=>per[i]?null:i).filter(i=>i!=null);
+    if(j===chain.length&&extra.length)why.push(`Every step of the memo's answer is here, but you added ${extra.length>1?'steps':'a step'} the memo does not use: ${extra.map(i=>`step ${i+1}, ${row(inp[i])}`).join('; ')}. A chain is marked as a whole, so a line that is not true for this figure, or whose reason does not justify it, makes it wrong even when the rest is right. Remove ${extra.length>1?'them':'it'} and the chain matches.`);
+    else{if(inp.length<chain.length)why.push(`The memo's answer has ${chain.length} steps and yours has ${inp.length}.`);
+      else if(extra.length)why.push(`Not part of the memo's answer: ${extra.map(i=>`step ${i+1}, ${row(inp[i])}`).join('; ')}.`);
+      if(j<chain.length)why.push(`Missing or different: ${row(chain[j])}.`)}
+  }
+  const ok=inp.length===chain.length&&per.every(Boolean);
+  return ok?{ok,per}:{ok,per,why:why.join(' ')}}
 /* check(q, input) -> {ok, err?}  err = input problem (not counted as wrong) */
 function check(q,inp){const was=DEG;DEG=!!(q&&q.deg);try{return checkInner(q,inp)}finally{DEG=was}}
 function checkInner(q,inp){try{
   if(q.type==='geom'){
     const chain=Array.isArray(q.chain)?q.chain:[];
-    if(!Array.isArray(inp)||!chain.length||inp.length!==chain.length)return {ok:false};
-    const per=chain.map((step,i)=>{const got=inp[i]||{};return got.statement===step.statement&&got.reason===step.reason});
-    return {ok:per.every(Boolean),per}}
+    if(!Array.isArray(inp)||!chain.length)return {ok:false};
+    const r=geomVerdict(q,chain,inp);return r}
   if(q.type==='mc')return {ok:!!q.options[inp]&&q.options[inp].ok};
   if(q.type==='fields'){const res=q.fields.map((f,i)=>{const s=(inp[i]||'').trim();if(!s)throw Error(`Fill in ${f.name||'every box'}`);
       if(f.undef&&NONE.test(s))return true;if(NONE.test(s))return false;const {v}=parseNum(s,{exact:f.tol==null&&q.exact!==false});return near(v,f.ans,f.tol)});
