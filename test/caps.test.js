@@ -155,12 +155,12 @@ t('CAPS Units 0, 1 and 3 follow the intended teaching order', () => {
   const course = catalog.learner(db, 'gr12-caps');
   const idsIn = unit => course.topics.filter(topic => topic.unit === unit).map(topic => topic.id);
   const c0 = idsIn('c0');
-  assert.deepEqual(c0.slice(c0.indexOf('special-angles'), c0.indexOf('euc-revision') + 1), [
-    'special-angles', 'right-tri', 'basic-identities', 'oblique', 'area-rule', 'euc-revision',
+  assert.deepEqual(c0.slice(c0.indexOf('right-tri'), c0.indexOf('euc-revision') + 1), [
+    'right-tri', 'special-angles', 'basic-identities', 'oblique', 'area-rule', 'euc-revision',
   ]);
   assert.deepEqual(idsIn('c1').slice(0, 4), ['quad-factor', 'complete-square', 'quad-formula', 'nature-of-roots']);
   assert.deepEqual(idsIn('c3'), [
-    'basic-graphs', 'transform', 'vertex', 'hyperbola', 'exp-graph', 'log-eval', 'log-graph', 'inverse', 'cubic-graph', 'graph-ineq',
+    'basic-graphs', 'transform', 'vertex', 'hyperbola', 'exp-graph', 'log-eval', 'inverse', 'log-graph', 'cubic-graph', 'graph-ineq',
   ]);
 });
 
@@ -169,7 +169,7 @@ t('re-seeding CAPS updates stored topic positions', () => {
   caps.seed(db);
   const ids = catalog.learner(db, 'gr12-caps').topics.filter(topic => topic.unit === 'c3').map(topic => topic.id);
   assert.deepEqual(ids, [
-    'basic-graphs', 'transform', 'vertex', 'hyperbola', 'exp-graph', 'log-eval', 'log-graph', 'inverse', 'cubic-graph', 'graph-ineq',
+    'basic-graphs', 'transform', 'vertex', 'hyperbola', 'exp-graph', 'log-eval', 'inverse', 'log-graph', 'cubic-graph', 'graph-ineq',
   ]);
 });
 

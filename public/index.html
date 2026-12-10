@@ -927,7 +927,7 @@ const courseMastered=id=>Mastery.isCourseMastered(Store.data,id,catView());
 const isDue=id=>{const s=st(id);return s.lv>0&&!s.fix&&!missingPre(id).length&&s.due<=Date.now()};
 const needsRepair=id=>!!st(id).fix;
 const repairList=()=>SK.filter(s=>needsRepair(s.id));
-const unlocked=id=>SKM[id].pre.every(p=>courseMastered(p));
+const unlocked=id=>Mastery.lockingPre(Store.data,SKM[id]).every(p=>courseMastered(p));
 const stateOf=id=>{const s=st(id);return s.fix?'repair':(s.lv>0&&missingPre(id).length)?'held':isDue(id)?'due':s.lv>0?'mastered':s.a>0?'learning':'new'};
 const masteredIds=()=>Mastery.courseMasteredIds(Store.data,catView());
 const QUIZ_MIN=Mastery.DAILY.quiz.minMastered;

@@ -346,13 +346,13 @@ gen(kp){const k=wantKp(1,kp);if(k===0){let x1,y1,x2,y2;do{x1=R(-6,6);y1=R(-6,6);
  return {type:'fields',prompt:`Find the line perpendicular to $y=${m.tex}x${sgz(c)}$ that passes through $(${px},${py})$. Give it as $y=mx+b$.`,fields:[{label:'m',name:'m',ans:mp.v,ansTex:mp.tex},{label:'b',name:'b',ans:b.v,ansTex:b.tex}],ansTex:`y=${mp.tex}x${b.v<0?'':'+'}${b.tex}`,hint:'Negative reciprocal slope, then use the point.',
   steps:[`$m_\\perp=-\\frac{1}{${m.tex}}=${mp.tex}$`,`$${py}=${mp.tex}(${px})+b\\Rightarrow b=${b.tex}$`]}}});
 
-S({id:'circles',unit:'C',name:'Circles',pre:['complete-square'],paul:P+'Circles.aspx',os:['College Algebra 2.1',OSC+'2-1-the-rectangular-coordinate-systems-and-graphs'],
+S({id:'circles',unit:'C',name:'Circles',pre:['complete-square','midpoint-distance'],paul:P+'Circles.aspx',os:['College Algebra 2.1',OSC+'2-1-the-rectangular-coordinate-systems-and-graphs'],
 notes:`$$(x-h)^2+(y-k)^2=r^2$$<p>Center $(h,k)$, radius $r$. From the expanded form, complete the square separately in $x$ and in $y$.</p>`,
 gen(){const h=Rnz(-6,6),k=Rnz(-6,6),r=R(1,7);const F=h*h+k*k-r*r;
  return {type:'fields',prompt:`Find the center and radius: $$x^2+y^2${sg(-2*h)}x${sg(-2*k)}y${sgz(F)}=0$$`,fields:[{label:'h',name:'h',ans:h},{label:'k',name:'k',ans:k},{label:'r',name:'r',ans:r}],ansTex:`(${h},${k}),\\;r=${r}`,hint:'Group $x$-terms and $y$-terms and complete the square in each.',
   steps:[`$(x^2${sg(-2*h)}x+${h*h})+(y^2${sg(-2*k)}y+${k*k})=${-F}+${h*h}+${k*k}$`,`$(x${sg(-h)})^2+(y${sg(-k)})^2=${r*r}$`,`Center $(${h},${k})$, radius $${r}$`]}}});
 
-S({id:'func-eval',unit:'C',name:'Function notation',pre:['poly-mult'],paul:P+'FunctionDefn.aspx',os:['Precalculus 1.1',OSP+'1-1-functions-and-function-notation'],
+S({id:'func-eval',unit:'C',name:'Function notation',pre:[],paul:P+'FunctionDefn.aspx',os:['Precalculus 1.1',OSP+'1-1-functions-and-function-notation'],
 notes:`<p>$f(\\text{something})$ means: replace every $x$ in the formula with that something, in parentheses.</p><p>$f(x+h)$ is <em>not</em> $f(x)+h$. Substitute the whole expression $x+h$.</p>`,
 gen(kp){const k=wantKp(2,kp);if(k===0){const a=Rnz(-4,4),b=R(-6,6),c=R(-9,9),t=Rnz(-4,4);const v=a*t*t+b*t+c;
   return {type:'num',val:v,ans:String(v),ansTex:String(v),prompt:`If $f(x)=${poly([a,b,c])}$, find $f(${t})$.`,hint:'Put the input in parentheses before squaring.',steps:[`$f(${t})=${a}(${t})^2${sg(b)}(${t})${sgz(c)}$`,`$=${a*t*t}${sg(b*t)}${sgz(c)}=${v}$`]}}
@@ -386,12 +386,6 @@ gen(kp){const k=wantKp(2,kp);if(k===0){const a=Rnz(-5,5),b=Rnz(-8,8);return {typ
  let a,b,d;do{a=Rnz(-4,4);b=Rnz(-6,6);d=Rnz(-5,5)}while(a*d===b);return {type:'expr',ans:`((${b})-(${d})*x)/(x-(${a}))`,ansTex:`\\frac{${-d===1?'':-d===-1?'-':-d}x${sg(b)}}{x${sg(-a)}}`.replace(/^\\frac\{(-?\d*)x/,(m,c)=>m),prompt:`Find $f^{-1}(x)$ for $f(x)=\\dfrac{${lin(a,b)}}{x${sg(d)}}$.`,hint:'Swap, multiply by the denominator, gather the $y$-terms and factor out $y$.',
   steps:[`$x=\\frac{${lin(a,b,'y')}}{y${sg(d)}}$`,`$xy${sg(d)}x=${lin(a,b,'y')}$`,`$y(x${sg(-a)})=${-d}x${sg(b)}$`,`$y=\\frac{${-d}x${sg(b)}}{x${sg(-a)}}$`]}}});
 
-S({id:'vertex',unit:'D',name:'Parabolas & the vertex',pre:['complete-square'],paul:P+'Parabolas.aspx',os:['Precalculus 3.2',OSP+'3-2-quadratic-functions'],
-notes:`$$f(x)=ax^2+bx+c:\\quad x_v=-\\frac{b}{2a},\\quad y_v=f(x_v)$$<p>If $a>0$ the parabola opens up and the vertex is a minimum; if $a<0$ it opens down and the vertex is a maximum.</p>`,
-gen(){const a=pick([1,-1,2,-2,3]),h=R(-5,5),k=R(-9,9);const cs=[a,-2*a*h,a*h*h+k];const mm=a>0?'minimum':'maximum';
- return {type:'fields',prompt:`Find the vertex $(h,k)$ of $f(x)=${poly(cs)}$.`,fields:[{label:'h',name:'h',ans:h},{label:'k',name:'k',ans:k}],ansTex:`(${h},${k})`,hint:'$h=-\\frac{b}{2a}$, then $k=f(h)$.',
-  steps:[`$h=-\\frac{${cs[1]}}{2(${a})}=${h}$`,`$k=f(${h})=${k}$`,`Since $a${a>0?'>':'<'}0$, the vertex is a ${mm}`]}}});
-
 S({id:'basic-graphs',unit:'D',name:'Graphs of basic functions',pre:['func-eval','lines'],paul:P+'CommonGraphs.aspx',os:['Precalculus 1.2',OSP+'1-2-domain-and-range'],
 notes:`<p>A graph is a picture of a rule. Put an $x$-value into the function, get a $y$-value out, and plot the point $(x\\,;y)$. To sketch a new graph, make a <b>table of values</b>, plot the points and join them smoothly.</p><p>Four basic graphs are worth knowing by sight, because every later graph is one of these moved or stretched:</p><ul><li>$y=x$: a straight line through the origin, always rising.</li><li>$y=x^2$: a parabola with its turning point at the origin. It falls for $x<0$ and rises for $x>0$.</li><li>$y=\\frac{1}{x}$: a hyperbola in two pieces. The axes are asymptotes, so there are no intercepts.</li><li>$y=a^x$ (with $a>1$): always passes through $(0\\,;1)$, rises for all $x$, and never reaches the $x$-axis.</li></ul>`,
 anims:['basic-shapes']});
@@ -405,6 +399,12 @@ gen(){const CG=globalThis.CapsGen;if(CG&&CG.GQ&&Math.random()<.75)return pick([C
  const opts=[[d(h,k,a),1],[d(-h,k,a),0],[d(h,-k,a),0],[d(-h,-k,a),0]];
  return {type:'mc',prompt:`How is $g(x)=${g}$ obtained from $f(x)=${bn}$?`,options:shuffle(opts.map(([t,ok])=>({tex:t[0].toUpperCase()+t.slice(1),ok:!!ok}))),ansTex:'\\text{'+d(h,k,a).replace(/\$/g,'')+'}',hint:'Inside the function affects $x$ (opposite direction). Outside affects $y$.',
   steps:[`Inside: $x${sg(-h)}$ means shift ${h>0?'right':'left'} ${Math.abs(h)}`,`Outside: $${sg(k)}$ means shift ${k>0?'up':'down'} ${Math.abs(k)}`].concat(a!==1?[a<0?'Negative in front: reflect across the $x$-axis':'Factor 2 in front: vertical stretch']:[])}}});
+
+S({id:'vertex',unit:'D',name:'Parabolas & the vertex',pre:['complete-square','transform'],paul:P+'Parabolas.aspx',os:['Precalculus 3.2',OSP+'3-2-quadratic-functions'],
+notes:`$$f(x)=ax^2+bx+c:\\quad x_v=-\\frac{b}{2a},\\quad y_v=f(x_v)$$<p>If $a>0$ the parabola opens up and the vertex is a minimum; if $a<0$ it opens down and the vertex is a maximum.</p>`,
+gen(){const a=pick([1,-1,2,-2,3]),h=R(-5,5),k=R(-9,9);const cs=[a,-2*a*h,a*h*h+k];const mm=a>0?'minimum':'maximum';
+ return {type:'fields',prompt:`Find the vertex $(h,k)$ of $f(x)=${poly(cs)}$.`,fields:[{label:'h',name:'h',ans:h},{label:'k',name:'k',ans:k}],ansTex:`(${h},${k})`,hint:'$h=-\\frac{b}{2a}$, then $k=f(h)$.',
+  steps:[`$h=-\\frac{${cs[1]}}{2(${a})}=${h}$`,`$k=f(${h})=${k}$`,`Since $a${a>0?'>':'<'}0$, the vertex is a ${mm}`]}}});
 
 S({id:'asymptotes',unit:'D',name:'Rational function asymptotes',pre:['rational-expr','domain'],paul:P+'GraphRationalFcns.aspx',os:['Precalculus 3.7',OSP+'3-7-rational-functions'],
 notes:`<p>Vertical asymptotes sit where the (reduced) denominator is zero. For the horizontal asymptote compare degrees: equal degrees give $y=\\frac{\\text{leading coeff. top}}{\\text{leading coeff. bottom}}$; bigger bottom gives $y=0$.</p>`,
@@ -496,7 +496,16 @@ function triSVG(lab){ // right angle at C (bottom-right), angle θ at A (bottom-
  return `<svg class="fig" viewBox="0 0 260 150" role="img" aria-label="Right triangle"><polygon points="20,130 230,130 230,25" fill="none" stroke="currentColor" stroke-width="2"/><polyline points="218,130 218,118 230,118" fill="none" stroke="currentColor" stroke-width="1.5"/>
  <path d="M 58 130 A 38 38 0 0 0 55.5 113" fill="none" stroke="var(--accent)" stroke-width="2"/><text x="64" y="124" class="fl">${lab.th}</text>
  <text x="125" y="146" text-anchor="middle" class="fl">${lab.adj}</text><text x="240" y="82" class="fl">${lab.opp}</text><text x="110" y="68" text-anchor="end" class="fl">${lab.hyp}</text></svg>`}
-S({id:'special-angles',unit:'G',name:'Special angles and CAST',pre:[],paul:PT+'TrigFunctions.aspx',os:['Precalculus 5.2',OSP+'5-2-unit-circle-sine-and-cosine-functions'],
+S({id:'right-tri',unit:'G',name:'Right-triangle trig',pre:[],paul:PT+'TrigFunctions.aspx',os:['Precalculus 5.4',OSP+'5-4-right-triangle-trigonometry'],
+notes:`$$\\sin\\theta=\\frac{\\text{opp}}{\\text{hyp}}\\qquad\\cos\\theta=\\frac{\\text{adj}}{\\text{hyp}}\\qquad\\tan\\theta=\\frac{\\text{opp}}{\\text{adj}}$$<p>Pick the ratio that links the side you know to the side you want. Make sure your calculator is in degree mode for these.</p>`,
+gen(kp){const th=R(15,75),kind=wantKp(3,kp);const rad=th*Math.PI/180;let known,val,lab,steps,want;
+ if(kind===0){const h=R(5,30);val=h*Math.sin(rad);lab={th:th+'°',adj:'',opp:'x',hyp:String(h)};steps=[`Opposite and hypotenuse: use $\\sin$`,`$x=${h}\\sin ${th}^\\circ\\approx${val.toFixed(2)}$`]}
+ else if(kind===1){const h=R(5,30);val=h*Math.cos(rad);lab={th:th+'°',adj:'x',opp:'',hyp:String(h)};steps=[`Adjacent and hypotenuse: use $\\cos$`,`$x=${h}\\cos ${th}^\\circ\\approx${val.toFixed(2)}$`]}
+ else if(kind===2){const a=R(4,25);val=a*Math.tan(rad);lab={th:th+'°',adj:String(a),opp:'x',hyp:''};steps=[`Opposite and adjacent: use $\\tan$`,`$x=${a}\\tan ${th}^\\circ\\approx${val.toFixed(2)}$`]}
+ else{const o=R(4,25);val=o/Math.sin(rad);lab={th:th+'°',adj:'',opp:String(o),hyp:'x'};steps=[`Opposite known, hypotenuse wanted: $\\sin ${th}^\\circ=\\frac{${o}}{x}$`,`$x=\\frac{${o}}{\\sin ${th}^\\circ}\\approx${val.toFixed(2)}$`]}
+ return {type:'num',val,tol:.011,ans:val.toFixed(2),ansTex:val.toFixed(2),prompt:`Find $x$. Round to 2 decimals.${triSVG(lab)}`,hint:'Label the sides relative to the marked angle: opposite, adjacent, hypotenuse.',steps}}});
+
+S({id:'special-angles',unit:'G',name:'Special angles and CAST',pre:['right-tri'],paul:PT+'TrigFunctions.aspx',os:['Precalculus 5.2',OSP+'5-2-unit-circle-sine-and-cosine-functions'],
 notes:`<p>In <strong>degrees</strong>, know sine, cosine and tangent of $0^\\circ$, $30^\\circ$, $45^\\circ$, $60^\\circ$ and $90^\\circ$. The hand trick: for $0,30,45,60,90$ the sine values are $\\sqrt n/2$ for $n=0,1,2,3,4$.</p><p>CAST tells the sign in each quadrant: all positive in I, sine in II, tangent in III, cosine in IV. A reference angle is the acute angle to the $x$-axis.</p>`,
 gen(){const rows=[['sin',30,'1/2',1/2,'\\frac{1}{2}'],['cos',60,'1/2',1/2,'\\frac{1}{2}'],['tan',45,'1',1,'1'],['sin',90,'1',1,'1'],['cos',90,'0',0,'0'],['sin',0,'0',0,'0'],['cos',0,'1',1,'1'],['cos',180,'-1',-1,'-1'],
   ['tan',30,'sqrt(3)/3',Math.sqrt(3)/3,'\\frac{\\sqrt{3}}{3}'],['sin',45,'sqrt(2)/2',Math.SQRT2/2,'\\frac{\\sqrt{2}}{2}'],['cos',45,'sqrt(2)/2',Math.SQRT2/2,'\\frac{\\sqrt{2}}{2}'],['sin',60,'sqrt(3)/2',Math.sqrt(3)/2,'\\frac{\\sqrt{3}}{2}'],['cos',30,'sqrt(3)/2',Math.sqrt(3)/2,'\\frac{\\sqrt{3}}{2}'],['tan',60,'sqrt(3)',Math.sqrt(3),'\\sqrt{3}']];
@@ -505,15 +514,6 @@ gen(){const rows=[['sin',30,'1/2',1/2,'\\frac{1}{2}'],['cos',60,'1/2',1/2,'\\fra
     return {type:'mc',prompt:'Which ratio is positive in quadrant '+quad[0]+'?',options:shuffle(opts),ansTex:quad[1],hint:'CAST: all, sine, tangent, cosine as you go around from quadrant I.',steps:['Quadrant '+quad[0]+': '+quad[1]+' is positive.']}}
   const [f,deg,ans,val,tex]=pick(rows);
   return {type:'num',exact:true,val,ans,ansTex:tex,prompt:'Find the exact value (degrees): $$\\'+f+' '+deg+'^\\circ$$',hint:'Use the special-angle table. Stay in degrees.',steps:['$\\'+f+' '+deg+'^\\circ='+tex+'$']}}});
-
-S({id:'right-tri',unit:'G',name:'Right-triangle trig',pre:['special-angles'],paul:PT+'TrigFunctions.aspx',os:['Precalculus 5.4',OSP+'5-4-right-triangle-trigonometry'],
-notes:`$$\\sin\\theta=\\frac{\\text{opp}}{\\text{hyp}}\\qquad\\cos\\theta=\\frac{\\text{adj}}{\\text{hyp}}\\qquad\\tan\\theta=\\frac{\\text{opp}}{\\text{adj}}$$<p>Pick the ratio that links the side you know to the side you want. Make sure your calculator is in degree mode for these.</p>`,
-gen(kp){const th=R(15,75),kind=wantKp(3,kp);const rad=th*Math.PI/180;let known,val,lab,steps,want;
- if(kind===0){const h=R(5,30);val=h*Math.sin(rad);lab={th:th+'°',adj:'',opp:'x',hyp:String(h)};steps=[`Opposite and hypotenuse: use $\\sin$`,`$x=${h}\\sin ${th}^\\circ\\approx${val.toFixed(2)}$`]}
- else if(kind===1){const h=R(5,30);val=h*Math.cos(rad);lab={th:th+'°',adj:'x',opp:'',hyp:String(h)};steps=[`Adjacent and hypotenuse: use $\\cos$`,`$x=${h}\\cos ${th}^\\circ\\approx${val.toFixed(2)}$`]}
- else if(kind===2){const a=R(4,25);val=a*Math.tan(rad);lab={th:th+'°',adj:String(a),opp:'x',hyp:''};steps=[`Opposite and adjacent: use $\\tan$`,`$x=${a}\\tan ${th}^\\circ\\approx${val.toFixed(2)}$`]}
- else{const o=R(4,25);val=o/Math.sin(rad);lab={th:th+'°',adj:'',opp:String(o),hyp:'x'};steps=[`Opposite known, hypotenuse wanted: $\\sin ${th}^\\circ=\\frac{${o}}{x}$`,`$x=\\frac{${o}}{\\sin ${th}^\\circ}\\approx${val.toFixed(2)}$`]}
- return {type:'num',val,tol:.011,ans:val.toFixed(2),ansTex:val.toFixed(2),prompt:`Find $x$. Round to 2 decimals.${triSVG(lab)}`,hint:'Label the sides relative to the marked angle: opposite, adjacent, hypotenuse.',steps}}});
 
 S({id:'inv-trig',unit:'G',name:'Inverse trig functions',pre:['unit-circle'],paul:PT+'InverseTrig.aspx',os:['Precalculus 6.3',OSP+'6-3-inverse-trigonometric-functions'],
 notes:`<p>Each inverse returns one angle from a fixed range:</p>$$\\sin^{-1}:\\left[-\\tfrac\\pi2,\\tfrac\\pi2\\right]\\qquad\\cos^{-1}:[0,\\pi]\\qquad\\tan^{-1}:\\left(-\\tfrac\\pi2,\\tfrac\\pi2\\right)$$<p>So $\\sin^{-1}\\!\\left(-\\tfrac12\\right)=-\\tfrac\\pi6$, not $\\tfrac{7\\pi}6$.</p>`,
