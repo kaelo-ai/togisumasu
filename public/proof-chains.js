@@ -46,7 +46,11 @@
       while (!a || (!o.a && a === 60)) a = 2 * R(20, 40);    // 60° would make D̂₁ = Â, a wrong option that is true
       const b = (180 - a) / 2;
       const B = { x: 60, y: 200 }, C = { x: 240, y: 200 }, A = { x: 150, y: 200 - 90 * Math.tan(rad(b)) };
-      const k = 0.38, D = { x: A.x + k * (B.x - A.x), y: A.y + k * (B.y - A.y) }, E = { x: A.x + k * (C.x - A.x), y: A.y + k * (C.y - A.y) };
+      // D sits about 100 units down AB, so the numbered angles at D and E have room on a wide apex,
+      // but never at the middle of AB, where the equal-side tick is drawn.
+      let k = Math.max(0.38, 100 / Math.hypot(A.x - B.x, A.y - B.y));
+      if (k > 0.42) k = 0.66;
+      const D = { x: A.x + k * (B.x - A.x), y: A.y + k * (B.y - A.y) }, E = { x: A.x + k * (C.x - A.x), y: A.y + k * (C.y - A.y) };
       const spec = { P: { A, B, C, D, E }, segs: ['AB', 'AC', 'BC', 'DE'], ticks: [['AB', 1], ['AC', 1]], arrows: [['DE', 1], ['BC', 1]],
         arcs: [['BAC', `${a}°`, { r: 16 }], ['ABC', '', { r: 18 }], ['ACB', '', { r: 18 }], ['ADE', '1', { r: 15 }], ['BDE', '2', { r: 13 }], ['AED', '1', { r: 15, ask: true }]],
         alt: 'Triangle ABC with ticks on AB and AC. D is on AB and E on AC; arrows on DE and BC. Angles at D and E are numbered 1 and 2.' };
