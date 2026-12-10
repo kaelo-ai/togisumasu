@@ -247,6 +247,12 @@ Hidden edges, strongest first: `euc-chords` and `euc-tan-chord` (step), `reducti
 - **Problem of the day:** a static "Key idea" line in the result, computed in the browser from the memo text and repair path the server already returns. It makes no server change and no DB writes, so the potd module guard stays as it was. It is a one-line rule summary, not the full worked example.
 - **Telemetry, deferred:** there is no `jit_events` table yet. Each learner's progress document keeps a capped event log (trigger, probe result, card, pass, return), alongside the `review_log` rows. The experiment arms (A–D) and the unexplained-failure clustering are also deferred.
 
+## Follow-up: 10 December 2026 (TOG-52 audit)
+
+Kaelo reported that a Pythagoras gap was still not identified: after misses, the due topics were not Pythagoras. The [Grade 10–12 graph audit](graph-audit-gr10-12.md#6-why-the-pythagoras-failure-didnt-surface-pythagoras) reproduced this with the real engine and found four causes. (1) Past-paper, quiz, test and mock answers are skipped by `noteAnswer`, and the exam-coverage `types` on each card are still unread (see *What the build does*, "Evidence"). (2) FIRe penalties travel to harder topics, never to prerequisites. (3) Only 3 of the 11 Pythagoras-linked topics generate questions whose steps name it, so evidence mostly arrives at 0.2–0.6 per miss and is cancelled by right answers. (4) Shore-ups go to an unrelated in-graph key prerequisite (`lines` for the distance formula), and `inGraphClear` holds the probe back while that shore-up is open. With step-cued practice misses the probe does fire, so the layer works; it hears too little.
+
+Kaelo's direction the same day: extend the graph's nodes and edges back to Grade 9 as a graph only, so failures trace to real gaps, while a Grade 12 learner still reviews only what they struggle with. This turns the five Key idea cards into the first members of a wider Grade 8–9 layer. The audit drafts 24 such nodes (section 7.2) and asks how their edges should be stored (decision D1), because today's course projection drops or hides off-course prerequisites. The "probe first, never show a grade, never relock" decisions above still apply.
+
 ## References
 
 - Adjei, S. A., Botelho, A. F., & Heffernan, N. T. (2016). Predicting student performance on post-requisite skills using prerequisite skill data: An alternative method for refining prerequisite skill structures. *Proceedings of LAK '16*, 469–473. https://doi.org/10.1145/2883851.2883867

@@ -59,6 +59,15 @@ Suggested path: start with 1 for the design vision, then read 2-3 for the promis
 - **Chen, P., Lu, Y., Zheng, V. W., Chen, X., & Yang, B. (2018). *KnowEdu: A System to Construct Knowledge Graph for Education*. IEEE Access, 6, 31553-31563.**  
   paper · [doi.org/10.1109/ACCESS.2018.2839607](https://doi.org/10.1109/ACCESS.2018.2839607) · open access  
   Automatically extracting a curriculum knowledge graph and prerequisite links from data. Relevant when Dipalo grows beyond a hand-built graph.
+- **Bian, R., Geng, Y., Yang, Z., & Cheng, B. (2025). *AutoMathKG: The automated mathematical knowledge graph based on LLM and vector database*. arXiv:2505.13406.**  
+  preprint · [arxiv.org/abs/2505.13406](https://arxiv.org/abs/2505.13406) · open access  
+  Maths as one directed graph of definitions, theorems and problems, with LLM-assisted entity merging ("merge with a candidate or add as a new entity"). Read for the Grade 9 extension: deduplicate new nodes against existing ones, and keep Togi's prerequisite graph acyclic even though reference graphs aren't. See [graph-audit-gr10-12.md](graph-audit-gr10-12.md#33-research-papers-kaelos-additions). Added 10 Dec 2026.
+- **Xu, J., & Che, M. (2025). *LLM-Powered Construction of Course Knowledge-Competency Graphs*. Proc. ETAIC 2025, ACM, 66-73.**  
+  paper · [doi.org/10.1145/3766557.3766569](https://doi.org/10.1145/3766557.3766569) · paywalled (abstract only read)  
+  A course graph as a subset of a discipline graph, plus a separate competency layer fused by rules. Matches "a course is a subset of the global graph"; the proof-chain topic is a competency node. Added 10 Dec 2026.
+- **Lobo-Santos, A., & Borrego-Díaz, J. (2025). *Enhancing Mathematical Knowledge Graphs with Large Language Models*. Modelling, 6(3), 53.**  
+  paper · [doi.org/10.3390/modelling6030053](https://doi.org/10.3390/modelling6030053) · open access  
+  Hypothesis/conclusion ontology with a "minimal prior knowledge for a concept" algorithm, pitched for curriculum validation. The model for a repeatable check that lists each Grade 12 knowledge point's minimal lower-grade support. Added 10 Dec 2026.
 
 ### Knowledge tracing
 
