@@ -422,6 +422,21 @@ Suggested path: start with 1 for the design vision, then read 2-3 for the promis
 - **Illowsky, B., Dean, S., et al. (OpenStax) (n.d.). *Introductory Statistics 2e*. OpenStax, Rice University (CC BY 4.0).**  
   guide · [openstax.org/details/books/introductory-statistics-2e](https://openstax.org/details/books/introductory-statistics-2e) · open access  
   CC BY statistics text for the statistics and probability strands, and for Dipalo's broader STEM scope.
+- **Sasol Inzalo Foundation & Ukuqonda Institute (2017). *Mathematics Grade 9 Teacher Guide* (revised edition). ISBN 978-1-4315-2882-0. CC BY-NC 4.0.**  
+  guide · local PDF supplied by Kaelo · open licence (non-commercial)  
+  Chapter-by-chapter Grade 9 teacher notes with misconception blocks. The basis of the 28-node Grade 9 draft in [graph-audit-gr10-12.md](graph-audit-gr10-12.md#72-draft-grade-9-nodes-rebuilt-from-the-grade-9-guide). Printed page = PDF page − 7. Added 10 Dec 2026.
+- **Siyavula (2012). *Everything Maths for Grade 10: Teacher's Guide*. ISBN 978-1-920423-09-4. With the DBE.**  
+  guide · local PDF supplied by Kaelo  
+  Front matter only has teacher notes (time allocation, assessment, a calculator diagnostic worksheet); the rest is solutions. Ideas and structure only. Added 10 Dec 2026.
+- **Siyavula (2015). *Everything Maths Grade 10 Mathematics Teacher's Guide*, version 1.1 (CAPS).**  
+  guide · local PDF supplied by Kaelo  
+  A later edition in CAPS teaching order, with teacher notes for every chapter. The main Grade 10 source in the audit (e.g. similarity taught as §5.2 of trigonometry). Ideas and structure only. Added 10 Dec 2026.
+- **Siyavula (2013). *Everything Maths Grade 11 Mathematics Teachers' Guide*, version 1 (CAPS).**  
+  guide · local PDF supplied by Kaelo  
+  Chapter teacher notes; source of the surds-for-special-angles and prime-factor exponent strategy findings. Ideas and structure only. Added 10 Dec 2026.
+- **Siyavula (2013, rev. 2014). *Everything Maths Grade 12 Mathematics Teacher's Guide*, version 1 (CAPS).**  
+  guide · local PDF supplied by Kaelo  
+  Chapter teacher notes; carries the revision advice (Polynomials, p. 232). Ideas and structure only. Added 10 Dec 2026.
 - **Lupetti, A. (n.d.). *Algebrica: a mathematical knowledge base*. algebrica.org; source on GitHub (antoniolupetti/algebrica), CC BY-NC 4.0.**  
   web · [algebrica.org/](https://algebrica.org/) · open access  
   See the assessment in this file. Non-commercial licence: fine to read and to link to, and adaptation is allowed only while Togi and Dipalo stay non-commercial.
