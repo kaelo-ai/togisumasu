@@ -140,7 +140,7 @@
           rows: [['A\\hat CB=\\tfrac12\\times A\\hat OB=\\tfrac12\\times110^\\circ=55^\\circ', '∠ at centre = 2 × ∠ at circum']],
           answer: '$A\\hat CB=55^\\circ$' },
         { level: 'A step up', anim: 'radii-isos',
-          fig: () => FIG.centre(130, { ab: true, ticks: [['OA', 1], ['OB', 1]], arcs: [['OAB', '25°', { r: 20 }], ['OBA', '25°', { r: 20 }], ['AOB', '130°', { r: 14 }], ['ACB', '?', { r: 16 }]] }),
+          fig: () => FIG.centre(130, { ab: true, ticks: [['OA', 1], ['OB', 1]], arcs: [['OAB', '25°', { r: 15, lr: 10 }], ['OBA', '25°', { r: 15, lr: 10 }], ['AOB', '130°', { r: 12 }], ['ACB', '?', { r: 16 }]] }),
           q: '$O$ is the centre and $O\\hat AB=25^\\circ$. Find $A\\hat CB$.',
           rows: [['OA=OB', 'radii'], ['O\\hat BA=O\\hat AB=25^\\circ', '∠s opp equal sides'], ['A\\hat OB=180^\\circ-2\\times25^\\circ=130^\\circ', 'sum of ∠s in △'], ['A\\hat CB=\\tfrac12\\times130^\\circ=65^\\circ', '∠ at centre = 2 × ∠ at circum']],
           answer: '$A\\hat CB=65^\\circ$', note: 'The tick on $OA$ and on $OB$ says they are equal: both are radii. Equal sides face equal angles, so the $25^\\circ$ at $A$ is copied to $B$. The two base angles use up $25^\\circ+25^\\circ=50^\\circ$, which leaves $130^\\circ$ at $O$.' },
