@@ -337,7 +337,7 @@ details.help ul{margin:6px 0 0;padding-left:18px}
 .keyidea h1{margin:4px 0 8px;font-size:1.65rem;line-height:1.2}
 .keyidea-topic{margin:0 0 14px;font-weight:600}
 .keyidea .notes{margin-top:0;max-width:65ch;overflow-wrap:break-word}
-.keyidea .ganims{margin:14px 0 4px;max-width:20rem}
+.keyidea .ganims{margin:6px 0 16px;max-width:24rem}
 .keyidea .ga-svg{max-height:280px}
 .keyidea-act{margin-top:18px}
 @media (max-width:640px){
@@ -477,7 +477,7 @@ details.help ul{margin:6px 0 0;padding-left:18px}
 .fignote{font-size:.9rem;color:var(--muted);margin:0 0 var(--space-sm);max-width:65ch}
 /* geometry animations (geo-anim.js) */
 .ganims{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin:6px 0 14px}
-.ganim{margin:0;padding:10px var(--space-sm) var(--space-sm);border:1px solid var(--paper-line,var(--line));border-radius:10px;background:var(--paper-input,var(--surface));--ga1:var(--ga1);--ga2:var(--ga2);--ga3:var(--ga3);--ga4:var(--ga4)}
+.ganim{margin:0;padding:10px var(--space-sm) var(--space-sm);border:1px solid var(--paper-line,var(--line));border-radius:10px;background:var(--paper-input,var(--surface))}
 .ganim .ga-svg{display:block;width:100%;height:auto;max-height:250px;color:var(--paper-ink,var(--ink));touch-action:pan-y}
 .ga-ln{stroke:currentColor;stroke-width:1.6;stroke-linecap:round}.ga-ln.ga-dash{stroke-dasharray:5 4}.ga-ln.ga-hot{stroke:var(--ga2);stroke-width:2}
 .ga-mk{fill:none;stroke:currentColor;stroke-width:1.4;stroke-linejoin:round;stroke-linecap:round}
@@ -800,6 +800,12 @@ window.MathJax={tex:{inlineMath:[['$','$'],['\\(','\\)']]},svg:{fontCache:'globa
 <script src="/geo-anim.js"></script>
 <script src="/geo-anim-gr12.js"></script>
 <script src="/geo-anim-keyideas.js"></script>
+<script src="/geo-anim-ki-graphs.js"></script>
+<script src="/geo-anim-ki-trig.js"></script>
+<script src="/geo-anim-ki-calc.js"></script>
+<script src="/geo-anim-ki-data.js"></script>
+<script src="/geo-anim-ki-euclid.js"></script>
+<script src="/geo-anim-ki-found.js"></script>
 <script src="/kp-lessons-gr12.js"></script>
 <script src="/kp-lessons-exp.js"></script>
 <script src="/kp-lessons-gaps.js"></script>
@@ -1407,7 +1413,7 @@ async function sessionStep(){if(sessBusy)return;qReviewI=-1;if(sess){sess.onKeyI
   const s=SKM[it.id],[lab,cls]=KIND[it.kind];
   host.innerHTML=`<div class="sbar"><button class="btn ghost sm" type="button" data-act="home">End session</button><button class="btn ghost sm" type="button" id="qPrev" hidden title="Previous question (←)" aria-keyshortcuts="ArrowLeft">← Previous</button><div class="meter"><i style="width:${Math.min(100,sess.n/sess.max*100)}%"></i></div><span class="tnum" style="font-size:.85rem;color:var(--muted)">${SessionPlan.counter(sess)}</span></div><div id="qReview" hidden></div><div id="sq"><div class="boot">Loading question…</div></div>`;syncPrevBtn();
   const noteBox=(title,extra)=>`<details class="newtopic${it.kind==='repair'?' rep':''}" open><summary>${title}</summary>${extra||''}<div class="notes">${s.notes}</div>${s.paul?`<p style="margin:6px 0 0;font-size:.88rem"><a href="${s.paul}" target="_blank" rel="noopener">Full notes on Paul's Online Notes</a></p>`:''}</details>`;
-  const keyIdeaHTML=()=>`<section class="keyidea" id="keyIdeaPage"><div class="eyebrow">New topic</div><h1>The key idea</h1><p class="keyidea-topic">${esc(s.name)}</p><div class="notes">${s.notes}</div>${window.GeoAnim?GeoAnim.lessonFigure(s):''}${s.paul?`<p style="margin:6px 0 0;font-size:.88rem"><a href="${s.paul}" target="_blank" rel="noopener">Full notes on Paul's Online Notes</a></p>`:''}<div class="row keyidea-act"><button class="btn primary" type="button" id="keyIdeaContinue">Continue</button></div></section>`;
+  const keyIdeaHTML=()=>`<section class="keyidea" id="keyIdeaPage"><div class="eyebrow">New topic</div><h1>The key idea</h1><p class="keyidea-topic">${esc(s.name)}</p>${window.GeoAnim?GeoAnim.keyIdeaFigure(s):''}<div class="notes">${s.notes}</div>${s.paul?`<p style="margin:6px 0 0;font-size:.88rem"><a href="${s.paul}" target="_blank" rel="noopener">Full notes on Paul's Online Notes</a></p>`:''}<div class="row keyidea-act"><button class="btn primary" type="button" id="keyIdeaContinue">Continue</button></div></section>`;
   const failQuestion=e=>{
     /* a topic with no question must not end the session: skip it for this session and move to the next due item */
     sess.noQ=[...(sess.noQ||[]),it.id];sess.skips=(sess.skips||0)+1;console.warn('[session] no question for',it.id,'('+it.kind+'), skipping:',e&&e.message);
