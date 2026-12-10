@@ -209,7 +209,9 @@
   function fitIds(ids) {
     const pts = ids.map(id => S.pos.get(id)).filter(Boolean);
     if (!pts.length) return;
-    const r = $('#stage').getBoundingClientRect();
+    const st = $('#stage').getBoundingClientRect(), pn = $('#panel'), pr = pn && !pn.hidden && pn.offsetWidth ? pn.getBoundingClientRect() : null;
+    // The node panel sits over the right of the stage: fit the path into the part still visible.
+    const r = { width: pr && pr.left > st.left ? pr.left - st.left : st.width, height: st.height };
     const x0 = Math.min(...pts.map(p => p.x)) - 60, x1 = Math.max(...pts.map(p => p.x + W)) + 60;
     const y0 = Math.min(...pts.map(p => p.y)) - 80, y1 = Math.max(...pts.map(p => p.y + H)) + 80;
     const k = Math.min(1, r.width / (x1 - x0), r.height / (y1 - y0));
