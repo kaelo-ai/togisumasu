@@ -168,7 +168,7 @@
       anims: ['frac-bars'],
       caps: 'Senior Phase Numbers 1.3 (common fractions); Intermediate Phase common fractions',
       sources: [SRC.caps, SRC.diag, SRC.doc],
-      cue: /\bLCD\b|lowest common denominator|common denominator|reciprocal/i,
+      cue: /\bLCD\b|lowest common denominator|common denominator/i,
       types: [],
       variants: ['add', 'sub', 'div', 'whole'],
       gen(rnd, variant) {
@@ -225,7 +225,7 @@
       anims: ['sign-line'],
       caps: 'Senior Phase Numbers 1.2 (integers) and Patterns, functions and algebra (algebraic expressions)',
       sources: [SRC.caps, SRC.diag, SRC.doc],
-      cue: /sign rules?|negative times a negative|square (it )?first|\\pm\s*\\sqrt|both roots/i,
+      cue: /sign rules?|negative times a negative|square (it )?first/i,
       types: [],
       variants: ['negsq', 'brsq', 'coef', 'roots', 'subneg'],
       gen(rnd, variant) {

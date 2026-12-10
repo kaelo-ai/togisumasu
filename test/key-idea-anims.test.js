@@ -57,7 +57,7 @@ t('most of the course gets a picture, and every geometry, trig, calculus and gra
 
 t('every listed animation is registered, including the foundation cards', () => {
   for (const id of allScenes) assert.ok(G.SCENES[id], `scene ${id} is loaded`);
-  for (const fd of F.FOUNDATIONS) assert.ok(fd.anims.length >= 1, `${fd.id} has a picture`);
+  for (const fd of F.FOUNDATIONS) assert.ok(fd.anims.length >= 1 || (typeof fd.fig === "string" && fd.fig.includes("<svg")), `${fd.id} has a picture (animation or figure)`);
 });
 
 t('every scene is well formed: title, alt text, view box, steps from t = 0, no markup in plain text', () => {

@@ -48,11 +48,11 @@ button,input,select{font:inherit;color:inherit}
 .btn.sm{padding:3px 8px;font-size:.86rem}
 .main{flex:1;display:flex;min-height:0;position:relative}
 #stage{flex:1;position:relative;min-width:0;background:var(--bg);overflow:hidden}
-#stage svg{width:100%;height:100%;display:block;cursor:grab;touch-action:none;user-select:none}
-#stage svg.drag{cursor:grabbing}
+#graph{width:100%;height:100%;display:block;cursor:grab;touch-action:none;user-select:none}
+#graph.drag{cursor:grabbing}
 .zoom{position:absolute;right:12px;bottom:12px;display:flex;flex-direction:column;gap:6px}
 .legend{position:absolute;left:12px;bottom:12px;background:color-mix(in srgb,var(--surface) 92%,transparent);border:1px solid var(--line);border-radius:9px;padding:8px 10px;font-size:.8rem;display:grid;grid-template-columns:auto 1fr;gap:3px 8px;align-items:center;max-width:300px}
-.legend svg{width:34px;height:12px}
+.legend svg{width:34px;height:12px;display:block;overflow:visible}
 .legend .sw{width:14px;height:12px;border-radius:3px;border:1px solid var(--line)}
 .status{position:absolute;left:12px;top:10px;font-size:.84rem;color:var(--muted);background:color-mix(in srgb,var(--bg) 85%,transparent);padding:2px 6px;border-radius:6px}
 #panel{width:390px;max-width:100%;border-left:1px solid var(--line);background:var(--surface);overflow:auto;padding:14px 16px 40px}
@@ -75,8 +75,8 @@ button,input,select{font:inherit;color:inherit}
 .meter{height:6px;border-radius:3px;background:var(--grid);overflow:hidden;margin:2px 0 6px}.meter i{display:block;height:100%;background:var(--trace)}
 /* graph */
 .lane-bg{fill:var(--grid)}
-.lane-t{font:700 15px "IBM Plex Sans",system-ui,sans-serif;fill:var(--ink)}
-.unit-t{font:600 11px "IBM Plex Sans",system-ui,sans-serif;fill:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+.lane-t{font:700 30px "IBM Plex Sans",system-ui,sans-serif;fill:var(--ink)}
+.unit-t{font:600 12px "IBM Plex Sans",system-ui,sans-serif;fill:var(--muted);letter-spacing:.04em;text-transform:uppercase}
 .edge{fill:none;stroke-width:1.3}
 .edge.pre{stroke:var(--pre);stroke-opacity:.5}
 .edge.sup{stroke:var(--sup);stroke-dasharray:5 4}
@@ -102,8 +102,8 @@ button,input,select{font:inherit;color:inherit}
 .node.st-locked text{fill:var(--muted)}
 .node.st-passed rect{fill:var(--good-soft);stroke:var(--good);stroke-dasharray:4 3}
 .node.st-active rect,.node.traced rect{stroke:var(--trace);stroke-width:3;fill:color-mix(in srgb,var(--trace) 10%,var(--surface))}
-.badge rect{fill:var(--trace);rx:7}.badge text{fill:#fff;font:700 10px ui-monospace,Menlo,monospace}
-.badge.low rect{fill:color-mix(in srgb,var(--trace) 45%,var(--surface))}
+.node g.badge rect{fill:var(--trace);stroke:none;rx:7}.node g.badge text{fill:#fff;font:700 10px ui-monospace,Menlo,monospace}
+.node g.badge.low rect{fill:color-mix(in srgb,var(--trace) 55%,#777)}
 @media (max-width:760px){#panel{position:absolute;inset:auto 0 0 0;width:auto;height:58%;border-left:0;border-top:1px solid var(--line);box-shadow:0 -8px 24px rgba(0,0,0,.12);z-index:3}.legend{display:none}}
 /* GeoAnim figures in Key idea cards: the same rules as index.html (keep in step). */
 .ga-grid{stroke:currentColor;stroke-opacity:.13;stroke-width:1}

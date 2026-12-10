@@ -1642,13 +1642,13 @@ function graphSVG(){const {xy,NW,NH,W,H,cols,CW,PAD}=LAYOUT,rec=recommended();co
    trace took: dashed arrows from the Key idea (and any Key idea it came through) up to the topic
    where the misses happened. Learners see "Key idea", never a grade. */
 function traceBandSVG(){const t=window.Foundations&&Store.data?Foundations.activeTrace(Store.data):null;if(!t||!t.path||t.path.length<2)return null;
-  const {xy,NW,NH,W,H,CW}=LAYOUT;const top=t.path[0];if(!xy[top])return null;const below=t.path.slice(1);const y=H+26;let s=`<text x="${xy[top].x}" y="${y-8}" class="gcol">Key idea under ${esc(SKM[top].name)}</text>`;
+  const {xy,NW,NH,W,H,CW}=LAYOUT;const top=t.path[0];if(!xy[top])return null;const below=t.path.slice(1);const y=H+26;let s=`<text x="${xy[top].x}" y="${y+NH+18}" class="gcol">Key idea under ${esc(SKM[top].name)}</text>`;
   const pos=below.map((id,i)=>{let x=xy[top].x+i*CW;if(x+NW>W)x=Math.max(0,xy[top].x-(i)*CW);return {id,x,y}});
   const chain=[{id:top,x:xy[top].x,y:xy[top].y},...pos];
   for(let i=chain.length-1;i>0;i--){const a=chain[i],b=chain[i-1];const x1=a.x+NW/2,y1=a.y,x2=b.x+NW/2,y2=b.y+NH+6;s+=`<path class="edge trace" d="M${x1},${y1} C${x1},${(y1+y2)/2} ${x2},${(y1+y2)/2} ${x2},${y2}" marker-end="url(#ark)"/>`}
   for(const p of pos){const F=Foundations.BY_ID[p.id];const L=lines(F?F.name:p.id);const ty=L.length===1?[p.y+NH/2+4]:[p.y+NH/2-4,p.y+NH/2+11];const act=p.id===t.fid;
     s+=`<g class="node kidea${act?' active':''}" data-keyidea="${p.id}" tabindex="0" role="button" aria-label="Key idea: ${esc(F?F.name:p.id)}${act?', working on it now':''}"><title>Key idea: ${esc(F?F.name:p.id)}</title><rect x="${p.x}" y="${p.y}" width="${NW}" height="${NH}" rx="8" class="box"/><text x="${p.x+15}" y="${p.y+NH/2+4}" class="ul" text-anchor="middle">◆</text><line x1="${p.x+28}" y1="${p.y+8}" x2="${p.x+28}" y2="${p.y+NH-8}" class="sep"/>${L.map((l,i)=>`<text x="${p.x+36}" y="${ty[i]}" class="lbl">${esc(l)}</text>`).join('')}${act?`<text x="${p.x+NW-8}" y="${p.y-5}" text-anchor="end" class="nexttag">KEY IDEA</text>`:''}</g>`}
-  return {svg:s,h:NH+52}}
+  return {svg:s,h:NH+64}}
 function detailHTML(){if(!G.sel)return `<p class="gempty">${G.unit?`Showing unit ${G.unit}. Tap it again to clear.`:'Select a topic to see what it builds on and what it leads to.'}</p>`;
   const s=SKM[G.sel],k=nodeState(s.id,recommended());const R=related(s.id);const lk=ids=>ids.length?ids.map(i=>`<button type="button" class="linkish" data-gsel="${i}">${esc(SKM[i].name)}</button>`).join(''):'<span class="none">Nothing. This is a starting point.</span>';
   const label={mastered:'Mastered',due:'Review due',repair:'Needs repair',held:missingPre(s.id).length?('Needs '+missingPre(s.id).map(p=>SKM[p]?SKM[p].name:p).join(' and ')):'Needs a prerequisite',learning:'Learning',next:'Up next',open:'Ready to start',locked:'Locked'}[k];

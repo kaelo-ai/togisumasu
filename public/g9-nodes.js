@@ -114,6 +114,78 @@
     'g9-number-systems': svg(320, 90,
       L(10, 50, 310, 50) + [0, 1, 2, 3, 4].map(i => L(30 + i * 70, 44, 30 + i * 70, 56) + T(30 + i * 70, 76, String(i), { size: 12 })).join('') + dot(r2(30 + Math.SQRT2 * 70), 50) + T(r2(30 + Math.SQRT2 * 70), 36, '√2', { size: 12 }) + dot(r2(30 + Math.sqrt(10) * 70), 50) + T(r2(30 + Math.sqrt(10) * 70), 36, '√10', { size: 12 }),
       'Irrational numbers have a place on the number line: √2 lies between 1 and 2; √10 lies between 3 and 4, because 3² = 9 and 4² = 16.'),
+    'g9-decimals-rounding': svg(320, 100,
+      L(20, 50, 300, 50) + Array.from({ length: 11 }, (_, i) => L(20 + i * 28, i % 5 ? 45 : 40, 20 + i * 28, i % 5 ? 55 : 60)).join('') +
+      T(20, 80, '3,4', { size: 12 }) + T(160, 80, '3,45', { size: 12 }) + T(300, 80, '3,5', { size: 12 }) +
+      dot(216, 50) + T(216, 32, '3,47', { size: 12 }) + L(222, 50, 300, 50, { w: 3 }),
+      '3,47 lies nearer to 3,5 than to 3,4: to one decimal place it rounds to 3,5. The next digit, 7, is 5 or more, so round up.'),
+    'g9-prime-factors': svg(260, 170,
+      T(130, 24, '60') + L(122, 30, 80, 62) + L(138, 30, 180, 62) + T(76, 78, '6') + T(184, 78, '10') +
+      L(70, 84, 48, 116) + L(82, 84, 104, 116) + L(178, 84, 156, 116) + L(190, 84, 212, 116) +
+      T(44, 132, '2') + T(108, 132, '3') + T(152, 132, '2') + T(216, 132, '5') + T(130, 160, '60 = 2² × 3 × 5', { size: 13 }),
+      'A factor tree: split until every branch ends in a prime. 60 = 6 × 10 = 2 × 3 × 2 × 5 = 2² × 3 × 5.'),
+    'g9-finance': svg(320, 190,
+      L(40, 160, 300, 160) + L(40, 160, 40, 20) +
+      [[1100, 1100], [1200, 1210], [1300, 1331]].map(([s, c], i) => { const x = 60 + i * 80, hs = r2((s - 1000) / 400 * 120 + 20), hc = r2((c - 1000) / 400 * 120 + 20); return `<rect x="${x}" y="${160 - hs}" width="26" height="${hs}"/><rect x="${x + 30}" y="${160 - hc}" width="26" height="${hc}" fill="currentColor" fill-opacity=".25"/>` + T(x + 13, 154 - hs, String(s), { size: 10 }) + T(x + 43, 154 - hc, String(c), { size: 10 }) + T(x + 28, 176, `year ${i + 1}`, { size: 11 }); }).join('') +
+      T(60, 16, 'R1 000 at 10% p.a.', { size: 12, anchor: 'start' }),
+      'R1 000 at 10% p.a. Simple interest (open bars) adds R100 every year: R1 300 after 3 years. Compound interest (shaded) earns interest on the interest: R1 000 × 1,1³ = R1 331.'),
+    'g9-exponents': svg(320, 110,
+      [0, 1, 2].map(i => `<rect x="${20 + i * 34}" y="30" width="30" height="30" rx="4"/>` + T(35 + i * 34, 51, '2')).join('') + T(130, 51, '×') +
+      [0, 1].map(i => `<rect x="${150 + i * 34}" y="30" width="30" height="30" rx="4"/>` + T(165 + i * 34, 51, '2')).join('') +
+      T(69, 82, '2³', { size: 13 }) + T(182, 82, '2²', { size: 13 }) + T(250, 51, '= 2⁵', { size: 15, anchor: 'start' }) + T(160, 104, 'same base: add the exponents', { size: 12 }),
+      '2³ × 2² is three twos times two twos: five twos, so 2³ × 2² = 2⁵ = 32. With the same base, multiplying adds the exponents.'),
+    'g9-patterns': svg(330, 130,
+      [3, 5, 7].map((n, k) => Array.from({ length: n }, (_, i) => dot(20 + k * 105 + i * 13, 50)).join('') + T(20 + k * 105 + (n - 1) * 6.5, 84, `term ${k + 1}: ${n}`, { size: 12 })).join('') +
+      T(85, 112, '+2', { size: 13 }) + T(196, 112, '+2', { size: 13 }) + T(300, 112, 'Tₙ = 2n + 1', { size: 12 }),
+      'The dots go 3; 5; 7: a constant difference of 2, so the rule is Tₙ = 2n + 1. Check: n = 1 gives 2(1) + 1 = 3.'),
+    'g9-functions-tables': svg(320, 150,
+      `<rect x="20" y="20" width="56" height="34" rx="6"/><rect x="132" y="20" width="56" height="34" rx="6"/><rect x="244" y="20" width="56" height="34" rx="6"/>` +
+      T(48, 42, 'x', { italic: true }) + T(160, 42, '× 3') + T(272, 42, '+ 1') + L(76, 37, 128, 37) + L(188, 37, 240, 37) +
+      T(48, 90, 'x', { italic: true }) + T(48, 112, 'y', { italic: true }) + [1, 2, 3].map((x, i) => T(110 + i * 60, 90, String(x)) + T(110 + i * 60, 112, String(3 * x + 1))).join('') + L(20, 98, 300, 98) + L(76, 74, 76, 122),
+      'A flow diagram for y = 3x + 1: multiply the input by 3, then add 1. Inputs 1; 2; 3 give outputs 4; 7; 10.'),
+    'g9-expand': svg(300, 200,
+      '<rect x="40" y="30" width="140" height="110"/><rect x="180" y="30" width="60" height="110"/><rect x="40" y="140" width="140" height="44"/><rect x="180" y="140" width="60" height="44"/>' +
+      T(110, 22, 'x', { italic: true }) + T(210, 22, '3') + T(28, 90, 'x', { italic: true }) + T(28, 166, '2') +
+      T(110, 90, 'x²') + T(210, 90, '3x') + T(110, 167, '2x') + T(210, 167, '6'),
+      '(x + 3)(x + 2) as an area: the four pieces are x², 3x, 2x and 6, so (x + 3)(x + 2) = x² + 5x + 6. Every term in one bracket multiplies every term in the other.'),
+    'g9-factorise': svg(300, 184,
+      L(90, 30, 210, 130) + L(210, 30, 90, 130) + T(150, 26, '6') + T(150, 148, '5') + T(80, 86, '2', { anchor: 'end' }) + T(220, 86, '3', { anchor: 'start' }) +
+      T(150, 176, 'x² + 5x + 6 = (x + 2)(x + 3)', { size: 13 }) + T(40, 26, 'product', { size: 11, anchor: 'start' }) + T(40, 148, 'sum', { size: 11, anchor: 'start' }),
+      'To factorise x² + 5x + 6, find two numbers whose product is 6 and whose sum is 5: 2 and 3. So x² + 5x + 6 = (x + 2)(x + 3).'),
+    'g9-alg-fractions': svg(320, 130,
+      T(110, 40, '(x − 3)(x + 3)') + L(40, 52, 180, 52) + T(110, 76, 'x + 3') + L(136, 34, 180, 44, { w: 1.6 }) + L(84, 70, 136, 80, { w: 1.6 }) + T(200, 58, '= x − 3', { anchor: 'start' }) +
+      T(160, 116, 'factorise first, then cancel a common factor', { size: 12 }),
+      'Factorise the top and the bottom, then cancel a common factor: (x² − 9) ÷ (x + 3) = (x − 3)(x + 3) ÷ (x + 3) = x − 3. You may not cancel terms.'),
+    'g9-equations': svg(320, 170,
+      L(160, 40, 160, 150) + L(110, 150, 210, 150) + L(50, 60, 270, 60, { w: 2.5 }) + L(80, 60, 70, 100) + L(80, 60, 90, 100) + L(240, 60, 230, 100) + L(240, 60, 250, 100) +
+      L(40, 100, 120, 100) + L(200, 100, 280, 100) + T(80, 120, '2x + 3') + T(240, 120, '11') + T(160, 30, 'do the same to both sides', { size: 12 }),
+      'An equation is a balance: 2x + 3 = 11. Take 3 from both sides: 2x = 8. Divide both sides by 2: x = 4. Check: 2(4) + 3 = 11.'),
+    'g9-zero-product': svg(300, 200,
+      L(20, 120, 280, 120) + L(150, 190, 150, 10) +
+      `<path d="M${Array.from({ length: 41 }, (_, i) => { const x = -1.9 + i * 4.8 / 40; return `${r2(150 + 40 * x)} ${r2(120 - 20 * (x * x - x - 2))}`; }).join(' L')}" stroke-width="2.2"/>` +
+      dot(110, 120) + dot(230, 120) + T(104, 140, '−1', { size: 12 }) + T(236, 140, '2', { size: 12 }) + T(272, 136, 'x', { italic: true }) + T(160, 20, 'y', { italic: true, anchor: 'start' }) +
+      T(236, 186, 'y = (x + 1)(x − 2)', { size: 12 }),
+      'y = (x + 1)(x − 2) is zero only where a factor is zero: x + 1 = 0 or x − 2 = 0, so the graph cuts the x-axis at x = −1 and x = 2.'),
+    'g9-data-summary': svg(320, 130,
+      [2, 3, 3, 5, 7, 8, 9].map((v, i) => `<rect x="${24 + i * 40}" y="30" width="32" height="32" rx="5"${i === 3 ? ' stroke-width="3"' : ''}/>` + T(40 + i * 40, 51, String(v))).join('') +
+      T(160, 82, 'median = 5 (the middle of 7 sorted values)', { size: 12 }) + T(160, 102, 'mode = 3 · range = 9 − 2 = 7', { size: 12 }) + T(160, 122, 'mean = 37 ÷ 7 ≈ 5,29', { size: 12 }),
+      'Sorted: 2; 3; 3; 5; 7; 8; 9. Median 5 (the 4th of 7 values), mode 3, range 9 − 2 = 7, mean 37 ÷ 7 ≈ 5,29.'),
+    'g10-real-numbers': svg(340, 180,
+      '<rect x="10" y="10" width="320" height="160" rx="12"/><rect x="24" y="34" width="196" height="122" rx="10"/><rect x="38" y="58" width="130" height="86" rx="8"/><rect x="52" y="82" width="68" height="50" rx="6"/><rect x="232" y="34" width="86" height="122" rx="10" stroke-dasharray="5 4"/>' +
+      T(170, 28, 'ℝ real numbers', { size: 12 }) + T(122, 50, 'ℚ rational: ½; 0,25; 0,3̇', { size: 11 }) + T(144, 74, 'ℤ: −3; 0', { size: 11 }) + T(86, 112, 'ℕ: 1; 2', { size: 11 }) +
+      T(275, 60, 'irrational', { size: 11 }) + T(275, 96, '√2; π', { size: 13 }) + T(275, 122, 'non-recurring', { size: 10 }),
+      'Every natural number is an integer, every integer is rational (a ratio of integers, a terminating or recurring decimal). Irrational numbers such as √2 and π are non-terminating and non-recurring. Together they are the real numbers.'),
+    'g10-measurement': svg(300, 220,
+      '<ellipse cx="150" cy="180" rx="80" ry="18"/>' + L(70, 180, 150, 30) + L(230, 180, 150, 30) + L(150, 30, 150, 180, { dash: true }) + L(150, 180, 230, 180, { dash: true }) + rightMark(150, 180, 1, -1) +
+      T(160, 110, 'h', { italic: true, anchor: 'start' }) + T(192, 196, 'r', { italic: true }) + T(200, 100, 'l', { italic: true, anchor: 'start' }) +
+      T(40, 30, 'V = ⅓πr²h', { size: 12, anchor: 'start' }) + T(40, 50, 'l² = r² + h²', { size: 12, anchor: 'start' }),
+      'A cone: height h meets the radius r at a right angle at the centre of the base, so the slant height l comes from Pythagoras, l² = r² + h². Volume = ⅓πr²h, a third of the cylinder with the same base and height.'),
+    'g10-central-tendency': svg(340, 160,
+      L(20, 40, 320, 40) + L(110, 14, 110, 140) + L(190, 14, 190, 140) + L(250, 14, 250, 140) +
+      T(65, 32, 'class', { size: 12 }) + T(150, 32, 'midpoint', { size: 12 }) + T(220, 32, 'f', { size: 12, italic: true }) + T(285, 32, 'f × mid', { size: 12 }) +
+      [['0 ≤ x < 10', 5, 3], ['10 ≤ x < 20', 15, 5], ['20 ≤ x < 30', 25, 2]].map(([c, m, f], i) => T(65, 64 + i * 24, c, { size: 12 }) + T(150, 64 + i * 24, String(m), { size: 12 }) + T(220, 64 + i * 24, String(f), { size: 12, ...(i === 1 ? {} : {}) }) + T(285, 64 + i * 24, String(m * f), { size: 12 })).join('') +
+      L(20, 124, 320, 124) + T(220, 142, '10', { size: 12 }) + T(285, 142, '140', { size: 12 }),
+      'Estimate the mean of grouped data with class midpoints: 140 ÷ 10 = 14. The modal class is 10 ≤ x < 20, the class with the highest frequency (5).'),
   };
 
   /* ---------- the nodes ---------- */
@@ -498,7 +570,7 @@
     example: { prompt: 'AB = DE, BC = EF and $\\hat B=\\hat E$. Are the triangles congruent?', steps: ['The equal angle is between the two pairs of equal sides.', '△ABC ≡ △DEF (SAS).'] },
     mistake: { wrong: 'All three angles equal, so the triangles are congruent (AAA)', why: 'Equal angles only make the triangles similar: one can be an enlargement of the other.' },
     caps: 'Senior Phase Space and shape 3.1 (congruent triangles)',
-    cue: /≡|congruen|\b(SAS|SSS|AAS|RHS)\b/i,
+    cue: /≡|congruen|\b(SAS|SSS|AAS|S∠S|∠∠S)\b|\((RHS|90°HS)\)/,  // not a bare RHS: an identity's right-hand side
     variants: ['which', 'notone', 'match'],
     gen(rnd, variant) {
       const v = variant || pick(this.variants, rnd);
@@ -640,7 +712,7 @@
     example: { prompt: 'Round $\\sqrt{20}$ to two decimal places.', steps: ['$4^2=16<20<25=5^2$, so $4<\\sqrt{20}<5$.', '$\\sqrt{20}=4{,}4721\\ldots\\approx4{,}47$'] },
     mistake: { wrong: '$0{,}\\overline{3}$ is irrational because it never ends', why: 'It never ends but it repeats, so it is rational: $0{,}\\overline3=\\frac13$.' },
     caps: 'FET Grade 10 Algebra (number systems, surds and rounding)',
-    cue: /non-terminating|non-recurring|real numbers?/i,
+    cue: /non-terminating|non-recurring|rational or irrational/i,
     variants: ['between', 'round', 'classify'],
     gen(rnd, variant) {
       const v = variant || pick(this.variants, rnd);
@@ -678,7 +750,7 @@
     example: { prompt: 'Classes $0\\leq x<10$ and $10\\leq x<20$ have frequencies 4 and 6. Estimate the mean.', steps: ['Midpoints: $5$ and $15$.', '$\\frac{4(5)+6(15)}{10}=\\frac{110}{10}=11$'] },
     mistake: { wrong: 'Mean of grouped data $=$ the average of the class boundaries', why: 'Each class must be weighted by its frequency: multiply each midpoint by its frequency first.' },
     caps: 'FET Grade 10 Statistics (grouped data, measures of central tendency and dispersion)',
-    cue: /midpoints?|modal class|grouped data|interquartile|quartile/i,
+    cue: /class midpoints?|modal class|grouped data|interquartile|\bquartiles?\b/i,  // not "midpoint": a chord's or a segment's
     variants: ['gmean', 'modal', 'q1', 'iqr'],
     gen(rnd, variant) {
       const v = variant || pick(this.variants, rnd);

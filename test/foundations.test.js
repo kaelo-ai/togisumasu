@@ -90,6 +90,18 @@ t('the support link set reaches every one of the 31 Key ideas, and only Key idea
   assert.deepEqual(F.FOUNDATIONS.map(f => f.id).filter(id => !reached.has(id)), []);
 });
 
+t('cues stay narrow: ordinary course steps do not name a Key idea they do not use', () => {
+  const steps = [
+    '$OM\\perp AB$ (line from centre to midpoint of chord)', 'the midpoint $M$ of $AB$',
+    '$x=\\frac{-b\\pm\\sqrt{b^2-4ac}}{2a}$, so both roots are real', '$\\mathrm{LHS}=\\mathrm{RHS}$',
+    'for all real numbers $x$', '$\\csc\\theta$ is the reciprocal of $\\sin\\theta$', 'correct trig ratio',
+  ];
+  for (const text of steps) {
+    const rows = F.traceOf({ key: 'n', steps: [text] }, 'exp-int', false, { catalog: CAT, mode: 'quiz' });
+    assert.deepEqual(rows.map(r => r.id), [], text);
+  }
+});
+
 /* ---------- past papers, quizzes and mocks: tagged parts only (D3) ---------- */
 t('an assessment miss counts only for tagged parts: no KP, edge or prerequisite evidence', () => {
   for (const mode of ['quiz', 'test', 'nsc', 'exam', 'mock']) {

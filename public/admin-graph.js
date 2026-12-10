@@ -16,7 +16,7 @@
     return json;
   }
 
-  const W = 172, H = 30, COL = 196, ROW = 38, UNIT_HEAD = 24, UNIT_GAP = 16, LANE_GAP = 70, TOP = 64;
+  const W = 172, H = 30, COL = 196, ROW = 38, UNIT_HEAD = 24, UNIT_GAP = 16, LANE_GAP = 70, TOP = 74;
   const LANES = [['9', 'Grade 9'], ['10', 'Grade 10'], ['11', 'Grade 11'], ['12', 'Grade 12'], ['beyond', 'Beyond CAPS']];
   const laneOf = g => {
     if (!g) return 'beyond';
@@ -104,8 +104,8 @@
     }
     const world = el('g', { id: 'world' }, svg);
     for (const lane of L.lanes) {
-      el('rect', { class: 'lane-bg', x: lane.x, y: TOP - 50, width: lane.w, height: lane.h + 14, rx: 14 }, world);
-      const t = el('text', { class: 'lane-t', x: lane.x + 14, y: TOP - 24 }, world); t.textContent = `${lane.label} · ${lane.n}`;
+      el('rect', { class: 'lane-bg', x: lane.x, y: TOP - 56, width: lane.w, height: lane.h + 20, rx: 14 }, world);
+      const t = el('text', { class: 'lane-t', x: lane.x + 14, y: TOP - 14 }, world); t.textContent = `${lane.label} · ${lane.n}`;
       for (const u of lane.units) { const ut = el('text', { class: 'unit-t', x: lane.x + 16, y: u.y + 14 }, world); ut.textContent = u.name; }
     }
     const ge = el('g', { id: 'edges' }, world), gn = el('g', { id: 'nodes' }, world);
@@ -204,6 +204,17 @@
     S.view.x = cx - (cx - S.view.x) * (k / S.view.k);
     S.view.y = cy - (cy - S.view.y) * (k / S.view.k);
     S.view.k = k; apply();
+  }
+  // Fit a set of nodes (e.g. both ends of a traced gap) into the part of the stage left of the panel.
+  function fitIds(ids) {
+    const pts = ids.map(id => S.pos.get(id)).filter(Boolean);
+    if (!pts.length) return;
+    const r = $('#stage').getBoundingClientRect();
+    const x0 = Math.min(...pts.map(p => p.x)) - 60, x1 = Math.max(...pts.map(p => p.x + W)) + 60;
+    const y0 = Math.min(...pts.map(p => p.y)) - 80, y1 = Math.max(...pts.map(p => p.y + H)) + 80;
+    const k = Math.min(1, r.width / (x1 - x0), r.height / (y1 - y0));
+    S.view = { k, x: (r.width - (x1 - x0) * k) / 2 - x0 * k, y: (r.height - (y1 - y0) * k) / 2 - y0 * k };
+    apply();
   }
   function centerOn(id, k) {
     const p = S.pos.get(id); if (!p) return;
@@ -348,7 +359,7 @@
       $('#status').textContent = overlayNote(); 
     } catch (e) { S.overlay = null; $('#status').textContent = e.message; }
     legend(); paint();
-    if (S.overlay && S.overlay.trace) { const id = S.overlay.trace.path[S.overlay.trace.path.length - 1]; select(id); centerOn(id, Math.max(S.view.k, 0.75)); }
+    if (S.overlay && S.overlay.trace) { const path = S.overlay.trace.path; await select(path[path.length - 1]); fitIds(path); }
     else if (S.sel) select(S.sel);
   }
   function overlayNote() {
