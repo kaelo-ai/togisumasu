@@ -131,7 +131,7 @@
     'general-solution': ['general-sol'], 'graph-intersections': ['trig-meet'], 'trig-3d': ['trig-3d'],
     // Euclidean geometry
     'euc-chords': ['chord-perp'], 'euc-cyclic': ['centre-twice'], 'euc-tan-chord': ['tan-chord'],
-    'euc-proportion': ['prop-parallel'], 'euc-similar': ['similar-grow'], 'euc-similar-riders': ['similar-grow'],
+    'euc-proof-chains': ['chain-build'], 'euc-proportion': ['prop-parallel'], 'euc-similar': ['similar-grow'], 'euc-similar-riders': ['similar-grow'],
     // algebra-course topics outside the CAPS slice
     'unit-circle': ['unit-point'], identities: ['unit-point'], 'trig-graphs': ['sine-unwrap'], 'trig-eq': ['general-sol'],
     discriminant: ['discriminant'], interest: ['simple-compound'],

@@ -61,10 +61,11 @@
   const conclHTML = c => `<p class="wexso"><b>So</b> ${c}</p>`;
 
   // rows: [[statementHTML, reason], …]; rtip renders a reason (with its gloss).
-  function srTable(rows, rtip) {
+  // reveal (TOG-51): rows after the first wait behind the lesson's Next button, one row per press.
+  function srTable(rows, rtip, reveal) {
     const r = rtip || (x => x);
-    return `<div class="srwrap"><table class="srt"><thead><tr><th scope="col">Statement</th><th scope="col">Reason</th></tr></thead><tbody>${rows.map(([a, b]) =>
-      `<tr><td data-h="Statement">${a}</td><td data-h="Reason">${b ? r(b) : '<span class="srnone">algebra, no reason needed</span>'}</td></tr>`).join('')}</tbody></table></div>`;
+    return `<div class="srwrap"><table class="srt"><thead><tr><th scope="col">Statement</th><th scope="col">Reason</th></tr></thead><tbody>${rows.map(([a, b], i) =>
+      `<tr${reveal && i ? ` class="kblk is-hidden srrow" hidden data-next="row ${i + 1} of ${rows.length}"` : ''}><td data-h="Statement">${a}</td><td data-h="Reason">${b ? r(b) : '<span class="srnone">algebra, no reason needed</span>'}</td></tr>`).join('')}</tbody></table></div>`;
   }
 
   // The shared body: everything below the card's heading.
@@ -72,7 +73,7 @@
   function body(ex, o = {}) {
     let steps;
     const plain = (ex.steps || []).join(' ');
-    if (ex.proof) steps = srTable(ex.rows, o.rtip);
+    if (ex.proof) steps = srTable(ex.rows, o.rtip, !!(ex.build && o.reveal));
     else steps = `<ol class="steps">${(ex.steps || []).map((x, i) => `<li><span class="subgoal">Step ${i + 1}</span> ${o.tipStep ? o.tipStep(x) : x}</li>`).join('')}</ol>`;
     const shown = ex.proof ? ex.rows.map(r => r[0]).join(' ') : plain;
     const so = ex.answer && !ex.noConclusion && !showsAnswer(shown, ex.answer) ? conclHTML(ex.answer) : '';
@@ -101,7 +102,7 @@
   function lessonBlock(e, i, n, o = {}) {
     const esc = o.esc || (x => String(x));
     const rows = e.rows.map(([a, b]) => [`$${a}$`, b]);
-    const inner = body({ recap: e.recap, warmup: e.warmup, text: e.q, fig: dropClaimCaption(e.fig()), anim: e.anim, rows, proof: true, answer: e.answer, why: e.why, note: e.note }, o);
+    const inner = body({ recap: e.recap, warmup: e.warmup, text: e.q, fig: dropClaimCaption(e.fig()), anim: e.anim, rows, proof: true, build: e.build, answer: e.answer, why: e.why, note: e.note }, o);
     return `<section class="wex kblk${o.hide ? ' is-hidden' : ''}"${o.hide ? ' hidden' : ''} data-next="${esc(o.label || '')}" aria-label="Worked example ${i + 1} of ${n}"><div class="wexhead"><span class="wexk">Worked example ${i + 1} of ${n}</span><span class="wexlv">${esc(e.level)}</span></div>${inner}</section>`;
   }
 
