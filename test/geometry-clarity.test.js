@@ -13,6 +13,7 @@ const WE = require('../public/worked-example.js');
 const marks = require('../figure-marks.js');
 const diagrams = require('../diagrams.js');
 const MS = require('../public/memo-solution.js');
+const KEYS = require('../public/geo-key-ideas.js');
 
 const results = [];
 function t(name, fn) { try { fn(); results.push(['ok', name]); } catch (e) { results.push(['FAIL', name, e.message]); } }
@@ -110,6 +111,42 @@ t('the worked solution shows the step-by-step explanation above the memo working
   assert.match(html, /The memo’s working/);
   assert.match(html, /Where the 2 marks go/);
   assert.doesNotMatch(MS.html({ lines: ['memo line'] }, true), /Step by step/);
+});
+
+t('every geometry lesson step opens with a key idea: rule, when to use it, what to look for', () => {
+  for (const id of GEO.concat(['euc-similar-riders', 'inclination', 'midpoint-distance'])) for (const L of KpLessons.LESSONS[id] || []) for (const S of L.steps) {
+    assert.ok(S.key, `${id} / ${S.title}`);
+    assert.ok(S.key.rule.length > 30 && S.key.use.length > 15 && S.key.look, `${id} / ${S.title}`);
+  }
+  assert.ok(KEYS.attached >= 20);
+});
+
+t('worked-example rows show the halving and the subtraction, never a bare ÷2 or ½ of a sum', () => {
+  for (const { id, e } of examples()) for (const [tex] of e.rows) {
+    assert.doesNotMatch(tex, /\(180\^\\circ-\d+\^\\circ\)\\div2=\d+\^\\circ$/, `${id} ${e.level}: ${tex}`);
+  }
+  for (const id of ['euc-cyclic', 'euc-tan-chord', 'euc-circle-riders', 'circles', 'tangents-circle']) {
+    const gen = CapsGen.GENERATORS[id];
+    if (!gen) continue;
+    for (let kp = 0; kp < 3; kp++) for (let i = 0; i < 80; i++) {
+      let q; try { q = gen(kp); } catch { continue; }
+      for (const st of q.steps || []) assert.doesNotMatch(String(st), /\(180\^\\circ-\d+\^\\circ\)\\div2=\d+\^\\circ\$/, `${id}: ${st}`);
+    }
+  }
+});
+
+t('the generated radii riders tick both radii on their figure', () => {
+  const lines = svg => (svg.match(/<line/g) || []).length;
+  const plain = lines(CapsGen.FIG.centre(120, { ab: true }));
+  let seen = 0;
+  for (const id of ['euc-cyclic', 'euc-circle-riders']) for (let i = 0; i < 300; i++) {
+    const q = CapsGen.GENERATORS[id](0);
+    if (!/OA=OB/.test(q.steps.join(' ')) || !/O\\hat AB|O\\hat BA/.test(q.prompt)) continue;
+    seen++;
+    const svg = q.prompt.slice(q.prompt.indexOf('<svg'), q.prompt.indexOf('</svg>'));
+    assert.ok(lines(svg) >= plain + 2, `${id}: radii ticks on ${q.prompt.slice(-90)}`);
+  }
+  assert.ok(seen > 0);
 });
 
 const failed = results.filter(r => r[0] === 'FAIL');

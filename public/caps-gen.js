@@ -2460,7 +2460,7 @@
       }
       if (v === 2) {
         const b = R(20, 65), th = 180 - 2 * b;
-        return tag(angNum(90 - b, FIG.centre(th, { ab: true, arcs: [['OAB', `${b}°`, { r: 20 }], ['ACB', '?', { r: 16 }]] }) +
+        return tag(angNum(90 - b, FIG.centre(th, { ab: true, ticks: [['OA', 1], ['OB', 1]], arcs: [['OAB', `${b}°`, { r: 20 }], ['ACB', '?', { r: 16 }]] }) +
           `$O$ is the centre and $O\\hat AB=${deg(b)}$. $C$ is on the major arc. Find $A\\hat CB$.`,
           '$OA$ and $OB$ are radii, so $\\triangle OAB$ is isosceles. Find $A\\hat OB$ first.',
           ['$OA=OB$ (radii).', `$O\\hat BA=O\\hat AB=${deg(b)}$ (∠s opp equal sides).`, `$A\\hat OB=180^\\circ-2\\times${deg(b)}=${deg(th)}$ (sum of ∠s in △).`,
@@ -2553,10 +2553,10 @@
       }
       if (v === 3) {
         const p = 2 * R(20, 50);
-        return tag(angNum(90 - p / 2, FIG.twoTangents(p, { ab: true, arcs: [['APB', `${p}°`, { r: 26 }], ['PAB', '?', { r: 18 }]] }) +
+        return tag(angNum(90 - p / 2, FIG.twoTangents(p, { ab: true, arcs: [['APB', `${p}°`, { r: 26 }], ['PAB', '?', { r: 18 }], ['PBA', '', { r: 18 }]] }) +
           `$PA$ and $PB$ are tangents from $P$ to the circle with centre $O$. $A\\hat PB=${deg(p)}$. Find $P\\hat AB$.`,
           'Tangents from the same point are equal, so $\\triangle PAB$ is isosceles.',
-          ['$PA=PB$ (tans from common pt).', '$P\\hat AB=P\\hat BA$ (∠s opp equal sides).', `$P\\hat AB=(180^\\circ-${deg(p)})\\div2=${deg(90 - p / 2)}$ (sum of ∠s in △).`]));
+          ['$PA=PB$ (tans from common pt).', '$P\\hat AB=P\\hat BA$ (∠s opp equal sides).', `$P\\hat AB=(180^\\circ-${deg(p)})\\div2=${deg(180 - p)}\\div2=${deg(90 - p / 2)}$ (sum of ∠s in △).`]));
       }
       if (v === 4) {
         const q = R(80, 140);
@@ -2683,27 +2683,27 @@
       const v = R(0, 4);
       if (v === 0 || v === 4) {
         const b = R(20, 65), th = 180 - 2 * b;
-        const fig = FIG.centre(th, { ab: true, arcs: [['OAB', `${b}°`, { r: 20 }], ['ACB', v === 0 ? '?' : '', { r: 16 }]] });
+        const fig = FIG.centre(th, { ab: true, ticks: [['OA', 1], ['OB', 1]], arcs: [['OAB', `${b}°`, { r: 20 }], ['ACB', v === 0 ? '?' : '', { r: 16 }]] });
         if (v === 4) return tag(chainQ(fig, `$O$ is the centre and $O\\hat AB=${deg(b)}$. Prove that $A\\hat CB=${deg(90 - b)}$.`,
           [['OA = OB', 'radii'], [`∠OBA = ${b}°`, '∠s opp equal sides'], [`∠AOB = ${th}°`, 'sum of ∠s in △'], [`∠ACB = ${90 - b}°`, '∠ at centre = 2 × ∠ at circum']],
           `∠ACB = ${th}°`, 'tan chord theorem', `${90 - b} degrees`, `${90 - b}^\\circ`, 'Radii first, then the isosceles triangle, then the centre angle.'));
         return tag(angNum(90 - b, fig + `$O$ is the centre and $O\\hat AB=${deg(b)}$. $C$ is on the major arc. Find $A\\hat CB$.`,
           'Use the radii to find $A\\hat OB$, then halve it.',
-          ['$OA=OB$ (radii).', `$O\\hat BA=${deg(b)}$ (∠s opp equal sides).`, `$A\\hat OB=180^\\circ-2\\times${deg(b)}=${deg(th)}$ (sum of ∠s in △).`, `$A\\hat CB=${deg(90 - b)}$ (∠ at centre = 2 × ∠ at circum).`]));
+          ['$OA=OB$ (radii).', `$O\\hat BA=O\\hat AB=${deg(b)}$ (∠s opp equal sides).`, `$A\\hat OB=180^\\circ-2\\times${deg(b)}=${deg(th)}$ (sum of ∠s in △).`, `$A\\hat CB=\\tfrac12\\times${deg(th)}=${deg(90 - b)}$ (∠ at centre = 2 × ∠ at circum).`]));
       }
       if (v === 1) {
         const c = R(25, 70), th = 2 * c;
-        return tag(angNum(90 - c, FIG.centre(th, { ab: true, arcs: [['ACB', `${c}°`, { r: 16 }], ['OAB', '?', { r: 20 }]] }) +
+        return tag(angNum(90 - c, FIG.centre(th, { ab: true, ticks: [['OA', 1], ['OB', 1]], arcs: [['ACB', `${c}°`, { r: 16 }], ['OAB', '?', { r: 20 }]] }) +
           `$O$ is the centre and $A\\hat CB=${deg(c)}$, with $C$ on the major arc. Find $O\\hat AB$.`,
           'Double to get the angle at the centre, then use the isosceles triangle $OAB$.',
-          [`$A\\hat OB=2\\times${deg(c)}=${deg(th)}$ (∠ at centre = 2 × ∠ at circum).`, '$OA=OB$ (radii).', `$O\\hat AB=(180^\\circ-${deg(th)})\\div2=${deg(90 - c)}$ (∠s opp equal sides; sum of ∠s in △).`]));
+          [`$A\\hat OB=2\\times${deg(c)}=${deg(th)}$ (∠ at centre = 2 × ∠ at circum).`, '$OA=OB$ (radii).', '$O\\hat AB=O\\hat BA$ (∠s opp equal sides).', `$O\\hat AB=(180^\\circ-${deg(th)})\\div2=${deg(180 - th)}\\div2=${deg(90 - c)}$ (sum of ∠s in △).`]));
       }
       if (v === 2) {
         const c = R(25, 70), th = 2 * c;
-        return tag(angNum(90 - c, FIG.centre(th, { c: 125, d: 55, ab: true, arcs: [['ADB', `${c}°`, { r: 16 }], ['OBA', '?', { r: 20 }]] }) +
+        return tag(angNum(90 - c, FIG.centre(th, { c: 125, d: 55, ab: true, ticks: [['OA', 1], ['OB', 1]], arcs: [['ADB', `${c}°`, { r: 16 }], ['OBA', '?', { r: 20 }]] }) +
           `$O$ is the centre, and $C$ and $D$ are on the major arc. $A\\hat DB=${deg(c)}$. Find $O\\hat BA$.`,
           'Get to the centre angle from $D$, then use the radii.',
-          [`$A\\hat OB=2\\times${deg(c)}=${deg(th)}$ (∠ at centre = 2 × ∠ at circum).`, '$OA=OB$ (radii).', `$O\\hat BA=(180^\\circ-${deg(th)})\\div2=${deg(90 - c)}$ (∠s opp equal sides; sum of ∠s in △).`]));
+          [`$A\\hat OB=2\\times${deg(c)}=${deg(th)}$ (∠ at centre = 2 × ∠ at circum).`, '$OA=OB$ (radii).', '$O\\hat BA=O\\hat AB$ (∠s opp equal sides).', `$O\\hat BA=(180^\\circ-${deg(th)})\\div2=${deg(180 - th)}\\div2=${deg(90 - c)}$ (sum of ∠s in △).`]));
       }
       const a = R(20, 65), dd = R(240, 300);
       return tag(angNum(90 - a, FIG.semi(a, { d: dd, arcs: [['CAB', `${a}°`, { r: 22 }], ['ADC', '?', { r: 18 }]] }) +
@@ -2720,7 +2720,7 @@
         `∠CBD = ${a}°`, 'ext ∠ of cyclic quad', `${a / 2} degrees`, `${a / 2}^\\circ`, 'Cross the quadrilateral first, then use the isosceles triangle BCD.'));
       return tag(angNum(a / 2, fig + `$ABCD$ is a cyclic quadrilateral with $BC=CD$ and $\\hat A=${deg(a)}$. Find $C\\hat BD$.`,
         'Find $\\hat C$ from the cyclic quadrilateral, then use the isosceles triangle $BCD$.',
-        [`$B\\hat CD=180^\\circ-${deg(a)}=${deg(180 - a)}$ (opp ∠s of cyclic quad).`, '$C\\hat BD=C\\hat DB$ (∠s opp equal sides).', `$C\\hat BD=${deg(a)}\\div2=${deg(a / 2)}$ (sum of ∠s in △).`]));
+        [`$B\\hat CD=180^\\circ-${deg(a)}=${deg(180 - a)}$ (opp ∠s of cyclic quad).`, '$C\\hat BD=C\\hat DB$ (∠s opp equal sides).', `$C\\hat BD=(180^\\circ-${deg(180 - a)})\\div2=${deg(a)}\\div2=${deg(a / 2)}$ (sum of ∠s in △).`]));
     }
     if (v === 1) {
       const e = R(55, 125);
