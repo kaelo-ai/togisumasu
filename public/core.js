@@ -86,6 +86,7 @@ function geomVerdict(q,chain,inp){
   const txt=(list,id)=>{const f=(list||[]).find(x=>x.id===id);return f?plainTex(f.text):String(id==null?'':id)};
   const row=g=>`“${txt(q.statements,g&&g.statement)}” because “${txt(q.reasons,g&&g.reason)}”`;
   let per,why=[];
+  if(q.anyOrder&&q.deps)return orderedVerdict(q,chain,inp,txt,row);
   if(inp.length===chain.length){
     per=chain.map((step,i)=>same(inp[i],step));
     per.forEach((ok,i)=>{if(ok)return;const g=inp[i]||{},step=chain[i];
@@ -104,6 +105,25 @@ function geomVerdict(q,chain,inp){
   }
   const ok=inp.length===chain.length&&per.every(Boolean);
   return ok?{ok,per}:{ok,per,why:why.join(' ')}}
+/* TOG-51 ladder chains: any order is right as long as every row comes after the rows it uses
+   (q.deps: statement id -> statement ids it relies on). Each wrong row is named with why:
+   q.whyNot[id] explains a distractor, q.whyNot["statementId|reason text"] a reason that does not fit that row. */
+function orderedVerdict(q,chain,inp,txt0,row0){
+  const txt=(l,id)=>txt0(l,id).replace(/(\d°?)-(?=\d)/g,'$1−'),row=g=>row0(g).replace(/(\d°?)-(?=\d)/g,'$1−');
+  const want=new Map(chain.map(c=>[c.statement,c])),seen=new Set(),why=[],wn=q.whyNot||{};
+  const per=inp.map((g,i)=>{const c=want.get(g&&g.statement);
+    if(!c){why.push(`Row ${i+1}, ${row(g)}, is not part of this proof.${wn[g&&g.statement]?' '+wn[g.statement]:wn[g&&g.reason]?' '+wn[g.reason]:''}`);return false}
+    if(seen.has(c.statement)){why.push(`Row ${i+1} repeats “${txt(q.statements,c.statement)}”, which is already written above.`);return false}
+    seen.add(c.statement);
+    if(g.reason!==c.reason){const rt=txt(q.reasons,g.reason),k=wn[c.statement+'|'+rt]||wn[g.reason];
+      why.push(`Row ${i+1}: “${txt(q.statements,c.statement)}” is right, but its reason is “${txt(q.reasons,c.reason)}”, not “${rt}”.${k?' '+k:''}`);return false}
+    const before=new Set(inp.slice(0,i).map(x=>x&&x.statement)),need=(q.deps[c.statement]||[]).filter(d=>!before.has(d));
+    if(need.length){why.push(`Row ${i+1}, “${txt(q.statements,c.statement)}”, uses ${need.map(d=>`“${txt(q.statements,d)}”`).join(' and ')}, ${need.length>1?'which are':'which is'} not written above it yet. A row can only use facts from the rows above it.`);return false}
+    return true});
+  const left=chain.filter(c=>!seen.has(c.statement));
+  if(left.length)why.push(`Missing: ${left.map(row).join('; ')}.`);
+  const ok=!left.length&&inp.length===chain.length&&per.every(Boolean);
+  return ok?{ok,per}:{ok,per,why:why.join(' ')}}
 /* check(q, input) -> {ok, err?}  err = input problem (not counted as wrong) */
 function check(q,inp){const was=DEG;DEG=!!(q&&q.deg);try{return checkInner(q,inp)}finally{DEG=was}}
 function checkInner(q,inp){try{
@@ -111,7 +131,7 @@ function checkInner(q,inp){try{
     const chain=Array.isArray(q.chain)?q.chain:[];
     if(!Array.isArray(inp)||!chain.length)return {ok:false};
     const r=geomVerdict(q,chain,inp);return r}
-  if(q.type==='mc')return {ok:!!q.options[inp]&&q.options[inp].ok};
+  if(q.type==='mc'){const o=q.options[inp];return o&&!o.ok&&o.why?{ok:false,why:o.why}:{ok:!!o&&o.ok}}
   if(q.type==='fields'){const res=q.fields.map((f,i)=>{const s=(inp[i]||'').trim();if(!s)throw Error(`Fill in ${f.name||'every box'}`);
       if(f.undef&&NONE.test(s))return true;if(NONE.test(s))return false;const {v}=parseNum(s,{exact:f.tol==null&&q.exact!==false});return near(v,f.ans,f.tol)});
     return {ok:res.every(Boolean),per:res}}

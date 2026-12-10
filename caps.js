@@ -225,6 +225,10 @@ const TOPICS = [
     notes: p('Draw the horizontal and vertical right triangles separately. An angle of elevation or depression is measured from the horizontal. Do not combine lengths from different planes in one ratio.') },
 
   // Unit 10 — the seven examinable proofs, then riders.
+  // TOG-51: the exam's answer format, taught first with Grade 10–11 facts, then practised in reviews.
+  { id: 'euc-proof-chains', unit: 'c10', name: 'Statements and reasons: writing a geometry proof', pre: ['euc-revision'],
+    notes: p('In the exam, a geometry answer is a chain of rows. Each row has a <b>statement</b> (what is true, such as $\\hat B=70^\\circ$) and a <b>reason</b> (the fact that makes it true, such as “∠s opp equal sides”). The memo gives a mark for the statement and a mark for the reason.') +
+      p('This topic teaches that format step by step with facts you already know: parallel lines, triangles and parallelograms. First you pick the reason for one statement, then the statement a reason proves, then you fill a missing row, put rows in order, and finally write a whole short chain yourself.') },
   { id: 'euc-chords', unit: 'c10', name: 'Chords and the centre', pre: ['euc-revision'],
     oldNotes: [p('Prove: the line from the centre of a circle perpendicular to a chord bisects the chord, and the line from the centre to the midpoint of a chord is perpendicular to the chord.')],
     notes: p('A chord is a straight line joining two points on a circle. This topic is about the line from the centre of the circle to a chord.') +

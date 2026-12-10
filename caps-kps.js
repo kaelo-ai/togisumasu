@@ -240,6 +240,13 @@ const CAPS_KPS = {
     { name: 'Congruence conditions', keyPrereq: null },
     { name: 'The midpoint theorem', keyPrereq: null },
   ],
+  'euc-proof-chains': [
+    { name: 'Pick the reason for a statement', keyPrereq: 'euc-revision' },
+    { name: 'Pick the statement a reason proves', keyPrereq: 'euc-revision' },
+    { name: 'Fill in the missing row', keyPrereq: 'euc-revision' },
+    { name: 'Put the rows in order', keyPrereq: 'euc-revision' },
+    { name: 'Write the whole chain', keyPrereq: 'euc-revision' },
+  ],
   'euc-chords': [
     { name: 'The perpendicular from the centre bisects a chord', keyPrereq: 'euc-revision' },
     { name: 'The line from the centre to the midpoint of a chord', keyPrereq: 'euc-revision' },

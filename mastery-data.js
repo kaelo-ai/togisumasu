@@ -293,6 +293,7 @@ const TOPIC_KEY_PREREQS = {
   'graph-intersections': ['trig-graphs-deg'],
   'trig-2d': ['area-rule'],
   'trig-3d': ['trig-2d'],
+  'euc-proof-chains': ['euc-revision'],
   'euc-chords': ['euc-revision'],
   'euc-cyclic': ['euc-chords'],
   'euc-tan-chord': ['euc-cyclic'],
