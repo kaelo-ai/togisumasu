@@ -154,6 +154,8 @@ code{font-family:var(--f-mono);font-size:.88em;background:var(--grid);padding:.0
 .kv{display:grid;grid-template-columns:1fr auto;gap:var(--space-2xs) var(--space-sm);font-size:var(--app-14);margin-top:var(--space-lg);border-top:1px solid var(--line);padding-top:var(--space-md)}
 .kv dt{color:var(--muted)}
 .kv dd{margin:0;text-align:right}
+.kv dd .kv-note{display:block;font-size:var(--app-12);color:var(--muted);white-space:nowrap}
+.prog .kv dt{white-space:nowrap}
 .eyebrow{font-size:var(--text-sm);color:var(--muted);font-weight:600}
 .today h1{font-size:clamp(1.6rem,4vw,2.2rem);margin:6px 0 10px;letter-spacing:-.02em}
 .today p{margin:0 0 var(--space-md);color:var(--muted);max-width:40ch}
@@ -786,7 +788,7 @@ window.MathJax={tex:{inlineMath:[['$','$'],['\\(','\\)']]},svg:{fontCache:'globa
     <label>Confirm new password<input name="newpass2" type="password" autocomplete="new-password"></label>
     <fieldset class="goalset"><legend>Daily goal</legend>
       <div class="goal-seg" role="radiogroup" aria-label="Daily XP goal"><label><input type="radio" name="goal" value="20"><span>20 XP</span></label><label><input type="radio" name="goal" value="30"><span>30 XP</span></label><label><input type="radio" name="goal" value="45"><span>45 XP</span></label><label><input type="radio" name="goal" value="60"><span>60 XP</span></label></div>
-      <span class="goalhint" id="goalHint">About one XP per minute of focused work. Saved straight away; your finish date updates with it.</span></fieldset>
+      <span class="goalhint" id="goalHint">About one XP per minute of focused work. Saved straight away; until you have a few active days, your finish date uses this goal; after that it uses your own pace.</span></fieldset>
     <p class="autherr" id="accountErr" role="alert"></p>
     <div class="row"><button class="btn primary" type="submit">Save changes</button><button class="btn ghost" type="button" data-account-close>Cancel</button></div>
   </form>
@@ -1002,9 +1004,7 @@ function recommended(skip=[]){const holds=new Set(Mastery.holdingPrereqIds(Store
 /* finish date for a course: Pace.estimate, worked out at most once a day per user, course and goal */
 const ETA_STORE={get:k=>{try{return localStorage.getItem('togisumasu-eta:'+k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem('togisumasu-eta:'+k,v)}catch(e){}}};
 function courseEta(id,cat){const g=goal();return Pace.daily(ETA_STORE,[USER?USER.id:'none',id,g,Store.data.resetAt||0].join(':'),Date.now(),()=>Pace.estimate(Store.data,cat,{goal:g}))}
-function etaRows(){if(typeof Pace==='undefined'||!SK.length)return '';const e=courseEta(COURSE,catView());
-  if(e.done)return `<span>Finish</span><span>All mastered</span>`;
-  return `<span>Finish at ${e.goal} XP a day</span><span>${esc(e.goalText)}</span><span>At your pace</span><span>${e.pace.source==='log'?`${esc(e.paceText)} <span class="muted">(${Math.round(e.pace.xpPerDay)} XP a day)</span>`:`<span class="muted">after ${Pace.PACE.minActiveDays} active days</span>`}</span>`}
+function etaRows(){if(typeof Pace==='undefined'||!SK.length)return '';return Pace.panelFinishHTML(courseEta(COURSE,catView()))}
 function dayStreak(){const L=Store.data.log;let n=0,t=Date.now();if(!L[dkey(t)])t-=DAY;while(L[dkey(t)]){n++;t-=DAY}return n}
 const masteredCount=()=>masteredIds().length;
 const dueList=()=>{const now=Date.now();return SK.filter(s=>isDue(s.id)).sort((a,b)=>Mastery.overdueRatio(st(b.id),now)-Mastery.overdueRatio(st(a.id),now)||st(a.id).due-st(b.id).due)};
