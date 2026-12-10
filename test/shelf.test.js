@@ -114,6 +114,59 @@ const B = { topics: [{ id: 'x', pre: [] }, { id: 'a', pre: [] }, { id: 'b', pre:
     assert.deepEqual(Pace.daily(strings, 'k', NOW, calc(7)), { v: 6 });
   });
 
+  /* ---------- the one finish date (TOG-49) ---------- */
+  const capsCat = { topics: Array.from({ length: 90 }, (_, i) => ({ id: 'c' + i, pre: [] })) };
+  const pacedLog = logOf(Array.from({ length: 20 }, (_, i) => [i, 18]));
+  await t('a learner with a pace gets the real-pace date only, on every surface', () => {
+    const p = { ...Mastery.emptyProgress(), goal: 45, log: pacedLog };
+    const e = Pace.estimate(p, capsCat, { now: NOW });
+    const f = Pace.finish(e);
+    assert.equal(f.kind, 'pace'); assert.equal(f.dateText, e.paceText); assert.notEqual(f.dateText, e.goalText);
+    assert.equal(f.xpPerDay, 18);
+    const panel = Pace.panelFinishHTML(e), book = Pace.bookFinish(e), shelf = Pace.shelfFinishText(e);
+    assert.equal(panel, `<dt>Estimated finish</dt><dd>${e.paceText}<small class="kv-note">(at your pace, 18 XP a day)</small></dd>`);
+    assert.ok(book.line.includes(`around <b>${e.paceText}</b>`), book.line);
+    assert.ok(book.line.startsWith('At your pace (18 XP a day)'), book.line);
+    assert.equal(shelf, 'finish ' + e.paceText);
+    for (const txt of [panel, book.line, book.note, shelf]) {
+      assert.ok(!txt.includes(e.goalText), 'the goal-based date is not shown: ' + txt);
+      assert.ok(!/at your goal/.test(txt), 'no goal wording: ' + txt);
+    }
+  });
+  await t('a new learner with no pace yet gets the goal date, labelled as the goal, on every surface', () => {
+    const p = { ...Mastery.emptyProgress(), goal: 45, log: logOf([[0, 20], [1, 20]]) };
+    const e = Pace.estimate(p, capsCat, { now: NOW });
+    assert.equal(e.pace.source, 'goal');
+    const f = Pace.finish(e);
+    assert.equal(f.kind, 'goal'); assert.equal(f.dateText, e.goalText);
+    const panel = Pace.panelFinishHTML(e), book = Pace.bookFinish(e), shelf = Pace.shelfFinishText(e);
+    const about = /^(early |mid-|late )/.test(e.goalText) ? '' : 'about ';
+    assert.equal(panel, `<dt>Estimated finish</dt><dd>${about}${e.goalText}<small class="kv-note">(at your goal of 45 XP a day)</small></dd>`);
+    assert.ok(book.line.startsWith(`Finish ${about}<b>${e.goalText}</b> at your goal of 45 XP a day.`), book.line);
+    // "about" goes before a day ("about 31 December"), never before a part of a month ("late December")
+    assert.equal(e.goalText, 'mid-December');
+    assert.ok(!panel.includes('about') && !book.line.includes('about'), panel + ' | ' + book.line);
+    const dayGoal = { ...e, precise: true, goalText: '31 December' };
+    assert.ok(Pace.panelFinishHTML(dayGoal).includes('<dd>about 31 December<small'), Pace.panelFinishHTML(dayGoal));
+    assert.ok(Pace.bookFinish(dayGoal).line.startsWith('Finish about <b>31 December</b> at your goal of 45 XP a day.'), Pace.bookFinish(dayGoal).line);
+    assert.ok(book.note.includes('Change your daily goal in Settings'));
+    assert.equal(shelf, 'finish ' + e.goalText);
+  });
+  await t('the shelf tooltip, the open book and the Course progress panel all use the shared finish function', () => {
+    const courses = fs.readFileSync(path.join(__dirname, '..', 'public', 'courses.js'), 'utf8');
+    const index = fs.readFileSync(path.join(__dirname, '..', 'public', 'index.html'), 'utf8');
+    assert.ok(courses.includes('Pace.shelfFinishText(pr.eta)'), 'shelf tooltip');
+    assert.ok(courses.includes('Pace.bookFinish(eta)'), 'open book');
+    assert.ok(index.includes('Pace.panelFinishHTML(courseEta('), 'Course progress panel');
+    for (const [name, src] of [['courses.js', courses], ['index.html', index]]) {
+      assert.ok(!/goalText|paceText|Finish at \$\{/.test(src), name + ' does not pick a date itself');
+    }
+  });
+  await t('the year shows only when it differs from the current year', () => {
+    assert.equal(Pace.phrase(new Date(2026, 11, 31).getTime(), true, NOW), '31 December');
+    assert.equal(Pace.phrase(new Date(2027, 0, 30).getTime(), true, NOW), '30 January 2027');
+  });
+
   /* ---------- squares ---------- */
   await t('topic squares: mastered, started, next, held', () => {
     const p = { ...Mastery.emptyProgress(), skills: { a: mastered(), b: mastered(), x: { a: 2, c: 1 } } };

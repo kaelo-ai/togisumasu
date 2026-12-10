@@ -250,7 +250,7 @@
     const status = st === 'soon' ? 'Coming soon' : st === 'current' ? 'Studying now' : st === 'enrolled' ? 'Enrolled' : 'Open for enrolment';
     const pr = progressOf(bk);
     let more = '';
-    if (pr) more = pr.eta.done ? ' · all mastered' : ` · ${pctText(pr.pct)} · finish ${pr.eta.paceText || pr.eta.goalText}`;
+    if (pr) more = pr.eta.done ? ' · all mastered' : ` · ${pctText(pr.pct)} · ${Pace.shelfFinishText(pr.eta)}`;
     else if (!bk.live) more = ` · ${(bk.toc || []).length} planned topics`;
     return `<b>${h(bk.title)}</b><small>${h(status + more)}</small>`;
   }
@@ -333,15 +333,11 @@
   function etaHTML(bk) {
     const pr = progressOf(bk);
     if (!pr) return bk.live ? '<div class="bk-prog is-loading"><p class="bk-src">Working out your progress…</p></div>' : '';
-    const { left, eta } = pr, goal = eta.goal;
-    const line1 = eta.done ? 'Every topic is mastered. Reviews keep it sharp.'
-      : `Finish <b>${h(eta.goalText)}</b> at your goal of ${goal} XP a day.`;
-    const line2 = eta.done ? '' : eta.pace.source === 'log'
-      ? `At your pace (${Math.round(eta.pace.xpPerDay)} XP a day): <b class="${eta.paceDays > eta.goalDays ? 'slow' : 'fast'}">${h(eta.paceText)}</b>.`
-      : `Your own pace shows after ${Pace.PACE.minActiveDays} active days.`;
+    const { left, eta } = pr;
+    const fin = Pace.bookFinish(eta);   // the one finish date: real pace, or the labelled goal until there is a pace
     return `<div class="bk-prog"><div class="meter" role="img" aria-label="${left.mastered} of ${left.total} topics mastered"><i style="width:${(pr.pct * 100).toFixed(1)}%"></i></div>
       <p class="bk-pct"><b>${pctText(pr.pct)}</b> · ${left.mastered} of ${left.total} topics mastered${left.held ? ` · ${left.held} waiting on a prerequisite` : ''}</p>
-      <p class="bk-eta">${line1}${line2 ? '<br>' + line2 : ''}</p><p class="bk-goalnote">About ${eta.remainingXp} XP to go. Change your daily goal in Settings.</p></div>`;
+      <p class="bk-eta">${fin.line}</p>${fin.note ? `<p class="bk-goalnote">${fin.note}</p>` : ''}</div>`;
   }
   function metaHTML(bk, shelf) {
     const st = state(bk);

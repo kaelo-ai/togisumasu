@@ -24,7 +24,7 @@ t('a new topic opens on a key-idea page of its own, with a Continue button', () 
   assert.match(step, /const needsKeyIdea=it\.first&&\(it\.kind==='example'\|\|it\.kind==='new'\)/);
   assert.match(step, /if\(needsKeyIdea\)\{qPromise\.catch\(\(\)=>\{\}\);renderKeyIdea\(qPromise\);return\}/);
   assert.match(step, /keyIdeaHTML\(\)/);
-  assert.match(step, /window\.GeoAnim\?GeoAnim\.lessonFigure\(s\):''/);
+  assert.match(step, /window\.GeoAnim\?GeoAnim\.keyIdeaFigure\(s\):''/);
   assert.doesNotMatch(step, /noteBox\('New topic: the key idea'\)/);
 });
 
