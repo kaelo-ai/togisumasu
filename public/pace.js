@@ -108,6 +108,50 @@ function estimate(progress, catalog, opts) {
   };
 }
 
+/* ---------- the one finish date every screen shows ----------
+   Kaelo's choice (TOG-49): show only the learner's real-pace date. The goal-based date is
+   shown, clearly labelled as the goal, only while there is no pace yet (fewer than 3 active
+   days in the pace window, see pace()). The shelf tooltip, the open book's left page and the
+   Course progress panel all read this one result, so they cannot disagree. */
+const escText = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function finish(e) {
+  if (!e) return null;
+  if (e.done) return { kind: 'done', dateText: null, xpPerDay: null, goal: e.goal, remainingXp: 0 };
+  const fromPace = !!(e.pace && e.pace.source === 'log' && e.paceText);
+  return {
+    kind: fromPace ? 'pace' : 'goal',
+    dateText: fromPace ? e.paceText : e.goalText,
+    xpPerDay: Math.round(fromPace ? e.pace.xpPerDay : e.goal),
+    goal: e.goal, remainingXp: e.remainingXp,
+  };
+}
+// "about " before a day ("about 31 December"), nothing before a part of a month ("late December").
+const aboutPrefix = dateText => /^(early |mid-|late )/.test(dateText) ? '' : 'about ';
+// Shelf spine tooltip: "finish 30 January 2027"
+function shelfFinishText(e) { const f = finish(e); return !f ? '' : f.kind === 'done' ? 'all mastered' : 'finish ' + f.dateText; }
+// Course progress panel: one row, label | value, with a muted note under the value.
+function panelFinishHTML(e) {
+  const f = finish(e); if (!f) return '';
+  if (f.kind === 'done') return '<dt>Estimated finish</dt><dd>All mastered</dd>';
+  const note = f.kind === 'pace' ? `(at your pace, ${f.xpPerDay} XP a day)` : `(at your goal of ${f.goal} XP a day)`;
+  const value = f.kind === 'pace' ? escText(f.dateText) : aboutPrefix(f.dateText) + escText(f.dateText);
+  return `<dt>Estimated finish</dt><dd>${value}<small class="kv-note">${note}</small></dd>`;
+}
+// Open book, left page: { line, note }
+function bookFinish(e) {
+  const f = finish(e); if (!f) return { line: '', note: '' };
+  if (f.kind === 'done') return { line: 'Every topic is mastered. Reviews keep it sharp.', note: '' };
+  const left = `About ${f.remainingXp} XP to go.`;
+  if (f.kind === 'pace') return {
+    line: `At your pace (${f.xpPerDay} XP a day) you’ll finish around <b>${escText(f.dateText)}</b>.`,
+    note: left,
+  };
+  return {
+    line: `Finish ${aboutPrefix(f.dateText)}<b>${escText(f.dateText)}</b> at your goal of ${f.goal} XP a day. Your own pace shows after ${PACE.minActiveDays} active days.`,
+    note: `${left} Change your daily goal in Settings.`,
+  };
+}
+
 /* ---------- once a day ----------
    cache: any object with get(key) / set(key, value) (localStorage in the browser, a Map in tests).
    The key carries the course, user and goal, so a new goal shows straight away. */
@@ -145,7 +189,7 @@ function topicStates(progress, catalog, nextId) {
   return out;
 }
 
-const Pace = { XP, PACE, remaining, pace, finishAt, phrase, estimate, daily, topicStates, asCatalog };
+const Pace = { XP, PACE, remaining, pace, finishAt, phrase, estimate, finish, shelfFinishText, panelFinishHTML, bookFinish, daily, topicStates, asCatalog };
 if (typeof module !== 'undefined' && module.exports) module.exports = Pace;
 root.Pace = Pace;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
