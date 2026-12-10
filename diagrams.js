@@ -4,6 +4,7 @@
 'use strict';
 const core = require('./public/core.js');
 const euclid = require('./euclid.js');
+const figureMarks = require('./figure-marks.js');
 
 function esc(value) {
   return String(value == null ? '' : value)
@@ -728,11 +729,13 @@ function plotAnalytic(spec) {
   return ax.body + shade + segs.body + drawn.map(d => d.body).join('') + circles + plotPointsAndLabels(fr, spec, ax.obstacles, ax.marks);
 }
 
-function plotEuclidean(spec, seed, threeD) {
+function plotEuclidean(spec, seed, threeD, fig) {
   // Positions come from euclid.js, which solves the stated facts (on a circle, on a side,
   // parallel, perpendicular, tangent, midpoint, equal lengths, ratios, given angles).
-  const { model, g } = euclid.layout(spec, seed, threeD ? { threeD: true } : null);
-  const drawnSegments = threeD ? model.segmentsDrawn : (spec.segments || []);
+  // A figure traced off the printed paper (data/nsc/figure-marks.json) is drawn as printed.
+  const traced = fig && figureMarks.traced(fig.id || seed);
+  const { model, g } = traced || euclid.layout(spec, seed, threeD ? { threeD: true } : null);
+  const drawnSegments = traced ? traced.segments : threeD ? model.segmentsDrawn : (spec.segments || []);
   const n = model.labels.length;
   if (!n) return '';
   const drawn = model.circles.filter(c => c.drawn);
@@ -771,8 +774,10 @@ function plotEuclidean(spec, seed, threeD) {
       preferred: { dx: dx / d * 10, dy: dy / d * 10, anchor: 'middle', baseline: 'middle' },
     };
   });
-  const placed = placeLabels(marks, { lines: lineObjs, boxes: [], dots: pts });
-  return shades + circles + segs + dots + placed.map(textEl).join('');
+  // Givens drawn on the figure (TOG-48): arrows, ticks, right angles, sizes, numbered angles.
+  const given = figureMarks.draw(fig || { spec }, find, textBox);
+  const placed = placeLabels(marks, { lines: lineObjs, boxes: given.boxes, dots: pts });
+  return shades + circles + segs + given.body + dots + placed.map(textEl).join('');
 }
 
 function plotBoxPlot(spec) {
@@ -884,7 +889,7 @@ function render(figure) {
   let body = '';
   if (kind === 'function_graph' || kind === 'trig_graph') body = plotGraph(spec, kind);
   else if (kind === 'analytic_geometry') body = plotAnalytic(spec);
-  else if (kind === 'euclidean' || kind === '3d_trig') body = plotEuclidean(spec, figure.id, kind === '3d_trig');
+  else if (kind === 'euclidean' || kind === '3d_trig') body = plotEuclidean(spec, figure.id, kind === '3d_trig', Object.assign({}, figure, { spec }));
   else if (kind === 'statistics_chart') body = plotStats(spec);
   else body = `<text x="24" y="120" font-size="13">${esc((figure && figure.caption) || kind || 'Diagram')}</text>`;
   const caption = (figure && figure.caption) || 'Diagram';
