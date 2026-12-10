@@ -2342,7 +2342,7 @@
   // ---- Grade 12 Euclidean geometry: circles and similar triangles ----
   // Each knowledge point mixes several kinds of item (find a length or angle,
   // name the reason, build a proof chain) with continuous number ranges.
-  const GR12_REV = 'gr12geo-v2';
+  const GR12_REV = 'gr12geo-v3';
   const TRIPLES = [[3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25], [20, 21, 29], [9, 40, 41]];
   // A right triangle with whole sides: d and h the legs, r the hypotenuse.
   function triple(maxR = 41) {

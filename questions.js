@@ -272,8 +272,9 @@ function addColumn(db, table, name, declaration) {
 // attempts that point at them keep their history. Manual items are untouched.
 const GEN_REVISIONS = {
   'euc-revision': 'euc0-v3',
-  'euc-chords': 'gr12geo-v2', 'euc-cyclic': 'gr12geo-v2', 'euc-tan-chord': 'gr12geo-v2',
-  'euc-similar': 'gr12geo-v2', 'euc-circle-riders': 'gr12geo-v2', 'euc-mixed': 'gr12geo-v2',
+  'euc-chords': 'gr12geo-v3', 'euc-cyclic': 'gr12geo-v3', 'euc-tan-chord': 'gr12geo-v3',
+  'euc-similar': 'gr12geo-v3', 'euc-circle-riders': 'gr12geo-v3', 'euc-mixed': 'gr12geo-v3',
+  // TOG-48: radii ticks, the asked angle in red and every halving step written out.
   // TOG-33: the converse item restated its goal; the similar-triangle proof asked for the wrong length.
   // TOG-34: every figure had its labels re-placed, so cached items drawn the old way are retired.
   'euc-proportion': 'prop-v3', 'euc-similar-riders': 'simrid-v3',
