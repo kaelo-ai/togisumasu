@@ -34,6 +34,7 @@ The guards worth knowing: exam-only papers can never reach quizzes, practice or 
 
 ```bash
 npm run audit:graph -- --check             # if you touched any link or topic; drop --check to regenerate the report, then commit it
+npm run audit:answers                      # if you touched a question generator: reference answers must satisfy the equation the prompt shows
 npm run tag:competencies -- --check        # if you touched knowledge points, lessons or exam-coverage
 node scripts/tag-prereqs.js --check        # if you touched exam-coverage or memos
 npm run coverage:report                    # regenerates docs/content/exam-coverage.{md,csv}; commit if it changed

@@ -58,7 +58,7 @@ fake.listen(0, async () => {
       assert.equal(row.student_answer, 'x=2 or x=-2'); assert.equal(row.correct_answer, '$x=0$ or $x=4$'); assert.equal(row.gave_up, 0);
       assert.equal(row.response_text, r.json.text);
       assert.equal(row.context_text, seen.at(-1).messages[1].content, 'context is exactly the user message sent');
-      assert.equal(row.prompt_version, 'tutor-v2-context'); assert.match(row.prompt_hash, /^[0-9a-f]{12}$/);
+      assert.equal(row.prompt_version, 'tutor-v3-checked'); assert.match(row.prompt_hash, /^[0-9a-f]{12}$/);
       assert.equal(row.model, 'fake-model'); assert.equal(row.provider, 'custom');
       assert.equal(row.input_tokens, 321); assert.equal(row.output_tokens, 45);
       assert.ok(row.latency_ms >= 0);
@@ -112,7 +112,7 @@ fake.listen(0, async () => {
       assert.equal(r.status, 200); assert.equal(r.json.total, 4);
       const x = r.json.items[0];
       assert.equal(x.user.name, 'Ben'); assert.ok(x.topicName); assert.ok('responsePreview' in x); assert.ok(!('context' in x));
-      assert.ok(r.json.facets.topics.some(t => t.id === 'quad-factor')); assert.deepEqual(r.json.facets.versions, ['tutor-v2-context']);
+      assert.ok(r.json.facets.topics.some(t => t.id === 'quad-factor')); assert.deepEqual(r.json.facets.versions, ['tutor-v3-checked']);
     });
     await t('filters: topic, status, learner, prompt version, unit, dates; pagination', async () => {
       const q = async s => (await root('GET', '/api/admin/ai-explanations?' + s)).json;
@@ -120,7 +120,7 @@ fake.listen(0, async () => {
       assert.equal((await q('status=error')).total, 1);
       assert.equal((await q('user=ana')).total, 3);
       assert.equal((await q('user=' + anaId)).total, 3);
-      assert.equal((await q('version=tutor-v2-context')).total, 4);
+      assert.equal((await q('version=tutor-v3-checked')).total, 4);
       assert.equal((await q('version=nope')).total, 0);
       const unit = db.prepare("SELECT unit_id FROM ai_explanations WHERE topic_id = 'quad-factor' LIMIT 1").get().unit_id;
       assert.ok((await q('unit=' + unit)).total >= 2);

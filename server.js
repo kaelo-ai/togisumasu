@@ -9,6 +9,7 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 const { DatabaseSync } = require('node:sqlite');
 const ai = require('./ai.js');
+const core = require('./public/core.js');
 const bank = require('./questions.js');
 const tutorContext = require('./tutor-context.js');
 const skillsReview = require('./skills-review.js');
@@ -1020,6 +1021,20 @@ async function api(req, res, url) {
         });
       } catch (err) { console.error('[ai-log]', err.message); }
     };
+    // Deterministic check before any LLM call: a memo answer that contradicts the equation printed in the question
+    // must never be defended. No tokens are spent and the daily allowance is not used.
+    const guard = core.explainGuard({ prompt: body.prompt, answer: body.answer, given: body.given });
+    if (guard.verdict === 'reference-wrong') {
+      let hidden = false;
+      try { if (Number.isInteger(Number(body.questionId)) && Number(body.questionId) > 0) hidden = bank.flagWrongAnswer(db, body.questionId); } catch (err) { console.error('[ai-flag]', err.message); }
+      console.warn('[ai-flag] reference answer fails its own equation: question', body.questionId || '(unsaved)', 'topic', body.topicId || '-', 'hidden', hidden);
+      const text = guard.givenSatisfies
+        ? 'Your answer checks out in the original equation, so the reference answer for this question looks wrong. The question has been flagged for review. Your answer is not counted against you.'
+        : 'The reference answer for this question does not satisfy the equation as printed, so it may contain an error. The question has been flagged for review. Try substituting your answer back into the original equation to check it.';
+      // ai_explanations.status only allows ok/error (SQLite cannot alter a CHECK in place), so a flag is an error row with a fixed marker.
+      logExplain('error', text, 'flagged-reference-wrong');
+      return send(res, 200, { flagged: true, text, remaining: Math.max(0, AI.dailyLimit - used) });
+    }
     try {
       const text = await ai.complete(AI, ai.TUTOR_SYSTEM, userText, { usage });
       q.aiBump.run(user.id, day);
