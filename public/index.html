@@ -408,6 +408,11 @@ details.help ul{margin:6px 0 0;padding-left:18px}
 .edge.up{stroke:var(--ink);stroke-width:2;stroke-opacity:1}
 .edge.down{stroke:var(--mark);stroke-width:2.2}
 .edge.dim{opacity:.2}
+.edge.trace{stroke:var(--accent);stroke-width:2;stroke-dasharray:6 5;stroke-opacity:1}
+.node.kidea .box{fill:var(--accent-soft);stroke:var(--accent);stroke-dasharray:5 4;stroke-width:2}
+.node.kidea .ul{fill:var(--accent)}
+.node.kidea.active .box{stroke-dasharray:none;stroke-width:2.5}
+.ki-fig{margin:4px 0 14px}.ki-fig svg{display:block;color:var(--ink)}.ki-fig figcaption{font-size:.86rem;color:var(--muted);margin-top:6px}
 .node{cursor:pointer;transition:opacity .15s}
 .node.dim{opacity:.42}
 .node .box{fill:var(--surface);stroke:var(--line);stroke-width:1.5}
@@ -830,7 +835,9 @@ window.MathJax={tex:{inlineMath:[['$','$'],['\\(','\\)']]},svg:{fontCache:'globa
 <script src="/vendor/ts-fsrs.umd.js"></script>
 <script src="/mastery.js"></script>
 <script src="/memory-map.js"></script>
+<script src="/graph-links.js"></script>
 <script src="/foundations.js"></script>
+<script src="/g9-nodes.js"></script>
 <script src="/session-plan.js"></script>
 <script src="/pace.js"></script>
 <script src="/review-history.js"></script>
@@ -872,7 +879,7 @@ const API={async req(method,url,body){
   if(!r.ok)throw Object.assign(new Error(j.error||'Something went wrong. Try again.'),{status:r.status});return j}};
 let USER=null;
 const BUILTIN_GENS={};SK.forEach(s=>{if(typeof s.gen==='function')BUILTIN_GENS[s.id]=s.gen});if(typeof CapsGen!=='undefined'&&CapsGen.GENERATORS){for(const[id,gen]of Object.entries(CapsGen.GENERATORS))BUILTIN_GENS[id]=gen}
-let CATALOG_LOADED=false,ENCOMPASS=[];
+let CATALOG_LOADED=false,ENCOMPASS=[],BELOW=[];
 function catView(){return {topics:SK,encompassing:ENCOMPASS,courseId:COURSE||'algebra'}}
 function applyCatalog(c){const units=Array.isArray(c.units)?c.units:[],topics=Array.isArray(c.topics)?c.topics:[];
   UNITS.length=0;UNITS.push(...units.map(u=>[u.id,u.name]));
@@ -880,7 +887,7 @@ function applyCatalog(c){const units=Array.isArray(c.units)?c.units:[],topics=Ar
   for(const t of topics)SK.push({...t,gen:BUILTIN_GENS[t.id]});
   for(const k of Object.keys(SKM))delete SKM[k];
   for(const s of SK)SKM[s.id]=s;
-  ENCOMPASS=Array.isArray(c.encompassing)?c.encompassing:[];
+  ENCOMPASS=Array.isArray(c.encompassing)?c.encompassing:[];BELOW=Array.isArray(c.below)?c.below:[];
   if(typeof resetAncestors==='function')resetAncestors();
   rebuildGraph()}
 let COURSE='algebra';try{COURSE=localStorage.getItem('togisumasu-course')||'algebra'}catch(e){}
@@ -927,7 +934,7 @@ const courseMastered=id=>Mastery.isCourseMastered(Store.data,id,catView());
 const isDue=id=>{const s=st(id);return s.lv>0&&!s.fix&&!missingPre(id).length&&s.due<=Date.now()};
 const needsRepair=id=>!!st(id).fix;
 const repairList=()=>SK.filter(s=>needsRepair(s.id));
-const unlocked=id=>SKM[id].pre.every(p=>courseMastered(p));
+const unlocked=id=>Mastery.lockingPre(Store.data,SKM[id]).every(p=>courseMastered(p));
 const stateOf=id=>{const s=st(id);return s.fix?'repair':(s.lv>0&&missingPre(id).length)?'held':isDue(id)?'due':s.lv>0?'mastered':s.a>0?'learning':'new'};
 const masteredIds=()=>Mastery.courseMasteredIds(Store.data,catView());
 const QUIZ_MIN=Mastery.DAILY.quiz.minMastered;
@@ -965,7 +972,7 @@ async function loadFresh(id){const S=Store.data.seen=Store.data.seen||{};const a
 const freshChains={};
 function fresh(id){const prev=freshChains[id]||Promise.resolve();const p=prev.catch(()=>{}).then(()=>loadFresh(id));freshChains[id]=p;return p}
 async function exampleQuestion(id){try{const q=await fetchQuestion(id,[]);cacheQuestion(id,q);return q}catch(e){if(!networkFailure(e))throw e;const c=cachedQuestions(id);if(c.length)return c[Math.floor(Math.random()*c.length)];if(SKM[id]&&typeof SKM[id].gen==='function')return SKM[id].gen();throw new Error('No example is available for this topic yet.')}}
-function record(id,ok,mode,extra){const before=Store.data;const out=Mastery.applyAnswer(Store.data,{id,ok,mode,now:Date.now(),ms:extra&&extra.ms,hint:!!(extra&&extra.hint),idk:!!(extra&&extra.idk),marks:extra&&extra.marks},catView());Store.data=out.progress;Store.data=jitNote(id,ok,mode,extra,before);Store.save();noteRefills(id,before,out);renderStats();return out.event}
+function record(id,ok,mode,extra){const before=Store.data;const out=Mastery.applyAnswer(Store.data,{id,ok,mode,now:Date.now(),ms:extra&&extra.ms,hint:!!(extra&&extra.hint),idk:!!(extra&&extra.idk),marks:extra&&extra.marks},catView());Store.data=out.progress;Store.data=jitNote(id,ok,mode,extra,before,out.event);Store.save();noteRefills(id,before,out);renderStats();return out.event}
 /* ---------- memory map (TOG-39): fill levels, visible implicit-review refills, goal paths ---------- */
 let REFILL={},RUN_REFILL={};
 const goalId=()=>{const g=MemoryMap.goalOf(Store.data,courseId());return g&&SKM[g]?g:null};
@@ -1491,18 +1498,19 @@ async function sessionStep(){if(sessBusy)return;qReviewI=-1;if(sess){sess.onKeyI
    Foundations below the course (Pythagoras, fractions, signs, area, ratio). Logic and data live in
    foundations.js; this is the screen. A probe of 2, then the Key idea card, then typed checks, then a
    fresh question on the topic that triggered it. Rule-based only: no tutor button, no model calls. */
-function jitNote(id,ok,mode,extra,before){if(!window.Foundations)return Store.data;try{const kp=Mastery.currentKp(before,id,catView());
-  return Foundations.noteAnswer(Store.data,{topicId:id,kp:kp?kp.position:0,ok,mode,now:Date.now(),q:extra&&extra.q,given:extra&&extra.given},catView()).progress}catch(e){console.warn('[jit]',e&&e.message);return Store.data}}
-function jitTask(reviews){if(!window.Foundations||!Store.data)return null;const now=Date.now();const m=Foundations.maybeFire(Store.data,now,catView());if(m.fired){Store.data=m.progress;Store.save()}return Foundations.task(Store.data,now,{reviews:!!reviews})}
+function jitView(){return {...catView(),below:BELOW}}
+function jitNote(id,ok,mode,extra,before,event){if(!window.Foundations)return Store.data;try{const kp=Mastery.questionKp(before,id,catView());
+  return Foundations.noteAnswer(Store.data,{topicId:id,kp:kp?kp.position:0,ok,mode,now:Date.now(),q:extra&&extra.q,given:extra&&extra.given,event},jitView()).progress}catch(e){console.warn('[jit]',e&&e.message);return Store.data}}
+function jitTask(reviews){if(!window.Foundations||!Store.data)return null;const now=Date.now();const m=Foundations.maybeFire(Store.data,now,jitView());if(m.fired){Store.data=m.progress;Store.save()}return Foundations.task(Store.data,now,{reviews:!!reviews})}
 function jitReturnItem(jt){if(!jt||jt.stage!=='return')return null;const fid=jt.fid;Store.data=Foundations.finishReturn(Store.data,Date.now());Store.save();
   if(!SKM[jt.from]||!access(jt.from).ok)return null;const x=st(jt.from);return {id:jt.from,kind:x.fix?'repair':x.lv>0?'mixed':'new',first:false,jitFrom:fid}}
 function jitBackHTML(fid,topicId){const F=Foundations.BY_ID[fid];if(!F||!SKM[topicId])return '';
   return `<div class="lock shore" style="margin-bottom:12px"><div class="eyebrow">Key idea</div><h3>Now use it</h3><p>Back to <b>${esc(SKM[topicId].name)}</b> with ${esc(F.name)} fresh. This is a new question, not the one you missed.</p></div>`}
 function jitCardHTML(F,o){o=o||{};const from=o.from&&SKM[o.from]?SKM[o.from].name:'';
+  const fig=F.fig?F.fig:(window.GeoAnim&&F.anims&&F.anims.length?GeoAnim.lessonFigure({anims:F.anims}):'');
   return `<section class="keyidea jit" id="jitCard"><div class="eyebrow">Key idea</div><h1>${esc(F.name)}</h1>${from?`<p class="jit-from">${o.read?'Added while you worked on':'This sits underneath'} ${esc(from)}.</p>`:''}
-   <div class="notes">${F.rule}<div class="jit-ex"><h3>Worked example</h3><p>${F.example.prompt}</p><ol class="steps">${F.example.steps.map(x=>`<li>${x}</li>`).join('')}</ol></div>
+   ${fig}<div class="notes">${F.rule}<div class="jit-ex"><h3>Worked example</h3><p>${F.example.prompt}</p><ol class="steps">${F.example.steps.map(x=>`<li>${x}</li>`).join('')}</ol></div>
    <div class="jit-mis"><h3>The classic mistake</h3><p><span class="wrong">${F.mistake.wrong}</span></p><p>${F.mistake.why}</p></div></div>
-   ${window.GeoAnim&&F.anims.length?GeoAnim.lessonFigure({anims:F.anims}):''}
    <div class="row keyidea-act">${o.read?'<button class="btn primary" type="button" data-act="home">Course map</button>':`<button class="btn primary" type="button" id="jitContinue">${esc(o.cta||'Try it')}</button>`}</div></section>`}
 function jitTrapWhy(q,given){if(given==null||typeof given!=='string')return null;try{const v=q.type==='set'?splitSet(given).map(x=>ev(parse(x),{})):ev(parse(given),{});return Foundations.trapFor(q,v)}catch(e){return null}}
 function mountJit(host,t,done){if(!t){done();return}const F=Foundations.BY_ID[t.fid];if(!F){done();return}const from=t.from&&SKM[t.from]?SKM[t.from].name:'';
@@ -1563,7 +1571,7 @@ function quizStep(){const host=$('#quizHost');if(!quiz){go({name:'home'});return
       list.querySelectorAll('[data-chain-del]').forEach(b=>b.onclick=()=>{chain.splice(+b.dataset.chainDel,1);drawChain()})};
     if(it.geom){drawChain();$('#paperAdd').onclick=()=>{if(chain.length<12){chain.push({statement:$('#paperStmt').value,reason:$('#paperReason').value});drawChain()}}}
     $('#paperSave').onclick=async()=>{if(it.geom&&!chain.length){chain.push({statement:$('#paperStmt').value,reason:$('#paperReason').value});drawChain();const n=$('#paperPending');if(n)n.hidden=false}const given=it.geom?chain.slice():$('#paperIn').value;const btn=$('#paperSave');btn.disabled=true;
-      try{const r=await API.req('POST','/api/quiz/mark',{nodeId:it.id,answer:given});it.ok=!!r.ok;it.why=r.why||null;it.given=it.geom?given.map(s=>{const st=it.geom.statements.find(x=>x.id===s.statement),rs=it.geom.reasons.find(x=>x.id===s.reason);return plainTex(st?st.text:'')+' ('+plainTex(rs?rs.text:'')+')'}).join('; '):given;it.answer=r.answer||null;it.solution=r.solution||null;it.pending=false;if(it.topics&&it.topics[0])record(it.topics[0],it.ok,'nsc',{marks:it.marks})}
+      try{const r=await API.req('POST','/api/quiz/mark',{nodeId:it.id,answer:given});it.ok=!!r.ok;it.why=r.why||null;it.given=it.geom?given.map(s=>{const st=it.geom.statements.find(x=>x.id===s.statement),rs=it.geom.reasons.find(x=>x.id===s.reason);return plainTex(st?st.text:'')+' ('+plainTex(rs?rs.text:'')+')'}).join('; '):given;it.answer=r.answer||null;it.solution=r.solution||null;it.pending=false;if(it.topics&&it.topics[0])record(it.topics[0],it.ok,'nsc',{marks:it.marks,q:{key:'nsc:'+it.id,gaps:it.gaps||[]}})}
       catch(e){it.pending=true;it.given=given;it.ok=null}
       quiz.i++;quizStep();window.scrollTo(0,0)};
     return}
@@ -1628,7 +1636,19 @@ function graphSVG(){const {xy,NW,NH,W,H,cols,CW,PAD}=LAYOUT,rec=recommended();co
      <text x="${x+15}" y="${y+NH/2+4}" class="ul" text-anchor="middle">${esc(unitLabel(s.unit))}</text><line x1="${x+28}" y1="${y+8}" x2="${x+28}" y2="${y+NH-8}" class="sep"/>
      ${L.map((t,i)=>`<text x="${x+36}" y="${ty[i]}" class="lbl">${esc(t)}</text>`).join('')}${ring}${gid===s.id?`<text x="${x+2}" y="${y-5}" class="goaltag">★ Goal</text>`:''}${k==='next'?`<text x="${x+NW-8}" y="${y-5}" text-anchor="end" class="nexttag">UP NEXT</text>`:''}${jitNodeTag(s.id,x,y)}</g>`}
   const mk=(id,c)=>`<marker id="${id}" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="${c}"/></marker>`;
-  return `<svg id="gsvg" viewBox="0 0 ${W} ${H}" width="${W*G.zoom}" height="${H*G.zoom}" role="img" aria-label="Topic dependency graph"><defs>${mk('ar','var(--edge)')}${mk('aru','var(--accent)')}${mk('ard','var(--mark)')}</defs>${hdr}<g>${e}</g><g>${n}</g></svg>`}
+  const tr=traceBandSVG();const H2=H+(tr?tr.h:0);
+  return `<svg id="gsvg" viewBox="0 0 ${W} ${H2}" width="${W*G.zoom}" height="${H2*G.zoom}" role="img" aria-label="Topic dependency graph"><defs>${mk('ar','var(--edge)')}${mk('aru','var(--accent)')}${mk('ard','var(--mark)')}${mk('ark','var(--accent)')}</defs>${hdr}<g>${e}</g><g>${n}</g>${tr?tr.svg:''}</svg>`}
+/* TOG-53: while a Key idea is active, the map shows it in a band under the course, with the path the
+   trace took: dashed arrows from the Key idea (and any Key idea it came through) up to the topic
+   where the misses happened. Learners see "Key idea", never a grade. */
+function traceBandSVG(){const t=window.Foundations&&Store.data?Foundations.activeTrace(Store.data):null;if(!t||!t.path||t.path.length<2)return null;
+  const {xy,NW,NH,W,H,CW}=LAYOUT;const top=t.path[0];if(!xy[top])return null;const below=t.path.slice(1);const y=H+26;let s=`<text x="${xy[top].x}" y="${y+NH+18}" class="gcol">Key idea under ${esc(SKM[top].name)}</text>`;
+  const pos=below.map((id,i)=>{let x=xy[top].x+i*CW;if(x+NW>W)x=Math.max(0,xy[top].x-(i)*CW);return {id,x,y}});
+  const chain=[{id:top,x:xy[top].x,y:xy[top].y},...pos];
+  for(let i=chain.length-1;i>0;i--){const a=chain[i],b=chain[i-1];const x1=a.x+NW/2,y1=a.y,x2=b.x+NW/2,y2=b.y+NH+6;s+=`<path class="edge trace" d="M${x1},${y1} C${x1},${(y1+y2)/2} ${x2},${(y1+y2)/2} ${x2},${y2}" marker-end="url(#ark)"/>`}
+  for(const p of pos){const F=Foundations.BY_ID[p.id];const L=lines(F?F.name:p.id);const ty=L.length===1?[p.y+NH/2+4]:[p.y+NH/2-4,p.y+NH/2+11];const act=p.id===t.fid;
+    s+=`<g class="node kidea${act?' active':''}" data-keyidea="${p.id}" tabindex="0" role="button" aria-label="Key idea: ${esc(F?F.name:p.id)}${act?', working on it now':''}"><title>Key idea: ${esc(F?F.name:p.id)}</title><rect x="${p.x}" y="${p.y}" width="${NW}" height="${NH}" rx="8" class="box"/><text x="${p.x+15}" y="${p.y+NH/2+4}" class="ul" text-anchor="middle">◆</text><line x1="${p.x+28}" y1="${p.y+8}" x2="${p.x+28}" y2="${p.y+NH-8}" class="sep"/>${L.map((l,i)=>`<text x="${p.x+36}" y="${ty[i]}" class="lbl">${esc(l)}</text>`).join('')}${act?`<text x="${p.x+NW-8}" y="${p.y-5}" text-anchor="end" class="nexttag">KEY IDEA</text>`:''}</g>`}
+  return {svg:s,h:NH+64}}
 function detailHTML(){if(!G.sel)return `<p class="gempty">${G.unit?`Showing unit ${G.unit}. Tap it again to clear.`:'Select a topic to see what it builds on and what it leads to.'}</p>`;
   const s=SKM[G.sel],k=nodeState(s.id,recommended());const R=related(s.id);const lk=ids=>ids.length?ids.map(i=>`<button type="button" class="linkish" data-gsel="${i}">${esc(SKM[i].name)}</button>`).join(''):'<span class="none">Nothing. This is a starting point.</span>';
   const label={mastered:'Mastered',due:'Review due',repair:'Needs repair',held:missingPre(s.id).length?('Needs '+missingPre(s.id).map(p=>SKM[p]?SKM[p].name:p).join(' and ')):'Needs a prerequisite',learning:'Learning',next:'Up next',open:'Ready to start',locked:'Locked'}[k];

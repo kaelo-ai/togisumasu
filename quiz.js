@@ -11,6 +11,7 @@ const catalog = require('./catalog.js');
 const bank = require('./questions.js');
 const diagrams = require('./diagrams.js');
 const coverage = require('./coverage.js');
+const prereqTags = require('./prereq-tags.js');
 
 function escapeHtml(value) {
   return String(value == null ? '' : value)
@@ -236,6 +237,9 @@ function paperItem(db, leaf) {
     number: leaf.number,
     marks: leaf.marks,
     topics: leaf.topics,
+    // Key ideas below the course this part relies on (offline tags, D3): a miss counts
+    // as gap evidence for these only.
+    gaps: prereqTags.gapsForNode(leaf.id),
     answerType: leaf.answerType,
     form: leaf.form || null,
     hint: (leaf.form && core.HINTS[leaf.form]) || null,
@@ -408,6 +412,7 @@ function examPaper(db, paperId) {
         topic: leaf.caps_topic || 'other',
         html,
         topics: nsc.topicsForNode(db, leaf.id),
+        gaps: prereqTags.gapsForNode(leaf.id),
         servable: !!key,
         checkable,
         form: kind,
@@ -472,6 +477,8 @@ function markExam(db, paperId, answers) {
       memoNotes: question.memoNotes,
       // Course topics this part counts for (via its skills), for exam -> mastery evidence.
       topics: nsc.topicsForNode(db, question.id),
+      // Key ideas this part relies on, for gap evidence (tagged parts only, D3).
+      gaps: prereqTags.gapsForNode(question.id),
     };
   });
 }

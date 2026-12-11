@@ -169,7 +169,7 @@ function daily(cache, key, now, compute) {
    mastered | partial (started, or in repair) | next | held (mastered, needs a prerequisite) | todo */
 function topicStates(progress, catalog, nextId) {
   const cat = asCatalog(catalog), out = [];
-  const ready = id => (M.indexCatalog(cat).byId[id] || { pre: [] }).pre.every(p => M.isCourseMastered(progress, p, cat));
+  const ready = id => M.lockingPre(progress || {}, M.indexCatalog(cat).byId[id] || { pre: [] }).every(p => M.isCourseMastered(progress, p, cat));
   let next = nextId && cat.topics.some(t => t.id === nextId) ? nextId : null;
   for (const t of cat.topics) {
     const s = M.skillOf(progress || {}, t.id);

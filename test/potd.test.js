@@ -268,7 +268,7 @@ server.listen(0, async () => {
   await t('potd.js requires only the question-bank readers, and its routes never mention the tutor', () => {
     const src = fs.readFileSync(path.join(ROOT, 'potd.js'), 'utf8');
     const reqs = [...src.matchAll(/require\('([^']+)'\)/g)].map(m => m[1]).sort();
-    assert.deepEqual(reqs, ['./catalog.js', './coverage.js', './keys.js', './nsc.js', './public/core.js', './quiz.js', 'node:crypto']);
+    assert.deepEqual(reqs, ['./catalog.js', './coverage.js', './keys.js', './nsc.js', './prereq-tags.js', './public/core.js', './quiz.js', 'node:crypto']);
     assert.ok(!/\b(fetch|XMLHttpRequest|https?:\/\/|tutor|complete\()/i.test(src.replace(/^\/\/.*$/gm, '')), 'no network or tutor calls in potd.js');
     const keysSrc = fs.readFileSync(path.join(ROOT, 'keys.js'), 'utf8');
     assert.ok(!/^\s*(const|let|var)\s+\w+\s*=\s*require\('\.\/ai\.js'\)/m.test(keysSrc), 'keys.js must load ai.js lazily');

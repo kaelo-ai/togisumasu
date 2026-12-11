@@ -70,7 +70,8 @@ const MAP = { NW: 150, NH: 52, GAPX: 10, GAPY: 48, PAD: 8, TOP: 16, LANE: 12 };
 // row, so no arrow ever crosses a topic box. Every topic sits at (x, y) with size NW by NH;
 // arrows leave a box's bottom and enter the next one's top. avail is the width in px to use.
 function layout(nodes, avail) {
-  const { NW, NH, GAPX, GAPY, PAD, TOP, LANE } = MAP;
+  const { NW, NH, GAPX, GAPY, PAD, TOP } = MAP;
+  let LANE = MAP.LANE;                                   // narrowed below when a one-topic row has many lanes
   const maxW = Math.max(avail, NW + 2 * PAD);
   const rowW = (real, lanes) => 2 * PAD + real * NW + lanes * LANE + (real + lanes - 1) * GAPX;
   const perRow = Math.max(1, Math.floor((Math.max(avail, NW) - 2 * PAD + GAPX) / (NW + GAPX)));
@@ -108,6 +109,12 @@ function layout(nodes, avail) {
     const over = rows.findIndex(r => r.real.length > 1 && rowW(r.real.length, r.lanes.length) > maxW);
     if (over < 0) break;
     cap[rows[over].layer] = rows[over].real.length - 1;
+  }
+  // A row that cannot wrap (one topic) but still overflows gets narrower lanes (min 2 px).
+  for (const r of rows) {
+    if (!r.lanes.length || rowW(r.real.length, r.lanes.length) <= maxW) continue;
+    const room = maxW - 2 * PAD - r.real.length * NW - (r.real.length + r.lanes.length - 1) * GAPX;
+    LANE = Math.max(2, Math.min(LANE, Math.floor(room / r.lanes.length)));
   }
   // Order each row by where its arrows come from, then pack it centred.
   const items = rows.map(r => [...r.real.map(id => ({ id, w: NW })), ...r.lanes.map(src => ({ lane: src, w: LANE }))]);

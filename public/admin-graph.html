@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Engine graph · Admin · Togisumasu</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23111'/%3E%3Ctext x='16' y='23' font-size='20' text-anchor='middle' fill='%23fff' font-family='sans-serif'%3E%E7%A0%94%3C/text%3E%3C/svg%3E">
+<script>try{var t=localStorage.getItem('togisumasu-theme');document.documentElement.dataset.theme=(t==='dark'||t==='light')?t:(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(e){}</script>
+<!-- Maths in the node panel uses the same MathJax build as the rest of the app; the graph itself is plain local SVG. -->
+<script>window.MathJax={tex:{inlineMath:[['$','$'],['\\(','\\)']]},svg:{fontCache:'global'},options:{enableMenu:false},startup:{typeset:false}};</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.js" async></script>
+<style>
+:root{
+  --bg:#FFFFFF;--surface:#FFFFFF;--ink:#111111;--muted:#5E5E5E;--line:#D6D6D6;--grid:#F1F1F1;
+  --accent:#111111;--accent-ink:#FFFFFF;--accent-soft:#EDEDED;--mark:#E0A800;--mark-soft:#FBF1D0;
+  --good:#1C7F52;--good-soft:#E1F3EA;--bad:#B8362D;--bad-soft:#F9E5E3;--r:10px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0E131A;--surface:#161D27;--ink:#E5EAF1;--muted:#97A3B5;--line:#2A3441;--grid:#1D2531;
+  --accent:#8AA2FF;--accent-ink:#0E131A;--accent-soft:#1F2A4A;--mark:#E5B73A;--mark-soft:#3A3219;
+  --good:#52C790;--good-soft:#15332A;--bad:#F2786D;--bad-soft:#3B1D1C;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0E131A;--surface:#161D27;--ink:#E5EAF1;--muted:#97A3B5;--line:#2A3441;--grid:#1D2531;
+  --accent:#8AA2FF;--accent-ink:#0E131A;--accent-soft:#1F2A4A;--mark:#E5B73A;--mark-soft:#3A3219;
+  --good:#52C790;--good-soft:#15332A;--bad:#F2786D;--bad-soft:#3B1D1C;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 "IBM Plex Sans","Segoe UI",system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased;display:flex;flex-direction:column;overflow:hidden}
+a{color:var(--accent)}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+:root{--pre:#2B3440;--sup:#2F7FBF;--trace:#C2187A;--kidea:#7A4FB5;--ga1:#D99A00;--ga2:#3B7DDD;--ga3:#1F9D63;--ga4:#9A5BC6}
+:root[data-theme="dark"]{--pre:#C9D3E0;--sup:#6FB3F0;--trace:#FF5FB0;--kidea:#B79BFF}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:8px 14px;border-bottom:1px solid var(--line);background:var(--surface)}
+.brand{display:flex;align-items:center;gap:8px;font-weight:700;text-decoration:none;color:var(--ink)}
+.brand .glyph{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:7px;background:var(--accent);color:var(--accent-ink)}
+.top h1{font-size:1rem;margin:0}
+.top .muted,.muted{color:var(--muted)}
+.spacer{margin-left:auto}
+.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 14px;border-bottom:1px solid var(--line);background:var(--bg)}
+.bar fieldset{border:0;margin:0;padding:0;display:flex;gap:8px;align-items:center}
+.bar legend{float:left;margin-right:6px;font-size:.74rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.bar label{display:inline-flex;gap:4px;align-items:center;white-space:nowrap}
+.bar select,.bar input[type=search]{border:1px solid var(--line);border-radius:7px;background:var(--surface);padding:5px 8px;max-width:220px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:7px;border:1px solid var(--line);background:var(--surface);padding:5px 10px;font-weight:600;cursor:pointer}
+.btn:hover{border-color:var(--muted)}
+.btn.sm{padding:3px 8px;font-size:.86rem}
+.main{flex:1;display:flex;min-height:0;position:relative}
+#stage{flex:1;position:relative;min-width:0;background:var(--bg);overflow:hidden}
+#graph{width:100%;height:100%;display:block;cursor:grab;touch-action:none;user-select:none}
+#graph.drag{cursor:grabbing}
+.zoom{position:absolute;right:12px;bottom:12px;display:flex;flex-direction:column;gap:6px}
+.legend{position:absolute;left:12px;bottom:12px;background:color-mix(in srgb,var(--surface) 92%,transparent);border:1px solid var(--line);border-radius:9px;padding:8px 10px;font-size:.8rem;display:grid;grid-template-columns:auto 1fr;gap:3px 8px;align-items:center;max-width:300px}
+.legend svg{width:34px;height:12px;display:block;overflow:visible}
+.legend .sw{width:14px;height:12px;border-radius:3px;border:1px solid var(--line)}
+.status{position:absolute;left:12px;top:10px;font-size:.84rem;color:var(--muted);background:color-mix(in srgb,var(--bg) 85%,transparent);padding:2px 6px;border-radius:6px}
+#panel{width:390px;max-width:100%;border-left:1px solid var(--line);background:var(--surface);overflow:auto;padding:14px 16px 40px}
+#panel[hidden]{display:none}
+#panel h2{font-size:1.15rem;margin:2px 0 4px}
+#panel h3{font-size:.78rem;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin:16px 0 6px}
+#panel .close{float:right}
+#panel dl{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;margin:8px 0}
+#panel dt{color:var(--muted)}#panel dd{margin:0}
+#panel ul{margin:0;padding-left:18px}#panel li{margin:2px 0}
+#panel .chip{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:0 7px;font-size:.78rem;margin:0 4px 4px 0;background:var(--bg)}
+#panel .chip.pre{border-color:var(--pre)}#panel .chip.sup{border-color:var(--sup);border-style:dashed}
+#panel a.nl{cursor:pointer;text-decoration:underline dotted}
+#panel .card{background:var(--accent-soft);border-radius:10px;padding:10px 12px;margin-top:6px}
+#panel .card .short{font-weight:600;margin:0 0 6px}
+#panel .card h4{margin:10px 0 4px;font-size:.9rem}
+#panel .parts{max-height:220px;overflow:auto;font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:.8rem}
+#panel .why{color:var(--muted)}
+#panel .gap{display:flex;justify-content:space-between;gap:8px}
+.meter{height:6px;border-radius:3px;background:var(--grid);overflow:hidden;margin:2px 0 6px}.meter i{display:block;height:100%;background:var(--trace)}
+/* graph */
+.lane-bg{fill:var(--grid)}
+.lane-t{font:700 30px "IBM Plex Sans",system-ui,sans-serif;fill:var(--ink)}
+.unit-t{font:600 12px "IBM Plex Sans",system-ui,sans-serif;fill:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+.edge{fill:none;stroke-width:1.3}
+.edge.pre{stroke:var(--pre);stroke-opacity:.5}
+.edge.sup{stroke:var(--sup);stroke-dasharray:5 4}
+.edge.kp{stroke-dasharray:1.5 3.5;stroke-width:2}
+.edge.dim{stroke-opacity:.06!important}
+.edge.hot{stroke-opacity:1!important;stroke-width:2.2}
+.edge.trace{stroke:var(--trace)!important;stroke-opacity:1!important;stroke-width:3.2;stroke-dasharray:none}
+.node rect{fill:var(--surface);stroke:var(--line);stroke-width:1.2;rx:7}
+.node.hiddenk rect{stroke:var(--kidea);stroke-dasharray:4 3;fill:color-mix(in srgb,var(--kidea) 7%,var(--surface))}
+.node text{font:500 11.5px "IBM Plex Sans",system-ui,sans-serif;fill:var(--ink);pointer-events:none}
+.node .gr{font:600 9.5px ui-monospace,Menlo,monospace;fill:var(--muted)}
+.node{cursor:pointer}
+.node:hover rect{stroke:var(--ink)}
+.node.sel rect{stroke:var(--ink);stroke-width:2.6}
+.node.match rect{stroke:var(--mark);stroke-width:3}
+.node.dim{opacity:.16}
+.node.off rect{stroke:var(--bad);stroke-dasharray:3 2}
+.node.st-mastered rect{fill:var(--good-soft);stroke:var(--good)}
+.node.st-due rect{fill:var(--mark-soft);stroke:var(--mark)}
+.node.st-repair rect{fill:var(--bad-soft);stroke:var(--bad)}
+.node.st-progress rect{fill:color-mix(in srgb,var(--sup) 14%,var(--surface));stroke:var(--sup)}
+.node.st-locked rect{fill:var(--grid);stroke:var(--line)}
+.node.st-locked text{fill:var(--muted)}
+.node.st-passed rect{fill:var(--good-soft);stroke:var(--good);stroke-dasharray:4 3}
+.node.st-active rect,.node.traced rect{stroke:var(--trace);stroke-width:3;fill:color-mix(in srgb,var(--trace) 10%,var(--surface))}
+.node g.badge rect{fill:var(--trace);stroke:none;rx:7}.node g.badge text{fill:#fff;font:700 10px ui-monospace,Menlo,monospace}
+.node g.badge.low rect{fill:color-mix(in srgb,var(--trace) 55%,#777)}
+@media (max-width:760px){#panel{position:absolute;inset:auto 0 0 0;width:auto;height:58%;border-left:0;border-top:1px solid var(--line);box-shadow:0 -8px 24px rgba(0,0,0,.12);z-index:3}.legend{display:none}}
+/* GeoAnim figures in Key idea cards: the same rules as index.html (keep in step). */
+.ga-grid{stroke:currentColor;stroke-opacity:.13;stroke-width:1}
+.ga-n{fill:var(--muted);font-family:var(--f-mono,ui-monospace,monospace)}
+.ga-lb{fill:var(--ink);font-weight:600}
+.ga-ln.ga-dash.ga-f{stroke:var(--muted);stroke-width:1.8}
+.ki-fig{margin:4px 0 14px}.ki-fig svg{display:block;color:var(--ink)}.ki-fig figcaption{font-size:.86rem;color:var(--muted);margin-top:6px}
+.ganims{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin:6px 0 14px}
+.ganim{margin:0;padding:10px var(--space-sm) var(--space-sm);border:1px solid var(--paper-line,var(--line));border-radius:10px;background:var(--paper-input,var(--surface))}
+.ganim .ga-svg{display:block;width:100%;height:auto;max-height:250px;color:var(--paper-ink,var(--ink));touch-action:pan-y}
+.ga-ln{stroke:currentColor;stroke-width:1.6;stroke-linecap:round}.ga-ln.ga-dash{stroke-dasharray:5 4}.ga-ln.ga-hot{stroke:var(--ga2);stroke-width:2}
+.ga-mk{fill:none;stroke:currentColor;stroke-width:1.4;stroke-linejoin:round;stroke-linecap:round}
+.ga-dot{fill:currentColor}
+.ga-w{stroke:none;fill-opacity:.3}.ga-arc{fill:none;stroke-width:1.6}
+.ga-c1{fill:var(--ga1)}.ga-c2{fill:var(--ga2)}.ga-c3{fill:var(--ga3)}.ga-c4{fill:var(--ga4)}
+.ga-s1{stroke:var(--ga1)}.ga-s2{stroke:var(--ga2)}.ga-s3{stroke:var(--ga3)}.ga-s4{stroke:var(--ga4)}
+.ga-face{fill:currentColor;fill-opacity:.05;stroke:none}.ga-face.back{fill-opacity:.12}
+.ga-ln.ga-k1{stroke:var(--ga1);stroke-width:2.6}.ga-ln.ga-k2{stroke:var(--ga2);stroke-width:2.6}.ga-ln.ga-k3{stroke:var(--ga3);stroke-width:2.6}.ga-ln.ga-k4{stroke:var(--ga4);stroke-width:2.6}
+.ga-t,.ga-pt,.ga-read,.ga-big{fill:currentColor;paint-order:stroke;stroke:var(--paper-input,var(--surface));stroke-width:3px;stroke-linejoin:round}
+.ga-t{font:600 12px var(--f-body)}.ga-pt{font:italic 14px var(--f-body)}.ga-read{font:600 12.5px var(--f-mono);font-variant-numeric:tabular-nums}.ga-big{font:700 15px var(--f-mono)}.ga-par{stroke:currentColor;stroke-width:1.55;stroke-linecap:round;fill:none}
+.ga-cap{font-size:.88rem;line-height:1.4;margin:6px 0 var(--space-xs);min-height:2.8em;color:var(--paper-ink,var(--ink))}
+.ga-bar{display:flex;align-items:center;gap:6px}
+.ga-bar .ga-play{min-width:74px}.ga-bar .ga-prev,.ga-bar .ga-next{min-width:36px;padding:0 var(--space-xs);font-size:1.1rem}
+.ga-scrub{flex:1;min-width:60px;accent-color:var(--paper-ink,var(--ink));height:28px}
+/* interactive scenes: draggable points (geo-anim-gr12.js) */
+.ga-live .ga-svg{max-height:300px}
+.ga-h{cursor:grab;touch-action:none;outline:none}.ga-h.is-drag{cursor:grabbing}
+.ga-hhit{fill:transparent}.ga-hcore{fill:var(--ga2)}
+.ga-hring{fill:var(--ga2);fill-opacity:.14;stroke:var(--ga2);stroke-width:1.5;transform-box:fill-box;transform-origin:center;animation:ga-pulse 1.8s ease-in-out infinite}
+.ga-live.is-touched .ga-hring,.ga-h.is-drag .ga-hring{animation:none}
+.ga-h:hover .ga-hring,.ga-h.is-drag .ga-hring{fill-opacity:.24}
+.ga-h:focus-visible .ga-hring{stroke-width:2.6;stroke:var(--paper-ink,var(--ink));animation:none}
+@keyframes ga-pulse{0%,100%{transform:scale(1);stroke-opacity:.9}50%{transform:scale(1.28);stroke-opacity:.35}}
+@media (prefers-reduced-motion:reduce){.ga-hring{animation:none}}
+.ga-circ{fill:none}.ga-ln.ga-chord{stroke-width:2}.ga-flap{stroke:none}.ga-len{font-variant-numeric:tabular-nums}
+
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/admin.html"><span class="glyph" aria-hidden="true">研</span>Admin</a>
+  <h1>Engine graph</h1>
+  <span class="muted" id="counts"></span>
+  <span class="spacer"></span>
+  <form id="who" class="bar" style="padding:0;border:0;background:none" autocomplete="off">
+    <label>Learner <input type="search" id="userQ" placeholder="name or email" aria-label="Find a learner"></label>
+    <select id="userSel" aria-label="Learner"><option value="">No overlay</option></select>
+    <select id="overlayCourse" aria-label="Course for the overlay"></select>
+  </form>
+</header>
+<div class="bar" id="filters">
+  <fieldset id="grades"><legend>Grade</legend></fieldset>
+  <label>Unit <select id="unitSel"><option value="">All units</option></select></label>
+  <label>Course <select id="courseSel"><option value="">Whole graph</option></select></label>
+  <fieldset><legend>Links</legend>
+    <label><input type="checkbox" id="kPre" checked> pre (locks)</label>
+    <label><input type="checkbox" id="kSup" checked> support</label>
+    <label><input type="checkbox" id="kKp" checked> KP support</label>
+  </fieldset>
+  <label><input type="search" id="find" placeholder="Search name or id" aria-label="Search nodes"></label>
+  <span class="muted" id="courseNote"></span>
+</div>
+<div class="main">
+  <div id="stage" aria-label="Graph of every topic and Key idea">
+    <div class="status" id="status">Loading the graph…</div>
+    <div class="zoom"><button class="btn sm" id="zIn" type="button" aria-label="Zoom in">+</button><button class="btn sm" id="zOut" type="button" aria-label="Zoom out">−</button><button class="btn sm" id="zFit" type="button">Fit</button></div>
+    <div class="legend" id="legend"></div>
+  </div>
+  <aside id="panel" hidden aria-live="polite"></aside>
+</div>
+<script src="/core.js"></script>
+<script src="/geo-anim.js"></script>
+<script src="/geo-anim-keyideas.js"></script>
+<script src="/graph-links.js"></script>
+<script src="/foundations.js"></script>
+<script src="/g9-nodes.js"></script>
+<script src="/admin-graph.js"></script>
+</body>
+</html>

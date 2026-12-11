@@ -494,6 +494,9 @@ function prereqsOf(topic) {
 function keyPrereqsOf(topic, kpIndex) {
   const kps = stagedKps(topic);
   const kp = kps[kpIndex];
+  // The knowledge point's key prerequisite sits below the course (a Grade 9 Key idea): there is no
+  // course topic to shore up; gap tracing (foundations.js) handles it instead.
+  if (kp && kp.keyBelow) return [];
   if (kp && kp.keyPrereq) return [String(kp.keyPrereq)];
   if (topic && Array.isArray(topic.keyPrereqs) && topic.keyPrereqs.length) {
     return topic.keyPrereqs.map(String);
@@ -883,6 +886,21 @@ function emptyQuiz() {
   return { recent: [], last: 0, hist: [] };
 }
 
+/* The prerequisites that lock a topic for this learner (TOG-53, decision D5).
+   A graph fix can add a prerequisite to a topic (`topic.preNew` lists the edges added since the
+   learner's graph). A new edge applies to topics the learner has not started yet. A topic the
+   learner has already started, placed out of or mastered keeps its old prerequisites, so no
+   mastered topic is ever relocked and no work in progress disappears. Support links never lock. */
+function startedTopic(skill) {
+  return !!(skill.lv > 0 || skill.a > 0 || skill.fix || skill.placed || skill.kp > 0 || skill.last > 0);
+}
+function lockingPre(progress, topic) {
+  const pre = (topic && Array.isArray(topic.pre)) ? topic.pre : [];
+  const fresh = topic && Array.isArray(topic.preNew) ? topic.preNew : [];
+  if (!fresh.length || !startedTopic(skillOf(progress || {}, topic.id))) return pre;
+  return pre.filter(p => !fresh.includes(p));
+}
+
 function missingCoursePrereqs(progress, topicId, catalog) {
   const byId = indexCatalog(catalog).byId;
   const topic = byId[topicId];
@@ -894,9 +912,9 @@ function missingCoursePrereqs(progress, topicId, catalog) {
     const skill = skillOf(progress, id);
     if (skill.lv <= 0 || skill.fix) return false;
     if (!node) return true;
-    return (node.pre || []).every(p => mastered(p, seen));
+    return lockingPre(progress, node).every(p => mastered(p, seen));
   };
-  return (topic.pre || []).filter(p => !mastered(p, new Set()));
+  return lockingPre(progress, topic).filter(p => !mastered(p, new Set()));
 }
 
 function isCourseMastered(progress, topicId, catalog) {
@@ -1701,7 +1719,7 @@ const Mastery = {
   applyAnswer, markExampleSeen, exampleDue, currentKp, questionKp,
   tagCore, xpKind, taskKey, taskXp, completeTask, completeQuiz, flushSets, resetTask, addXp, canDeferQuiz, noteQuizDue, deferQuiz, clearQuizDefer, mustTakeQuiz, pickRecommended, pickRecommendedFor, goalScopeIds, overdueRatio, isOpenForNew, pickNextTask, intervalMs,
   QUIZ_COURSE_DEFAULT, emptyQuiz, quizState, writeQuizState, markQuizRecent, quizIsDue,
-  missingCoursePrereqs, isCourseMastered, courseMasteredIds, courseAnswerStats, holdingPrereqIds,
+  lockingPre, startedTopic, missingCoursePrereqs, isCourseMastered, courseMasteredIds, courseAnswerStats, holdingPrereqIds,
   easeOf, clampEase, adjustEase, recentRate, rateBelow, pushRecent,
   FSRS_CFG, FSRS_PARAMS, intervalPerStability, RATING, FSTATE, REVLOG_FIELDS, REVLOG_KIND, fsOf, toCard, fromCard, retrievability, stabilityOf, fsrsReview, ratingFor, partialReview, logReview, revlogRow, revlogObject, migrateProgress, legacyDifficulty,
   startPlacement, nextPlacementTopic, applyPlacementAnswer, finalizePlacement, classifyPlacement, placementState, unit0Graph,

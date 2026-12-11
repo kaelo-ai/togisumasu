@@ -146,8 +146,8 @@ const CAPS_KPS = {
     { name: 'A two-way table', keyPrereq: 'dep-indep' },
   ],
   'counting': [
-    { name: 'The fundamental counting principle', keyPrereq: 'venn' },
-    { name: 'Arrangements and $n!$', keyPrereq: 'venn' },
+    { name: 'The fundamental counting principle', keyPrereq: null },
+    { name: 'Arrangements and $n!$', keyPrereq: null },
   ],
   'word-arrangements': [
     { name: 'Distinct letters', keyPrereq: 'counting' },
@@ -185,8 +185,11 @@ const CAPS_KPS = {
   ],
   'midpoint-distance': [
     { name: 'The midpoint of a segment', keyPrereq: 'lines' },
-    { name: 'The distance between two points', keyPrereq: 'lines' },
-    { name: 'Area of a triangle or parallelogram from coordinates', keyPrereq: 'lines' },
+    // TOG-53 (audit H4, P11): the distance formula is Pythagoras and the area KP is an area
+    // formula. Both key prerequisites sit below the course, in the Grade 9 layer, so a miss
+    // there is traced to the Key idea instead of shoring up an unrelated topic (lines).
+    { name: 'The distance between two points', keyPrereq: 'g9-pythagoras' },
+    { name: 'Area of a triangle or parallelogram from coordinates', keyPrereq: 'g9-area-perimeter' },
   ],
   'inclination': [
     { name: 'Inclination from a gradient', keyPrereq: 'lines' },
@@ -206,8 +209,8 @@ const CAPS_KPS = {
     { name: '$r^2$ from a diameter', keyPrereq: 'circles' },
   ],
   'area-rule': [
-    { name: 'Area from two sides and the included angle', keyPrereq: 'oblique' },
-    { name: 'Find a side from the area', keyPrereq: 'oblique' },
+    { name: 'Area from two sides and the included angle', keyPrereq: 'right-tri' },
+    { name: 'Find a side from the area', keyPrereq: 'right-tri' },
   ],
   'trig-graphs-deg': [
     { name: 'Amplitude and period of a sine graph', keyPrereq: 'special-angles' },
@@ -216,12 +219,12 @@ const CAPS_KPS = {
   'reduction': [
     { name: 'Reduction to an acute angle', keyPrereq: 'special-angles' },
     { name: 'Sine and cosine of a negative angle', keyPrereq: 'special-angles' },
-    { name: 'Ratios from a point $P(x;y)$', keyPrereq: 'special-angles' },
+    { name: 'Ratios from a point $P(x;y)$', keyPrereq: 'g9-pythagoras' },
   ],
   'general-solution': [
     { name: 'General solution of a basic trig equation', keyPrereq: 'reduction' },
     { name: 'A cosine equation in the second and third quadrants', keyPrereq: 'reduction' },
-    { name: 'Factorise, then solve each factor', keyPrereq: 'reduction' },
+    { name: 'Factorise, then solve each factor', keyPrereq: 'double-angle' },
   ],
   'graph-intersections': [
     { name: 'Where $y=\\sin x$ meets a horizontal line', keyPrereq: 'general-solution' },
@@ -252,7 +255,7 @@ const CAPS_KPS = {
     { name: 'The line from the centre to the midpoint of a chord', keyPrereq: 'euc-revision' },
   ],
   'euc-cyclic': [
-    { name: 'The angle at the centre', keyPrereq: 'euc-chords' },
+    { name: 'The angle at the centre', keyPrereq: 'euc-revision' },
     { name: 'Opposite angles of a cyclic quadrilateral', keyPrereq: 'euc-chords' },
   ],
   'euc-tan-chord': [

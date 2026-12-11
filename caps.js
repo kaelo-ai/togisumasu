@@ -79,18 +79,18 @@ const TOPICS = [
   { id: 'literal', unit: 'c0', existing: true },
   { id: 'linear-ineq', unit: 'c0', existing: true },
   { id: 'systems', unit: 'c0', existing: true },
-  { id: 'seq-linear', unit: 'c0', name: 'Linear sequences', pre: [],
+  { id: 'seq-linear', unit: 'c0', name: 'Linear sequences', pre: ['linear-eq'],
     notes: p('A linear sequence has a constant first difference, the common difference $d$. The general term is $T_n=a+(n-1)d$.') },
   { id: 'func-eval', unit: 'c0', existing: true },
   { id: 'domain', unit: 'c0', existing: true },
   { id: 'lines', unit: 'c0', existing: true },
   { id: 'midpoint-distance', unit: 'c0', name: 'Midpoint and distance', pre: ['lines'],
     notes: p('Midpoint $\\left(\\frac{x_1+x_2}{2},\\frac{y_1+y_2}{2}\\right)$. Distance $\\sqrt{(x_2-x_1)^2+(y_2-y_1)^2}$.') },
-  { id: 'special-angles', unit: 'c0', existing: true },
   { id: 'right-tri', unit: 'c0', existing: true },
+  { id: 'special-angles', unit: 'c0', existing: true },
   { id: 'basic-identities', unit: 'c0', existing: true },
   { id: 'oblique', unit: 'c0', existing: true },
-  { id: 'area-rule', unit: 'c0', name: 'Area rule', pre: ['oblique'],
+  { id: 'area-rule', unit: 'c0', name: 'Area rule', pre: ['right-tri'],
     notes: p('Area of $\\triangle ABC=\\frac12 ab\\sin C$. Use it when you know two sides and the included angle.') },
   { id: 'euc-revision', unit: 'c0', name: 'Triangles, congruence and the midpoint theorem', pre: [],
     oldNotes: [p('Grade 10–11 geometry used in Grade 12: vertically opposite, corresponding and alternate angles; congruence (SSS, SAS, AAS, RHS); properties of parallelograms, rectangles, rhombi, squares and kites; the midpoint theorem and its converse. Reasons must be written in the accepted form.'),
@@ -98,7 +98,7 @@ const TOPICS = [
     notes: EUC_NOTES },
   { id: 'growth-decay', unit: 'c0', name: 'Simple and compound growth and decay', pre: ['exp-int'],
     notes: p('Simple: $A=P(1+in)$ and $A=P(1-in)$. Compound growth: $A=P(1+i)^n$. Compound decay (reducing balance): $A=P(1-i)^n$. Straight-line depreciation is the simple-decay formula. No continuous compounding.') },
-  { id: 'five-number', unit: 'c0', name: 'Five-number summary and ogives', pre: [],
+  { id: 'five-number', unit: 'c0', name: 'Five-number summary and box plots', pre: [], oldNames: ['Five-number summary and ogives'],
     notes: p('The five-number summary is minimum, $Q_1$, median, $Q_3$, maximum. Draw a box-and-whisker plot from it. An ogive plots cumulative frequency at the upper class limit and starts at the lower limit of the first class.') },
   { id: 'venn', unit: 'c0', name: 'Venn diagrams and the addition rule', pre: [],
     notes: p('$P(A\\cup B)=P(A)+P(B)-P(A\\cap B)$. For mutually exclusive events the intersection is empty, so the probabilities add. The complement is $P(A\')=1-P(A)$.') },
@@ -119,13 +119,13 @@ const TOPICS = [
   { id: 'poly-ineq', unit: 'c1', existing: true },
 
   // Unit 2
-  { id: 'seq-quadratic', unit: 'c2', name: 'Quadratic sequences', pre: ['seq-linear'],
+  { id: 'seq-quadratic', unit: 'c2', name: 'Quadratic sequences', pre: ['seq-linear', 'systems'],
     notes: p('A quadratic sequence has a constant second difference. The general term is $T_n=an^2+bn+c$. The second difference is $2a$, the first first-difference gives $3a+b$, and $T_1=a+b+c$.') },
   { id: 'seq-arithmetic', unit: 'c2', name: 'Arithmetic sequences and series', pre: ['seq-linear'],
     notes: p('$T_n=a+(n-1)d$ and $S_n=\\frac n2\\big(2a+(n-1)d\\big)=\\frac n2(a+l)$. Sigma notation $\\sum$ is a sum of terms. Solve for $n$ only when $n$ is a positive integer.') },
   { id: 'seq-geometric', unit: 'c2', name: 'Geometric sequences and series', pre: ['seq-linear', 'exp-int'],
     notes: p('$T_n=ar^{n-1}$. For $r\\ne 1$, $S_n=\\frac{a(r^n-1)}{r-1}$. Check the ratio from any two consecutive terms.') },
-  { id: 'seq-infinite', unit: 'c2', name: 'Infinite geometric series', pre: ['seq-geometric'],
+  { id: 'seq-infinite', unit: 'c2', name: 'Infinite geometric series', pre: ['seq-geometric', 'linear-ineq'],
     notes: p('The series converges only when $-1<r<1$. Then $S_\\infty=\\frac{a}{1-r}$. If $|r|\\ge 1$ there is no finite sum.') },
   { id: 'seq-sum-proof', unit: 'c2', name: 'Deriving the sum formulae', pre: ['seq-arithmetic', 'seq-geometric'],
     notes: p('You must be able to derive $S_n$ for an arithmetic series (pairing terms) and for a geometric series (subtract $rS_n$ from $S_n$). These derivations are examinable bookwork.') },
@@ -136,14 +136,14 @@ const TOPICS = [
   { id: 'basic-graphs', unit: 'c3', existing: true },
   { id: 'transform', unit: 'c3', existing: true },
   { id: 'vertex', unit: 'c3', existing: true },
-  { id: 'hyperbola', unit: 'c3', name: 'Hyperbolas $y=\\frac{a}{x+p}+q$', pre: ['rational-expr', 'transform'],
+  { id: 'hyperbola', unit: 'c3', name: 'Hyperbolas $y=\\frac{a}{x+p}+q$', pre: ['transform'],
     notes: p('The only hyperbola in this course is $y=\\frac{a}{x+p}+q$. Vertical asymptote $x=-p$, horizontal asymptote $y=q$, and the axes of symmetry are $y=x+p+q$ and $y=-(x+p)+q$ when the asymptotes are horizontal and vertical.') },
   { id: 'exp-graph', unit: 'c3', name: 'Exponential graphs', pre: ['exp-int', 'transform'],
     notes: p('$y=ab^{x+p}+q$ has horizontal asymptote $y=q$. It is increasing when $b>1$ and $a>0$. The inverse of an exponential graph is a log graph.') },
   { id: 'log-eval', unit: 'c3', existing: true },
-  { id: 'log-graph', unit: 'c3', name: 'Logarithmic graphs', pre: ['log-eval', 'exp-graph'],
-    notes: p('$y=\\log_b x$ is defined for $x>0$, passes through $(1,0)$ and $(b,1)$, and has a vertical asymptote $x=0$. Shifts work as for other graphs. Do not drill logarithm laws; use only the definition $\\log_b a=c\\iff b^c=a$.') },
   { id: 'inverse', unit: 'c3', existing: true },
+  { id: 'log-graph', unit: 'c3', name: 'Logarithmic graphs', pre: ['log-eval', 'exp-graph', 'inverse'],
+    notes: p('$y=\\log_b x$ is defined for $x>0$, passes through $(1,0)$ and $(b,1)$, and has a vertical asymptote $x=0$. Shifts work as for other graphs. Do not drill logarithm laws; use only the definition $\\log_b a=c\\iff b^c=a$.') },
   { id: 'cubic-graph', unit: 'c3', name: 'Cubic graphs', pre: ['zeros', 'transform'],
     notes: p('Read a cubic from its intercepts and turning points. $y=a(x-s)(x-t)(x-u)$ has $x$-intercepts at $s$, $t$ and $u$. The sign of $a$ tells you which way the arms go.') },
   { id: 'graph-ineq', unit: 'c3', name: 'Inequalities read from graphs', pre: ['poly-ineq', 'vertex', 'hyperbola'],
@@ -152,7 +152,7 @@ const TOPICS = [
   // Unit 4
   { id: 'nominal-effective', unit: 'c4', name: 'Nominal and effective rates', pre: ['growth-decay'],
     notes: p('Nominal rate $i^{(m)}$ compounded $m$ times a year converts by $1+i_{\\text{eff}}=\\left(1+\\frac{i^{(m)}}{m}\\right)^m$. Compare investments on the effective annual rate.') },
-  { id: 'annuity-fv', unit: 'c4', name: 'Future-value annuities', pre: ['growth-decay'],
+  { id: 'annuity-fv', unit: 'c4', name: 'Future-value annuities', pre: ['growth-decay', 'seq-geometric'],
     notes: p('A deposit of $x$ at the end of every period, $n$ deposits, interest $i$ per period: $F=\\frac{x\\big((1+i)^n-1\\big)}{i}$. Sinking funds and savings accounts use this.') },
   { id: 'annuity-pv', unit: 'c4', name: 'Present-value annuities and loans', pre: ['annuity-fv'],
     notes: p('A loan of $P$ repaid by $n$ equal payments of $x$: $P=\\frac{x\\big(1-(1+i)^{-n}\\big)}{i}$. A deferred annuity is an ordinary annuity whose present value is then discounted back across the waiting periods.') },
@@ -164,7 +164,7 @@ const TOPICS = [
     notes: p('The average gradient of $f$ between $x$ and $x+h$ is $\\frac{f(x+h)-f(x)}{h}$. The derivative is the limit of that quotient as $h\\to 0$.') },
   { id: 'first-principles', unit: 'c5', name: 'Differentiation from first principles', pre: ['avg-gradient', 'rational-expr'],
     notes: p('Use $f\'(x)=\\lim_{h\\to 0}\\frac{f(x+h)-f(x)}{h}$ for the CAPS types: $k$, $ax$, $ax^2$, $ax^3$ and $a/x$.') },
-  { id: 'power-rule', unit: 'c5', name: 'Rules of differentiation', pre: ['first-principles'],
+  { id: 'power-rule', unit: 'c5', name: 'Rules of differentiation', pre: ['first-principles', 'exp-rat'],
     notes: p('If $f(x)=ax^n$ then $f\'(x)=anx^{n-1}$, for integer $n$. Rewrite roots and fractions as powers first. The derivative of a sum is the sum of the derivatives.') },
   { id: 'tangent-calc', unit: 'c5', name: 'Equations of tangents', pre: ['power-rule', 'lines'],
     notes: p('The gradient of the tangent at $x=a$ is $f\'(a)$. The tangent is the line through $(a,f(a))$ with that gradient. A point where $f\'(x)=0$ is a stationary point.') },
@@ -180,7 +180,7 @@ const TOPICS = [
     notes: p('Independent: $P(A\\text{ and }B)=P(A)\\cdot P(B)$. Without replacement the second probability changes because the total has dropped. Do not use the conditional-probability formula $P(A|B)$.') },
   { id: 'trees-tables', unit: 'c6', name: 'Tree diagrams and contingency tables', pre: ['dep-indep'],
     notes: p('A tree multiplies along a path and adds mutually exclusive paths. A contingency table is filled from the given totals; a probability is a cell divided by the grand total.') },
-  { id: 'counting', unit: 'c6', name: 'Counting principle and factorials', pre: ['venn'],
+  { id: 'counting', unit: 'c6', name: 'Counting principle and factorials', pre: [],
     notes: p('If one choice has $m$ options and a later choice has $n$, there are $m\\times n$ outcomes. $n!=n\\times(n-1)\\times\\cdots\\times 1$. This course does not use ${}^nC_r$ or combinations.') },
   { id: 'word-arrangements', unit: 'c6', name: 'Arrangements of letters', pre: ['counting'],
     notes: p('Distinct letters: $n!$. Repeated letters: divide by the factorial of each repeat. A block of letters that must stay together is one item, and the letters inside the block can still be arranged. No circular arrangements.') },
@@ -198,10 +198,10 @@ const TOPICS = [
     notes: p('$r$ is between $-1$ and $1$. Close to $1$: strong positive linear relationship. Close to $-1$: strong negative. Close to $0$: little linear relationship. Correlation does not by itself mean one variable causes the other.') },
 
   // Unit 8
-  { id: 'inclination', unit: 'c8', name: 'Inclination, parallel and perpendicular lines', pre: ['lines'],
+  { id: 'inclination', unit: 'c8', name: 'Inclination, parallel and perpendicular lines', pre: ['lines', 'right-tri'],
     notes: p('The inclination $\\theta$ satisfies $\\tan\\theta=m$, with $0^\\circ\\le\\theta<180^\\circ$. Parallel lines have equal gradients. Perpendicular lines have gradients whose product is $-1$, unless one line is vertical.') },
   { id: 'circles', unit: 'c8', existing: true },
-  { id: 'tangents-circle', unit: 'c8', name: 'Tangents to a circle', pre: ['circles', 'lines'],
+  { id: 'tangents-circle', unit: 'c8', name: 'Tangents to a circle', pre: ['circles', 'lines', 'inclination'],
     notes: p('A tangent is perpendicular to the radius at the point of contact. Its equation is the line through the point of contact with that gradient. The length of a tangent from an external point can be read from a right triangle with the radius.') },
   { id: 'collinear-proof', unit: 'c8', name: 'Collinearity and polygons', pre: ['midpoint-distance', 'inclination'],
     notes: p('Three points are collinear when the gradients between each pair are equal, or when the distances add. A quadrilateral is a parallelogram when the diagonals bisect (same midpoint) or when both pairs of opposite sides are parallel.') },
@@ -209,13 +209,13 @@ const TOPICS = [
     notes: p('Longer questions mix distance, midpoint, gradient, the line equation and the circle. Write the reason for each claim (equal gradients, product $-1$, radii equal) rather than only the calculation.') },
 
   // Unit 9 — degrees only. No radians, no reciprocal ratios as a topic.
-  { id: 'trig-graphs-deg', unit: 'c9', name: 'Trigonometric graphs, including tangent', pre: ['special-angles', 'basic-identities'],
+  { id: 'trig-graphs-deg', unit: 'c9', name: 'Trigonometric graphs, including tangent', pre: ['special-angles'],
     notes: p('In degrees, $y=a\\sin(bx+p)+q$ and the cosine twin have amplitude $|a|$, period $360^\\circ/|b|$ and vertical shift $q$. $y=\\tan x$ has period $180^\\circ$ and is undefined at $90^\\circ+180^\\circ k$.') },
   { id: 'reduction', unit: 'c9', name: 'Reduction formulae', pre: ['special-angles'],
     notes: p('Reduce to an acute angle: $\\sin(180^\\circ-\\theta)=\\sin\\theta$, $\\cos(180^\\circ-\\theta)=-\\cos\\theta$, $\\tan(180^\\circ-\\theta)=-\\tan\\theta$, and the matching identities for $180^\\circ+\\theta$, $360^\\circ-\\theta$ and $90^\\circ\\pm\\theta$. Then apply the quadrant sign.') },
   { id: 'sum-diff', unit: 'c9', existing: true },
   { id: 'double-angle', unit: 'c9', existing: true },
-  { id: 'general-solution', unit: 'c9', name: 'General solution in degrees', pre: ['double-angle', 'reduction'],
+  { id: 'general-solution', unit: 'c9', name: 'General solution in degrees', pre: ['reduction', 'basic-identities', 'quad-factor'],
     notes: p('Solve on $[0^\\circ,360^\\circ)$ first, using the reference angle and the quadrants where the ratio has the right sign. The general solution adds the period: $360^\\circ k$ for sine and cosine, $180^\\circ k$ for tangent, $k\\in\\mathbb{Z}$.') },
   { id: 'graph-intersections', unit: 'c9', name: 'Where trig graphs meet', pre: ['trig-graphs-deg', 'general-solution'],
     notes: p('Set the two formulae equal and solve the resulting trig equation on the interval drawn. The solutions are the $x$-coordinates of the intersections. Read inequalities off the same picture.') },
@@ -252,7 +252,7 @@ const TOPICS = [
     oldNotes: [p('Apply the circle theorems, including converses, in a figure you have not seen. Each statement needs an acceptable reason. Bookwork proofs themselves are capped in the exam; riders are where the marks are.')],
     notes: p('A rider is an exam question with a diagram you have not seen before, where you use the circle facts you already know to find an angle or prove something. Most of the marks for circle geometry come from riders, not from proving the theorems themselves.') +
       p('This topic practises the two most common kinds: riders that go through the angle at the centre, and riders with a cyclic quadrilateral (four corners on one circle). Each answer is a short chain of lines, and every line has a statement and its reason.') },
-  { id: 'euc-similar-riders', unit: 'c10', name: 'Similarity riders', pre: ['euc-similar'],
+  { id: 'euc-similar-riders', unit: 'c10', name: 'Similarity riders', pre: ['euc-similar', 'linear-eq'],
     notes: p('Find the similar triangles, name them in corresponding order, then write the proportion. Area ratios are the square of the side ratio.') },
   { id: 'euc-mixed', unit: 'c10', name: 'Mixed geometry riders', pre: ['euc-circle-riders', 'euc-similar-riders'],
     oldNotes: [p('The last Euclidean question often mixes a circle with a proportion. Keep the two chains separate and state which theorem each step uses.')],
@@ -452,6 +452,11 @@ function seed(db) {
   const refreshNotes = db.prepare('UPDATE topics SET notes = ?, updated_at = ? WHERE id = ? AND notes = ?');
   for (const topic of TOPICS) {
     for (const old of topic.oldNotes || []) refreshNotes.run(topic.notes, now, topic.id, old);
+  }
+  // Renamed built-in topics (TOG-53 P18), likewise only where nobody has renamed them.
+  const refreshName = db.prepare('UPDATE topics SET name = ?, updated_at = ? WHERE id = ? AND name = ?');
+  for (const topic of TOPICS) {
+    for (const old of topic.oldNames || []) refreshName.run(topic.name, now, topic.id, old);
   }
 
   const insertMember = db.prepare(`

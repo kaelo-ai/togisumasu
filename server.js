@@ -19,6 +19,7 @@ const examStyle = require('./exam-style.js');
 const keys = require('./keys.js');
 const email = require('./email.js');
 const potd = require('./potd.js');
+const adminGraph = require('./admin-graph.js');
 
 const PORT = Number(process.env.PORT || 3000);
 const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data');
@@ -423,6 +424,25 @@ async function adminApi(req, res, url, admin) {
   if (route === 'GET /api/admin/skills') return send(res, 200, { items: bank.skills(), units: bank.units() });
 
   if (route === 'GET /api/admin/catalog') return send(res, 200, catalog.admin(db));
+
+  // The engine as one graph (TOG-53): nodes Grade 9-12 with the hidden Key ideas, both link kinds,
+  // a node's detail, and one learner's state on it. Read only.
+  if (route === 'GET /api/admin/graph') return send(res, 200, adminGraph.graph(db));
+  const graphNodeMatch = url.pathname.match(/^\/api\/admin\/graph\/node\/([a-z0-9-]{1,80})$/);
+  if (graphNodeMatch && req.method === 'GET') {
+    const detail = adminGraph.node(db, graphNodeMatch[1]);
+    return detail ? send(res, 200, detail) : send(res, 404, { error: 'Unknown node.' });
+  }
+  if (route === 'GET /api/admin/graph/learner') {
+    const userId = Number(url.searchParams.get('user'));
+    const target = Number.isInteger(userId) ? q.userById.get(userId) : null;
+    if (!target) return send(res, 404, { error: 'Unknown user.' });
+    const row = q.getProgress.get(target.id);
+    const courseId = String(url.searchParams.get('course') || 'gr12-caps');
+    const overlay = adminGraph.learnerOverlay(db, readProgress(target.id), courseId, Date.now());
+    audit(admin, 'graph.learner', 'user', target.id, { course: courseId });
+    return send(res, 200, { user: { id: target.id, name: target.name }, updatedAt: row ? row.updated_at : null, ...overlay });
+  }
 
   // Skill review: Kaelo approves, edits or rejects the proposed NSC skill taxonomy.
   if (route === 'GET /api/admin/skill-review') {

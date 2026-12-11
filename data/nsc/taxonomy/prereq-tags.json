@@ -1,0 +1,2007 @@
+{
+ "version": 1,
+ "about": "Past-paper parts tagged with the Key ideas below the course they rely on (TOG-53, decision D3). Built by scripts/tag-prereqs.js from exam-coverage types and Dipalo memo phrases, then reviewed by hand. A miss on a tagged part counts as gap evidence for those Key ideas only.",
+ "count": 235,
+ "tags": {
+  "2012-nov-p1-1.1.1": [
+   "g9-zero-product"
+  ],
+  "2012-nov-p1-1.2.2": [
+   "g9-linear-graphs"
+  ],
+  "2012-nov-p2-1.1": [
+   "g9-data-graphs"
+  ],
+  "2012-nov-p2-1.3": [
+   "g9-data-graphs"
+  ],
+  "2012-nov-p2-3.1": [
+   "g9-data-summary"
+  ],
+  "2012-nov-p2-5.1": [
+   "g9-quadrilaterals"
+  ],
+  "2012-nov-p2-5.2": [
+   "g9-linear-graphs"
+  ],
+  "2012-nov-p2-6.4": [
+   "g9-pythagoras"
+  ],
+  "2012-nov-p2-6.7": [
+   "g9-pythagoras"
+  ],
+  "2012-nov-p2-8.1.1": [
+   "g9-pythagoras"
+  ],
+  "2012-nov-p2-8.1.2": [
+   "g9-pythagoras"
+  ],
+  "2012-nov-p2-8.2.2": [
+   "g9-zero-product"
+  ],
+  "2013-nov-p1-1.1.1": [
+   "g9-zero-product"
+  ],
+  "2013-nov-p1-1.1.2.2": [
+   "g9-zero-product"
+  ],
+  "2013-nov-p1-10.2": [
+   "g9-zero-product"
+  ],
+  "2013-nov-p1-7.2.1": [
+   "g9-finance"
+  ],
+  "2013-nov-p1-9.3": [
+   "g9-transformations"
+  ],
+  "2013-nov-p2-1.1": [
+   "g10-central-tendency"
+  ],
+  "2013-nov-p2-10.1": [
+   "g9-pythagoras"
+  ],
+  "2013-nov-p2-10.3": [
+   "g9-pythagoras"
+  ],
+  "2013-nov-p2-11.2": [
+   "g9-zero-product"
+  ],
+  "2013-nov-p2-13.2": [
+   "g9-pythagoras"
+  ],
+  "2013-nov-p2-2.4": [
+   "g9-data-graphs"
+  ],
+  "2013-nov-p2-5.1.3": [
+   "g9-pythagoras"
+  ],
+  "2013-nov-p2-5.2": [
+   "g9-pythagoras"
+  ],
+  "2013-nov-p2-5.3": [
+   "g9-area-perimeter"
+  ],
+  "2014-nov-p1-1.1.1": [
+   "g9-zero-product"
+  ],
+  "2014-nov-p1-11.1.1": [
+   "g9-probability"
+  ],
+  "2014-nov-p1-11.1.2": [
+   "g9-probability"
+  ],
+  "2014-nov-p2-1.6": [
+   "g9-data-summary"
+  ],
+  "2014-nov-p2-10.1": [
+   "g9-angles-lines"
+  ],
+  "2014-nov-p2-10.2": [
+   "g9-ratio-rate"
+  ],
+  "2014-nov-p2-10.4": [
+   "g9-angles-lines"
+  ],
+  "2014-nov-p2-10.5": [
+   "g9-similarity"
+  ],
+  "2014-nov-p2-2.1": [
+   "g10-central-tendency"
+  ],
+  "2014-nov-p2-3.4.1": [
+   "g9-linear-graphs"
+  ],
+  "2014-nov-p2-3.7": [
+   "g9-pythagoras"
+  ],
+  "2014-nov-p2-4.1": [
+   "g9-linear-graphs"
+  ],
+  "2014-nov-p2-4.5": [
+   "g9-area-perimeter"
+  ],
+  "2014-nov-p2-7.2": [
+   "g9-zero-product"
+  ],
+  "2014-nov-p2-8.1.2": [
+   "g9-triangles"
+  ],
+  "2014-nov-p2-8.3.2": [
+   "g9-pythagoras"
+  ],
+  "2014-nov-p2-9.2.1": [
+   "g9-ratio-rate"
+  ],
+  "2014-nov-p2-9.2.2": [
+   "g9-ratio-rate"
+  ],
+  "2014-nov-p2-9.2.3": [
+   "g9-area-perimeter",
+   "g9-ratio-rate"
+  ],
+  "2015-nov-p1-1.1.1": [
+   "g9-zero-product"
+  ],
+  "2015-nov-p1-4.3": [
+   "g9-transformations"
+  ],
+  "2015-nov-p1-5.1": [
+   "g9-linear-graphs"
+  ],
+  "2015-nov-p1-5.4": [
+   "g9-linear-graphs"
+  ],
+  "2015-nov-p1-5.5": [
+   "g9-pythagoras"
+  ],
+  "2015-nov-p2-1.3": [
+   "g9-data-summary"
+  ],
+  "2015-nov-p2-10.1": [
+   "g9-pythagoras"
+  ],
+  "2015-nov-p2-10.2.1": [
+   "g9-ratio-rate"
+  ],
+  "2015-nov-p2-10.2.2": [
+   "g9-angles-lines"
+  ],
+  "2015-nov-p2-10.2.3": [
+   "g9-pythagoras",
+   "g9-similarity"
+  ],
+  "2015-nov-p2-11.1": [
+   "g9-similarity"
+  ],
+  "2015-nov-p2-11.2.2": [
+   "g9-similarity"
+  ],
+  "2015-nov-p2-2.2": [
+   "g10-central-tendency"
+  ],
+  "2015-nov-p2-3.4": [
+   "g9-quadrilaterals"
+  ],
+  "2015-nov-p2-3.5": [
+   "g9-quadrilaterals"
+  ],
+  "2015-nov-p2-3.6": [
+   "g9-pythagoras"
+  ],
+  "2015-nov-p2-4.6": [
+   "g9-area-perimeter"
+  ],
+  "2015-nov-p2-7.1": [
+   "g9-triangles"
+  ],
+  "2015-nov-p2-8.2": [
+   "g9-angles-lines"
+  ],
+  "2015-nov-p2-9.1": [
+   "g9-angles-lines"
+  ],
+  "2015-nov-p2-9.3": [
+   "g9-triangles"
+  ],
+  "2016-nov-p1-1.1.1": [
+   "g9-zero-product"
+  ],
+  "2016-nov-p1-1.2.1": [
+   "g9-zero-product"
+  ],
+  "2016-nov-p1-10.1": [
+   "g9-functions-tables"
+  ],
+  "2016-nov-p1-11.1": [
+   "g9-probability"
+  ],
+  "2016-nov-p1-11.3.1": [
+   "g9-probability"
+  ],
+  "2016-nov-p1-11.3.2": [
+   "g9-probability"
+  ],
+  "2016-nov-p2-10.2.1": [
+   "g9-angles-lines"
+  ],
+  "2016-nov-p2-10.2.2.1": [
+   "g9-ratio-rate"
+  ],
+  "2016-nov-p2-10.2.2.2": [
+   "g9-similarity"
+  ],
+  "2016-nov-p2-10.2.2.3": [
+   "g9-similarity"
+  ],
+  "2016-nov-p2-10.2.3": [
+   "g9-similarity"
+  ],
+  "2016-nov-p2-2.2": [
+   "g9-data-summary"
+  ],
+  "2016-nov-p2-3.2": [
+   "g9-linear-graphs"
+  ],
+  "2016-nov-p2-3.4": [
+   "g9-pythagoras"
+  ],
+  "2016-nov-p2-3.6": [
+   "g9-angles-lines"
+  ],
+  "2016-nov-p2-4.2": [
+   "g9-linear-graphs"
+  ],
+  "2016-nov-p2-4.4.1": [
+   "g9-pythagoras"
+  ],
+  "2016-nov-p2-4.4.4": [
+   "g9-pythagoras"
+  ],
+  "2016-nov-p2-4.4.5": [
+   "g9-pythagoras"
+  ],
+  "2016-nov-p2-5.4.3": [
+   "g9-pythagoras"
+  ],
+  "2016-nov-p2-7.1": [
+   "g9-pythagoras",
+   "g9-quadrilaterals"
+  ],
+  "2016-nov-p2-7.2": [
+   "g9-pythagoras"
+  ],
+  "2016-nov-p2-8.1.1": [
+   "g9-angles-lines"
+  ],
+  "2016-nov-p2-8.2.2": [
+   "g9-pythagoras"
+  ],
+  "2016-nov-p2-9.1.2": [
+   "g9-angles-lines"
+  ],
+  "2016-nov-p2-9.3": [
+   "g9-angles-lines"
+  ],
+  "2016-nov-p2-9.4": [
+   "g9-similarity"
+  ],
+  "2017-nov-p1-1.1.1": [
+   "g9-zero-product"
+  ],
+  "2017-nov-p1-8.4.1": [
+   "g9-transformations"
+  ],
+  "2017-nov-p2-10.2.1": [
+   "g9-angles-lines"
+  ],
+  "2017-nov-p2-10.2.2": [
+   "g9-angles-lines"
+  ],
+  "2017-nov-p2-10.2.3": [
+   "g9-similarity",
+   "g9-triangles"
+  ],
+  "2017-nov-p2-11.1": [
+   "g9-triangles"
+  ],
+  "2017-nov-p2-11.2.2.1": [
+   "g9-angles-lines",
+   "g9-triangles"
+  ],
+  "2017-nov-p2-11.2.2.2": [
+   "g9-similarity",
+   "g9-triangles"
+  ],
+  "2017-nov-p2-2.1.2": [
+   "g10-central-tendency"
+  ],
+  "2017-nov-p2-3.4": [
+   "g9-quadrilaterals"
+  ],
+  "2017-nov-p2-4.1.4": [
+   "g9-triangles"
+  ],
+  "2017-nov-p2-4.3": [
+   "g9-area-perimeter"
+  ],
+  "2017-nov-p2-5.2.1": [
+   "g9-pythagoras"
+  ],
+  "2017-nov-p2-5.2.2": [
+   "g9-pythagoras"
+  ],
+  "2017-nov-p2-6.2": [
+   "g9-zero-product"
+  ],
+  "2017-nov-p2-8.1.1": [
+   "g9-angles-lines",
+   "g9-triangles"
+  ],
+  "2017-nov-p2-9.1.1": [
+   "g9-ratio-rate"
+  ],
+  "2017-nov-p2-9.1.2": [
+   "g9-ratio-rate"
+  ],
+  "2017-nov-p2-9.2": [
+   "g9-ratio-rate"
+  ],
+  "2018-nov-p1-1.1.1": [
+   "g9-zero-product"
+  ],
+  "2018-nov-p1-10.1": [
+   "g9-ratio-rate"
+  ],
+  "2018-nov-p1-10.2": [
+   "g9-similarity"
+  ],
+  "2018-nov-p2-10.1.1": [
+   "g9-triangles"
+  ],
+  "2018-nov-p2-10.1.2": [
+   "g9-similarity",
+   "g9-triangles"
+  ],
+  "2018-nov-p2-10.2.1": [
+   "g9-similarity"
+  ],
+  "2018-nov-p2-2.1": [
+   "g9-data-graphs"
+  ],
+  "2018-nov-p2-3.1.1": [
+   "g9-linear-graphs"
+  ],
+  "2018-nov-p2-3.2": [
+   "g9-triangles"
+  ],
+  "2018-nov-p2-3.4": [
+   "g9-pythagoras"
+  ],
+  "2018-nov-p2-3.5.1": [
+   "g9-pythagoras"
+  ],
+  "2018-nov-p2-3.5.2": [
+   "g9-quadrilaterals"
+  ],
+  "2018-nov-p2-4.2": [
+   "g9-pythagoras"
+  ],
+  "2018-nov-p2-4.5.1": [
+   "g9-pythagoras"
+  ],
+  "2018-nov-p2-5.1.1": [
+   "g9-pythagoras"
+  ],
+  "2018-nov-p2-5.1.2.1": [
+   "g9-pythagoras"
+  ],
+  "2018-nov-p2-5.1.2.3": [
+   "g9-pythagoras"
+  ],
+  "2018-nov-p2-5.1.3": [
+   "g9-pythagoras"
+  ],
+  "2018-nov-p2-8.1.3": [
+   "g9-triangles"
+  ],
+  "2018-nov-p2-8.1.4": [
+   "g9-angles-lines"
+  ],
+  "2018-nov-p2-8.1.5": [
+   "g9-angles-lines",
+   "g9-triangles"
+  ],
+  "2018-nov-p2-8.2.1": [
+   "g9-angles-lines"
+  ],
+  "2018-nov-p2-8.2.2": [
+   "g9-similarity"
+  ],
+  "2018-nov-p2-9.2.2": [
+   "g9-triangles"
+  ],
+  "2018-nov-p2-9.2.3": [
+   "g9-angles-lines",
+   "g9-triangles"
+  ],
+  "2019-nov-p1-1.1.1": [
+   "g9-zero-product"
+  ],
+  "2019-nov-p1-1.3": [
+   "g9-prime-factors"
+  ],
+  "2019-nov-p1-10.1": [
+   "g9-probability"
+  ],
+  "2019-nov-p1-10.2": [
+   "g9-probability"
+  ],
+  "2019-nov-p1-8.1": [
+   "g9-functions-tables"
+  ],
+  "2019-nov-p2-10.2.1": [
+   "g9-angles-lines"
+  ],
+  "2019-nov-p2-10.2.2.2": [
+   "g9-angles-lines",
+   "g9-triangles"
+  ],
+  "2019-nov-p2-10.2.2.3": [
+   "g9-similarity"
+  ],
+  "2019-nov-p2-10.2.2.4": [
+   "g9-similarity"
+  ],
+  "2019-nov-p2-2.2": [
+   "g10-central-tendency"
+  ],
+  "2019-nov-p2-2.3": [
+   "g10-central-tendency"
+  ],
+  "2019-nov-p2-3.2.1": [
+   "g9-linear-graphs"
+  ],
+  "2019-nov-p2-3.3": [
+   "g9-pythagoras"
+  ],
+  "2019-nov-p2-3.4": [
+   "g9-quadrilaterals",
+   "g9-transformations"
+  ],
+  "2019-nov-p2-3.5": [
+   "g9-angles-lines",
+   "g9-triangles"
+  ],
+  "2019-nov-p2-4.5": [
+   "g9-quadrilaterals",
+   "g9-transformations"
+  ],
+  "2019-nov-p2-4.6": [
+   "g9-area-perimeter"
+  ],
+  "2019-nov-p2-8.1.1": [
+   "g9-angles-lines"
+  ],
+  "2019-nov-p2-8.1.3": [
+   "g9-angles-lines"
+  ],
+  "2019-nov-p2-8.1.4": [
+   "g9-angles-lines"
+  ],
+  "2019-nov-p2-8.2.1": [
+   "g9-similarity"
+  ],
+  "2019-nov-p2-9": [
+   "g9-triangles"
+  ],
+  "2020-nov-p1-1.1.1": [
+   "g9-zero-product"
+  ],
+  "2020-nov-p1-1.3": [
+   "g9-exponents"
+  ],
+  "2020-nov-p1-10.2.2": [
+   "g9-probability"
+  ],
+  "2020-nov-p1-4.2.4": [
+   "g9-area-perimeter"
+  ],
+  "2020-nov-p1-4.2.5": [
+   "g9-linear-graphs"
+  ],
+  "2020-nov-p2-10.1.3": [
+   "g9-similarity"
+  ],
+  "2020-nov-p2-10.2.1": [
+   "g9-similarity"
+  ],
+  "2020-nov-p2-10.2.2": [
+   "g9-pythagoras",
+   "g9-similarity"
+  ],
+  "2020-nov-p2-3.1": [
+   "g9-linear-graphs"
+  ],
+  "2020-nov-p2-3.4": [
+   "g9-pythagoras"
+  ],
+  "2020-nov-p2-3.5": [
+   "g9-triangles"
+  ],
+  "2020-nov-p2-3.6": [
+   "g9-area-perimeter"
+  ],
+  "2020-nov-p2-6.1.1": [
+   "g9-pythagoras"
+  ],
+  "2020-nov-p2-6.1.2": [
+   "g9-pythagoras"
+  ],
+  "2020-nov-p2-6.3": [
+   "g9-zero-product"
+  ],
+  "2020-nov-p2-7.2": [
+   "g10-measurement"
+  ],
+  "2020-nov-p2-8.1.1.2": [
+   "g9-angles-lines",
+   "g9-triangles"
+  ],
+  "2020-nov-p2-8.1.2": [
+   "g9-triangles"
+  ],
+  "2020-nov-p2-8.2.2": [
+   "g9-ratio-rate"
+  ],
+  "2020-nov-p2-9.2.1.1": [
+   "g9-angles-lines"
+  ],
+  "2020-nov-p2-9.2.2": [
+   "g9-ratio-rate",
+   "g9-similarity"
+  ],
+  "2021-nov-p1-1.1.1": [
+   "g9-zero-product"
+  ],
+  "2021-nov-p1-12.2.1": [
+   "g9-probability"
+  ],
+  "2021-nov-p2-10.2": [
+   "g9-triangles"
+  ],
+  "2021-nov-p2-10.3": [
+   "g9-angles-lines"
+  ],
+  "2021-nov-p2-10.4": [
+   "g9-pythagoras"
+  ],
+  "2021-nov-p2-11.2.2": [
+   "g9-angles-lines",
+   "g9-similarity"
+  ],
+  "2021-nov-p2-11.2.3": [
+   "g9-similarity"
+  ],
+  "2021-nov-p2-11.2.4": [
+   "g9-ratio-rate"
+  ],
+  "2021-nov-p2-3.1.1": [
+   "g9-linear-graphs"
+  ],
+  "2021-nov-p2-3.3.2": [
+   "g9-triangles"
+  ],
+  "2021-nov-p2-3.4.1": [
+   "g9-pythagoras"
+  ],
+  "2021-nov-p2-4.2.2": [
+   "g9-quadrilaterals"
+  ],
+  "2021-nov-p2-4.2.3": [
+   "g9-area-perimeter"
+  ],
+  "2021-nov-p2-4.3.1": [
+   "g9-pythagoras"
+  ],
+  "2021-nov-p2-6.2": [
+   "g9-zero-product"
+  ],
+  "2021-nov-p2-9.2.1": [
+   "g9-triangles"
+  ],
+  "2021-nov-p2-9.2.2": [
+   "g9-angles-lines"
+  ],
+  "2022-nov-p2-10.1": [
+   "g9-triangles"
+  ],
+  "2022-nov-p2-10.2": [
+   "g9-angles-lines",
+   "g9-triangles"
+  ],
+  "2022-nov-p2-10.3": [
+   "g9-ratio-rate"
+  ],
+  "2022-nov-p2-3.3.1": [
+   "g9-angles-lines"
+  ],
+  "2022-nov-p2-4.4.1": [
+   "g9-pythagoras"
+  ],
+  "2022-nov-p2-7.1": [
+   "g9-pythagoras"
+  ],
+  "2022-nov-p2-8.2.1": [
+   "g9-ratio-rate"
+  ],
+  "2022-nov-p2-8.2.2": [
+   "g9-ratio-rate"
+  ],
+  "2022-nov-p2-9.1": [
+   "g9-angles-lines"
+  ],
+  "2023-nov-p2-10.1": [
+   "g9-triangles"
+  ],
+  "2023-nov-p2-10.3": [
+   "g9-triangles"
+  ],
+  "2023-nov-p2-3.8": [
+   "g9-angles-lines"
+  ],
+  "2023-nov-p2-4.4": [
+   "g9-pythagoras"
+  ],
+  "2023-nov-p2-8.1": [
+   "g9-triangles"
+  ],
+  "2023-nov-p2-8.3.2": [
+   "g9-pythagoras"
+  ],
+  "2023-nov-p2-9.1": [
+   "g9-ratio-rate"
+  ],
+  "2023-nov-p2-9.2": [
+   "g9-angles-lines"
+  ],
+  "2024-nov-p2-10.2.1": [
+   "g9-angles-lines",
+   "g9-ratio-rate"
+  ],
+  "2024-nov-p2-10.2.2": [
+   "g9-ratio-rate"
+  ],
+  "2024-nov-p2-11.1": [
+   "g9-angles-lines",
+   "g9-triangles"
+  ],
+  "2024-nov-p2-11.2": [
+   "g9-angles-lines",
+   "g9-ratio-rate"
+  ],
+  "2024-nov-p2-11.3": [
+   "g9-triangles"
+  ],
+  "2024-nov-p2-4.5": [
+   "g9-triangles"
+  ],
+  "2024-nov-p2-4.6": [
+   "g9-angles-lines",
+   "g9-triangles"
+  ],
+  "2024-nov-p2-9.2": [
+   "g9-angles-lines",
+   "g9-triangles"
+  ],
+  "2025-nov-p2-10.1": [
+   "g9-triangles"
+  ],
+  "2025-nov-p2-10.2": [
+   "g9-angles-lines"
+  ],
+  "2025-nov-p2-10.3": [
+   "g9-angles-lines"
+  ],
+  "2025-nov-p2-11.2.2": [
+   "g9-similarity"
+  ],
+  "2025-nov-p2-11.2.3": [
+   "g9-similarity"
+  ],
+  "2025-nov-p2-11.2.4": [
+   "g9-similarity"
+  ],
+  "2025-nov-p2-11.2.5": [
+   "g9-similarity"
+  ],
+  "2025-nov-p2-4.2": [
+   "g9-pythagoras"
+  ],
+  "2025-nov-p2-5.1.1": [
+   "g9-pythagoras"
+  ],
+  "2025-nov-p2-8.2": [
+   "g9-pythagoras"
+  ],
+  "2025-nov-p2-8.4": [
+   "g9-pythagoras"
+  ],
+  "2025-nov-p2-9.1": [
+   "g9-triangles"
+  ],
+  "2025-nov-p2-9.2.2": [
+   "g9-triangles"
+  ]
+ },
+ "why": {
+  "2012-nov-p1-1.1.1": {
+   "g9-zero-product": [
+    "type:alg.quadratic-factor"
+   ]
+  },
+  "2012-nov-p1-1.2.2": {
+   "g9-linear-graphs": [
+    "type:fn.inverse-linear"
+   ]
+  },
+  "2012-nov-p2-1.1": {
+   "g9-data-graphs": [
+    "type:stat.scatter-read"
+   ]
+  },
+  "2012-nov-p2-1.3": {
+   "g9-data-graphs": [
+    "type:stat.scatter-read"
+   ]
+  },
+  "2012-nov-p2-3.1": {
+   "g9-data-summary": [
+    "type:stat.range"
+   ]
+  },
+  "2012-nov-p2-5.1": {
+   "g9-quadrilaterals": [
+    "memo"
+   ]
+  },
+  "2012-nov-p2-5.2": {
+   "g9-linear-graphs": [
+    "type:ageo.gradient"
+   ]
+  },
+  "2012-nov-p2-6.4": {
+   "g9-pythagoras": [
+    "type:ageo.distance"
+   ]
+  },
+  "2012-nov-p2-6.7": {
+   "g9-pythagoras": [
+    "type:ageo.distance"
+   ]
+  },
+  "2012-nov-p2-8.1.1": {
+   "g9-pythagoras": [
+    "type:trig.ratio-from-point",
+    "memo"
+   ]
+  },
+  "2012-nov-p2-8.1.2": {
+   "g9-pythagoras": [
+    "type:trig.ratio-from-point"
+   ]
+  },
+  "2012-nov-p2-8.2.2": {
+   "g9-zero-product": [
+    "type:trig.equation-factor"
+   ]
+  },
+  "2013-nov-p1-1.1.1": {
+   "g9-zero-product": [
+    "type:alg.quadratic-factor"
+   ]
+  },
+  "2013-nov-p1-1.1.2.2": {
+   "g9-zero-product": [
+    "type:alg.cubic-common-factor-formula"
+   ]
+  },
+  "2013-nov-p1-10.2": {
+   "g9-zero-product": [
+    "type:alg.quadratic-factor"
+   ]
+  },
+  "2013-nov-p1-7.2.1": {
+   "g9-finance": [
+    "type:fin.percentage"
+   ]
+  },
+  "2013-nov-p1-9.3": {
+   "g9-transformations": [
+    "type:fn.transform-point"
+   ]
+  },
+  "2013-nov-p2-1.1": {
+   "g10-central-tendency": [
+    "type:stat.iqr"
+   ]
+  },
+  "2013-nov-p2-10.1": {
+   "g9-pythagoras": [
+    "type:trig.ratio-from-point"
+   ]
+  },
+  "2013-nov-p2-10.3": {
+   "g9-pythagoras": [
+    "type:trig.compound-with-point"
+   ]
+  },
+  "2013-nov-p2-11.2": {
+   "g9-zero-product": [
+    "type:trig.equation-factor-single"
+   ]
+  },
+  "2013-nov-p2-13.2": {
+   "g9-pythagoras": [
+    "memo"
+   ]
+  },
+  "2013-nov-p2-2.4": {
+   "g9-data-graphs": [
+    "type:stat.scatter-read"
+   ]
+  },
+  "2013-nov-p2-5.1.3": {
+   "g9-pythagoras": [
+    "type:ageo.distance",
+    "memo"
+   ]
+  },
+  "2013-nov-p2-5.2": {
+   "g9-pythagoras": [
+    "type:ageo.distance"
+   ]
+  },
+  "2013-nov-p2-5.3": {
+   "g9-area-perimeter": [
+    "type:ageo.area-polygon"
+   ]
+  },
+  "2014-nov-p1-1.1.1": {
+   "g9-zero-product": [
+    "type:alg.quadratic-factor"
+   ]
+  },
+  "2014-nov-p1-11.1.1": {
+   "g9-probability": [
+    "type:prob.contingency"
+   ]
+  },
+  "2014-nov-p1-11.1.2": {
+   "g9-probability": [
+    "type:prob.contingency"
+   ]
+  },
+  "2014-nov-p2-1.6": {
+   "g9-data-summary": [
+    "type:stat.outlier-identify"
+   ]
+  },
+  "2014-nov-p2-10.1": {
+   "g9-angles-lines": [
+    "memo"
+   ]
+  },
+  "2014-nov-p2-10.2": {
+   "g9-ratio-rate": [
+    "memo"
+   ]
+  },
+  "2014-nov-p2-10.4": {
+   "g9-angles-lines": [
+    "memo"
+   ]
+  },
+  "2014-nov-p2-10.5": {
+   "g9-similarity": [
+    "type:euc.similar-aaa-circle"
+   ]
+  },
+  "2014-nov-p2-2.1": {
+   "g10-central-tendency": [
+    "type:stat.modal-class"
+   ]
+  },
+  "2014-nov-p2-3.4.1": {
+   "g9-linear-graphs": [
+    "type:ageo.gradient"
+   ]
+  },
+  "2014-nov-p2-3.7": {
+   "g9-pythagoras": [
+    "type:ageo.distance"
+   ]
+  },
+  "2014-nov-p2-4.1": {
+   "g9-linear-graphs": [
+    "type:fn.x-intercept-linear"
+   ]
+  },
+  "2014-nov-p2-4.5": {
+   "g9-area-perimeter": [
+    "type:fn.area-from-intercepts"
+   ]
+  },
+  "2014-nov-p2-7.2": {
+   "g9-zero-product": [
+    "type:trig.equation-factor"
+   ]
+  },
+  "2014-nov-p2-8.1.2": {
+   "g9-triangles": [
+    "memo"
+   ]
+  },
+  "2014-nov-p2-8.3.2": {
+   "g9-pythagoras": [
+    "type:euc.tangent-pythagoras-quadratic",
+    "memo"
+   ]
+  },
+  "2014-nov-p2-9.2.1": {
+   "g9-ratio-rate": [
+    "type:euc.prop-length",
+    "memo"
+   ]
+  },
+  "2014-nov-p2-9.2.2": {
+   "g9-ratio-rate": [
+    "type:euc.prop-length"
+   ]
+  },
+  "2014-nov-p2-9.2.3": {
+   "g9-area-perimeter": [
+    "type:euc.area-ratio-heights"
+   ],
+   "g9-ratio-rate": [
+    "type:euc.area-ratio-heights"
+   ]
+  },
+  "2015-nov-p1-1.1.1": {
+   "g9-zero-product": [
+    "type:alg.quadratic-factor"
+   ]
+  },
+  "2015-nov-p1-4.3": {
+   "g9-transformations": [
+    "type:fn.reflect-equation"
+   ]
+  },
+  "2015-nov-p1-5.1": {
+   "g9-linear-graphs": [
+    "type:fn.x-intercept-linear"
+   ]
+  },
+  "2015-nov-p1-5.4": {
+   "g9-linear-graphs": [
+    "type:fn.inverse-linear"
+   ]
+  },
+  "2015-nov-p1-5.5": {
+   "g9-pythagoras": [
+    "memo"
+   ]
+  },
+  "2015-nov-p2-1.3": {
+   "g9-data-summary": [
+    "type:stat.outlier-identify"
+   ]
+  },
+  "2015-nov-p2-10.1": {
+   "g9-pythagoras": [
+    "type:euc.chord-pythagoras",
+    "memo"
+   ]
+  },
+  "2015-nov-p2-10.2.1": {
+   "g9-ratio-rate": [
+    "type:euc.prop-length"
+   ]
+  },
+  "2015-nov-p2-10.2.2": {
+   "g9-angles-lines": [
+    "memo"
+   ]
+  },
+  "2015-nov-p2-10.2.3": {
+   "g9-pythagoras": [
+    "memo"
+   ],
+   "g9-similarity": [
+    "type:euc.similar-length"
+   ]
+  },
+  "2015-nov-p2-11.1": {
+   "g9-similarity": [
+    "memo"
+   ]
+  },
+  "2015-nov-p2-11.2.2": {
+   "g9-similarity": [
+    "type:euc.similar-identity-proof"
+   ]
+  },
+  "2015-nov-p2-2.2": {
+   "g10-central-tendency": [
+    "type:stat.median-frequency-table"
+   ]
+  },
+  "2015-nov-p2-3.4": {
+   "g9-quadrilaterals": [
+    "type:ageo.parallelogram-vertex"
+   ]
+  },
+  "2015-nov-p2-3.5": {
+   "g9-quadrilaterals": [
+    "type:ageo.parallelogram-vertex"
+   ]
+  },
+  "2015-nov-p2-3.6": {
+   "g9-pythagoras": [
+    "type:ageo.distance-unknown"
+   ]
+  },
+  "2015-nov-p2-4.6": {
+   "g9-area-perimeter": [
+    "type:ageo.area-polygon"
+   ]
+  },
+  "2015-nov-p2-7.1": {
+   "g9-triangles": [
+    "type:euc.angle-sum-simple"
+   ]
+  },
+  "2015-nov-p2-8.2": {
+   "g9-angles-lines": [
+    "memo"
+   ]
+  },
+  "2015-nov-p2-9.1": {
+   "g9-angles-lines": [
+    "memo"
+   ]
+  },
+  "2015-nov-p2-9.3": {
+   "g9-triangles": [
+    "memo"
+   ]
+  },
+  "2016-nov-p1-1.1.1": {
+   "g9-zero-product": [
+    "type:alg.quadratic-factor"
+   ]
+  },
+  "2016-nov-p1-1.2.1": {
+   "g9-zero-product": [
+    "type:alg.quadratic-factor"
+   ]
+  },
+  "2016-nov-p1-10.1": {
+   "g9-functions-tables": [
+    "type:fn.read-value-context"
+   ]
+  },
+  "2016-nov-p1-11.1": {
+   "g9-probability": [
+    "type:prob.contingency"
+   ]
+  },
+  "2016-nov-p1-11.3.1": {
+   "g9-probability": [
+    "type:prob.contingency"
+   ]
+  },
+  "2016-nov-p1-11.3.2": {
+   "g9-probability": [
+    "type:prob.contingency"
+   ]
+  },
+  "2016-nov-p2-10.2.1": {
+   "g9-angles-lines": [
+    "type:euc.parallel-reason"
+   ]
+  },
+  "2016-nov-p2-10.2.2.1": {
+   "g9-ratio-rate": [
+    "type:euc.prop-length"
+   ]
+  },
+  "2016-nov-p2-10.2.2.2": {
+   "g9-similarity": [
+    "type:euc.similar-aaa-circle",
+    "memo"
+   ]
+  },
+  "2016-nov-p2-10.2.2.3": {
+   "g9-similarity": [
+    "type:euc.similar-length"
+   ]
+  },
+  "2016-nov-p2-10.2.3": {
+   "g9-similarity": [
+    "type:euc.similar-identity-proof"
+   ]
+  },
+  "2016-nov-p2-2.2": {
+   "g9-data-summary": [
+    "type:stat.range"
+   ]
+  },
+  "2016-nov-p2-3.2": {
+   "g9-linear-graphs": [
+    "type:ageo.gradient"
+   ]
+  },
+  "2016-nov-p2-3.4": {
+   "g9-pythagoras": [
+    "type:ageo.distance"
+   ]
+  },
+  "2016-nov-p2-3.6": {
+   "g9-angles-lines": [
+    "memo"
+   ]
+  },
+  "2016-nov-p2-4.2": {
+   "g9-linear-graphs": [
+    "type:ageo.gradient"
+   ]
+  },
+  "2016-nov-p2-4.4.1": {
+   "g9-pythagoras": [
+    "type:ageo.distance"
+   ]
+  },
+  "2016-nov-p2-4.4.4": {
+   "g9-pythagoras": [
+    "memo"
+   ]
+  },
+  "2016-nov-p2-4.4.5": {
+   "g9-pythagoras": [
+    "type:ageo.distance-unknown"
+   ]
+  },
+  "2016-nov-p2-5.4.3": {
+   "g9-pythagoras": [
+    "type:trig.compound-with-point"
+   ]
+  },
+  "2016-nov-p2-7.1": {
+   "g9-pythagoras": [
+    "memo"
+   ],
+   "g9-quadrilaterals": [
+    "memo"
+   ]
+  },
+  "2016-nov-p2-7.2": {
+   "g9-pythagoras": [
+    "memo"
+   ]
+  },
+  "2016-nov-p2-8.1.1": {
+   "g9-angles-lines": [
+    "type:euc.parallel-reason"
+   ]
+  },
+  "2016-nov-p2-8.2.2": {
+   "g9-pythagoras": [
+    "type:euc.chord-pythagoras",
+    "memo"
+   ]
+  },
+  "2016-nov-p2-9.1.2": {
+   "g9-angles-lines": [
+    "type:euc.parallel-reason"
+   ]
+  },
+  "2016-nov-p2-9.3": {
+   "g9-angles-lines": [
+    "memo"
+   ]
+  },
+  "2016-nov-p2-9.4": {
+   "g9-similarity": [
+    "memo"
+   ]
+  },
+  "2017-nov-p1-1.1.1": {
+   "g9-zero-product": [
+    "type:alg.quadratic-factor"
+   ]
+  },
+  "2017-nov-p1-8.4.1": {
+   "g9-transformations": [
+    "type:fn.transform-point"
+   ]
+  },
+  "2017-nov-p2-10.2.1": {
+   "g9-angles-lines": [
+    "memo"
+   ]
+  },
+  "2017-nov-p2-10.2.2": {
+   "g9-angles-lines": [
+    "memo"
+   ]
+  },
+  "2017-nov-p2-10.2.3": {
+   "g9-similarity": [
+    "memo"
+   ],
+   "g9-triangles": [
+    "memo"
+   ]
+  },
+  "2017-nov-p2-11.1": {
+   "g9-triangles": [
+    "memo"
+   ]
+  },
+  "2017-nov-p2-11.2.2.1": {
+   "g9-angles-lines": [
+    "memo"
+   ],
+   "g9-triangles": [
+    "memo"
+   ]
+  },
+  "2017-nov-p2-11.2.2.2": {
+   "g9-similarity": [
+    "type:euc.similar-aaa-circle",
+    "memo"
+   ],
+   "g9-triangles": [
+    "memo"
+   ]
+  },
+  "2017-nov-p2-2.1.2": {
+   "g10-central-tendency": [
+    "type:stat.iqr"
+   ]
+  },
+  "2017-nov-p2-3.4": {
+   "g9-quadrilaterals": [
+    "type:ageo.parallelogram-vertex"
+   ]
+  },
+  "2017-nov-p2-4.1.4": {
+   "g9-triangles": [
+    "memo"
+   ]
+  },
+  "2017-nov-p2-4.3": {
+   "g9-area-perimeter": [
+    "type:ageo.area-polygon"
+   ]
+  },
+  "2017-nov-p2-5.2.1": {
+   "g9-pythagoras": [
+    "type:trig.ratio-from-point"
+   ]
+  },
+  "2017-nov-p2-5.2.2": {
+   "g9-pythagoras": [
+    "type:trig.ratio-from-point"
+   ]
+  },
+  "2017-nov-p2-6.2": {
+   "g9-zero-product": [
+    "type:trig.equation-factor"
+   ]
+  },
+  "2017-nov-p2-8.1.1": {
+   "g9-angles-lines": [
+    "type:euc.parallel-reason",
+    "memo"
+   ],
+   "g9-triangles": [
+    "memo"
+   ]
+  },
+  "2017-nov-p2-9.1.1": {
+   "g9-ratio-rate": [
+    "type:euc.prop-converse"
+   ]
+  },
+  "2017-nov-p2-9.1.2": {
+   "g9-ratio-rate": [
+    "type:euc.prop-length"
+   ]
+  },
+  "2017-nov-p2-9.2": {
+   "g9-ratio-rate": [
+    "type:euc.prop-length"
+   ]
+  },
+  "2018-nov-p1-1.1.1": {
+   "g9-zero-product": [
+    "type:alg.quadratic-factor"
+   ]
+  },
+  "2018-nov-p1-10.1": {
+   "g9-ratio-rate": [
+    "type:euc.prop-length"
+   ]
+  },
+  "2018-nov-p1-10.2": {
+   "g9-similarity": [
+    "type:calc.optimisation-similar-triangles"
+   ]
+  },
+  "2018-nov-p2-10.1.1": {
+   "g9-triangles": [
+    "memo"
+   ]
+  },
+  "2018-nov-p2-10.1.2": {
+   "g9-similarity": [
+    "type:euc.similar-aaa-circle",
+    "memo"
+   ],
+   "g9-triangles": [
+    "memo"
+   ]
+  },
+  "2018-nov-p2-10.2.1": {
+   "g9-similarity": [
+    "type:euc.similar-identity-proof",
+    "memo"
+   ]
+  },
+  "2018-nov-p2-2.1": {
+   "g9-data-graphs": [
+    "type:stat.scatter-read"
+   ]
+  },
+  "2018-nov-p2-3.1.1": {
+   "g9-linear-graphs": [
+    "type:ageo.gradient"
+   ]
+  },
+  "2018-nov-p2-3.2": {
+   "g9-triangles": [
+    "memo"
+   ]
+  },
+  "2018-nov-p2-3.4": {
+   "g9-pythagoras": [
+    "type:ageo.distance"
+   ]
+  },
+  "2018-nov-p2-3.5.1": {
+   "g9-pythagoras": [
+    "type:ageo.distance-unknown"
+   ]
+  },
+  "2018-nov-p2-3.5.2": {
+   "g9-quadrilaterals": [
+    "type:ageo.parallelogram-vertex"
+   ]
+  },
+  "2018-nov-p2-4.2": {
+   "g9-pythagoras": [
+    "type:ageo.distance"
+   ]
+  },
+  "2018-nov-p2-4.5.1": {
+   "g9-pythagoras": [
+    "type:euc.tangent-radius-pythagoras",
+    "memo"
+   ]
+  },
+  "2018-nov-p2-5.1.1": {
+   "g9-pythagoras": [
+    "type:trig.ratio-from-point",
+    "memo"
+   ]
+  },
+  "2018-nov-p2-5.1.2.1": {
+   "g9-pythagoras": [
+    "type:trig.ratio-from-point"
+   ]
+  },
+  "2018-nov-p2-5.1.2.3": {
+   "g9-pythagoras": [
+    "type:trig.compound-with-point"
+   ]
+  },
+  "2018-nov-p2-5.1.3": {
+   "g9-pythagoras": [
+    "type:trig.ratio-from-point"
+   ]
+  },
+  "2018-nov-p2-8.1.3": {
+   "g9-triangles": [
+    "memo"
+   ]
+  },
+  "2018-nov-p2-8.1.4": {
+   "g9-angles-lines": [
+    "type:euc.parallel-reason",
+    "memo"
+   ]
+  },
+  "2018-nov-p2-8.1.5": {
+   "g9-angles-lines": [
+    "memo"
+   ],
+   "g9-triangles": [
+    "memo"
+   ]
+  },
+  "2018-nov-p2-8.2.1": {
+   "g9-angles-lines": [
+    "type:euc.parallel-reason"
+   ]
+  },
+  "2018-nov-p2-8.2.2": {
+   "g9-similarity": [
+    "type:euc.prop-then-similar"
+   ]
+  },
+  "2018-nov-p2-9.2.2": {
+   "g9-triangles": [
+    "memo"
+   ]
+  },
+  "2018-nov-p2-9.2.3": {
+   "g9-angles-lines": [
+    "memo"
+   ],
+   "g9-triangles": [
+    "memo"
+   ]
+  },
+  "2019-nov-p1-1.1.1": {
+   "g9-zero-product": [
+    "type:alg.quadratic-factor"
+   ]
+  },
+  "2019-nov-p1-1.3": {
+   "g9-prime-factors": [
+    "type:exp.prime-factor-count"
+   ]
+  },
+  "2019-nov-p1-10.1": {
+   "g9-probability": [
+    "type:prob.sample-space"
+   ]
+  },
+  "2019-nov-p1-10.2": {
+   "g9-probability": [
+    "type:prob.sample-space"
+   ]
+  },
+  "2019-nov-p1-8.1": {
+   "g9-functions-tables": [
+    "type:fn.read-value-context"
+   ]
+  },
+  "2019-nov-p2-10.2.1": {
+   "g9-angles-lines": [
+    "memo"
+   ]
+  },
+  "2019-nov-p2-10.2.2.2": {
+   "g9-angles-lines": [
+    "memo"
+   ],
+   "g9-triangles": [
+    "memo"
+   ]
+  },
+  "2019-nov-p2-10.2.2.3": {
+   "g9-similarity": [
+    "type:euc.similar-aaa-circle",
+    "memo"
+   ]
+  },
+  "2019-nov-p2-10.2.2.4": {
+   "g9-similarity": [
+    "type:euc.similar-identity-proof",
+    "memo"
+   ]
+  },
+  "2019-nov-p2-2.2": {
+   "g10-central-tendency": [
+    "type:stat.grouped-mean"
+   ]
+  },
+  "2019-nov-p2-2.3": {
+   "g10-central-tendency": [
+    "type:stat.modal-class"
+   ]
+  },
+  "2019-nov-p2-3.2.1": {
+   "g9-linear-graphs": [
+    "type:ageo.gradient"
+   ]
+  },
+  "2019-nov-p2-3.3": {
+   "g9-pythagoras": [
+    "type:ageo.distance-unknown"
+   ]
+  },
+  "2019-nov-p2-3.4": {
+   "g9-quadrilaterals": [
+    "type:ageo.translation-rectangle"
+   ],
+   "g9-transformations": [
+    "type:ageo.translation-rectangle"
+   ]
+  },
+  "2019-nov-p2-3.5": {
+   "g9-angles-lines": [
+    "memo"
+   ],
+   "g9-triangles": [
+    "memo"
+   ]
+  },
+  "2019-nov-p2-4.5": {
+   "g9-quadrilaterals": [
+    "type:ageo.translation-rectangle"
+   ],
+   "g9-transformations": [
+    "type:ageo.translation-rectangle"
+   ]
+  },
+  "2019-nov-p2-4.6": {
+   "g9-area-perimeter": [
+    "type:ageo.area-polygon"
+   ]
+  },
+  "2019-nov-p2-8.1.1": {
+   "g9-angles-lines": [
+    "type:euc.parallel-reason",
+    "memo"
+   ]
+  },
+  "2019-nov-p2-8.1.3": {
+   "g9-angles-lines": [
+    "memo"
+   ]
+  },
+  "2019-nov-p2-8.1.4": {
+   "g9-angles-lines": [
+    "type:euc.parallel-reason",
+    "memo"
+   ]
+  },
+  "2019-nov-p2-8.2.1": {
+   "g9-similarity": [
+    "type:euc.similar-sss",
+    "memo"
+   ]
+  },
+  "2019-nov-p2-9": {
+   "g9-triangles": [
+    "memo"
+   ]
+  },
+  "2020-nov-p1-1.1.1": {
+   "g9-zero-product": [
+    "type:alg.quadratic-factor"
+   ]
+  },
+  "2020-nov-p1-1.3": {
+   "g9-exponents": [
+    "type:exp.compare-powers"
+   ]
+  },
+  "2020-nov-p1-10.2.2": {
+   "g9-probability": [
+    "type:prob.sample-space"
+   ]
+  },
+  "2020-nov-p1-4.2.4": {
+   "g9-area-perimeter": [
+    "type:fn.area-from-intercepts"
+   ]
+  },
+  "2020-nov-p1-4.2.5": {
+   "g9-linear-graphs": [
+    "type:fn.inverse-linear"
+   ]
+  },
+  "2020-nov-p2-10.1.3": {
+   "g9-similarity": [
+    "type:euc.similar-aaa-circle"
+   ]
+  },
+  "2020-nov-p2-10.2.1": {
+   "g9-similarity": [
+    "type:euc.similar-length"
+   ]
+  },
+  "2020-nov-p2-10.2.2": {
+   "g9-pythagoras": [
+    "memo"
+   ],
+   "g9-similarity": [
+    "type:euc.similar-length"
+   ]
+  },
+  "2020-nov-p2-3.1": {
+   "g9-linear-graphs": [
+    "type:ageo.gradient"
+   ]
+  },
+  "2020-nov-p2-3.4": {
+   "g9-pythagoras": [
+    "type:ageo.distance"
+   ]
+  },
+  "2020-nov-p2-3.5": {
+   "g9-triangles": [
+    "memo"
+   ]
+  },
+  "2020-nov-p2-3.6": {
+   "g9-area-perimeter": [
+    "type:ageo.area-polygon"
+   ]
+  },
+  "2020-nov-p2-6.1.1": {
+   "g9-pythagoras": [
+    "type:trig.ratio-from-point"
+   ]
+  },
+  "2020-nov-p2-6.1.2": {
+   "g9-pythagoras": [
+    "type:trig.ratio-from-point",
+    "memo"
+   ]
+  },
+  "2020-nov-p2-6.3": {
+   "g9-zero-product": [
+    "type:trig.equation-factor-single"
+   ]
+  },
+  "2020-nov-p2-7.2": {
+   "g10-measurement": [
+    "type:trig.mensuration"
+   ]
+  },
+  "2020-nov-p2-8.1.1.2": {
+   "g9-angles-lines": [
+    "memo"
+   ],
+   "g9-triangles": [
+    "memo"
+   ]
+  },
+  "2020-nov-p2-8.1.2": {
+   "g9-triangles": [
+    "memo"
+   ]
+  },
+  "2020-nov-p2-8.2.2": {
+   "g9-ratio-rate": [
+    "type:euc.prop-length"
+   ]
+  },
+  "2020-nov-p2-9.2.1.1": {
+   "g9-angles-lines": [
+    "type:euc.parallel-reason",
+    "memo"
+   ]
+  },
+  "2020-nov-p2-9.2.2": {
+   "g9-ratio-rate": [
+    "memo"
+   ],
+   "g9-similarity": [
+    "type:euc.similar-identity-proof"
+   ]
+  },
+  "2021-nov-p1-1.1.1": {
+   "g9-zero-product": [
+    "type:alg.quadratic-factor"
+   ]
+  },
+  "2021-nov-p1-12.2.1": {
+   "g9-probability": [
+    "type:count.prob-simple"
+   ]
+  },
+  "2021-nov-p2-10.2": {
+   "g9-triangles": [
+    "memo"
+   ]
+  },
+  "2021-nov-p2-10.3": {
+   "g9-angles-lines": [
+    "memo"
+   ]
+  },
+  "2021-nov-p2-10.4": {
+   "g9-pythagoras": [
+    "type:euc.mixed-midpoint-pythagoras",
+    "memo"
+   ]
+  },
+  "2021-nov-p2-11.2.2": {
+   "g9-angles-lines": [
+    "memo"
+   ],
+   "g9-similarity": [
+    "type:euc.similar-aaa-circle"
+   ]
+  },
+  "2021-nov-p2-11.2.3": {
+   "g9-similarity": [
+    "type:euc.similar-length"
+   ]
+  },
+  "2021-nov-p2-11.2.4": {
+   "g9-ratio-rate": [
+    "type:euc.prop-length"
+   ]
+  },
+  "2021-nov-p2-3.1.1": {
+   "g9-linear-graphs": [
+    "type:ageo.gradient"
+   ]
+  },
+  "2021-nov-p2-3.3.2": {
+   "g9-triangles": [
+    "memo"
+   ]
+  },
+  "2021-nov-p2-3.4.1": {
+   "g9-pythagoras": [
+    "type:ageo.distance-unknown"
+   ]
+  },
+  "2021-nov-p2-4.2.2": {
+   "g9-quadrilaterals": [
+    "type:ageo.parallelogram-vertex"
+   ]
+  },
+  "2021-nov-p2-4.2.3": {
+   "g9-area-perimeter": [
+    "type:ageo.area-polygon"
+   ]
+  },
+  "2021-nov-p2-4.3.1": {
+   "g9-pythagoras": [
+    "type:ageo.reflect-distance"
+   ]
+  },
+  "2021-nov-p2-6.2": {
+   "g9-zero-product": [
+    "type:trig.equation-factor"
+   ]
+  },
+  "2021-nov-p2-9.2.1": {
+   "g9-triangles": [
+    "memo"
+   ]
+  },
+  "2021-nov-p2-9.2.2": {
+   "g9-angles-lines": [
+    "memo"
+   ]
+  },
+  "2022-nov-p2-10.1": {
+   "g9-triangles": [
+    "memo"
+   ]
+  },
+  "2022-nov-p2-10.2": {
+   "g9-angles-lines": [
+    "memo"
+   ],
+   "g9-triangles": [
+    "memo"
+   ]
+  },
+  "2022-nov-p2-10.3": {
+   "g9-ratio-rate": [
+    "memo"
+   ]
+  },
+  "2022-nov-p2-3.3.1": {
+   "g9-angles-lines": [
+    "memo"
+   ]
+  },
+  "2022-nov-p2-4.4.1": {
+   "g9-pythagoras": [
+    "memo"
+   ]
+  },
+  "2022-nov-p2-7.1": {
+   "g9-pythagoras": [
+    "memo"
+   ]
+  },
+  "2022-nov-p2-8.2.1": {
+   "g9-ratio-rate": [
+    "memo"
+   ]
+  },
+  "2022-nov-p2-8.2.2": {
+   "g9-ratio-rate": [
+    "memo"
+   ]
+  },
+  "2022-nov-p2-9.1": {
+   "g9-angles-lines": [
+    "memo"
+   ]
+  },
+  "2023-nov-p2-10.1": {
+   "g9-triangles": [
+    "memo"
+   ]
+  },
+  "2023-nov-p2-10.3": {
+   "g9-triangles": [
+    "memo"
+   ]
+  },
+  "2023-nov-p2-3.8": {
+   "g9-angles-lines": [
+    "memo"
+   ]
+  },
+  "2023-nov-p2-4.4": {
+   "g9-pythagoras": [
+    "memo"
+   ]
+  },
+  "2023-nov-p2-8.1": {
+   "g9-triangles": [
+    "memo"
+   ]
+  },
+  "2023-nov-p2-8.3.2": {
+   "g9-pythagoras": [
+    "memo"
+   ]
+  },
+  "2023-nov-p2-9.1": {
+   "g9-ratio-rate": [
+    "memo"
+   ]
+  },
+  "2023-nov-p2-9.2": {
+   "g9-angles-lines": [
+    "memo"
+   ]
+  },
+  "2024-nov-p2-10.2.1": {
+   "g9-angles-lines": [
+    "memo"
+   ],
+   "g9-ratio-rate": [
+    "memo"
+   ]
+  },
+  "2024-nov-p2-10.2.2": {
+   "g9-ratio-rate": [
+    "memo"
+   ]
+  },
+  "2024-nov-p2-11.1": {
+   "g9-angles-lines": [
+    "memo"
+   ],
+   "g9-triangles": [
+    "memo"
+   ]
+  },
+  "2024-nov-p2-11.2": {
+   "g9-angles-lines": [
+    "memo"
+   ],
+   "g9-ratio-rate": [
+    "memo"
+   ]
+  },
+  "2024-nov-p2-11.3": {
+   "g9-triangles": [
+    "memo"
+   ]
+  },
+  "2024-nov-p2-4.5": {
+   "g9-triangles": [
+    "memo"
+   ]
+  },
+  "2024-nov-p2-4.6": {
+   "g9-angles-lines": [
+    "memo"
+   ],
+   "g9-triangles": [
+    "memo"
+   ]
+  },
+  "2024-nov-p2-9.2": {
+   "g9-angles-lines": [
+    "memo"
+   ],
+   "g9-triangles": [
+    "memo"
+   ]
+  },
+  "2025-nov-p2-10.1": {
+   "g9-triangles": [
+    "memo"
+   ]
+  },
+  "2025-nov-p2-10.2": {
+   "g9-angles-lines": [
+    "memo"
+   ]
+  },
+  "2025-nov-p2-10.3": {
+   "g9-angles-lines": [
+    "memo"
+   ]
+  },
+  "2025-nov-p2-11.2.2": {
+   "g9-similarity": [
+    "memo"
+   ]
+  },
+  "2025-nov-p2-11.2.3": {
+   "g9-similarity": [
+    "memo"
+   ]
+  },
+  "2025-nov-p2-11.2.4": {
+   "g9-similarity": [
+    "memo"
+   ]
+  },
+  "2025-nov-p2-11.2.5": {
+   "g9-similarity": [
+    "memo"
+   ]
+  },
+  "2025-nov-p2-4.2": {
+   "g9-pythagoras": [
+    "memo"
+   ]
+  },
+  "2025-nov-p2-5.1.1": {
+   "g9-pythagoras": [
+    "memo"
+   ]
+  },
+  "2025-nov-p2-8.2": {
+   "g9-pythagoras": [
+    "memo"
+   ]
+  },
+  "2025-nov-p2-8.4": {
+   "g9-pythagoras": [
+    "memo"
+   ]
+  },
+  "2025-nov-p2-9.1": {
+   "g9-triangles": [
+    "memo"
+   ]
+  },
+  "2025-nov-p2-9.2.2": {
+   "g9-triangles": [
+    "memo"
+   ]
+  }
+ }
+}

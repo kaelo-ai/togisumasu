@@ -84,7 +84,7 @@ const ALGEBRA_KPS = {
     { name: 'A line from two points or a condition', keyPrereq: 'linear-eq' },
   ],
   'circles': [
-    { name: 'Equation of a circle', keyPrereq: 'lines' },
+    { name: 'Equation of a circle', keyPrereq: 'midpoint-distance' },
   ],
   'func-eval': [
     { name: 'Evaluate a linear or polynomial function', keyPrereq: null },
@@ -158,14 +158,14 @@ const ALGEBRA_KPS = {
     { name: 'Coordinates on the unit circle', keyPrereq: 'deg-rad' },
   ],
   'special-angles': [
-    { name: 'Exact values of special angles', keyPrereq: 'unit-circle' },
+    { name: 'Exact values of special angles', keyPrereq: 'right-tri' },
     { name: 'Related angles and signs', keyPrereq: 'unit-circle' },
   ],
   'right-tri': [
-    { name: 'Find the opposite from the hypotenuse', keyPrereq: 'special-angles' },
-    { name: 'Find the adjacent from the hypotenuse', keyPrereq: 'special-angles' },
-    { name: 'Find a side from tangent', keyPrereq: 'special-angles' },
-    { name: 'Find the hypotenuse from sine', keyPrereq: 'special-angles' },
+    { name: 'Find the opposite from the hypotenuse', keyPrereq: null },
+    { name: 'Find the adjacent from the hypotenuse', keyPrereq: null },
+    { name: 'Find a side from tangent', keyPrereq: null },
+    { name: 'Find the hypotenuse from sine', keyPrereq: null },
   ],
   'inv-trig': [
     { name: 'Evaluate an inverse trig expression', keyPrereq: 'special-angles' },
@@ -219,7 +219,7 @@ const TOPIC_KEY_PREREQS = {
   'poly-ineq': ['quad-factor'],
   'abs-ineq': ['abs-eq'],
   'lines': ['linear-eq'],
-  'circles': ['lines'],
+  'circles': ['midpoint-distance', 'lines'],
   'domain': ['func-eval'],
   'composition': ['func-eval'],
   'inverse': ['literal'],
@@ -236,8 +236,7 @@ const TOPIC_KEY_PREREQS = {
   'interest': ['exp-eq'],
   'systems': ['linear-eq'],
   'unit-circle': ['deg-rad'],
-  'special-angles': ['unit-circle'],
-  'right-tri': ['special-angles'],
+  'special-angles': ['right-tri'],
   'inv-trig': ['special-angles'],
   'trig-graphs': ['special-angles'],
   'basic-identities': ['special-angles'],
@@ -249,7 +248,7 @@ const TOPIC_KEY_PREREQS = {
   // CAPS-only (remediation still runs even when the topic is in fallback mode)
   'midpoint-distance': ['lines'],
   'growth-decay': ['exp-int'],
-  'area-rule': ['oblique'],
+  'area-rule': ['right-tri'],
   'quad-k': ['quad-factor'],
   'nature-of-roots': ['quad-formula'],
   'simultaneous-nonlinear': ['systems'],
@@ -276,7 +275,6 @@ const TOPIC_KEY_PREREQS = {
   'optimisation': ['cubic-derivative'],
   'dep-indep': ['venn'],
   'trees-tables': ['dep-indep'],
-  'counting': ['venn'],
   'word-arrangements': ['counting'],
   'count-prob': ['counting'],
   'histograms': ['five-number'],
@@ -289,7 +287,7 @@ const TOPIC_KEY_PREREQS = {
   'ageo-riders': ['tangents-circle'],
   'trig-graphs-deg': ['special-angles'],
   'reduction': ['special-angles'],
-  'general-solution': ['double-angle'],
+  'general-solution': ['reduction'],
   'graph-intersections': ['trig-graphs-deg'],
   'trig-2d': ['area-rule'],
   'trig-3d': ['trig-2d'],
@@ -450,7 +448,8 @@ function seed(db) {
 }
 
 function coverage(db) {
-  const topics = db.prepare('SELECT id, name, source FROM topics WHERE status = ?').all('active');
+  // Hidden Key-idea nodes (source 'graph') carry their own cards and banks (g9-nodes.js).
+  const topics = db.prepare(`SELECT id, name, source FROM topics WHERE status = ? AND source <> 'graph'`).all('active');
   const kps = db.prepare('SELECT topic_id, COUNT(*) AS n FROM lesson_kps GROUP BY topic_id').all();
   const kpCount = new Map(kps.map(r => [r.topic_id, r.n]));
   const core = require('./public/core.js');

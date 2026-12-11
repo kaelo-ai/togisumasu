@@ -59,6 +59,15 @@ Suggested path: start with 1 for the design vision, then read 2-3 for the promis
 - **Chen, P., Lu, Y., Zheng, V. W., Chen, X., & Yang, B. (2018). *KnowEdu: A System to Construct Knowledge Graph for Education*. IEEE Access, 6, 31553-31563.**  
   paper · [doi.org/10.1109/ACCESS.2018.2839607](https://doi.org/10.1109/ACCESS.2018.2839607) · open access  
   Automatically extracting a curriculum knowledge graph and prerequisite links from data. Relevant when Dipalo grows beyond a hand-built graph.
+- **Bian, R., Geng, Y., Yang, Z., & Cheng, B. (2025). *AutoMathKG: The automated mathematical knowledge graph based on LLM and vector database*. arXiv:2505.13406.**  
+  preprint · [arxiv.org/abs/2505.13406](https://arxiv.org/abs/2505.13406) · open access  
+  Maths as one directed graph of definitions, theorems and problems, with LLM-assisted entity merging ("merge with a candidate or add as a new entity"). Read for the Grade 9 extension: deduplicate new nodes against existing ones, and keep Togi's prerequisite graph acyclic even though reference graphs aren't. See [graph-audit-gr10-12.md](graph-audit-gr10-12.md#33-research-papers-kaelos-additions). Added 10 Dec 2026.
+- **Xu, J., & Che, M. (2025). *LLM-Powered Construction of Course Knowledge-Competency Graphs*. Proc. ETAIC 2025, ACM, 66-73.**  
+  paper · [doi.org/10.1145/3766557.3766569](https://doi.org/10.1145/3766557.3766569) · paywalled (abstract only read)  
+  A course graph as a subset of a discipline graph, plus a separate competency layer fused by rules. Matches "a course is a subset of the global graph"; the proof-chain topic is a competency node. Added 10 Dec 2026.
+- **Lobo-Santos, A., & Borrego-Díaz, J. (2025). *Enhancing Mathematical Knowledge Graphs with Large Language Models*. Modelling, 6(3), 53.**  
+  paper · [doi.org/10.3390/modelling6030053](https://doi.org/10.3390/modelling6030053) · open access  
+  Hypothesis/conclusion ontology with a "minimal prior knowledge for a concept" algorithm, pitched for curriculum validation. The model for a repeatable check that lists each Grade 12 knowledge point's minimal lower-grade support. Added 10 Dec 2026.
 
 ### Knowledge tracing
 
@@ -413,6 +422,21 @@ Suggested path: start with 1 for the design vision, then read 2-3 for the promis
 - **Illowsky, B., Dean, S., et al. (OpenStax) (n.d.). *Introductory Statistics 2e*. OpenStax, Rice University (CC BY 4.0).**  
   guide · [openstax.org/details/books/introductory-statistics-2e](https://openstax.org/details/books/introductory-statistics-2e) · open access  
   CC BY statistics text for the statistics and probability strands, and for Dipalo's broader STEM scope.
+- **Sasol Inzalo Foundation & Ukuqonda Institute (2017). *Mathematics Grade 9 Teacher Guide* (revised edition). ISBN 978-1-4315-2882-0. CC BY-NC 4.0.**  
+  guide · local PDF supplied by Kaelo · open licence (non-commercial)  
+  Chapter-by-chapter Grade 9 teacher notes with misconception blocks. The basis of the 28-node Grade 9 draft in [graph-audit-gr10-12.md](graph-audit-gr10-12.md#72-draft-grade-9-nodes-rebuilt-from-the-grade-9-guide). Printed page = PDF page − 7. Added 10 Dec 2026.
+- **Siyavula (2012). *Everything Maths for Grade 10: Teacher's Guide*. ISBN 978-1-920423-09-4. With the DBE.**  
+  guide · local PDF supplied by Kaelo  
+  Front matter only has teacher notes (time allocation, assessment, a calculator diagnostic worksheet); the rest is solutions. Ideas and structure only. Added 10 Dec 2026.
+- **Siyavula (2015). *Everything Maths Grade 10 Mathematics Teacher's Guide*, version 1.1 (CAPS).**  
+  guide · local PDF supplied by Kaelo  
+  A later edition in CAPS teaching order, with teacher notes for every chapter. The main Grade 10 source in the audit (e.g. similarity taught as §5.2 of trigonometry). Ideas and structure only. Added 10 Dec 2026.
+- **Siyavula (2013). *Everything Maths Grade 11 Mathematics Teachers' Guide*, version 1 (CAPS).**  
+  guide · local PDF supplied by Kaelo  
+  Chapter teacher notes; source of the surds-for-special-angles and prime-factor exponent strategy findings. Ideas and structure only. Added 10 Dec 2026.
+- **Siyavula (2013, rev. 2014). *Everything Maths Grade 12 Mathematics Teacher's Guide*, version 1 (CAPS).**  
+  guide · local PDF supplied by Kaelo  
+  Chapter teacher notes; carries the revision advice (Polynomials, p. 232). Ideas and structure only. Added 10 Dec 2026.
 - **Lupetti, A. (n.d.). *Algebrica: a mathematical knowledge base*. algebrica.org; source on GitHub (antoniolupetti/algebrica), CC BY-NC 4.0.**  
   web · [algebrica.org/](https://algebrica.org/) · open access  
   See the assessment in this file. Non-commercial licence: fine to read and to link to, and adaptation is allowed only while Togi and Dipalo stay non-commercial.

@@ -10,6 +10,7 @@ const catalog = require('./catalog.js');
 const coverage = require('./coverage.js');
 const quiz = require('./quiz.js');
 const keys = require('./keys.js');
+const prereqTags = require('./prereq-tags.js');
 
 // Only Grade 12 mathematics for now. A course here is { name, enabled, learnerCourse }; more
 // subjects slot in by adding an entry and a pool for them.
@@ -385,6 +386,9 @@ function checkAnswer(db, body, courseId, now = Date.now()) {
     answer: marked.answer || null,
     solution: quiz.paperSolution(db, id),
     repair: repairPath(db, id, course.id),
+    // Key ideas below the course this part relies on (offline tags): the result card offers
+    // the tagged one first.
+    gaps: prereqTags.gapsForNode(id),
   };
 }
 
