@@ -10,6 +10,11 @@ const Foundations = require('./public/foundations.js');
 const GraphLinks = require('./public/graph-links.js');
 const prereqTags = require('./prereq-tags.js');
 const nsc = require('./nsc.js');
+const Competencies = require('./public/competencies.js');
+const MinimalSupport = require('./minimal-support.js');
+// Exam skills (TOG-54) are nodes of their own type, id 'skill-<competency>', in a lane of their own.
+const SKILL = 'skill-';
+const skillNodeId = c => SKILL + c;
 
 const KEY_UNIT = 'kg';
 const jsonArray = raw => { try { const v = JSON.parse(raw || '[]'); return Array.isArray(v) ? v : []; } catch (err) { return []; } };
@@ -93,6 +98,18 @@ function graph(db) {
     if (!ids.has(l.from_id) || !ids.has(l.to_id)) continue;
     links.push(l.kp >= 0 ? { from: l.to_id, to: l.from_id, kind: 'support', w: l.weight, kp: l.kp } : { from: l.to_id, to: l.from_id, kind: 'support', w: l.weight });
   }
+  // Exam skills: topic -> skill links, with the knowledge points that carry the tag.
+  for (const d of Competencies.DEFS) {
+    const parts = Object.entries(Competencies.MAP.parts).filter(([, l]) => l.includes(d.id)).map(([p]) => p);
+    nodes.push({ id: skillNodeId(d.id), name: d.name, grade: 'skills', unit: 'skills', unitName: 'Exam skills', unitPos: 999, pos: Competencies.IDS.indexOf(d.id), hidden: false, skill: true, short: d.short, courses: [], kps: 0, bank: { practice: 0, generated: false, papers: { practice: parts.filter(x => poolOf(x) === 'practice').length, exam: parts.filter(x => poolOf(x) === 'exam').length } }, card: false });
+  }
+  for (const r of rows) {
+    if (r.unit_id === KEY_UNIT) continue;
+    const by = new Map();
+    for (const [k, list] of Object.entries(Competencies.MAP.kp)) if (k.startsWith(r.id + '.kp')) for (const c of list) (by.get(c) || by.set(c, []).get(c)).push(Number(k.slice(r.id.length + 3)));
+    for (const c of Competencies.MAP.topic[r.id] || []) if (!by.has(c)) by.set(c, []);
+    for (const [c, kps] of by) links.push({ from: r.id, to: skillNodeId(c), kind: 'skill', kps: kps.sort((a, b) => a - b) });
+  }
   const units = db.prepare('SELECT id, name, position FROM units ORDER BY position, id').all().filter(u => rows.some(r => r.unit_id === u.id));
   const courses = catalog.courses(db).map(c => {
     const view = catalog.learner(db, c.id);
@@ -103,11 +120,29 @@ function graph(db) {
   return {
     nodes, links, units, courses,
     grades: [...new Set(nodes.map(n => n.grade).filter(Boolean))].sort(),
-    counts: { nodes: nodes.length, hidden: nodes.filter(n => n.hidden).length, pre: links.filter(l => l.kind === 'pre').length, support: links.filter(l => l.kind === 'support').length },
+    counts: { nodes: nodes.filter(n => !n.skill).length, hidden: nodes.filter(n => n.hidden).length, skills: nodes.filter(n => n.skill).length, pre: links.filter(l => l.kind === 'pre').length, support: links.filter(l => l.kind === 'support').length, skill: links.filter(l => l.kind === 'skill').length },
   };
 }
 
+let minimalCache = null;
+function minimalOf(db, id) {
+  if (!minimalCache) { const r = MinimalSupport.audit(MinimalSupport.inputsFromDb(db)); minimalCache = { topics: new Map(r.topics.map(t => [t.id, t])), kps: r.kpRows }; }
+  const t = minimalCache.topics.get(id);
+  return t ? { minimal: t.minimal, lower: t.lower, kps: minimalCache.kps.filter(k => k.topic === id).map(k => ({ kp: k.kp, minimal: k.minimal })) } : null;
+}
+function skillNode(db, id) {
+  const c = id.slice(SKILL.length);
+  const d = Competencies.BY_ID[c];
+  if (!d) return null;
+  const g = graph(db);
+  const n = g.nodes.find(x => x.id === id);
+  const name = x => (g.nodes.find(y => y.id === x) || {}).name || x;
+  const supportIn = g.links.filter(l => l.kind === 'skill' && l.to === id).map(l => ({ id: l.from, name: name(l.from), kind: 'skill', kps: l.kps }));
+  const parts = Object.entries(Competencies.MAP.parts).filter(([, l]) => l.includes(c)).map(([p]) => ({ id: p, pool: poolOf(p), why: ['skill tag'] })).sort((a, b) => a.id.localeCompare(b.id));
+  return { node: n, skill: { id: c, short: d.short }, links: { preIn: [], preOut: [], supportIn, supportOut: [] }, kps: [], keyPrereqs: [], parts, card: null };
+}
 function node(db, id) {
+  if (id.startsWith(SKILL)) return skillNode(db, id);
   const row = topicRows(db).find(r => r.id === id);
   if (!row) return null;
   const g = graph(db);
@@ -135,7 +170,8 @@ function node(db, id) {
     } catch (err) { leaves = []; }
     parts = leaves.map(leaf => ({ id: leaf, pool: poolOf(leaf), gaps: prereqTags.gapsForNode(leaf) })).filter(p => p.gaps.length).sort((a, b) => a.id.localeCompare(b.id));
   }
-  return { node: n, links, kps, keyPrereqs, parts, card: n.hidden && Foundations.BY_ID[id] ? { short: Foundations.BY_ID[id].short || '' } : null };
+  const skills = n.hidden ? [] : Competencies.forTopic(id).map(c => ({ id: skillNodeId(c), name: Competencies.BY_ID[c].name }));
+  return { node: n, links, kps, keyPrereqs, parts, skills, minimal: n.hidden ? null : minimalOf(db, id), card: n.hidden && Foundations.BY_ID[id] ? { short: Foundations.BY_ID[id].short || '' } : null };
 }
 
 // One learner's state on the graph, for the course they are viewed in.
@@ -162,7 +198,8 @@ function learnerOverlay(db, progress, courseId, now) {
     states[b.id] = { state: j.on && j.on.fid === b.id ? 'active' : card ? (card.due && card.due <= t ? 'due' : 'passed') : 'below', due: card ? card.due || 0 : 0 };
   }
   const gaps = Foundations.gapState(p, t).map(gp => ({ ...gp, name: (view.below.find(b => b.id === gp.id) || view.topics.find(x => x.id === gp.id) || {}).name || gp.id }));
-  return { course: view.course, states, gaps, trace: Foundations.activeTrace(p), threshold: Foundations.JIT.threshold, log: j.log.slice(-20) };
+  for (const x of Competencies.strengths(p, t)) states[skillNodeId(x.id)] = { state: x.evidence < 1 ? 'below' : x.weak ? 'repair' : x.strength >= 0.75 ? 'mastered' : 'progress', strength: Math.round(x.strength * 100) / 100, evidence: x.evidence, weak: x.weak };
+  return { course: view.course, states, gaps, skills: Competencies.strengths(p, t), trace: Foundations.activeTrace(p), threshold: Foundations.JIT.threshold, log: j.log.slice(-20) };
 }
 
 module.exports = { graph, node, learnerOverlay };

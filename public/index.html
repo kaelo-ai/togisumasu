@@ -150,6 +150,7 @@ code{font-family:var(--f-mono);font-size:.88em;background:var(--grid);padding:.0
 .prog-fig b{font-family:var(--f-display);font-size:var(--app-30);line-height:1;letter-spacing:-.03em}
 .prog-fig span{font-size:var(--app-13);color:var(--muted)}
 @media (max-width:680px){.today{grid-template-columns:1fr}}
+.skills-box{margin-top:16px}.skills-box h3{font-size:1rem;margin:0 0 8px}.skills-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}.skills-list li{display:grid;grid-template-columns:1fr 90px auto;gap:10px;align-items:center;font-size:.88rem}.skills-list .meter{height:6px}.skills-list li.weak .meter i{background:var(--warn,#c2410c)}
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:22px}
 .kv{display:grid;grid-template-columns:1fr auto;gap:var(--space-2xs) var(--space-sm);font-size:var(--app-14);margin-top:var(--space-lg);border-top:1px solid var(--line);padding-top:var(--space-md)}
 .kv dt{color:var(--muted)}
@@ -836,6 +837,8 @@ window.MathJax={tex:{inlineMath:[['$','$'],['\\(','\\)']]},svg:{fontCache:'globa
 <script src="/mastery.js"></script>
 <script src="/memory-map.js"></script>
 <script src="/graph-links.js"></script>
+<script src="/competency-map.js"></script>
+<script src="/competencies.js"></script>
 <script src="/foundations.js"></script>
 <script src="/g9-nodes.js"></script>
 <script src="/session-plan.js"></script>
@@ -960,7 +963,7 @@ function cachedQuestions(id){const c=readQCache();return Array.isArray(c[id])?c[
 function cacheQuestion(id,q){if(!q||!q.prompt)return;try{const c=readQCache();const list=c[id]=Array.isArray(c[id])?c[id]:[];
   if(!list.some(x=>x.fingerprint===q.fingerprint||(q.id!=null&&x.id===q.id))){list.push(q);if(list.length>12)list.shift()}
   localStorage.setItem(QCACHE,JSON.stringify(c))}catch(e){}}
-async function fetchQuestion(id,exclude){const p=new URLSearchParams({skill:id});if(exclude.length)p.set('exclude',exclude.slice(-150).join(','));const kp=Mastery.questionKp(Store.data,id,catView());if(kp&&Mastery.isStaged(SKM[id]))p.set('kp',String(kp.position));
+async function fetchQuestion(id,exclude){const p=new URLSearchParams({skill:id});if(exclude.length)p.set('exclude',exclude.slice(-150).join(','));const pin=KP_PIN[id];const kp=pin!=null?{position:pin}:Mastery.questionKp(Store.data,id,catView());if(kp&&Mastery.isStaged(SKM[id]))p.set('kp',String(kp.position));
   const r=await API.req('GET','/api/questions/next?'+p.toString());return r.question}
 const networkFailure=e=>!e||!e.status||e.status>=500;
 async function loadFresh(id){const S=Store.data.seen=Store.data.seen||{};const a=S[id]=S[id]||[];let q=null,h=null;
@@ -972,7 +975,11 @@ async function loadFresh(id){const S=Store.data.seen=Store.data.seen||{};const a
 const freshChains={};
 function fresh(id){const prev=freshChains[id]||Promise.resolve();const p=prev.catch(()=>{}).then(()=>loadFresh(id));freshChains[id]=p;return p}
 async function exampleQuestion(id){try{const q=await fetchQuestion(id,[]);cacheQuestion(id,q);return q}catch(e){if(!networkFailure(e))throw e;const c=cachedQuestions(id);if(c.length)return c[Math.floor(Math.random()*c.length)];if(SKM[id]&&typeof SKM[id].gen==='function')return SKM[id].gen();throw new Error('No example is available for this topic yet.')}}
-function record(id,ok,mode,extra){const before=Store.data;const out=Mastery.applyAnswer(Store.data,{id,ok,mode,now:Date.now(),ms:extra&&extra.ms,hint:!!(extra&&extra.hint),idk:!!(extra&&extra.idk),marks:extra&&extra.marks},catView());Store.data=out.progress;Store.data=jitNote(id,ok,mode,extra,before,out.event);Store.save();noteRefills(id,before,out);renderStats();return out.event}
+/* exam skills (TOG-54): evidence only, never topic state or XP. KP_PIN pins a skill-set question to one part. */
+const KP_PIN={};
+function compNote(id,ok,mode,extra,before){if(!window.Competencies)return Store.data;try{const q=extra&&extra.q;const pin=KP_PIN[id];const kp=q&&q.kp!=null?Number(q.kp):pin!=null?pin:((Mastery.questionKp(before,id,catView())||{}).position||0);
+  return Competencies.noteAnswer(Store.data,{topicId:id,kp,ok,now:Date.now()})}catch(e){console.warn('[skills]',e&&e.message);return Store.data}}
+function record(id,ok,mode,extra){const before=Store.data;const out=Mastery.applyAnswer(Store.data,{id,ok,mode,now:Date.now(),ms:extra&&extra.ms,hint:!!(extra&&extra.hint),idk:!!(extra&&extra.idk),marks:extra&&extra.marks},catView());Store.data=out.progress;Store.data=jitNote(id,ok,mode,extra,before,out.event);Store.data=compNote(id,ok,mode,extra,before);Store.save();noteRefills(id,before,out);renderStats();return out.event}
 /* ---------- memory map (TOG-39): fill levels, visible implicit-review refills, goal paths ---------- */
 let REFILL={},RUN_REFILL={};
 const goalId=()=>{const g=MemoryMap.goalOf(Store.data,courseId());return g&&SKM[g]?g:null};
@@ -1086,6 +1093,12 @@ function render(){if(view.name!=='exam'&&window.ExamUI)ExamUI.stop();document.bo
 function renderFoot(){const f=$('#foot');if(!f)return;
   f.innerHTML=`<span>${Store.mode==='account'?'Progress saved to your account':'Offline: saving on this device; it syncs when you reconnect'}</span><span class="sp" id="resetZone"><button class="btn ghost sm" id="resetBtn" type="button">Reset progress</button></span>`}
 
+/* Exam skills (TOG-54): strength per skill across topics; a weak one offers a short targeted set from mastered topics. */
+function skillsBoxHTML(){if(!window.Competencies||!Store.data)return '';const L=Competencies.strengths(Store.data,Date.now());if(!L.some(x=>x.evidence>0))return '';const ids=masteredIds();
+  return `<div class="skills-box" aria-labelledby="skillsTitle"><h3 id="skillsTitle">Exam skills</h3><ul class="skills-list">${L.map(x=>{const pct=Math.round(x.strength*100);const can=Competencies.targetSet(Store.data,x.id,ids).length;return `<li${x.weak?' class="weak"':''}><span class="sk-n">${esc(x.name)}${x.weak?' <span class="tag rep">Needs work</span>':''}</span><span class="meter" role="img" aria-label="${esc(x.name)}: ${x.evidence<1?'not enough answers yet':pct+'%'}"><i style="width:${x.evidence<1?0:pct}%"></i></span>${x.weak&&can?`<button class="btn sm" type="button" data-skillset="${x.id}">Practise</button>`:''}</li>`}).join('')}</ul></div>`}
+function startSkillSet(cid){const set=Competencies.targetSet(Store.data,cid,masteredIds().filter(id=>!isDue(id)));if(!set.length)return;PENDING_SKILLSET={cid,set};startSession()}
+let PENDING_SKILLSET=null;
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-skillset]');if(b){e.preventDefault();startSkillSet(b.dataset.skillset)}});
 function homeHTML(){const due=dueList(),rec=recommended(),m=masteredCount(),rep=repairList(),qd=quizDue(),sh=shoreQueue();
   const tasks=[];rep.forEach(s=>tasks.push(`<li class="t-repair"><span class="tk">Repair</span>${esc(s.name)}</li>`));
   sh.forEach(s=>{const from=s.from&&SKM[s.from]?SKM[s.from].name:'';tasks.push(`<li class="t-shore"><span class="tk">Shore up</span>Let's shore up ${esc(SKM[s.id].name)} first${from?` <span class="muted">after ${esc(from)}</span>`:''}</li>`)});
@@ -1106,7 +1119,7 @@ function homeHTML(){const due=dueList(),rec=recommended(),m=masteredCount(),rep=
     <h2 id="progTitle">Course progress</h2>
     <p class="prog-fig"><b class="tnum">${m}</b><span>of ${SK.length} topics mastered</span></p>
     <div class="meter" role="img" aria-label="${m} of ${SK.length} topics mastered"><i style="width:${m/totalTopics*100}%"></i></div>
-    <dl class="kv tnum"><dt>Questions answered</dt><dd>${acc.answered}</dd><dt>Accuracy</dt><dd>${acc.answered?Math.round(acc.correct/acc.answered*100)+'% of '+acc.answered:'–'}</dd><dt>Last quiz</dt><dd>${lastQ?`${lastQ.score}/${lastQ.n}`:'–'}</dd>${etaRows()}</dl>${goalBoxHTML()}
+    <dl class="kv tnum"><dt>Questions answered</dt><dd>${acc.answered}</dd><dt>Accuracy</dt><dd>${acc.answered?Math.round(acc.correct/acc.answered*100)+'% of '+acc.answered:'–'}</dd><dt>Last quiz</dt><dd>${lastQ?`${lastQ.score}/${lastQ.n}`:'–'}</dd>${etaRows()}</dl>${goalBoxHTML()}${skillsBoxHTML()}
   </section>`;
   let h=`<div class="home">
    <div class="home-main">
@@ -1411,14 +1424,15 @@ async function placementStep(){
 }
 
 function startSession(mode){RUN_REFILL={};const review=mode==='review';const due=review?[]:dueList().map(s=>s.id).slice(0,8);const dueN=review?dueList().length:due.length;sess={mode:review?'review':null,xp:0,reviewsAtStart:dueN,keepGoing:false,n:0,right:0,mastered:[],reviewed:0,flagged:[],repaired:[],reviews:due,cur:null,curN:0,tried:[],lastKind:null,sinceMix:0,lastMix:null,repTries:{},fluency:null,fluencyDone:false,
-  max:review?Math.max(8,Math.min(30,dueN+repairList().length*2+4)):Math.max(12,Math.min(24,due.length+repairList().length*2+8))};setQHistScope('session:'+Date.now());go({name:'session'})}
+  max:review?Math.max(8,Math.min(30,dueN+repairList().length*2+4)):Math.max(12,Math.min(24,due.length+repairList().length*2+8))};if(PENDING_SKILLSET){sess.mode='skill';sess.skillId=PENDING_SKILLSET.cid;sess.skillSet=PENDING_SKILLSET.set.slice();sess.max=sess.skillSet.length;PENDING_SKILLSET=null}setQHistScope('session:'+Date.now());go({name:'session'})}
 function mixPool(){const noQ=sess.noQ||[];return masteredIds().filter(id=>id!==sess.cur&&!isDue(id)&&!noQ.includes(id)&&SessionPlan.roomFor(sess,id))}
 function pickMix(){const P=mixPool();const not=P.filter(p=>p!==sess.lastMix);const base=not.length?not:P;const pre=sess.cur?SKM[sess.cur].pre.filter(p=>base.includes(p)):[];
-  const c=pre.length&&Math.random()<.6?pick(pre):pick(base);sess.lastMix=c;return c}
+  const weak=window.Competencies?Competencies.weakTopics(Store.data,base):[];const c=pre.length&&Math.random()<.6?pick(pre):weak.length&&Math.random()<.6?pick(weak.slice(0,4)):pick(base);sess.lastMix=c;return c}
 function nextItem(){const noQ=sess.noQ||[],ok=id=>!noQ.includes(id);
   return SessionPlan.next(sess,{shore:shoreQueue(),repairs:repairList(),quizDue:sess.mode==='review'?false:quizDue(),ok,rest:()=>restItem(ok)})}
 /* New learning, due reviews and mixed review. The hard cap and per-topic review cap are in session-plan.js. */
 function restItem(ok){const noQ=sess.noQ||[];
+  if(sess.mode==='skill'){for(const k of Object.keys(KP_PIN))delete KP_PIN[k];const nx=(sess.skillSet||[]).shift();if(!nx)return {caughtUp:true};if(nx.kp!=null)KP_PIN[nx.id]=nx.kp;return {id:nx.id,kind:'mixed'}}
   if(sess.mode==='review')return SessionPlan.reviewItem(sess,dueList().map(s=>s.id),ok);
   if(!sess.cur||!ok(sess.cur)||st(sess.cur).lv>0||sess.curN>=8){const r=recommended([...sess.tried,...noQ]);sess.cur=r?r.id:null;sess.curN=0;sess.sinceMix=0;if(r)sess.tried.push(r.id)}
   const revs=sess.reviews.filter(id=>isDue(id)&&ok(id)&&SessionPlan.roomFor(sess,id));let kind;

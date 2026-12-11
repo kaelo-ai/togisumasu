@@ -17,8 +17,9 @@
   }
 
   const W = 172, H = 30, COL = 196, ROW = 38, UNIT_HEAD = 24, UNIT_GAP = 16, LANE_GAP = 70, TOP = 74;
-  const LANES = [['9', 'Grade 9'], ['10', 'Grade 10'], ['11', 'Grade 11'], ['12', 'Grade 12'], ['beyond', 'Beyond CAPS']];
+  const LANES = [['9', 'Grade 9'], ['10', 'Grade 10'], ['11', 'Grade 11'], ['12', 'Grade 12'], ['beyond', 'Beyond CAPS'], ['skills', 'Exam skills']];
   const laneOf = g => {
+    if (g === 'skills') return 'skills';
     if (!g) return 'beyond';
     if (/beyond/i.test(g)) return 'beyond';
     const n = Number((String(g).match(/\d+/) || [])[0]);
@@ -26,7 +27,7 @@
   };
   const S = {
     data: null, byId: new Map(), pos: new Map(), sel: null, view: { x: 0, y: 0, k: 1 }, size: { w: 1000, h: 800 },
-    grades: new Set(LANES.map(l => l[0])), unit: '', course: '', kinds: { pre: true, sup: true, kp: true }, find: '',
+    grades: new Set(LANES.map(l => l[0])), unit: '', course: '', kinds: { pre: true, sup: true, kp: true, sk: true }, find: '',
     overlay: null, users: [],
   };
 
@@ -91,7 +92,7 @@
     const lx = Math.min(a.x, b.x) - 46;
     return `M${a.x},${y1} C${lx},${y1} ${lx},${y2} ${x2},${y2}`;
   }
-  const kindOf = l => (l.kind === 'pre' ? 'pre' : l.kp != null ? 'kp' : 'sup');
+  const kindOf = l => (l.kind === 'pre' ? 'pre' : l.kind === 'skill' ? 'sk' : l.kp != null ? 'kp' : 'sup');
   function draw() {
     const L = layout();
     S.L = L;
@@ -115,20 +116,20 @@
       if (!a || !b) continue;
       const k = kindOf(l);
       if (!S.kinds[k]) continue;
-      const cls = `edge ${k === 'pre' ? 'pre' : 'sup'}${k === 'kp' ? ' kp' : ''}`;
+      const cls = `edge ${k === 'pre' ? 'pre' : k === 'sk' ? 'sk' : 'sup'}${k === 'kp' ? ' kp' : ''}`;
       const p = el('path', { class: cls, d: edgePath(a, b), 'marker-end': `url(#ah-${k === 'pre' ? 'pre' : 'sup'})` }, ge);
-      if (k !== 'pre') p.style.strokeOpacity = String(Math.min(0.85, 0.22 + 0.4 * Math.min(1, l.w || 0)));
+      if (k !== 'pre' && k !== 'sk') p.style.strokeOpacity = String(Math.min(0.85, 0.22 + 0.4 * Math.min(1, l.w || 0)));
       p.dataset.from = l.from; p.dataset.to = l.to;
       S.edgeEls.push(p);
     }
     S.nodeEls = new Map();
     for (const n of L.nodes) {
       const p = S.pos.get(n.id);
-      const g = el('g', { class: 'node' + (n.hidden ? ' hiddenk' : ''), transform: `translate(${p.x},${p.y})`, tabindex: 0, role: 'button', 'aria-label': `${n.name} (${n.id})` }, gn);
+      const g = el('g', { class: 'node' + (n.hidden ? ' hiddenk' : '') + (n.skill ? ' skilln' : ''), transform: `translate(${p.x},${p.y})`, tabindex: 0, role: 'button', 'aria-label': `${n.name} (${n.id})` }, gn);
       g.dataset.id = n.id;
       el('rect', { width: W, height: H }, g);
       const t = el('text', { x: 9, y: 19 }, g);
-      t.textContent = (n.hidden ? '◆ ' : '') + (n.name.length > 24 ? n.name.slice(0, 23) + '…' : n.name);
+      t.textContent = (n.hidden ? '◆ ' : n.skill ? '★ ' : '') + (n.name.length > 24 ? n.name.slice(0, 23) + '…' : n.name);
       const gr = el('text', { class: 'gr', x: W - 6, y: 11, 'text-anchor': 'end' }, g); gr.textContent = n.grade || '';
       const title = el('title', {}, g); title.textContent = `${n.name}\n${n.id} · Grade ${n.grade || '?'} · ${n.hidden ? 'Key idea (hidden)' : n.unitName}`;
       S.nodeEls.set(n.id, g);
@@ -187,7 +188,7 @@
       if (!drawn) el('path', { class: 'edge trace trace-extra', d: edgePath(a, b), 'marker-end': 'url(#ah-trace)' }, $('#edges'));
     }
     const shown = S.L.nodes.length, all = S.data.nodes.length;
-    $('#counts').textContent = `${S.data.counts.nodes} nodes (${S.data.counts.hidden} hidden Key ideas) · ${S.data.counts.pre} pre · ${S.data.counts.support} support links` + (shown < all ? ` · showing ${shown}` : '');
+    $('#counts').textContent = `${S.data.counts.nodes} nodes (${S.data.counts.hidden} hidden Key ideas) · ${S.data.counts.pre} pre · ${S.data.counts.support} support links · ${S.data.counts.skills || 0} exam skills (${S.data.counts.skill || 0} skill links)` + (shown < all ? ` · showing ${shown}` : '');
     $('#courseNote').textContent = course ? `${course.name}: ${course.shown.length} topics shown${course.hiddenInCourse.length ? `, ${course.hiddenInCourse.length} hidden by an unmet off-course prerequisite (red outline)` : ''}, ${course.below.length} Key ideas below; ${all - course.topics.length - course.below.length} other nodes are outside it (faded).` : '';
   }
 
@@ -256,7 +257,7 @@
 
   /* ---------- node panel ---------- */
   const nl = id => { const n = S.byId.get(id); return `<a class="nl" data-go="${esc(id)}">${esc(n ? n.name : id)}</a>`; };
-  const linkList = (list, cls) => list.length ? `<ul>${list.map(l => `<li><span class="chip ${cls}">${l.kind === 'pre' ? 'pre' : l.kp != null ? 'KP ' + (l.kp + 1) : 'support'}${l.w != null ? ' · ' + l.w : ''}</span>${nl(l.id)}</li>`).join('')}</ul>` : '<p class="muted">None</p>';
+  const linkList = (list, cls) => list.length ? `<ul>${list.map(l => `<li><span class="chip ${cls}">${l.kind === 'pre' ? 'pre' : l.kind === 'skill' ? (l.kps && l.kps.length ? 'KP ' + l.kps.map(k => k + 1).join(', ') : 'topic') : l.kp != null ? 'KP ' + (l.kp + 1) : 'support'}${l.w != null ? ' · ' + l.w : ''}</span>${nl(l.id)}</li>`).join('')}</ul>` : '<p class="muted">None</p>';
   function cardHTML(id) {
     const F = window.Foundations && Foundations.BY_ID[id];
     if (!F) return '';
@@ -272,6 +273,7 @@
     const bits = [];
     if (st) bits.push(`<dt>State</dt><dd>${esc(st.state)}${st.lv ? ` · level ${st.lv}` : ''}${st.due ? ` · due ${new Date(st.due).toLocaleDateString()}` : ''}${st.shore ? ' · queued to shore up' : ''}</dd>`);
     if (st && st.missing && st.missing.length) bits.push(`<dt>Missing</dt><dd>${st.missing.map(nl).join(', ')}</dd>`);
+    if (st && st.strength != null) bits.push(`<dt>Skill strength</dt><dd>${Math.round(st.strength * 100)}% from ${st.evidence} answers (decayed)${st.weak ? ' · <b>weak: steering reviews</b>' : ''}</dd>`);
     if (gap) bits.push(`<dt>Gap evidence</dt><dd>${gap.score} of ${ov.threshold} from ${gap.questions} question${gap.questions === 1 ? '' : 's'} (${gap.kinds.join(', ')})${gap.topics.length ? ` via ${gap.topics.map(nl).join(', ')}` : ''}</dd>`);
     if (ov.trace && ov.trace.path.includes(id)) bits.push(`<dt>Traced</dt><dd>${ov.trace.path.map(nl).join(' → ')} · stage ${esc(ov.trace.stage)}</dd>`);
     return bits.length ? `<h3>${esc(ov.user.name)}</h3><dl>${bits.join('')}</dl>` : '';
@@ -291,13 +293,16 @@
     const courses = d.node.courses.map(c => (S.data.courses.find(x => x.id === c) || { name: c }).name);
     const parts = d.parts.length ? `<div class="parts"><ul>${d.parts.map(p => `<li>${esc(p.id)} <span class="chip">${p.pool}</span>${p.gaps ? p.gaps.map(g => nl(g)).join(', ') : `<span class="why">${esc((p.why || []).join(', '))}</span>`}</li>`).join('')}</ul></div>` : '<p class="muted">None</p>';
     panel.innerHTML = `<button class="btn sm close" type="button" data-close>Close</button>
-      <div class="muted" style="font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;font-weight:600">${d.node.hidden ? 'Key idea · hidden from course lists' : 'Course topic'}</div>
+      <div class="muted" style="font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;font-weight:600">${d.skill ? 'Exam skill · never locks' : d.node.hidden ? 'Key idea · hidden from course lists' : 'Course topic'}</div>
       <h2>${esc(d.node.name)}</h2>
       <dl><dt>Id</dt><dd><code>${esc(d.node.id)}</code></dd><dt>Grade</dt><dd>${esc(d.node.grade || '?')}</dd><dt>Unit</dt><dd>${esc(d.node.hidden ? 'Key ideas (kg)' : d.node.unitName + ' (' + d.node.unit + ')')}</dd>
       <dt>Courses</dt><dd>${courses.length ? courses.map(esc).join(', ') : '<span class="muted">none: reached only by tracing</span>'}</dd>
       <dt>Practice</dt><dd>${d.node.hidden ? `${b.practice} generated types` : `${b.practice} stored questions + generator`}</dd>
       <dt>Past papers</dt><dd>${b.papers.practice} practice (to 2021) · ${b.papers.exam} exam-only (2022+)${d.node.hidden ? ' tagged parts' : ' parts'}</dd></dl>
       ${learnerHTML(id)}
+      ${d.skill ? `<p>${esc(d.skill.short)}</p><h3>Exercised by (topic, knowledge points)</h3>${linkList(d.links.supportIn, 'sk')}<h3>Tagged past-paper parts</h3>${parts}` : ''}
+      ${d.minimal ? `<h3>Minimal support (Grade 9-11)</h3><p>${d.minimal.minimal.map(nl).join(', ') || '<span class="muted">none</span>'} <span class="muted">· ${d.minimal.lower} lower-grade nodes reached</span></p>` : ''}
+      ${d.skills && d.skills.length ? `<h3>Exam skills</h3><p>${d.skills.map(x => nl(x.id)).join(', ')}</p>` : ''}
       <h3>Prerequisites (in)</h3>${linkList(d.links.preIn, 'pre')}
       <h3>Unlocks (out)</h3>${linkList(d.links.preOut, 'pre')}
       <h3>Support from below</h3>${linkList(d.links.supportIn, 'sup')}
@@ -330,7 +335,7 @@
     $('#overlayCourse').innerHTML = opts;
     $('#overlayCourse').value = S.data.courses.some(c => c.id === 'gr12-caps') ? 'gr12-caps' : (S.data.courses[0] || {}).id;
     $('#courseSel').onchange = e => { S.course = e.target.value; paint(); };
-    for (const [id, k] of [['#kPre', 'pre'], ['#kSup', 'sup'], ['#kKp', 'kp']]) $(id).onchange = e => { S.kinds[k] = e.target.checked; draw(); };
+    for (const [id, k] of [['#kPre', 'pre'], ['#kSup', 'sup'], ['#kKp', 'kp'], ['#kSk', 'sk']]) $(id).onchange = e => { S.kinds[k] = e.target.checked; draw(); };
     let ft = 0;
     $('#find').oninput = e => {
       S.find = e.target.value; paint();

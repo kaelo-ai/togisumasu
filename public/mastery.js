@@ -1398,7 +1398,14 @@ function questionKp(progress, id, catalog) {
   const kps = stagedKps(topic);
   if (!kps.length) return null;
   const s = skillOf(progress, id);
-  if (s.lv > 0 && !s.fix) return kps[(s.a || 0) % kps.length];
+  if (s.lv > 0 && !s.fix) {
+    // TOG-54: a weak exam skill steers every other review of a mastered topic to a part that
+    // exercises it. Same progress document in, same part out (the part asked = the part recorded).
+    const C = root.Competencies || (typeof require === 'function' ? (() => { try { return require('./competencies.js'); } catch (e) { return null; } })() : null);
+    const steered = C ? C.steerKp(progress, id, kps, s.a || 0, progress && progress.t) : null;
+    if (steered) return steered;
+    return kps[(s.a || 0) % kps.length];
+  }
   return currentKp(progress, id, catalog);
 }
 
