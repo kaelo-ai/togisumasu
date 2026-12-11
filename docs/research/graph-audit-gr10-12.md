@@ -428,7 +428,7 @@ No graph links were changed. The open questions are J1–J3 in [skills-layer.md]
 
 Kaelo decided the graph questions raised by the minimal-support audit. Full record, evidence and per-part table: [skills-layer.md](skills-layer.md) section 7.
 
-- **J1, yes:** 21 support links (never lock) so that the 10 unreached Grade 10–11 topics feed Grade 12 work. Examples: `zeros` → `quad-formula`, annuities → `nominal-effective`, `graph-intersections` → `simultaneous-nonlinear`, `count-prob` → `trees-tables`. Unreached nodes: 10 → 0.
+- **J1, yes:** 20 support links (never lock) so that the 10 unreached Grade 10–11 topics feed Grade 12 work. Examples: `zeros` → `quad-formula`, annuities → `nominal-effective`, `graph-intersections` → `simultaneous-nonlinear`, `count-prob` → `trees-tables`. Unreached nodes: 10 → 0.
 - **J2, no:** the 8 redundant prerequisite links stay, because removing any of them could open a topic early in a course that drops the middle topic. The audit lists them as accepted and fails on any new one.
 - **J3, fix:** of the 11 out-of-closure tags, 9 were correct and got justified support links (`midpoint-distance` → `g9-quadrilaterals`, `g9-transformations`; `func-eval` → `g9-linear-graphs`; `trig-3d` → `g9-quadrilaterals`; `euc-revision` → `g9-ratio-rate`). 2 were wrong and were removed (2016 P2 9.4, 2022 P2 8.2.1). Tags outside: 11 → 0.
 

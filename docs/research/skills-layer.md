@@ -177,7 +177,7 @@ Kaelo answered J1–J6 on 11 Dec 2026, in chat with his assistant: "1. Yes 2. No
 | scatter-ls → histograms | 0.2 | NSC Paper 2 data questions mix grouped displays (ogive, histogram) with regression in one question |
 | count-prob → trees-tables; counting → trees-tables | 0.4, 0.2 | Grade 12 probability with the counting principle builds on Grade 11 trees and contingency tables |
 
-**What changed:** 21 support rows in `public/graph-links.js`. Unreached lower-grade nodes went from 10 to 0.
+**What changed:** 20 support rows in `public/graph-links.js`. Unreached lower-grade nodes went from 10 to 0.
 
 ### 7.2 J2: the 8 redundant prerequisite links. **Keep them (Kaelo).**
 
