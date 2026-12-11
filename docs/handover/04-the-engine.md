@@ -1,6 +1,6 @@
 # 04 · The engine
 
-*The engine is everything that decides what a learner sees next. It is **deterministic**: no model decides scheduling, locking, tracing, tagging or marking. Main code: `public/mastery.js` (scheduling, FIRe, repair, shore-up, CORE, config), `public/foundations.js` (Key ideas, trace-down), `public/graph-links.js` (support links, grades), `public/g9-nodes.js` (Grade 9–10 nodes), `catalog.js` (graph in SQLite, course projection, guarded migrations), `public/competencies.js` + `public/competency-map.js` (exam skills), `minimal-support.js` (audit), `prereq-tags.js` / `data/nsc/taxonomy/prereq-tags.json` (past-paper tags).*
+*The engine is everything that decides what a learner sees next. It is **deterministic**: no model decides scheduling, locking, tracing, tagging or marking. (Togi's one runtime LLM is the separate, opt-in "Explain my mistake" tutor, which is live; see `03` §7.) Main code: `public/mastery.js` (scheduling, FIRe, repair, shore-up, CORE, config), `public/foundations.js` (Key ideas, trace-down), `public/graph-links.js` (support links, grades), `public/g9-nodes.js` (Grade 9–10 nodes), `catalog.js` (graph in SQLite, course projection, guarded migrations), `public/competencies.js` + `public/competency-map.js` (exam skills), `minimal-support.js` (audit), `prereq-tags.js` / `data/nsc/taxonomy/prereq-tags.json` (past-paper tags).*
 
 ## 1. The knowledge graph model
 
@@ -172,3 +172,12 @@ SQLite tables (from `CREATE TABLE` statements): `users`, `sessions`, `email_toke
 | Daily goal | 30 XP | `DAILY.goalXp` |
 
 All are **starting values**, to be fitted once there is data (PhD Paper 3 and 6).
+
+## 12. Dipalo: entitlement-aware repair and trace-down (decision, 11 December 2026, decided by Kaelo)
+
+Dipalo adds a freemium gate on top of this engine. Kaelo decided that **gap repair cannot use content behind the paywall**:
+
+- For a free user, **repair, shore-up and trace-down may only serve free content**: the free topics (the first 20% of the course's topics in course order), Key idea cards that are free, and exam papers and memos.
+- When the trace finds the real gap in **paywalled content**, the gap is **shown as found but locked behind the subscription**, and its content is not served.
+
+**Design implication:** trace-down (and the repair, shore-up and Key-idea steps it triggers) must become **entitlement-aware**. Diagnosis stays the same for every user: the evidence rule and trigger thresholds in §6 are unchanged. Only the step that *serves* content checks entitlement, and a paywalled target is returned as "found, locked" instead of being opened. Because the engine runs on the device for offline use, the entitlement must be available offline too. Which Key idea cards are free was not stated by Kaelo and is still open (`09` §2).

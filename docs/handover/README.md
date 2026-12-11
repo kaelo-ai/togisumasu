@@ -16,6 +16,10 @@ This pack tells AGY everything that was learnt building Togi: where it came from
 4. Your first job (Kaelo's order): **rebuild the app**, then **audit the graph in full against the resources and papers**, then propose **UI/UX and backend architecture**. The audit checklist is in `09` section 4 and the method in `05`.
 5. Kaelo likes to decide through short question cards (about 3 options plus "something else"). Bring him decisions that way, with the trade-offs.
 
+## Decisions recorded after the first version
+
+- **11 December 2026, decided by Kaelo:** (1) "first 20% of a course" is measured in topics, not time; (2) exams (including mock exams) and memos are free, and gap repair may not serve paywalled content; (3) the optional "Explain my mistake" tutor is switched on in live Togi. Recorded in [02 §10](02-market-similar-apps-and-gaps.md), [03 §7](03-how-togi-works.md), [04 §12](04-the-engine.md) and [09 §2](09-dipalo-rebuild-brief-for-agy.md).
+
 ## Reading order
 
 | # | File | What it covers |

@@ -53,7 +53,7 @@ From [docs/research/README.md](../research/README.md):
 | One global maths graph, Grade 9–12, courses as slices | Extend the same model across Maths, Physical Sciences and Life Sciences, Grade 10 to first-year university (Grade 12 exam prep first) |
 | A hand-audited CAPS graph with dated decisions | Re-audit it in full (AGY's first job) and keep the decision log habit |
 | 28 NSC Maths papers and memos (2012–2025), 824 audited parts | Reuse the bank (it originates in mohlodi-bank) and extend to the sciences |
-| Deterministic engine: no model decides scheduling, locking, tracing, tagging or marking | Keep the engine deterministic and explainable; add subscriber AI explanations as a separate, grounded layer (`09` §5) |
+| Rule-based engine: no model decides scheduling, locking, tracing, tagging or marking; the one runtime LLM is the opt-in "Explain my mistake" tutor, which is live in Togi | Keep the engine deterministic and explainable; add AI explanations, subscriber-only, as a separate, grounded layer (`09` §2) |
 | Web app, online-first with a small offline cache | Mobile first, offline first, low data |
-| Free personal app | Freemium: pay for the platform, not the course |
+| Free personal app | Freemium: pay for the platform, not the course. Decisions of 11 Dec 2026 (Kaelo): free = first 20% of a course's topics in course order, plus exams and memos; gap repair never serves paywalled content (`09` §2) |
 | PhD hypotheses and logging hooks | Build the research logging from day one (`08` §11) |

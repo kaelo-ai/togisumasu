@@ -29,18 +29,24 @@ Suggested phasing inside that order:
 - **Free:** exam papers; the **first ~20% of each course**.
 - **Subscription:** the rest of each course and **AI explanations**.
 - **"You pay for the platform, not the course":** one subscription unlocks every course.
-- Rules to settle with Kaelo (questions, not decisions):
-  1. What is "20% of a course" — first 20% of topics in course order, of KPs, of estimated XP/time, or of units? (Course order matters because Togi's courses lock by `pre`, and FIRe/graph structure means "first 20%" should be a prerequisite-closed set.)
-  2. Do reviews of free topics stay free forever? Do repairs, shore-ups and **Key idea cards** triggered by tracing stay free when the Key idea sits outside the free 20%? (Recommendation to consider: gap repair should never be paywalled mid-session — it is the core learning promise.)
-  3. Are mock exams (2022+) free, as "exam papers"? Is past-paper **practice** (2012–2021 parts inside quizzes) free? Are memos/worked solutions free?
+- **Decisions (11 December 2026, decided by Kaelo):**
+  1. **"First 20% of a course" is measured in topics, not time.** For example, the first 20% of a course's topics, in course order, are free.
+  2. **Exams and memos are free:** past papers, memos, and exam-style/mock exams. Mocks are counted as "exams" per Kaelo.
+  3. **Gap repair cannot use content behind the paywall.** Precisely: for a free user, repair and trace-down may only serve free content, meaning (a) free topics, (b) Key idea cards that are free, and (c) exam papers and memos. When the real gap sits in paywalled content, the app shows it as **found but locked behind the subscription**, rather than serving it.
+     - **Design implication for the engine:** trace-down must be **entitlement-aware**. The diagnosis (evidence, thresholds, which node the gap is on) stays the same for every user; the serving step filters by entitlement and returns "found, locked" for a paywalled target (see `04` §12). The entitlement check must work offline.
+     - *Flag:* if "exam-style" here means only full mock exams, the optional exam-style step inside a lesson (`03` §3) of a paywalled topic stays paywalled. If it also covers that in-lesson step, free users could reach it. Confirm with Kaelo only if in-lesson exam-style steps are offered from paywalled topics.
+     - *Open:* Kaelo's wording "Key idea cards that are free" implies some Key idea cards may be free and others not, but which ones was not stated.
+- Still open (not answered by Kaelo):
+  - Do reviews of free topics stay free forever? (Left open from the earlier list; not answered on 11 December 2026.)
+  - Is past-paper **practice** (2012–2021 parts inside course quizzes) free? "Past papers" are free as exams, but this was not stated separately for practice parts inside quizzes.
   4. Problem of the day: free and public (as in Togi)?
   5. Offline entitlement: how long does a subscription stay valid offline (grace period), and how is it verified without a connection?
   6. Payment rails for the market (card, airtime/carrier billing, vouchers at tills, sponsor/school seats) and price point (research anchors in `02` §10).
   7. Research participants and the paywall (`08` §4 fairness).
 
 ### AI explanations (subscribers only) and the "no LLM at runtime" rule
-- **Togi's rule:** no LLM at runtime for the engine and content: scheduling, locking, tracing, tagging, marking, questions and the public problem of the day are deterministic. LLMs are allowed only as **offline drafting aids that a person approves**. Togi's one exception is the optional, off-by-default "Explain my mistake" tutor, grounded in the memo, worked solution, graph context and examiner misconceptions, with no personal data sent and every explanation logged.
-- **Dipalo:** AI explanations are a subscriber feature. Keep the engine deterministic and offline. Choose how explanations are produced (decide with Kaelo):
+- **Togi's rule (updated 11 December 2026):** Togi's engine, scheduling, graph and content are rule-based, with no LLM: scheduling, locking, tracing, tagging, marking, questions and the public problem of the day are deterministic. LLMs are allowed only as **offline drafting aids that a person approves**. The one runtime LLM is the opt-in "Explain my mistake" tutor, grounded in the memo, worked solution, graph context and examiner misconceptions, with no personal data sent and every explanation logged. **It is switched on in live Togi** (confirmed by Kaelo, 11 December 2026).
+- **Dipalo:** AI explanations are subscriber-only (decided by Kaelo). Keep the engine deterministic and offline. Choose how explanations are produced (decide with Kaelo):
 
 | Option | How | Pros | Cons |
 |---|---|---|---|
@@ -144,7 +150,7 @@ Use the method in `05` §6 and Togi's notes as the baseline.
 | Low-end devices: memory, storage eviction, slow rendering | Test on a real Android Go device (Kaelo has an old Android phone) from week one; performance budgets in CI |
 | Data cost kills engagement | KB-sized packs; Wi-Fi download prompts; measure data per session |
 | AI explanations wrong or answer-giving | Memo grounding, validation, logging, flagging; Option A for offline |
-| Paywall blocks the learning loop (gap repair locked) | Settle §2 freemium questions before building gating |
+| Paywall blocks the learning loop (gap repair locked) | Decided 11 Dec 2026 (Kaelo): repair and trace-down serve free content only; a gap in paywalled content is shown as found but locked. Build trace-down entitlement-aware (§2) |
 | Content licensing (copying guide text) | Keep the "ideas and structure only" rule; review generated text |
 | Exam-only papers leak into practice | Enforce in the data layer, as Togi does |
 | Hand-tuned thresholds wrong | Log everything; fit from data (Papers 3, 6, 7) |

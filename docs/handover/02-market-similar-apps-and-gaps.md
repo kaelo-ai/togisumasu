@@ -120,9 +120,14 @@ From `device_data/device_data.md` (each claim sourced in `device_stats.csv`):
 
 ## 10. Freemium model (Kaelo's brief) and how it fits the market
 
-- **Free:** exam papers (past papers and mocks); the first ~20% of each course; (implied) the problem of the day and reviews of what you've already learnt — *to confirm with Kaelo*.
+- **Free:** exam papers (past papers and mocks); the first ~20% of each course.
+- **Decisions (11 December 2026, decided by Kaelo):**
+  1. **"First 20% of a course" is measured in topics, not time:** the first 20% of a course's topics, in course order, are free.
+  2. **Exams and memos are free:** past papers, memos, and exam-style/mock exams (mocks count as "exams" per Kaelo).
+  3. **Gap repair cannot use content behind the paywall.** For a free user, repair and trace-down may only serve free content (free topics, Key idea cards that are free, exam papers and memos). When the real gap sits in paywalled content, it is shown as found but locked behind the subscription, not served.
+  - Full wording and design implications: [09 §2](09-dipalo-rebuild-brief-for-agy.md).
 - **Subscription:** the rest of each course; **AI explanations**. One subscription unlocks the **platform** (all courses), not per course.
 - **Price anchors from the research** (not decisions): Math Academy ~R836/month; Kevin Math & Science R359/month; ExamAI R150–R250/month; Brilliant ~R4,097/year; uLesson R1,495/year; Patlisiso's suggested counter to Math Academy was "≤ R0–R50/mo". Sponsor/school/CSI-paid seats and airtime billing are channels to validate.
-- Open questions for Kaelo and AGY are in `09` §3.
+- Remaining open questions for Kaelo and AGY are in `09` §2 (points 4–7) and `09` §3.
 
 *Gap:* Kaelo planned to hands-on test the top five apps (Matric Live, Siyavula, Matric Ready, SiyaTutor, Brilliant; `testing_checklist.md`, 14 points). Whether he did, and his findings, are not in the sources read.

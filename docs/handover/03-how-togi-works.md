@@ -75,7 +75,7 @@ Summary (full detail in `04` and [review-system.md](../research/review-system.md
 - `ai.js`, `tutor-context.js`, `ai-log.js`. **Off unless an LLM provider is configured** (`LLM_PROVIDER`; DeepSeek, OpenAI, Anthropic, Gemini, OpenRouter, Ollama or custom). Daily limit per learner (`LLM_DAILY_LIMIT`, default 30), `LLM_MAX_TOKENS` 700.
 - Context sent: course, topic, KPs, lesson step, the learner's standing on the topic, up to 3 nearest prerequisites with state, examiner misconceptions for the skill; the question, correct answer, worked solution and the learner's answer. **No names, emails or ids leave the server.** Output < 170 words: diagnosis → one prerequisite link → 2–4 fix steps → "Next time:" → "Ask yourself:" ([tutor-prompt-research.md](../research/tutor-prompt-research.md)).
 - Every explanation is logged for admin review (TOG-26; exports use learner ids by default).
-- *Uncertain:* whether an LLM provider is currently configured on the live Fly app was not checked. Kaelo's standing rule for Togi is **"no LLM at runtime"** for the engine and content; the tutor is the one optional, opt-in exception (see `09` §5 for Dipalo).
+- **Live status (confirmed by Kaelo, 11 December 2026):** the optional "Explain my mistake" tutor **is switched on in live Togi**. Togi's engine, scheduling, graph and content are rule-based, with no LLM; the one runtime LLM is this opt-in tutor, which is live. In Dipalo, AI explanations are subscriber-only (see `09` §2).
 
 ## 8. Admin
 

@@ -39,7 +39,7 @@ The umbrella research question from the notes stays central: *does an AI explana
 - **Data:** every explanation with prompt variant, context included (prerequisites, misconceptions), learner answer, time on explanation, next attempt on the same skill, next spaced review result, "did this help?".
 - **Evaluation:** next-similar-item correctness; next review pass (retention); repairs needed; diagnosis match; false-diagnosis rate; engagement (opens/reads). Benchmarks: Kraft (2020); power: Lortie-Forgues & Inglis (2019).
 - **Venues:** AIED or L@S (conference); Computers & Education or IJAIED (journal). Explanation-quality analysis could go to the BEA workshop (ACL).
-- **Dependencies:** ethics + consent; subscriber AI explanations live in Dipalo (`09` §5); enough learners (power analysis first).
+- **Dependencies:** ethics + consent; subscriber AI explanations live in Dipalo (`09` §2); enough learners (power analysis first).
 - **Note:** subscriber-only AI means the trial population is subscribers. Consider giving all trial participants access (with consent) to avoid selection bias — discuss with ethics committee and Kaelo.
 
 ### Paper 3 — Implicit repetition on a prerequisite graph: fitting FIRe with FSRS
