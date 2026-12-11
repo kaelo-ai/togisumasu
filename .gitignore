@@ -14,3 +14,12 @@ node_modules/
 tmp-shots/
 
 .hallmark/
+
+# Logs and local scratch (deploy output, screenshots, runtime logs)
+*.log
+fly-deploy-*.log
+shots/
+*-shots/
+.env.*
+!.env.example
+.claude/
