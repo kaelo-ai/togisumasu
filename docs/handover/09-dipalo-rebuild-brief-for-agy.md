@@ -40,11 +40,11 @@ Suggested phasing inside that order:
      - *Interpretation (AGY/handover, not stated by Kaelo):* for a card shared across topics, the card is **free in a course if any free topic in that course uses it**; it is paywalled in that course only if every topic there that uses it is paid. Entitlement to a card is therefore decided per course.
   7. **The exam-style step inside a lesson of a paid topic is free**, because it counts as an "exam". Kaelo: yes.
      - *Implication:* a free user can reach the exam-style step of a paid topic, but not that topic's lesson or teaching content (Key idea card opening the lesson, KP worked examples and practice), unless the topic is in the free first 20%. A Key idea card is free or locked by decision 6, not by the topic it happens to open. The entitlement check must therefore be able to open one step of a paid topic's lesson without opening the rest.
-- Still open (not answered by Kaelo):
-  - Problem of the day: free and public (as in Togi)?
-  - Offline entitlement: how long does a subscription stay valid offline (grace period), and how is it verified without a connection?
-  - Payment rails for the market (card, airtime/carrier billing, vouchers at tills, sponsor/school seats) and price point (research anchors in `02` §10).
-  - Research participants and the paywall (`08` §4 fairness).
+  8. **The problem of the day is free and public** (11 December 2026, decided by Kaelo).
+- Status of the remaining freemium items (11 December 2026):
+  - **Offline entitlement — AGY to decide** (delegated by Kaelo: "I don't know, AGY will figure that out"). Input for AGY: how long a subscription stays valid offline (the grace period), and how entitlement is verified without a connection. Options to weigh: a signed entitlement token stored on the device with an expiry and grace period, re-checked when the device next connects; how to handle a device clock the learner can change; and what a free user sees when a subscription lapses offline. It must fit the entitlement-aware trace-down in `04` §12 and the offline-first design (see also §6 item 6).
+  - **Payment rails and price — still under investigation.** Kaelo's working idea is about R59/month, to be checked against the cost per user. A pricing and cost study is underway, and its findings will be added to this pack as a new section later. The payment methods (card, airtime/carrier billing, vouchers at tills, sponsor/school seats) are part of that investigation. Research anchors are in `02` §10.
+  - **Research participants and the paywall — still open.** Kaelo is not sure yet. Options to consider, from `08`: give all consented trial participants access regardless of payment, to avoid selection bias (`08`, Paper 2 note); design trials so consented participants get the study conditions regardless of payment (`08` §4 fairness); discuss with the ethics committee.
 
 ### AI explanations (subscribers only) and the "no LLM at runtime" rule
 - **Togi's rule (updated 11 December 2026):** Togi's engine, scheduling, graph and content are rule-based, with no LLM: scheduling, locking, tracing, tagging, marking, questions and the public problem of the day are deterministic. LLMs are allowed only as **offline drafting aids that a person approves**. The one runtime LLM is the opt-in "Explain my mistake" tutor, grounded in the memo, worked solution, graph context and examiner misconceptions, with no personal data sent and every explanation logged. **It is switched on in live Togi** (confirmed by Kaelo, 11 December 2026).
@@ -110,7 +110,7 @@ Use the method in `05` §6 and Togi's notes as the baseline.
 | Deterministic marking incl. statement–reason chains; constraint-solved geometry figures | Rework for small screens and touch (Togi's practice is typing-first with six symbol shortcuts; a keypad was "a future decision") | — |
 | Past-paper pools enforced in data; exam coverage audit | Extend to sciences | — |
 | Key idea cards with own animations; given/used facts marked | Keep animations cheap on low-end devices | — |
-| Problem of the day with repair path (public, deterministic) | Could double as the free acquisition hook | — |
+| Problem of the day with repair path (public, deterministic) | Free and public in Dipalo too (decided by Kaelo, 11 December 2026); can double as the free acquisition hook | — |
 | XP as effort, never mastery; honest gamification | Data/airtime rewards (sponsor-funded) to validate | — |
 | Admin engine graph with learner overlay; audit log | Also lock the admin page itself, not only its data API | — |
 | Minimal-support audit in CI | Generalise to any subject graph | — |
@@ -123,7 +123,7 @@ Use the method in `05` §6 and Togi's notes as the baseline.
 3. **Local storage and sync.** SQLite on device vs IndexedDB; append-only event log + derived state vs synced documents; conflict strategy across two devices (FSRS state is order-dependent — replaying events is safer than merging snapshots). Sync payload size budget.
 4. **Content delivery.** Pack format (JSON + SVG? compressed?), versioning, deltas, pack size per unit, pre-rendered maths vs on-device rendering; which generated question types are produced on device (seeded generators) vs shipped.
 5. **Backend.** Managed (e.g. Supabase/Firebase-like) vs own API (Node/Go/…) + Postgres; hosting in SA (latency, POPIA, possible zero-rating needs SA hosting); auth with phone/OTP vs email vs both; analytics pipeline for research exports.
-6. **Payments and entitlements.** Google Play Billing vs carrier billing vs vouchers vs sponsor codes; offline entitlement tokens and grace periods.
+6. **Payments and entitlements.** Google Play Billing vs carrier billing vs vouchers vs sponsor codes (payment rails and price are under investigation, §2); offline entitlement tokens and grace periods (**AGY to decide**, §2).
 7. **AI explanation pipeline.** Option A/B/C in §2; provider choice and cost per subscriber; validation layer; caching.
 8. **Maths input on small screens.** Free typing with shortcuts (Togi) vs a maths keypad vs structured input per answer form.
 9. **Experimentation.** Feature flags and randomisation unit (learner, learner × node), assignment logging, offline-safe assignment.
