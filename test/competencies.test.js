@@ -18,8 +18,8 @@ function t(name, fn) { try { fn(); results.push(['ok', name]); } catch (e) { res
 const DAY = 864e5, NOW = Date.UTC(2026, 11, 11, 8, 0, 0);
 const view = catalog.learner(db, 'gr12-caps');
 
-t('eight skills, each tagged on knowledge points and past-paper parts', () => {
-  assert.equal(C.DEFS.length, 8);
+t('nine skills (notation added by decision J4), each tagged on knowledge points and past-paper parts', () => {
+  assert.equal(C.DEFS.length, 9);
   for (const d of C.DEFS) {
     assert.ok(Object.values(C.MAP.kp).some(l => l.includes(d.id)), `${d.id} has no knowledge point`);
     assert.ok(Object.values(C.MAP.parts).some(l => l.includes(d.id)), `${d.id} has no past-paper part`);
@@ -95,7 +95,7 @@ t('mock-exam rows add skill evidence only for answered, auto-marked parts', () =
 });
 t('admin graph: skill nodes, topic -> skill links, skill detail, minimal support and learner strength', () => {
   const g = adminGraph.graph(db);
-  assert.equal(g.nodes.filter(n => n.skill).length, 8);
+  assert.equal(g.nodes.filter(n => n.skill).length, 9);
   assert.ok(g.links.some(l => l.kind === 'skill' && l.from === 'euc-proof-chains' && l.to === 'skill-proof-reasons'));
   const d = adminGraph.node(db, 'skill-proof-reasons');
   assert.ok(d.links.supportIn.length > 5 && d.parts.length > 20);
@@ -106,6 +106,14 @@ t('admin graph: skill nodes, topic -> skill links, skill detail, minimal support
   for (let i = 0; i < 5; i++) p = C.noteAnswer(p, { topicId: 'euc-cyclic', kp: 0, ok: false, now: NOW });
   const ov = adminGraph.learnerOverlay(db, p, 'gr12-caps', NOW);
   assert.equal(ov.states['skill-proof-reasons'].weak, true);
+});
+t('decision J4: notation is tagged narrowly; decision J6: multi-step is a hand-picked list, not every multi-topic type', () => {
+  const kpN = l => Object.values(C.MAP.kp).filter(x => x.includes(l)).length, partN = l => Object.values(C.MAP.parts).filter(x => x.includes(l)).length;
+  assert.ok(kpN('notation') > 0 && kpN('notation') <= 15, 'notation KPs ' + kpN('notation'));
+  assert.ok(partN('notation') > 20 && partN('notation') < 120, 'notation parts ' + partN('notation'));
+  assert.ok(kpN('multi-step') < 60, 'multi-step KPs ' + kpN('multi-step'));
+  assert.ok(partN('multi-step') < 120, 'multi-step parts ' + partN('multi-step'));
+  assert.ok(C.forKp('special-angles', 0).includes('notation'));
 });
 t('the committed competency map is up to date (npm run tag:competencies)', () => {
   const out = spawnSync(process.execPath, ['--no-warnings=ExperimentalWarning', path.join(__dirname, '..', 'scripts', 'tag-competencies.js'), '--check'], { encoding: 'utf8' });

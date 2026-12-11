@@ -30,6 +30,9 @@
     { id: 'modelling', name: 'Word problems and modelling', short: 'Turn a context into maths, solve it, and answer in context.' },
     { id: 'data', name: 'Reading data and tables', short: 'Interpret tables, frequency data, ogives and probability information.' },
     { id: 'multi-step', name: 'Multi-step reasoning', short: 'Chain results from more than one topic to reach the answer.' },
+    // Decision J4 (11 Dec 2026). Tagged narrowly (memos that penalise notation, rounding or units; exact-value,
+    // surd, interval and rounding parts) so that it steers only toward parts where precision is marked.
+    { id: 'notation', name: 'Notation and precision', short: 'Exact values, rounding, units and correct notation, as the memo marks them.' },
   ];
   const BY_ID = Object.fromEntries(DEFS.map(d => [d.id, d]));
   const IDS = DEFS.map(d => d.id);

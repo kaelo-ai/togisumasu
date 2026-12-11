@@ -17,6 +17,11 @@ const TYPE_RULES = {
   'algebra': /^alg\.|^exp\.|simplify|rewrite|algebraic|sum-symbolic|equation|^calc\.(power-rule|coefficients)|^trig\.(reduction|express|double-in|compound-simplify)/,
   'modelling': /^fin\.|context|optimisation|rate-of-change|model|applied|infinite-series|vertical-distance/,
   'data': /^stat\.|^prob\.|^count\./,
+  // Decision J6 (11 Dec 2026, delegated by Kaelo): multi-step is a HAND-PICKED list of genres whose memo
+  // chains results from different topics (riders, "then"/"hence" items, optimisation, 3D trig, graph +
+  // derivative, quadratic-and-arithmetic sequences). It used to be any type covering 2+ topics (87 KPs,
+  // 254 parts), which made it close to "every hard question" and so steered nothing.
+  'multi-step': /then|rider|mixed|combined|optimisation|^trig\.3d|telescoping|with-point|from-graph|inequality-product|circle-geometry-reasoning|tangent-parallel-inverse|similar-identity-proof|annuity-with-withdrawal|balance-derived/,
 };
 const TOPIC_RULES = {
   'proof-reasons': /^euc-(?!revision$)|^euc-revision$/,
@@ -27,6 +32,9 @@ const TOPIC_RULES = {
   'modelling': /^(annuity-fv|annuity-pv|finance-n|nominal-effective|growth-decay|optimisation|interest|seq-mixed)$/,
   'data': /^(five-number|histograms|variance-sd|scatter-ls|correlation|venn|dep-indep|trees-tables|counting|count-prob|word-arrangements)$/,
   'multi-step': /^(optimisation|ageo-riders|euc-mixed|seq-mixed|trig-3d|euc-similar-riders|euc-circle-riders|graph-intersections|derivative-graph)$/,
+  // Decision J4 (11 Dec 2026): notation and precision. Topic-wide only where the memo penalises notation in
+  // every answer (first principles: limit notation, 2012 P1 8.1-8.2 "notation error, penalise 1 mark").
+  'notation': /^first-principles$/,
 };
 const KP_RULES = {
   'show-that': /\bprove\b|show that|proof|identity/i,
@@ -34,6 +42,7 @@ const KP_RULES = {
   'modelling': /word problem|in context|real[- ]world|maximi[sz]e|minimi[sz]e/i,
   'proof-reasons': /\breason|statement/i,
   'data': /table|ogive|frequency|data/i,
+  'notation': /exact|surd|notation|interval|decimal|round/i,
 };
 const TEXT_RULES = {
   'show-that': /\b(show that|prove that|prove the identity|hence prove|hence show)\b/i,
@@ -41,7 +50,10 @@ const TEXT_RULES = {
   'graph-reading': /\b(graph|sketch)(es|ed)?\b/i,
   'data': /\btable\b|frequency|ogive|histogram|scatter/i,
   'modelling': /\bR\s?\d|rand|\bmetres?\b|\bkm\b|litres?|population|investment|loan|profit|cost/i,
+  'notation': /correct to (one|two|three|\w+) decimal|decimal places?|surd form|simplest surd|interval notation|without (using )?a calculator|exact value/i,
 };
+// Decision J4: a memo that penalises notation, rounding or units for this part.
+const MEMO_NOTATION = /notation|penalis|round(ed|ing)? off|not rounded|decimal place|\bunits\b|accuracy/i;
 
 function build(db) {
   const cov = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'nsc', 'taxonomy', 'exam-coverage.json'), 'utf8'));
@@ -58,7 +70,6 @@ function build(db) {
   const typeComps = {};
   for (const [tid, t] of Object.entries(cov.types)) {
     for (const [c, re] of Object.entries(TYPE_RULES)) if (re.test(tid)) add(typeComps, tid, c);
-    if ((t.covers || []).length >= 2) add(typeComps, tid, 'multi-step');
     for (const k of t.kps || []) { const [tp, n] = k.split('.kp'); if (n != null) for (const c of typeComps[tid] || []) add(kp, `${tp}.kp${n}`, c); }
   }
   const text = {};
@@ -68,7 +79,11 @@ function build(db) {
     const byId = new Map((p.questions || []).map(q => [q.id, q]));
     for (const q of p.questions || []) { let s = [q.stem_md, q.text_md].filter(Boolean).join('\n'); let up = byId.get(q.parent); while (up) { s = [up.stem_md, up.text_md].filter(Boolean).join('\n') + '\n' + s; up = byId.get(up.parent); } text[q.id] = s; }
   }
+  const memo = {};
+  const mdir = path.join(ROOT, 'data', 'nsc', 'memos');
+  for (const f of fs.readdirSync(mdir).filter(f => f.endsWith('.json'))) for (const p of JSON.parse(fs.readFileSync(path.join(mdir, f), 'utf8')).parts || []) memo[p.id] = [p.notes, ...(p.steps || []).map(x => [x.description, x.mark_type].filter(Boolean).join(' '))].filter(Boolean).join(' ');
   for (const [leaf, type] of Object.entries(cov.leaves)) {
+    if (MEMO_NOTATION.test(memo[leaf] || '')) add(parts, leaf, 'notation');
     for (const t of [].concat(type)) for (const c of typeComps[t] || []) add(parts, leaf, c);
     const own = (text[leaf] || '').split('\n').slice(-2).join('\n');
     for (const [c, re] of Object.entries(TEXT_RULES)) if (re.test(own)) {

@@ -8,15 +8,15 @@ For every Grade 12 topic the script walks down both kinds of link (prerequisite 
 
 | Check | Result |
 | --- | --- |
-| Nodes / links walked | 141 nodes, 300 topic-level links |
+| Nodes / links walked | 141 nodes, 325 topic-level links |
 | Grade 12 topics / lower-grade nodes | 42 / 84 |
 | Cycles (hard error) | 0 |
 | Dangling ids (hard error) | 0 |
 | Grade 12 topics with no lower-grade support | 0 |
-| Lower-grade nodes no Grade 12 topic reaches | 10 |
+| Lower-grade nodes no Grade 12 topic reaches | 0 |
 | Grade-order violations | 2 |
-| Redundant (transitively implied) links | 82 (8 pre, 74 support) |
-| Past-paper tags | 259 on 235 parts: 34 on the minimal support, 214 deeper in the closure, 11 outside it, 0 parts with no topic |
+| Redundant (transitively implied) links | 93: 8 pre (8 accepted under decision J2, 0 new), 85 support (intended: weights carry gap evidence) |
+| Past-paper tags | 257 on 233 parts: 31 on the minimal support, 226 deeper in the closure, 0 outside it, 0 parts with no topic |
 
 ## Hard errors
 
@@ -28,16 +28,7 @@ None.
 
 ## Lower-grade nodes no Grade 12 topic reaches
 
-- discriminant (11) is reached by no Grade 12 topic
-- exp-rat-eq (11) is reached by no Grade 12 topic
-- exp-solve (10) is reached by no Grade 12 topic
-- histograms (10–11) is reached by no Grade 12 topic
-- nature-of-roots (11) is reached by no Grade 12 topic
-- nominal-effective (11) is reached by no Grade 12 topic
-- quad-formula (11) is reached by no Grade 12 topic
-- radical-eq (11) is reached by no Grade 12 topic
-- simultaneous-nonlinear (11) is reached by no Grade 12 topic
-- trees-tables (11) is reached by no Grade 12 topic
+None.
 
 ## Grade-order violations
 
@@ -46,149 +37,153 @@ None.
 
 ## Past-paper tags outside their topics' closure
 
-- 2012-nov-p2-5.1: g9-quadrilaterals (topics midpoint-distance)
-- 2014-nov-p2-4.1: g9-linear-graphs (topics func-eval, linear-eq)
-- 2015-nov-p1-5.1: g9-linear-graphs (topics func-eval, linear-eq)
-- 2016-nov-p2-7.1: g9-quadrilaterals (topics trig-3d)
-- 2016-nov-p2-9.4: g9-similarity (topics euc-circle-riders)
-- 2019-nov-p2-3.4: g9-quadrilaterals (topics midpoint-distance)
-- 2019-nov-p2-3.4: g9-transformations (topics midpoint-distance)
-- 2019-nov-p2-4.5: g9-quadrilaterals (topics midpoint-distance)
-- 2019-nov-p2-4.5: g9-transformations (topics midpoint-distance)
-- 2022-nov-p2-8.2.1: g9-ratio-rate (topics euc-revision)
-- 2024-nov-p2-10.2.1: g9-ratio-rate (topics euc-revision)
+None.
 
-## Redundant links (also implied through another dependency)
+## Redundant prerequisite links (judged on prerequisite links only)
 
-- exp-rat -> g9-number-systems (support; also via exp-int)
-- exp-rat -> g9-prime-factors (support; also via exp-int)
-- radicals -> g9-number-systems (support; also via exp-rat)
-- radicals -> g9-prime-factors (support; also via exp-rat)
-- rational-expr -> g9-fractions (support; also via g9-alg-fractions)
-- rational-expr -> g9-prime-factors (support; also via g9-fractions)
-- linear-eq -> g9-integers (support; also via g9-fractions)
-- literal -> g9-equations (support; also via linear-eq)
-- quad-factor -> g9-factorise (support; also via factoring)
-- quad-formula -> g9-integers (support; also via radicals)
-- quad-formula -> g9-decimals-rounding (support; also via radicals)
-- quad-formula -> g10-real-numbers (support; also via radicals)
-- linear-ineq -> g9-equations (support; also via linear-eq)
-- poly-ineq -> g9-integers (support; also via linear-ineq)
-- circles -> g9-pythagoras (support; also via midpoint-distance)
-- domain -> g9-functions-tables (support; also via func-eval)
-- basic-graphs -> g9-functions-tables (support; also via func-eval)
-- basic-graphs -> g9-linear-graphs (support; also via lines)
-- transform -> func-eval (pre; also via basic-graphs)
-- transform -> lines (pre; also via basic-graphs)
-- transform -> g9-integers (support; also via lines)
-- zeros -> g9-zero-product (support; also via quad-factor)
-- special-angles -> g9-similarity (support; also via right-tri)
-- basic-identities -> g9-fractions (support; also via special-angles)
-- sum-diff -> special-angles (pre; also via basic-identities)
-- double-angle -> right-tri (pre; also via sum-diff)
-- exp-solve -> g9-prime-factors (support; also via exp-int)
-- exp-solve -> g9-exponents (support; also via exp-int)
-- midpoint-distance -> g9-area-perimeter (support; also via lines)
-- midpoint-distance -> g9-linear-graphs (support; also via lines)
-- area-rule -> g9-area-perimeter (support; also via right-tri)
-- euc-revision -> g9-angles-lines (support; also via g9-triangles)
-- euc-revision -> g9-triangles (support; also via g9-quadrilaterals)
-- growth-decay -> g9-decimals-rounding (support; also via g10-real-numbers)
-- five-number -> g9-data-summary (support; also via g10-central-tendency)
-- venn -> g9-fractions (support; also via g9-probability)
-- seq-quadratic -> g9-patterns (support; also via seq-linear)
-- seq-geometric -> g9-fractions (support; also via seq-linear)
-- seq-geometric -> g9-patterns (support; also via seq-linear)
-- hyperbola -> g9-ratio-rate (support; also via transform)
-- hyperbola -> g9-fractions (support; also via transform)
-- nominal-effective -> g9-finance (support; also via growth-decay)
-- finance-n -> annuity-fv (pre; also via annuity-pv)
-- avg-gradient -> g9-ratio-rate (support; also via lines)
-- avg-gradient -> g9-linear-graphs (support; also via lines)
-- first-principles -> g9-fractions (support; also via avg-gradient)
-- first-principles -> g9-alg-fractions (support; also via rational-expr)
-- power-rule -> g9-fractions (support; also via first-principles)
-- tangent-calc -> lines (pre; also via power-rule)
-- optimisation -> g9-area-perimeter (support; also via cubic-derivative)
-- optimisation -> g9-surface-volume (support; also via g10-measurement)
-- dep-indep -> g9-probability (support; also via venn)
-- trees-tables -> g9-probability (support; also via dep-indep)
-- histograms -> g10-central-tendency (support; also via five-number)
-- variance-sd -> g9-data-summary (support; also via five-number)
-- variance-sd -> g10-central-tendency (support; also via five-number)
-- correlation -> g9-data-graphs (support; also via scatter-ls)
-- inclination -> g9-ratio-rate (support; also via lines)
-- inclination -> g9-integers (support; also via lines)
-- inclination -> g9-linear-graphs (support; also via lines)
-- tangents-circle -> lines (pre; also via circles)
-- tangents-circle -> g9-pythagoras (support; also via circles)
-- collinear-proof -> g9-linear-graphs (support; also via midpoint-distance)
-- ageo-riders -> g9-pythagoras (support; also via tangents-circle)
-- ageo-riders -> g9-quadrilaterals (support; also via collinear-proof)
-- reduction -> g9-pythagoras (support; also via special-angles)
-- general-solution -> g9-zero-product (support; also via quad-factor)
-- trig-2d -> right-tri (pre; also via area-rule)
-- trig-2d -> g9-pythagoras (support; also via area-rule)
-- trig-3d -> g9-pythagoras (support; also via trig-2d)
-- trig-3d -> g9-surface-volume (support; also via g10-measurement)
-- trig-3d -> g9-angles-lines (support; also via trig-2d)
-- euc-proof-chains -> g9-angles-lines (support; also via euc-revision)
-- euc-chords -> g9-congruence (support; also via euc-revision)
-- euc-cyclic -> g9-triangles (support; also via euc-chords)
-- euc-tan-chord -> g9-pythagoras (support; also via euc-cyclic)
-- euc-proportion -> g9-ratio-rate (support; also via g9-similarity)
-- euc-similar -> g9-similarity (support; also via euc-proportion)
-- euc-similar -> g9-ratio-rate (support; also via euc-proportion)
-- euc-similar -> g9-transformations (support; also via euc-proportion)
-- euc-similar-riders -> g9-similarity (support; also via euc-similar)
-- euc-mixed -> g9-pythagoras (support; also via euc-circle-riders)
+- transform -> func-eval (also via basic-graphs) · accepted, decision J2 (11 Dec 2026)
+- transform -> lines (also via basic-graphs) · accepted, decision J2 (11 Dec 2026)
+- sum-diff -> special-angles (also via basic-identities) · accepted, decision J2 (11 Dec 2026)
+- double-angle -> right-tri (also via sum-diff) · accepted, decision J2 (11 Dec 2026)
+- finance-n -> annuity-fv (also via annuity-pv) · accepted, decision J2 (11 Dec 2026)
+- tangent-calc -> lines (also via power-rule) · accepted, decision J2 (11 Dec 2026)
+- tangents-circle -> lines (also via circles) · accepted, decision J2 (11 Dec 2026)
+- trig-2d -> right-tri (also via area-rule) · accepted, decision J2 (11 Dec 2026)
+
+## Redundant support links (intended)
+
+- exp-rat -> g9-number-systems (also via exp-int)
+- exp-rat -> g9-prime-factors (also via exp-int)
+- radicals -> g9-number-systems (also via exp-rat)
+- radicals -> g9-prime-factors (also via exp-rat)
+- rational-expr -> g9-fractions (also via g9-alg-fractions)
+- rational-expr -> g9-prime-factors (also via g9-fractions)
+- linear-eq -> g9-integers (also via g9-fractions)
+- literal -> g9-equations (also via linear-eq)
+- quad-factor -> g9-factorise (also via factoring)
+- quad-formula -> g9-integers (also via radicals)
+- quad-formula -> g9-decimals-rounding (also via radicals)
+- quad-formula -> g10-real-numbers (also via radicals)
+- linear-ineq -> g9-equations (also via linear-eq)
+- poly-ineq -> g9-integers (also via linear-ineq)
+- circles -> g9-pythagoras (also via midpoint-distance)
+- func-eval -> g9-functions-tables (also via g9-linear-graphs)
+- domain -> g9-functions-tables (also via func-eval)
+- basic-graphs -> g9-functions-tables (also via func-eval)
+- basic-graphs -> g9-linear-graphs (also via func-eval)
+- transform -> g9-integers (also via lines)
+- zeros -> g9-zero-product (also via quad-factor)
+- special-angles -> g9-similarity (also via right-tri)
+- basic-identities -> g9-fractions (also via special-angles)
+- exp-solve -> g9-prime-factors (also via exp-int)
+- exp-solve -> g9-exponents (also via exp-int)
+- midpoint-distance -> g9-area-perimeter (also via lines)
+- midpoint-distance -> g9-linear-graphs (also via lines)
+- area-rule -> g9-area-perimeter (also via right-tri)
+- euc-revision -> g9-angles-lines (also via g9-triangles)
+- euc-revision -> g9-triangles (also via g9-quadrilaterals)
+- growth-decay -> g9-decimals-rounding (also via g10-real-numbers)
+- five-number -> g9-data-summary (also via g10-central-tendency)
+- venn -> g9-fractions (also via g9-probability)
+- seq-quadratic -> g9-patterns (also via seq-linear)
+- seq-geometric -> g9-fractions (also via seq-linear)
+- seq-geometric -> g9-patterns (also via seq-linear)
+- hyperbola -> g9-ratio-rate (also via transform)
+- hyperbola -> g9-fractions (also via transform)
+- nominal-effective -> g9-finance (also via growth-decay)
+- annuity-pv -> nominal-effective (also via annuity-fv)
+- finance-n -> nominal-effective (also via annuity-fv)
+- finance-n -> exp-solve (also via log-eval)
+- finance-n -> exp-rat-eq (also via annuity-fv)
+- avg-gradient -> g9-ratio-rate (also via lines)
+- avg-gradient -> g9-linear-graphs (also via lines)
+- first-principles -> g9-fractions (also via avg-gradient)
+- first-principles -> g9-alg-fractions (also via rational-expr)
+- power-rule -> g9-fractions (also via first-principles)
+- optimisation -> g9-area-perimeter (also via cubic-derivative)
+- optimisation -> g9-surface-volume (also via g10-measurement)
+- dep-indep -> g9-probability (also via venn)
+- trees-tables -> g9-probability (also via dep-indep)
+- counting -> g9-probability (also via trees-tables)
+- count-prob -> trees-tables (also via counting)
+- histograms -> g10-central-tendency (also via five-number)
+- variance-sd -> g9-decimals-rounding (also via seq-arithmetic)
+- variance-sd -> g9-data-summary (also via five-number)
+- variance-sd -> g10-central-tendency (also via five-number)
+- scatter-ls -> g9-data-graphs (also via histograms)
+- correlation -> g9-data-graphs (also via scatter-ls)
+- inclination -> g9-ratio-rate (also via lines)
+- inclination -> g9-integers (also via lines)
+- inclination -> g9-linear-graphs (also via lines)
+- tangents-circle -> g9-pythagoras (also via circles)
+- tangents-circle -> simultaneous-nonlinear (also via circles)
+- collinear-proof -> g9-linear-graphs (also via midpoint-distance)
+- collinear-proof -> g9-quadrilaterals (also via midpoint-distance)
+- ageo-riders -> g9-pythagoras (also via tangents-circle)
+- ageo-riders -> g9-quadrilaterals (also via tangents-circle)
+- reduction -> g9-pythagoras (also via special-angles)
+- general-solution -> g9-zero-product (also via quad-factor)
+- trig-2d -> g9-pythagoras (also via area-rule)
+- trig-3d -> g9-pythagoras (also via trig-2d)
+- trig-3d -> g9-surface-volume (also via g10-measurement)
+- trig-3d -> g9-angles-lines (also via trig-2d)
+- euc-proof-chains -> g9-angles-lines (also via euc-revision)
+- euc-chords -> g9-congruence (also via euc-revision)
+- euc-cyclic -> g9-triangles (also via euc-chords)
+- euc-tan-chord -> g9-pythagoras (also via euc-cyclic)
+- euc-proportion -> g9-ratio-rate (also via euc-revision)
+- euc-similar -> g9-similarity (also via euc-proportion)
+- euc-similar -> g9-ratio-rate (also via euc-proportion)
+- euc-similar -> g9-transformations (also via euc-proportion)
+- euc-similar-riders -> g9-similarity (also via euc-similar)
+- euc-mixed -> g9-pythagoras (also via euc-circle-riders)
 
 ## Minimal support per Grade 12 topic
 
 | Topic | Grade | Closure | Lower-grade reached | Minimal support |
 | --- | --- | --- | --- | --- |
-| ageo-riders | 12 | 31 | 29 | collinear-proof, complete-square |
-| annuity-fv | 12 | 16 | 15 | growth-decay, seq-linear |
-| annuity-pv | 12 | 17 | 15 | growth-decay, seq-linear |
-| circles | 12 | 20 | 20 | complete-square, midpoint-distance |
-| correlation | 12 | 20 | 18 | g9-data-graphs, lines, variance-sd |
-| count-prob | 12 | 7 | 6 | dep-indep |
-| counting | 12 | 4 | 4 | g9-probability |
-| cubic-derivative | 12 | 32 | 27 | avg-gradient, exp-rat, quad-factor, rational-expr, transform |
-| cubic-graph | 12 | 22 | 20 | quad-factor, transform |
-| derivative-graph | 12 | 33 | 27 | avg-gradient, exp-rat, quad-factor, rational-expr, transform |
-| domain | 10–12 | 8 | 8 | func-eval, linear-ineq |
+| ageo-riders | 12 | 42 | 40 | collinear-proof, complete-square, discriminant, nature-of-roots, simultaneous-nonlinear |
+| annuity-fv | 12 | 20 | 19 | exp-rat-eq, exp-solve, nominal-effective, seq-linear |
+| annuity-pv | 12 | 21 | 19 | exp-rat-eq, exp-solve, nominal-effective, seq-linear |
+| circles | 12 | 26 | 26 | complete-square, midpoint-distance, simultaneous-nonlinear |
+| correlation | 12 | 34 | 32 | histograms, lines, variance-sd |
+| count-prob | 12 | 8 | 7 | trees-tables |
+| counting | 12 | 7 | 7 | trees-tables |
+| cubic-derivative | 12 | 36 | 31 | avg-gradient, quad-formula, rational-expr, transform |
+| cubic-graph | 12 | 30 | 28 | quad-formula, transform |
+| derivative-graph | 12 | 37 | 31 | avg-gradient, quad-formula, rational-expr, transform |
+| domain | 10–12 | 9 | 9 | func-eval, linear-ineq |
 | double-angle | 12 | 22 | 21 | basic-identities |
 | euc-mixed | 12 | 23 | 20 | euc-circle-riders, g9-similarity, linear-eq |
-| euc-proof-chains | 10–12 | 5 | 5 | euc-revision |
+| euc-proof-chains | 10–12 | 9 | 9 | euc-revision |
 | euc-proportion | 12 | 12 | 12 | euc-revision, g9-area-perimeter, g9-similarity |
 | euc-similar | 12 | 15 | 14 | euc-revision, g9-pythagoras, g9-similarity |
 | euc-similar-riders | 12 | 18 | 16 | euc-revision, g9-pythagoras, g9-similarity, linear-eq |
-| finance-n | 12 | 20 | 16 | exp-rat, growth-decay, seq-linear |
+| finance-n | 12 | 23 | 19 | exp-rat-eq, exp-solve, nominal-effective, seq-linear |
 | first-principles | 12 | 18 | 18 | avg-gradient, rational-expr |
 | general-solution | 11–12 | 29 | 29 | basic-identities, quad-factor, reduction |
 | graph-ineq | 11–12 | 25 | 25 | hyperbola, poly-ineq, vertex |
-| graph-intersections | 11–12 | 31 | 30 | basic-identities, quad-factor, reduction, trig-graphs-deg |
-| inverse | 12 | 15 | 14 | basic-graphs, g9-transformations, literal |
-| log-eval | 12 | 6 | 6 | exp-rat |
-| log-graph | 12 | 23 | 20 | exp-graph, exp-rat, literal |
-| optimisation | 12 | 36 | 30 | avg-gradient, exp-rat, g10-measurement, quad-factor, rational-expr, transform |
+| graph-intersections | 11–12 | 38 | 37 | basic-identities, nature-of-roots, reduction, simultaneous-nonlinear, trig-graphs-deg |
+| inverse | 12 | 22 | 21 | basic-graphs, g9-transformations, literal, radical-eq |
+| log-eval | 12 | 7 | 7 | exp-rat, exp-solve |
+| log-graph | 12 | 31 | 28 | exp-graph, exp-rat, exp-solve, literal, radical-eq |
+| optimisation | 12 | 40 | 34 | avg-gradient, g10-measurement, quad-formula, rational-expr, transform |
 | power-rule | 12 | 23 | 22 | avg-gradient, exp-rat, rational-expr |
 | quad-k | 11–12 | 12 | 12 | exp-int, quad-factor |
-| remainder | 12 | 2 | 2 | func-eval |
-| scatter-ls | 12 | 19 | 18 | g9-data-graphs, lines, variance-sd |
-| seq-arithmetic | 12 | 7 | 7 | seq-linear |
-| seq-geometric | 12 | 10 | 10 | exp-int, seq-linear |
-| seq-infinite | 12 | 12 | 11 | exp-int, linear-ineq, seq-linear |
-| seq-mixed | 12 | 16 | 14 | exp-int, seq-quadratic |
-| seq-sum-proof | 12 | 12 | 10 | exp-int, seq-linear |
+| remainder | 12 | 4 | 4 | func-eval |
+| scatter-ls | 12 | 33 | 32 | histograms, lines, variance-sd |
+| seq-arithmetic | 12 | 21 | 21 | quad-formula, seq-linear |
+| seq-geometric | 12 | 13 | 13 | exp-rat-eq, exp-solve, seq-linear |
+| seq-infinite | 12 | 15 | 14 | exp-rat-eq, exp-solve, linear-ineq, seq-linear |
+| seq-mixed | 12 | 29 | 27 | exp-rat-eq, exp-solve, quad-formula, seq-quadratic |
+| seq-sum-proof | 12 | 25 | 23 | exp-rat-eq, exp-solve, quad-formula, seq-linear |
 | sum-diff | 12 | 21 | 21 | basic-identities |
 | tangent-calc | 12 | 24 | 22 | avg-gradient, exp-rat, rational-expr |
-| tangents-circle | 12 | 28 | 27 | complete-square, inclination, midpoint-distance |
+| tangents-circle | 12 | 40 | 39 | complete-square, discriminant, inclination, midpoint-distance, nature-of-roots, simultaneous-nonlinear |
 | trig-2d | 10–12 | 16 | 16 | area-rule, g9-decimals-rounding, oblique |
-| trig-3d | 12 | 19 | 18 | area-rule, g10-measurement, g9-decimals-rounding, oblique |
-| word-arrangements | 12 | 5 | 4 | g9-probability |
-| zeros | 12 | 11 | 10 | func-eval, quad-factor |
+| trig-3d | 12 | 20 | 19 | area-rule, g10-measurement, g9-decimals-rounding, g9-quadrilaterals, oblique |
+| word-arrangements | 12 | 8 | 7 | trees-tables |
+| zeros | 12 | 22 | 21 | func-eval, quad-formula |
 
 ## Minimal support per knowledge point (where the KP has its own edges)
 
@@ -197,25 +192,25 @@ A KP's own edges are its key prerequisite and any KP-level support tag. KPs with
 | Topic | KP | Own edges | Minimal support |
 | --- | --- | --- | --- |
 | ageo-riders | 1 | midpoint-distance | midpoint-distance |
-| ageo-riders | 2 | circles, g9-pythagoras | complete-square, midpoint-distance |
+| ageo-riders | 2 | circles, g9-pythagoras | complete-square, midpoint-distance, simultaneous-nonlinear |
 | annuity-fv | 1 | growth-decay | growth-decay |
 | annuity-fv | 2 | growth-decay | growth-decay |
-| annuity-pv | 1 | annuity-fv | growth-decay, seq-linear |
-| annuity-pv | 2 | annuity-fv | growth-decay, seq-linear |
+| annuity-pv | 1 | annuity-fv | exp-rat-eq, exp-solve, nominal-effective, seq-linear |
+| annuity-pv | 2 | annuity-fv | exp-rat-eq, exp-solve, nominal-effective, seq-linear |
 | circles | 1 | midpoint-distance | midpoint-distance |
-| correlation | 1 | scatter-ls | g9-data-graphs, lines, variance-sd |
-| correlation | 2 | scatter-ls | g9-data-graphs, lines, variance-sd |
-| count-prob | 1 | counting | g9-probability |
-| count-prob | 2 | counting | g9-probability |
+| correlation | 1 | scatter-ls | histograms, lines, variance-sd |
+| correlation | 2 | scatter-ls | histograms, lines, variance-sd |
+| count-prob | 1 | counting | trees-tables |
+| count-prob | 2 | counting | trees-tables |
 | cubic-derivative | 1 | power-rule | avg-gradient, exp-rat, rational-expr |
 | cubic-derivative | 2 | power-rule | avg-gradient, exp-rat, rational-expr |
 | cubic-derivative | 3 | power-rule | avg-gradient, exp-rat, rational-expr |
-| cubic-graph | 1 | zeros | func-eval, quad-factor |
-| cubic-graph | 2 | zeros | func-eval, quad-factor |
-| derivative-graph | 1 | cubic-derivative | avg-gradient, exp-rat, quad-factor, rational-expr, transform |
-| derivative-graph | 2 | cubic-derivative | avg-gradient, exp-rat, quad-factor, rational-expr, transform |
-| derivative-graph | 3 | cubic-derivative | avg-gradient, exp-rat, quad-factor, rational-expr, transform |
-| derivative-graph | 4 | cubic-derivative | avg-gradient, exp-rat, quad-factor, rational-expr, transform |
+| cubic-graph | 1 | zeros | func-eval, quad-formula |
+| cubic-graph | 2 | zeros | func-eval, quad-formula |
+| derivative-graph | 1 | cubic-derivative | avg-gradient, quad-formula, rational-expr, transform |
+| derivative-graph | 2 | cubic-derivative | avg-gradient, quad-formula, rational-expr, transform |
+| derivative-graph | 3 | cubic-derivative | avg-gradient, quad-formula, rational-expr, transform |
+| derivative-graph | 4 | cubic-derivative | avg-gradient, quad-formula, rational-expr, transform |
 | domain | 1 | func-eval | func-eval |
 | domain | 2 | func-eval | func-eval |
 | domain | 3 | func-eval | func-eval |
@@ -236,7 +231,7 @@ A KP's own edges are its key prerequisite and any KP-level support tag. KPs with
 | euc-similar-riders | 1 | euc-similar | euc-revision, g9-pythagoras, g9-similarity |
 | euc-similar-riders | 2 | euc-similar | euc-revision, g9-pythagoras, g9-similarity |
 | euc-similar-riders | 3 | euc-similar | euc-revision, g9-pythagoras, g9-similarity |
-| finance-n | 1 | log-eval | exp-rat |
+| finance-n | 1 | log-eval | exp-rat, exp-solve |
 | finance-n | 2 | growth-decay | growth-decay |
 | first-principles | 1 | avg-gradient | avg-gradient |
 | first-principles | 2 | avg-gradient | avg-gradient |
@@ -255,11 +250,11 @@ A KP's own edges are its key prerequisite and any KP-level support tag. KPs with
 | log-eval | 2 | exp-rat | exp-rat |
 | log-eval | 3 | exp-rat | exp-rat |
 | log-eval | 4 | exp-rat | exp-rat |
-| log-graph | 1 | log-eval | exp-rat |
-| log-graph | 2 | log-eval | exp-rat |
-| optimisation | 1 | cubic-derivative | avg-gradient, exp-rat, quad-factor, rational-expr, transform |
-| optimisation | 2 | cubic-derivative | avg-gradient, exp-rat, quad-factor, rational-expr, transform |
-| optimisation | 3 | cubic-derivative | avg-gradient, exp-rat, quad-factor, rational-expr, transform |
+| log-graph | 1 | log-eval | exp-rat, exp-solve |
+| log-graph | 2 | log-eval | exp-rat, exp-solve |
+| optimisation | 1 | cubic-derivative | avg-gradient, quad-formula, rational-expr, transform |
+| optimisation | 2 | cubic-derivative | avg-gradient, quad-formula, rational-expr, transform |
+| optimisation | 3 | cubic-derivative | avg-gradient, quad-formula, rational-expr, transform |
 | power-rule | 1 | first-principles | avg-gradient, rational-expr |
 | power-rule | 2 | first-principles | avg-gradient, rational-expr |
 | quad-k | 1 | exp-int | exp-int |
@@ -274,24 +269,24 @@ A KP's own edges are its key prerequisite and any KP-level support tag. KPs with
 | seq-geometric | 1 | exp-int | exp-int |
 | seq-geometric | 2 | exp-int | exp-int |
 | seq-geometric | 3 | exp-int | exp-int |
-| seq-infinite | 1 | seq-geometric | exp-int, seq-linear |
-| seq-infinite | 2 | seq-geometric | exp-int, seq-linear |
+| seq-infinite | 1 | seq-geometric | exp-rat-eq, exp-solve, seq-linear |
+| seq-infinite | 2 | seq-geometric | exp-rat-eq, exp-solve, seq-linear |
 | seq-mixed | 1 | seq-quadratic | seq-quadratic |
-| seq-mixed | 2 | seq-arithmetic | seq-linear |
-| seq-sum-proof | 1 | seq-arithmetic | seq-linear |
-| seq-sum-proof | 2 | seq-geometric | exp-int, seq-linear |
+| seq-mixed | 2 | seq-arithmetic | quad-formula, seq-linear |
+| seq-sum-proof | 1 | seq-arithmetic | quad-formula, seq-linear |
+| seq-sum-proof | 2 | seq-geometric | exp-rat-eq, exp-solve, seq-linear |
 | sum-diff | 1 | basic-identities | basic-identities |
 | tangent-calc | 1 | power-rule | avg-gradient, exp-rat, rational-expr |
 | tangent-calc | 2 | lines | lines |
-| tangents-circle | 1 | circles, g9-pythagoras | complete-square, midpoint-distance |
-| tangents-circle | 2 | circles | complete-square, midpoint-distance |
+| tangents-circle | 1 | circles, g9-pythagoras | complete-square, midpoint-distance, simultaneous-nonlinear |
+| tangents-circle | 2 | circles | complete-square, midpoint-distance, simultaneous-nonlinear |
 | trig-2d | 1 | right-tri | right-tri |
 | trig-2d | 2 | oblique | oblique |
 | trig-3d | 1 | trig-2d | area-rule, g9-decimals-rounding, oblique |
 | trig-3d | 2 | trig-2d | area-rule, g9-decimals-rounding, oblique |
-| word-arrangements | 1 | counting | g9-probability |
-| word-arrangements | 2 | counting | g9-probability |
-| word-arrangements | 3 | counting | g9-probability |
+| word-arrangements | 1 | counting | trees-tables |
+| word-arrangements | 2 | counting | trees-tables |
+| word-arrangements | 3 | counting | trees-tables |
 | zeros | 1 | factoring | factoring |
 | zeros | 2 | factoring | factoring |
 

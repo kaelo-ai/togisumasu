@@ -62,7 +62,7 @@ server.listen(0, async () => {
     const rows = db.prepare(`SELECT id, pre FROM topics WHERE status = 'active'`).all();
     assert.deepEqual(graph.nodes.filter(n => !n.skill).map(n => n.id).sort(), rows.map(x => x.id).sort());
     // TOG-54: the exam skills are their own node type.
-    assert.equal(graph.nodes.filter(n => n.skill).length, 8);
+    assert.equal(graph.nodes.filter(n => n.skill).length, 9);
     assert.deepEqual(graph.nodes.filter(n => n.hidden).map(n => n.id).sort(), [...GL.HIDDEN_IDS].sort());
     const pre = graph.links.filter(l => l.kind === 'pre'), sup = graph.links.filter(l => l.kind === 'support');
     assert.equal(pre.length, rows.reduce((a, x) => a + jsonArray(x.pre).length, 0));
@@ -72,7 +72,7 @@ server.listen(0, async () => {
     const ids = new Set(graph.nodes.map(n => n.id));
     for (const l of graph.links) assert.ok(ids.has(l.from) && ids.has(l.to));
     assert.ok(graph.nodes.every(n => n.grade), 'a node without a grade');
-    assert.deepEqual(graph.counts, { nodes: rows.length, hidden: 31, skills: 8, pre: pre.length, support: sup.length, skill: graph.links.filter(l => l.kind === 'skill').length });
+    assert.deepEqual(graph.counts, { nodes: rows.length, hidden: 31, skills: 9, pre: pre.length, support: sup.length, skill: graph.links.filter(l => l.kind === 'skill').length });
     assert.ok(graph.counts.skill > 100);
     for (const c of graph.courses) assert.deepEqual(c.below.slice().sort(), [...GL.HIDDEN_IDS].sort());
   });

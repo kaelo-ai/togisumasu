@@ -16,6 +16,13 @@ function gradeSpan(g) {
   const n = nums.map(Number);
   return { min: Math.min(...n), max: Math.max(...n) };
 }
+// Decision J2 (Kaelo, 11 Dec 2026): these 8 prerequisite links are implied through another prerequisite but
+// are KEPT. In a course view that drops the middle topic, the direct link is the one that locks, so removing
+// them could open topics early. The audit reports them as accepted; any other redundant pre link is a warning.
+const ACCEPTED_REDUNDANT_PRE = [
+  ['transform', 'func-eval'], ['transform', 'lines'], ['sum-diff', 'special-angles'], ['double-angle', 'right-tri'],
+  ['finance-n', 'annuity-fv'], ['tangent-calc', 'lines'], ['tangents-circle', 'lines'], ['trig-2d', 'right-tri'],
+];
 const isGrade12 = g => { const s = gradeSpan(g); return !!s && s.max === 12; };
 const isLower = g => { const s = gradeSpan(g); return !!s && s.max < 12; };
 
@@ -80,12 +87,24 @@ function audit(input) {
     const a = gradeSpan(n.grade); if (!a) continue;
     for (const d of deps.get(n.id)) { const b = gradeSpan((byId.get(d.id) || {}).grade); if (b && b.min > a.max) warn.push({ kind: 'grade-order', what: `${n.id} (${n.grade}) leans on ${d.id} (${byId.get(d.id).grade}) via ${d.kind}` }); }
   }
-  // Redundant edges: X -> Y where Y is also reachable from another direct dependency of X.
+  // Redundant edges: X -> Y where Y is also reachable from another direct dependency of X. A prerequisite
+  // link is judged on prerequisite links only (that is what locks); a support link on both kinds.
+  const preMemo = new Map();
+  const closurePre = (id) => {
+    if (preMemo.has(id)) return preMemo.get(id);
+    const out = new Set(); const todo = [id];
+    while (todo.length) { const x = todo.pop(); for (const d of deps.get(x) || []) if (d.kind === 'pre' && !out.has(d.id)) { out.add(d.id); todo.push(d.id); } }
+    preMemo.set(id, out); return out;
+  };
+  const accepted = new Set(ACCEPTED_REDUNDANT_PRE.map(([a, b]) => a + '>' + b));
   const redundant = [];
   for (const n of nodes) for (const d of deps.get(n.id)) {
-    const via = deps.get(n.id).find(o => o.id !== d.id && (o.id === d.id || closure(o.id).has(d.id)));
-    if (via) redundant.push({ from: n.id, to: d.id, kind: d.kind, via: via.id });
+    const via = d.kind === 'pre'
+      ? deps.get(n.id).find(o => o.kind === 'pre' && o.id !== d.id && closurePre(o.id).has(d.id))
+      : deps.get(n.id).find(o => o.id !== d.id && closure(o.id).has(d.id));
+    if (via) redundant.push({ from: n.id, to: d.id, kind: d.kind, via: via.id, accepted: d.kind === 'pre' && accepted.has(n.id + '>' + d.id) });
   }
+  for (const r of redundant) if (r.kind === 'pre' && !r.accepted) warn.push({ kind: 'redundant-pre', what: `${r.from} -> ${r.to} is implied via ${r.via} and is not on the accepted list` });
   // Per Grade 12 topic.
   const g12 = nodes.filter(n => isGrade12(n.grade) && !n.hidden).sort((a, b) => a.id.localeCompare(b.id));
   const topics = g12.map(n => {
@@ -170,7 +189,7 @@ function report(r) {
   L.push(`| Grade 12 topics with no lower-grade support | ${r.warn.filter(w => w.kind === 'no-lower-support').length} |`);
   L.push(`| Lower-grade nodes no Grade 12 topic reaches | ${r.orphans.length} |`);
   L.push(`| Grade-order violations | ${r.warn.filter(w => w.kind === 'grade-order').length} |`);
-  L.push(`| Redundant (transitively implied) links | ${r.redundant.length} (${r.redundant.filter(x => x.kind === 'pre').length} pre, ${r.redundant.filter(x => x.kind === 'support').length} support) |`);
+  L.push(`| Redundant (transitively implied) links | ${r.redundant.length}: ${r.redundant.filter(x => x.kind === 'pre').length} pre (${r.redundant.filter(x => x.accepted).length} accepted under decision J2, ${r.redundant.filter(x => x.kind === 'pre' && !x.accepted).length} new), ${r.redundant.filter(x => x.kind === 'support').length} support (intended: weights carry gap evidence) |`);
   L.push(`| Past-paper tags | ${r.tags.tags} on ${r.tags.parts} parts: ${r.tags.onFrontier} on the minimal support, ${r.tags.deeper} deeper in the closure, ${r.tags.outside.length} outside it, ${r.tags.noTopics} parts with no topic |`);
   L.push('');
   const sect = (title, items) => { L.push(`## ${title}`); L.push(''); if (!items.length) L.push('None.'); else for (const i of items) L.push(`- ${i}`); L.push(''); };
@@ -179,7 +198,8 @@ function report(r) {
   sect('Lower-grade nodes no Grade 12 topic reaches', r.warn.filter(w => w.kind === 'orphan').map(w => w.what));
   sect('Grade-order violations', r.warn.filter(w => w.kind === 'grade-order').map(w => w.what));
   sect('Past-paper tags outside their topics\' closure', r.tags.outside.map(o => `${o.part}: ${o.node} (topics ${o.topics.join(', ')})`));
-  sect('Redundant links (also implied through another dependency)', r.redundant.map(x => `${x.from} -> ${x.to} (${x.kind}; also via ${x.via})`));
+  sect('Redundant prerequisite links (judged on prerequisite links only)', r.redundant.filter(x => x.kind === 'pre').map(x => `${x.from} -> ${x.to} (also via ${x.via})${x.accepted ? ' · accepted, decision J2 (11 Dec 2026)' : ' · NEW, not accepted'}`));
+  sect('Redundant support links (intended)', r.redundant.filter(x => x.kind === 'support').map(x => `${x.from} -> ${x.to} (also via ${x.via})`));
   L.push('## Minimal support per Grade 12 topic');
   L.push('');
   L.push('| Topic | Grade | Closure | Lower-grade reached | Minimal support |');
@@ -197,4 +217,4 @@ function report(r) {
   return L.join('\n');
 }
 
-module.exports = { audit, inputsFromDb, report, gradeSpan, isGrade12, isLower };
+module.exports = { ACCEPTED_REDUNDANT_PRE, audit, inputsFromDb, report, gradeSpan, isGrade12, isLower };

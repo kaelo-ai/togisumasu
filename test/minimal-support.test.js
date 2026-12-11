@@ -29,6 +29,13 @@ t('the minimal support is a frontier: no member depends on another member', () =
   assert.equal(small.redundant.length, 1, 'a -> c is implied through b');
   assert.ok(inp.nodes.length > 100);
 });
+t('decisions of 11 Dec 2026: no unreached lower-grade node (J1), only the 8 accepted redundant pre links (J2), no tag outside its closure (J3)', () => {
+  assert.deepEqual(r.orphans, []);
+  const pre = r.redundant.filter(x => x.kind === 'pre');
+  assert.deepEqual(pre.filter(x => !x.accepted).map(x => x.from + '>' + x.to), []);
+  assert.equal(pre.filter(x => x.accepted).length, MS.ACCEPTED_REDUNDANT_PRE.length);
+  assert.deepEqual(r.tags.outside, []);
+});
 t('grade spans parse CAPS bands', () => {
   assert.deepEqual(MS.gradeSpan('9→10'), { min: 9, max: 10 });
   assert.deepEqual(MS.gradeSpan('11–12'), { min: 11, max: 12 });
