@@ -49,7 +49,14 @@ const TEXT_RULES = {
   'g9-ratio-rate': /prop(ortion(al)?)?\s*(theorem|intercept)|line \|\| one side/i,  // not "ratio": trig ratio, co-ratio
 };
 // Manual review (see docs/research/graph-audit-gr10-12.md, "Past-paper tags"). id -> exact list.
-const OVERRIDES = {};
+const OVERRIDES = {
+  // TOG-54 decision J3 (11 Dec 2026). The memo uses no Grade 9 idea here: same-segment angles and earlier parts
+  // (no similar triangles); the phrase rule over-matched.
+  '2016-nov-p2-9.4': [],
+  // The reason is "midpoint theorem" (Grade 10, the part's own topic), not ratio work; the "proportional
+  // intercept" phrase in the alternative answer over-matched g9-ratio-rate.
+  '2022-nov-p2-8.2.1': [],
+};
 
 function load(dir) {
   const d = path.join(ROOT, dir);

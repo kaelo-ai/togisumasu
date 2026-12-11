@@ -179,6 +179,26 @@
     ['special-angles', 'radicals', 0.3],   // M16: special-angle answers are surds
     ['variance-sd', 'seq-arithmetic', 0.2], // L10: sigma notation in the variance formula
     ['inverse', 'basic-graphs', 0.5],       // P8: inverse graphs reflect a known graph in y = x
+    // TOG-54 decision J1 (Kaelo, 11 Dec 2026): the 10 Grade 10-11 topics the minimal-support audit found no
+    // Grade 12 topic reaching. Support only (never locks). Reasons in docs/research/skills-layer.md section 7.
+    ['tangents-circle', 'nature-of-roots', 0.4], ['tangents-circle', 'discriminant', 0.3], // line tangent to circle: Δ = 0 (CAPS G12 ageo; ageo.circle-line-condition)
+    ['graph-intersections', 'nature-of-roots', 0.3],                                       // "for which k do the graphs touch/not meet": Δ
+    ['graph-intersections', 'simultaneous-nonlinear', 0.5],                                // intersections = solve the two equations together
+    ['circles', 'simultaneous-nonlinear', 0.3], ['tangents-circle', 'simultaneous-nonlinear', 0.3], // line-circle intersection (ageo)
+    ['zeros', 'quad-formula', 0.4],                                                        // cubic: the quadratic factor is often solved by the formula
+    ['seq-arithmetic', 'quad-formula', 0.2],                                               // n from S_n gives a quadratic in n
+    ['annuity-fv', 'nominal-effective', 0.4], ['annuity-pv', 'nominal-effective', 0.4], ['finance-n', 'nominal-effective', 0.3], // monthly/quarterly compounding and rate conversion
+    ['finance-n', 'exp-solve', 0.2], ['log-eval', 'exp-solve', 0.3], ['seq-geometric', 'exp-solve', 0.2], // unknown in the exponent (same base or logs)
+    ['seq-geometric', 'exp-rat-eq', 0.2], ['finance-n', 'exp-rat-eq', 0.2],                // r or i from r^n = c: rational exponent (fin.rate-from-values)
+    ['inverse', 'radical-eq', 0.2],                                                        // inverse of y = ax^2 is y = ±√(x/a): choose the branch, as when rejecting extraneous roots
+    ['scatter-ls', 'histograms', 0.2],                                                     // NSC P2 data questions mix grouped displays (ogive, histogram) with regression
+    ['count-prob', 'trees-tables', 0.4], ['counting', 'trees-tables', 0.2],                // probability with the counting principle; trees and contingency tables
+    // TOG-54 decision J3: past-paper tags that pointed outside their part's topics (each part in skills-layer.md 7.3).
+    ['midpoint-distance', 'g9-quadrilaterals', 0.3],  // 2012 P2 5.1, 2019 P2 3.4/4.5: diagonals of a parallelogram/rhombus bisect -> midpoint
+    ['midpoint-distance', 'g9-transformations', 0.2], // 2019 P2 3.4/4.5: a translation (x; y) -> (x + a; y + b) completes the figure
+    ['func-eval', 'g9-linear-graphs', 0.2],           // 2014 P2 4.1, 2015 P1 5.1: intercepts of a linear function
+    ['trig-3d', 'g9-quadrilaterals', 0.2],            // 2016 P2 7.1: the diagonals of a square base bisect
+    ['euc-revision', 'g9-ratio-rate', 0.2],           // 2024 P2 10.2.1: the midpoint theorem as a ratio (OR : WS = 1 : 2)
   ].map(([from, to, w, kp]) => (kp == null ? { from, to, w } : { from, to, w, kp }));
 
   function supportOf(topicId) { return SUPPORT.filter(e => e.from === topicId); }

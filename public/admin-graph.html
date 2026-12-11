@@ -81,6 +81,9 @@ button,input,select{font:inherit;color:inherit}
 .edge.pre{stroke:var(--pre);stroke-opacity:.5}
 .edge.sup{stroke:var(--sup);stroke-dasharray:5 4}
 .edge.kp{stroke-dasharray:1.5 3.5;stroke-width:2}
+.edge.sk{stroke:#7c3aed;stroke-opacity:.18;stroke-dasharray:2 5}
+.node.skilln rect{stroke:#7c3aed;stroke-width:2;fill:color-mix(in srgb,#7c3aed 8%,var(--surface))}
+.chip.sk{background:color-mix(in srgb,#7c3aed 14%,transparent)}
 .edge.dim{stroke-opacity:.06!important}
 .edge.hot{stroke-opacity:1!important;stroke-width:2.2}
 .edge.trace{stroke:var(--trace)!important;stroke-opacity:1!important;stroke-width:3.2;stroke-dasharray:none}
@@ -162,6 +165,7 @@ button,input,select{font:inherit;color:inherit}
     <label><input type="checkbox" id="kPre" checked> pre (locks)</label>
     <label><input type="checkbox" id="kSup" checked> support</label>
     <label><input type="checkbox" id="kKp" checked> KP support</label>
+    <label><input type="checkbox" id="kSk" checked> skill links</label>
   </fieldset>
   <label><input type="search" id="find" placeholder="Search name or id" aria-label="Search nodes"></label>
   <span class="muted" id="courseNote"></span>
@@ -178,6 +182,8 @@ button,input,select{font:inherit;color:inherit}
 <script src="/geo-anim.js"></script>
 <script src="/geo-anim-keyideas.js"></script>
 <script src="/graph-links.js"></script>
+<script src="/competency-map.js"></script>
+<script src="/competencies.js"></script>
 <script src="/foundations.js"></script>
 <script src="/g9-nodes.js"></script>
 <script src="/admin-graph.js"></script>

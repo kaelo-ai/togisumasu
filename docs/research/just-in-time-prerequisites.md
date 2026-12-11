@@ -277,6 +277,11 @@ Kaelo answered the audit's decisions on 10 December 2026. They are built on bran
 
 **Still open:** tuning the trigger numbers from real data; L6 (coarse bank-skill mappings); Grade 9–11 courses (not planned: the graph is a graph only).
 
+## Follow-up: 11 December 2026 (TOG-54)
+
+- **Gap tracing and exam skills stay separate.** A miss still traces down to a Key idea, as before. The same miss also adds evidence to the exam skills its knowledge point exercises (for example reading graphs). Skill evidence never moves a topic or a Key idea, so the trace rule and its thresholds are unchanged.
+- **The audit covers this layer too.** The minimal-support audit now checks every Grade 12 topic and its 235 tagged parts against the hidden Key-idea layer. 11 tags point outside the tagged part's topics. See [skills-layer.md](skills-layer.md) J3.
+
 ## References
 
 - Adjei, S. A., Botelho, A. F., & Heffernan, N. T. (2016). Predicting student performance on post-requisite skills using prerequisite skill data: An alternative method for refining prerequisite skill structures. *Proceedings of LAK '16*, 469–473. https://doi.org/10.1145/2883851.2883867

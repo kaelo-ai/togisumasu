@@ -1,7 +1,7 @@
 {
  "version": 1,
  "about": "Past-paper parts tagged with the Key ideas below the course they rely on (TOG-53, decision D3). Built by scripts/tag-prereqs.js from exam-coverage types and Dipalo memo phrases, then reviewed by hand. A miss on a tagged part counts as gap evidence for those Key ideas only.",
- "count": 235,
+ "count": 233,
  "tags": {
   "2012-nov-p1-1.1.1": [
    "g9-zero-product"
@@ -281,9 +281,6 @@
   ],
   "2016-nov-p2-9.3": [
    "g9-angles-lines"
-  ],
-  "2016-nov-p2-9.4": [
-   "g9-similarity"
   ],
   "2017-nov-p1-1.1.1": [
    "g9-zero-product"
@@ -630,9 +627,6 @@
   ],
   "2022-nov-p2-7.1": [
    "g9-pythagoras"
-  ],
-  "2022-nov-p2-8.2.1": [
-   "g9-ratio-rate"
   ],
   "2022-nov-p2-8.2.2": [
    "g9-ratio-rate"
@@ -1207,11 +1201,6 @@
   },
   "2016-nov-p2-9.3": {
    "g9-angles-lines": [
-    "memo"
-   ]
-  },
-  "2016-nov-p2-9.4": {
-   "g9-similarity": [
     "memo"
    ]
   },
@@ -1825,11 +1814,6 @@
   },
   "2022-nov-p2-7.1": {
    "g9-pythagoras": [
-    "memo"
-   ]
-  },
-  "2022-nov-p2-8.2.1": {
-   "g9-ratio-rate": [
     "memo"
    ]
   },

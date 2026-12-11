@@ -411,6 +411,29 @@ A caveat on D: `trig-3d`'s generated steps don't write "Pythagoras". The evidenc
 
 `scripts/tag-prereqs.js` is an offline, rule-based pass over the past-paper parts and their memos. No model runs, at build time or at runtime. It writes `data/nsc/taxonomy/prereq-tags.json`, which tags 235 parts with the Key-idea nodes they rely on and records a reason for each. The rules were reviewed by reading the matches and fixing the rules, so the override list is empty. Rules that matched too much were narrowed: "ratio" in "trig ratio", and an identity's "RHS" read as the congruence case. `node scripts/tag-prereqs.js --check` fails if the file is stale, and a test runs it. Quiz, past-paper, exam and mock misses count only for parts tagged with the node (D3). Exam questions (November 2022 onwards) are never added to practice.
 
+## 10. TOG-54 follow-up (11 December 2026): the section 5g check, made repeatable
+
+Section 5g's hand check is now a script: `npm run audit:graph` writes [minimal-support-report.md](minimal-support-report.md), and `npm test` fails on a cycle or a dangling id. On main at 41e2fe9 it found:
+
+- no hard errors;
+- 0 Grade 12 topics without lower-grade support;
+- 10 Grade 10–11 topics that no Grade 12 topic reaches;
+- 2 grade-order cases (the intended M16 and L10 support links);
+- 82 redundant links (8 prerequisite, 74 support);
+- 11 of 259 past-paper tags pointing outside their part's topics.
+
+No graph links were changed. The open questions are J1–J3 in [skills-layer.md](skills-layer.md) section 6. The papers in section 3.3 led to two builds: the minimal-support audit, and the exam-skills (competency) layer described in the same note.
+
+## 11. Decisions (11 December 2026, TOG-54)
+
+Kaelo decided the graph questions raised by the minimal-support audit. Full record, evidence and per-part table: [skills-layer.md](skills-layer.md) section 7.
+
+- **J1, yes:** 20 support links (never lock) so that the 10 unreached Grade 10–11 topics feed Grade 12 work. Examples: `zeros` → `quad-formula`, annuities → `nominal-effective`, `graph-intersections` → `simultaneous-nonlinear`, `count-prob` → `trees-tables`. Unreached nodes: 10 → 0.
+- **J2, no:** the 8 redundant prerequisite links stay, because removing any of them could open a topic early in a course that drops the middle topic. The audit lists them as accepted and fails on any new one.
+- **J3, fix:** of the 11 out-of-closure tags, 9 were correct and got justified support links (`midpoint-distance` → `g9-quadrilaterals`, `g9-transformations`; `func-eval` → `g9-linear-graphs`; `trig-3d` → `g9-quadrilaterals`; `euc-revision` → `g9-ratio-rate`). 2 were wrong and were removed (2016 P2 9.4, 2022 P2 8.2.1). Tags outside: 11 → 0.
+
+J4–J6 concern the exam-skills layer.
+
 ## Appendix: the Grade 10–12 graph as exported
 
 Exported from a freshly seeded database (`catalog.learner(db, 'gr12-caps')`), 94 topics in course order. The "CAPS grade" column is this audit's proposed tag (P13), from CAPS FET pp. 12–50, checked against the guides' chapter placement (two tags changed in this pass: `exp-rat` and `radicals`): "9→10" means Grade 9 content revised in Grade 10.

@@ -546,6 +546,8 @@
         const rows = (r.results || []).map(row => ({ ...row, answered: E.isAnswered((a.answers || {})[row.id]) }));
         Store.data = Mastery.applyExamEvidence(Store.data, { key: examKey(done), paperId: paper.id, rows, now: Date.now() }, catView()).progress;
       }
+      // Exam-skill evidence (TOG-54): auto-marked, answered parts only; never topic state.
+      if (window.Competencies) Store.data = Competencies.noteExam(Store.data, (r.results || []).map(row => ({ ...row, answered: E.isAnswered((a.answers || {})[row.id]) })), Date.now());
       // Gap evidence for the Key ideas below the course, from tagged parts only (D3): an untagged
       // miss says nothing about Grade 9 work. Exam questions never enter practice.
       if (window.Foundations && Foundations.noteAnswer) {
