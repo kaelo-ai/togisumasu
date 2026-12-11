@@ -19,6 +19,7 @@ npm test                                   # full suite, about 2 minutes, exits 
 npm run test:tmp-check                     # npm test, then fails if tests leaked temp folders
 npm run audit:graph                        # regenerates docs/research/minimal-support-report.md
 npm run audit:graph -- --check             # CI-style: fails if the committed report is stale
+npm run audit:answers                      # every generator: do reference answers satisfy the displayed equation? (exit 1 if not; --db <copy of the sqlite> also audits stored rows)
 npm run tag:competencies -- --check        # public/competency-map.js is up to date
 node scripts/tag-prereqs.js --check        # prereq-tags.json is up to date
 node ai.js check                           # is the AI tutor configured? When it is, it prints a masked key and makes one real (billed) test call

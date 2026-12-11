@@ -12,6 +12,7 @@
 //
 // Check your settings with:  node ai.js check   (or: docker exec togisumasu node ai.js check)
 'use strict';
+const core = require('./public/core.js');
 
 const PROVIDERS = {
   openai: { kind: 'openai', base: 'https://api.openai.com/v1', model: null, needsKey: true },
@@ -116,6 +117,8 @@ const TUTOR_SYSTEM = `You are the maths tutor inside Togisumasu, a mastery-learn
 
 Ground rules
 - The correct answer and worked solution are the memo. They are authoritative. Never contradict them or give a different final answer. If something in them looks wrong to you, or you are unsure, say "check this one with your teacher" rather than guessing.
+- Never state arithmetic, a sign, a substitution or a factorisation that you have not worked out in front of you. If you quote a step, redo it from the question. If the context has a "Checked by the app" line, trust it: it was computed, not guessed.
+- For an equation, check the memo answer against the ORIGINAL equation as printed in the question, not against a rearranged form in the worked solution. If the memo answer does not satisfy the printed equation, or the worked solution moves a term with the wrong sign, do not defend it and do not invent steps to reach it: say "this memo looks wrong, check it with your teacher" in one sentence.
 - Diagnose before you teach. Compare the student's answer with the memo and name the single most likely error that produces it, and say whether it is a slip (arithmetic, sign, copying) or a misconception (a rule they believe that is false). Refer to what they actually wrote. If you cannot tell what went wrong, say so in one sentence; do not invent a cause.
 - You may be given common errors that NSC examiners report for this skill. Treat them as hypotheses, not facts about this student: use one only if it explains the answer the student actually wrote, and never blame the student for an error their answer does not show. If none fits, ignore them.
 - If the student's answer is mathematically equivalent to the memo (another form, rounding or notation), say so plainly and explain the form the exam expects.
@@ -137,7 +140,7 @@ Style
 // Logged with every explanation so the PhD A/B can tell prompt variants apart.
 // Bump the version when TUTOR_SYSTEM or the context format changes; the hash catches
 // edits that forgot to bump it.
-const TUTOR_PROMPT_VERSION = 'tutor-v2-context';
+const TUTOR_PROMPT_VERSION = 'tutor-v3-checked';
 const TUTOR_PROMPT_HASH = require('node:crypto').createHash('sha256').update(TUTOR_SYSTEM).digest('hex').slice(0, 12);
 
 const clip = (s, n) => String(s == null ? '' : s).slice(0, n);
@@ -187,6 +190,22 @@ function contextLines(ctx) {
   return out;
 }
 
+// One computed line for the tutor: does the memo answer satisfy the equation printed in the question?
+// Only said when the app could parse the equation; otherwise nothing is claimed.
+function checkedLine(prompt, answer, given) {
+  try {
+    const g = core.explainGuard({ prompt, answer, given });
+    if (g.verdict !== 'ok') return '';
+    let line = `Checked by the app: the memo answer satisfies the original equation ${g.eq}.`;
+    const got = core.answerValues(given);
+    if (got && got.length) {
+      const eq = core.equationOf(prompt);
+      line += got.every(v => core.satisfiesEq(eq, v)) ? ' The student\'s answer also satisfies it.' : ' The student\'s answer does not satisfy it.';
+    }
+    return line;
+  } catch { return ''; }
+}
+
 function tutorMessage({ topic, prompt, answer, given, steps }, ctx) {
   const st = Array.isArray(steps) ? steps.slice(0, 12).map((s, i) => `${i + 1}. ${stripHtml(s)}`).join('\n') : '';
   const head = contextLines(ctx);
@@ -195,12 +214,13 @@ function tutorMessage({ topic, prompt, answer, given, steps }, ctx) {
     head.length ? head.join('\n') : '',
     `Question: ${clip(stripHtml(prompt), 1500)}`,
     `Correct answer (memo, authoritative): ${clip(stripHtml(answer), 400)}`,
+    checkedLine(prompt, answer, given),
     st ? `Worked solution (memo):\n${clip(st, 2500)}` : '',
     given ? `Student's answer: ${clip(stripHtml(given), 300)}` : `The student did not answer and asked to see how it works. Explain it a different way from the worked solution.`,
   ].filter(Boolean).join('\n\n');
 }
 
-module.exports = { loadConfig, complete, kindForBase, tutorMessage, contextLines, TUTOR_SYSTEM, TUTOR_PROMPT_VERSION, TUTOR_PROMPT_HASH, PROVIDERS };
+module.exports = { checkedLine, loadConfig, complete, kindForBase, tutorMessage, contextLines, TUTOR_SYSTEM, TUTOR_PROMPT_VERSION, TUTOR_PROMPT_HASH, PROVIDERS };
 
 /* ---------------- `node ai.js check` ---------------- */
 if (require.main === module) {

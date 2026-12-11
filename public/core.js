@@ -140,10 +140,10 @@ function checkInner(q,inp){try{
   if(q.type==='expr'&&(q.vars||q.label))return checkExprMulti(q,s);
   if(q.type==='num'&&q.deg)s=s.replace(/(\d),(?=\d)/g,'$1.');   // NSC keys: 34,67 is a decimal comma
   if(q.type==='num'){if(NONE.test(s))return {ok:!!q.undef};if(q.undef)return {ok:false};const {ast,v}=parseNum(s,q);
-    const reject=resolveReject(q);if(reject){const m=reject(ast,s);if(m)throw Error(m)}return {ok:near(v,q.val,q.tol)}}
+    const reject=resolveReject(q);if(reject){const m=reject(ast,s);if(m)throw Error(m)}const ok=near(v,q.val,q.tol);return ok?{ok}:(equationFallback(q,[v])||{ok})}
   if(q.type==='set'){if(NONE.test(s))return {ok:q.vals.length===0};const vs=splitSet(s).map(x=>parseNum(x,q).v);if(!q.vals.length)return {ok:false};
-    const left=q.vals.slice();for(const v of vs){const i=left.findIndex(t=>near(v,t,q.tol));if(i<0){if(q.vals.some(t=>near(v,t,q.tol)))continue;return {ok:false}}left.splice(i,1)}
-    return {ok:left.length===0}}
+    const left=q.vals.slice();for(const v of vs){const i=left.findIndex(t=>near(v,t,q.tol));if(i<0){if(q.vals.some(t=>near(v,t,q.tol)))continue;return equationFallback(q,vs)||{ok:false}}left.splice(i,1)}
+    return left.length===0?{ok:true}:(equationFallback(q,vs)||{ok:false})}
   if(q.type==='expr'){const ast=parse(s);const reject=resolveReject(q);if(reject){const m=reject(ast,s);if(m)throw Error(m)}const exp=parse(q.ans);const v=q.var||'x';const [lo,hi]=q.sample||[-3,3];let n=0;
     for(let i=0;i<24&&n<7;i++){const x=lo+(hi-lo)*((i*0.6180339887)%1)+0.0137*i/7;const env={[v]:x};let e;try{e=ev(exp,env)}catch(_){continue}if(!isFinite(e)||Math.abs(e)>1e7)continue;
       let a;a=ev(ast,env);n++;if(!near(a,e,1e-6*Math.max(1,Math.abs(e))))return {ok:false}}return {ok:n>0}}
@@ -278,7 +278,7 @@ gen(){const [eq,v,o]=pick(LIT);return {type:'mc',prompt:`Solve for $${v}$: $$${e
 S({id:'quad-factor',unit:'B',name:'Quadratics by factoring',pre:['factoring'],paul:P+'SolveQuadraticEqnsI.aspx',os:['College Algebra 2.5',OSC+'2-5-quadratic-equations'],
 notes:`<p>Get zero on one side, factor, then set each factor equal to zero (the zero-product property).</p>$$(ax-p)(x-q)=0\\;\\Rightarrow\\; x=\\tfrac pa\\text{ or }x=q$$<p>Enter both solutions separated by a comma.</p>`,
 gen(){let a,p,q;do{a=Math.random()<.6?1:R(2,3);p=Rnz(-8,8);q=Rnz(-8,8)}while(p*1===q*a);const cs=polyMul([a,-p],[1,-q]);const moved=R(-6,6);
- const x1=frac(p,a),x2=frac(q);return {type:'set',exact:true,vals:[x1.v,x2.v],ans:`${x1.txt}, ${x2.txt}`,ansTex:`x=${x1.tex},\\;x=${x2.tex}`,prompt:`Solve: $$${poly([cs[0],cs[1],cs[2]-moved])}=${moved}$$`,hint:'Move everything to one side, then factor.',
+ const x1=frac(p,a),x2=frac(q);return {type:'set',exact:true,vals:[x1.v,x2.v],ans:`${x1.txt}, ${x2.txt}`,ansTex:`x=${x1.tex},\\;x=${x2.tex}`,prompt:`Solve: $$${poly([cs[0],cs[1],cs[2]+moved])}=${moved}$$`,hint:'Move everything to one side, then factor.',
   steps:[`$${poly(cs)}=0$`,`Factor: $(${lin(a,-p)})(x${sgz(-q)})=0$`,`$x=${x1.tex}$ or $x=${x2.tex}$`]}}});
 
 S({id:'complete-square',unit:'B',name:'Completing the square',pre:['quad-factor'],paul:P+'SolveQuadraticEqnsII.aspx',os:['Precalculus 3.2',OSP+'3-2-quadratic-functions'],
@@ -704,5 +704,116 @@ function hatOn(x){const s=String(x).replace(/\\(?:mathrm|text)\{([^{}]*)\}/g,'$1
 function plainTex(s){let t=String(s==null?'':s).replace(/\$/g,'\u0000');let p;do{p=t;t=t.replace(/\\[dt]?frac\{([^{}]*)\}\{([^{}]*)\}/g,'$1/$2').replace(/\\sqrt\{([^{}]*)\}/g,'√($1)').replace(/\\(?:mathrm|text|mathbf|operatorname)\{([^{}]*)\}/g,'$1').replace(/\\hat\{([^{}]*)\}/g,(m,x)=>hatOn(x))}while(t!==p);
   const SY={Delta:'Δ',triangle:'△',angle:'∠',parallel:'‖',perp:'⊥',cdot:'·',times:'×',circ:'°',alpha:'α',beta:'β',theta:'θ',neq:'≠',leq:'≤',geq:'≥',therefore:'∴',equiv:'≡',sim:'~',pi:'π',left:'',right:''};
   t=t.replace(/_\{?(\d)\}?/g,(m,d)=>'₀₁₂₃₄₅₆₇₈₉'[d]).replace(/\^\{?\\circ\}?/g,'°').replace(/\^\{([a-z]+)\}/g,'$1').replace(/\\([a-zA-Z]+)/g,(m,w)=>w in SY?SY[w]:w).replace(/\\[,;:! ]/g,' ').replace(/[{}]/g,'').replace(/\^2/g,'²');return t.replace(/\u0000/g,'').replace(/\s*([‖⊥])\s*/g,'$1').replace(/\s+/g,' ').trim()}
+/* ---------- equation verification ----------
+   A reference answer must satisfy the equation the question displays. These helpers read the one
+   single-variable equation out of a prompt, test values against it and find its real roots
+   numerically. They back three things: the audit script (scripts/audit-answers.js), a marking
+   fallback for items whose stored reference contradicts their own equation, and the AI tutor guard. */
+function promptMath(prompt){const html=String(prompt==null?'':prompt).replace(/<svg[\s\S]*?<\/svg>/gi,' ').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&').replace(/&nbsp;/g,' ');
+  const segs=[];const rest=html.replace(/\$\$([\s\S]*?)\$\$/g,(m,x)=>{segs.push(x);return ' '}).replace(/\$([^$]+)\$/g,(m,x)=>{segs.push(x);return ' '});
+  return {segs,text:rest.replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim()}}
+function varsOf(ast){const v=new Set();walk(ast,n=>{if(n.t==='var')v.add(n.n)});return [...v]}
+// Read a LaTeX fragment the way a student would: \sqrt2 is \sqrt{2}, \log_{3}(x) is a base-3 logarithm, sin 2x is sin(2x).
+function plainEq(raw){let n=normMath(String(raw).replace(/\\sqrt\s*(\d)/g,'\\sqrt{$1}').replace(/\\[dt]?frac\s*(\d)(\d)/g,'\\frac{$1}{$2}'));
+  n=n.replace(/\blog_\((\d+)\)\s*(\([^()]*\)|[a-z0-9.]+)/g,'(ln($2)/ln($1))');
+  return n.replace(/\b(sin|cos|tan|sec|csc|cot)(\s*\^\s*\(?\d+\)?)?\s+(\d*\.?\d*[a-z])(?![a-z(])/g,'$1$2($3)')}
+// The one equation in a prompt that asks to solve for a single unknown, or null when the prompt is not that shape.
+// `restricted` is set when the prompt limits the domain (an interval, an inequality), `deg` when angles are in degrees.
+// "Find the zeros of f(x) = ..." and "the x-intercepts of y = ..." read as the equation expression = 0.
+function equationOf(prompt){const {segs,text}=promptMath(prompt);
+  if(/\bhow many\b|\bnumber of\b/i.test(text))return null;
+  const solve=/\bsolve\b/i.test(text),zeros=/\b(zeros?|roots?)\b/i.test(text)||(/\bintercepts?\b/i.test(text)&&segs.some(sg=>sg.trim()==='x'));
+  if(!solve&&!zeros)return null;
+  const eqs=[];let restricted=/\b(positive|negative|integers?|natural|where|only)\b/i.test(text);
+  for(const sg of segs){let n;try{n=plainEq(sg)}catch(_){return null}
+    if(/[<>]|!=|\bin\b/.test(n)||/^\s*[\[(][^=]*[;,][^=]*[\])]\s*$/.test(n)){restricted=true;continue}
+    if(!n.includes('='))continue;
+    const parts=splitTop(n,/^=/);if(parts.length!==2||!parts[0]||!parts[1])return null;eqs.push(parts)}
+  if(eqs.length!==1)return null;
+  try{let [l,r]=eqs[0];
+    if(!solve){if(!/^\s*(?:[A-Za-z]\s*\(\s*x\s*\)|y)\s*$/.test(l))return null;l=r;r='0'}
+    const lhs=parse(l),rhs=parse(r);const vs=[...new Set(varsOf(lhs).concat(varsOf(rhs)))];
+    if(vs.length!==1)return null;
+    return {lhs,rhs,v:vs[0],text:l+' = '+r,restricted,deg:/°|\\circ|degrees?/i.test(prompt)}}catch(_){return null}}
+// A system of two or more equations in two unknowns ("Solve the system ..."), or null.
+function systemOf(prompt){const {segs,text}=promptMath(prompt);if(!/\bsolve\b/i.test(text))return null;
+  const eqs=[];
+  for(const sg of segs){const rows=sg.replace(/\\begin\{aligned\}|\\end\{aligned\}|&/g,'').replace(/\\\\/g,' ;; ').replace(/,?\s*\\q?quad/g,' ;; ').replace(/[.,]\s*$/,'').split(';;');
+    for(const row of rows){if(!row.includes('='))continue;let n;try{n=plainEq(row)}catch(_){return null}
+      const parts=splitTop(n,/^=/);if(parts.length!==2)return null;try{eqs.push({lhs:parse(parts[0]),rhs:parse(parts[1]),text:n})}catch(_){return null}}}
+  if(eqs.length<2)return null;
+  const vs=[...new Set(eqs.flatMap(e=>varsOf(e.lhs).concat(varsOf(e.rhs))))].sort();
+  return vs.length===2?{eqs,vars:vs,text:eqs.map(e=>e.text).join('; ')}:null}
+function solvesSystem(sys,env){try{return sys.eqs.every(e=>{const L=ev(e.lhs,env),R=ev(e.rhs,env);return isFinite(L)&&isFinite(R)&&Math.abs(L-R)<=1e-7*(1+Math.abs(L)+Math.abs(R))})}catch(_){return false}}
+// Reference solutions of a system item: `fields` (x and y boxes) or `points` (list of coordinate pairs).
+function systemSolutions(q){try{
+  if(q.type==='fields'&&Array.isArray(q.fields)){const env={};for(const f of q.fields){if(typeof f.ans!=='number')return null;env[f.name||f.label]=f.ans}return [env]}
+  if(q.type==='points'&&Array.isArray(q.pts)&&Array.isArray(q.names))return q.pts.map(pt=>{const env={};q.names.forEach((nm,i)=>{env[nm]=ev(parse(plainEq(pt[i])),{})});return env});
+  }catch(_){}return null}
+function eqSides2(eq,x){const was=DEG;DEG=!!eq.deg;try{const env={[eq.v]:x};return [ev(eq.lhs,env),ev(eq.rhs,env)]}finally{DEG=was}}
+// Does x satisfy the equation? `tol` is how far a rounded answer may sit from the true root.
+function satisfiesEq(eq,x,tol){if(!isFinite(x))return false;
+  try{const [L,R]=eqSides2(eq,x);if(!isFinite(L)||!isFinite(R))return false;
+    const slack=1e-7*(1+Math.abs(L)+Math.abs(R));if(Math.abs(L-R)<=slack)return true;
+    if(tol){const h=1e-6*(1+Math.abs(x));const [L1,R1]=eqSides2(eq,x+h),[L0,R0]=eqSides2(eq,x-h);const d=Math.abs(((L1-R1)-(L0-R0))/(2*h));return Math.abs(L-R)<=d*tol*1.05+slack}
+    return false}catch(_){return false}}
+// Real roots in [-60, 60] found by scanning for sign changes (and near-touching minima), then bisecting.
+function trueRoots(eq){const f=x=>{try{const [L,R]=eqSides2(eq,x);return L-R}catch(_){return NaN}};
+  const roots=[];const add=x=>{if(satisfiesEq(eq,x)&&!roots.some(r=>Math.abs(r-x)<1e-6))roots.push(x)};
+  const STEP=0.02,LO=-60,HI=60;let px=LO,pf=f(LO),ppf=NaN;
+  for(let x=LO+STEP;x<=HI+1e-9;x+=STEP){const fx=f(x);
+    if(isFinite(pf)&&isFinite(fx)){
+      if(pf===0)add(px);
+      else if(pf*fx<0){let a=px,b=x,fa=pf;for(let i=0;i<60;i++){const m=(a+b)/2,fm=f(m);if(!isFinite(fm))break;if(fa*fm<=0)b=m;else{a=m;fa=fm}}add((a+b)/2)}
+      else if(isFinite(ppf)&&Math.abs(pf)<Math.abs(ppf)&&Math.abs(pf)<=Math.abs(fx)&&pf*ppf>0&&pf*fx>0){let a=px-STEP,b=x;for(let i=0;i<80;i++){const m1=a+(b-a)/3,m2=b-(b-a)/3;if(Math.abs(f(m1))<Math.abs(f(m2)))b=m2;else a=m1}add((a+b)/2)}}
+    ppf=pf;px=x;pf=fx}
+  return roots.sort((a,b)=>a-b)}
+// Numbers in an answer string such as "x = 5/3, x = 4" or "5/3 or 4"; null when any piece is not a number.
+function answerValues(text){try{const n=normMath(text);if(!n||NONE.test(n))return null;
+  const vs=splitSet(n).map(p=>ev(parse(p.replace(/^\s*[A-Za-z]\w*\s*=\s*/,'')),{}));return vs.length&&vs.every(isFinite)?vs:null}catch(_){return null}}
+function refValues(q){if(!q)return null;if(q.type==='set'&&Array.isArray(q.vals)&&q.vals.length)return q.vals;
+  if(q.type==='num'&&!q.undef&&q.val!=null&&isFinite(q.val))return [q.val];return null}
+// Audit one question: do its reference answers satisfy the equation it displays?
+// status: ok | fail | skip. For `set` answers, `missing` lists real roots the reference leaves out.
+function auditEquation(q){
+  if(q&&q.type==='mc'){const eq=equationOf(q.prompt);if(!eq)return {status:'skip',reason:'no single equation'};
+    const opts=(q.options||[]).map(o=>({ok:!!o.ok,vals:answerValues(String(o.tex||o.text||'').replace(/\$/g,''))}));
+    if(opts.some(o=>!o.vals))return {status:'skip',reason:'options not numeric'};
+    const bad=opts.filter(o=>o.ok&&!o.vals.every(v=>satisfiesEq(eq,v)));
+    const alsoRight=opts.filter(o=>!o.ok&&o.vals.every(v=>satisfiesEq(eq,v)));
+    if(bad.length)return {status:'fail',eq:eq.text,bad:bad.map(o=>o.vals),kind:'mc-key'};
+    if(alsoRight.length)return {status:'fail',eq:eq.text,bad:alsoRight.map(o=>o.vals),kind:'mc-distractor-also-right'};
+    return {status:'ok',eq:eq.text}}
+  if(q&&(q.type==='fields'||q.type==='points')){const sys=systemOf(q.prompt);if(!sys)return {status:'skip',reason:'no system of equations'};
+    const sols=systemSolutions(q);if(!sols||!sols.length)return {status:'skip',reason:'answer not numeric'};
+    const bad=sols.filter(env=>!solvesSystem(sys,env));
+    return bad.length?{status:'fail',eq:sys.text,vals:sols,bad,kind:'system'}:{status:'ok',eq:sys.text,vals:sols}}
+  if(q&&q.type==='set'&&Array.isArray(q.vals)&&!q.vals.length){const eq=equationOf(q.prompt);if(!eq)return {status:'skip',reason:'no single equation'};
+    if(eq.restricted||eq.deg)return {status:'skip',reason:'restricted domain'};const rs=trueRoots(eq);
+    return rs.length?{status:'fail',eq:eq.text,vals:[],bad:rs,kind:'says-no-solution'}:{status:'ok',eq:eq.text,vals:[],missing:[]}}
+  const vals=refValues(q);if(!vals)return {status:'skip',reason:'not a numeric answer'};
+  const eq=equationOf(q.prompt);if(!eq)return {status:'skip',reason:'no single equation'};
+  const bad=vals.filter(v=>!satisfiesEq(eq,v,q.tol));
+  if(bad.length)return {status:'fail',eq:eq.text,vals,bad,kind:'reference'};
+  let missing=[];if(q.type==='set'&&!eq.restricted&&!eq.deg){const rs=trueRoots(eq);missing=rs.filter(r=>!vals.some(v=>Math.abs(v-r)<=Math.max(1e-6,(q.tol||0))))}
+  return {status:'ok',eq:eq.text,vals,missing}}
+// Marking fallback for an item whose reference contradicts its own equation: accept the learner's values
+// when they all satisfy the equation and cover every real root of it. null when this does not apply.
+function equationFallback(q,got){if(!q||(q.type!=='set'&&q.type!=='num'))return null;
+  const ref=refValues(q);if(!ref)return null;const eq=equationOf(q.prompt);if(!eq||eq.restricted||eq.deg)return null;
+  if(ref.every(v=>satisfiesEq(eq,v,q.tol)))return null;
+  const roots=trueRoots(eq);if(!roots.length)return null;
+  if(!got.every(v=>satisfiesEq(eq,v)))return null;
+  return roots.every(r=>got.some(v=>Math.abs(v-r)<=1e-6*Math.max(1,Math.abs(r))))?{ok:true,viaEquation:true}:null}
+// Guard for the AI tutor. Works from the prompt and the two answer strings alone.
+// verdict: 'reference-wrong' (reference fails the displayed equation), 'ok', or 'unknown'.
+function explainGuard({prompt,answer,given}){const eq=equationOf(prompt);if(!eq)return {verdict:'unknown'};
+  const ref=answerValues(answer);if(!ref)return {verdict:'unknown'};
+  const refOk=ref.every(v=>satisfiesEq(eq,v));
+  if(refOk)return {verdict:'ok',eq:eq.text,refChecks:true};
+  const got=answerValues(given);const roots=eq.restricted||eq.deg?[]:trueRoots(eq);
+  const givenSatisfies=!!(got&&got.length&&got.every(v=>satisfiesEq(eq,v)));
+  const givenCoversRoots=givenSatisfies&&roots.length>0&&roots.every(r=>got.some(v=>Math.abs(v-r)<=1e-6*Math.max(1,Math.abs(r))));
+  return {verdict:'reference-wrong',eq:eq.text,refChecks:false,givenSatisfies,givenCoversRoots,roots}}
 const SKM=Object.fromEntries(SK.map(s=>[s.id,s]));
-if(typeof module!=='undefined')module.exports={SK,SKM,plainTex,hatOn,check,parse,toTex,ev,normMath,parseRegion,regionAlts,parsePoints,parseFamilies,stripLabel,FORMS,HINTS,UNITS,noParenReject,factoredReject,radReject,singleFractionReject,REJECTS};
+if(typeof module!=='undefined')module.exports={SK,SKM,equationOf,systemOf,satisfiesEq,trueRoots,auditEquation,equationFallback,explainGuard,answerValues,promptMath,plainTex,hatOn,check,parse,toTex,ev,normMath,parseRegion,regionAlts,parsePoints,parseFamilies,stripLabel,FORMS,HINTS,UNITS,noParenReject,factoredReject,radReject,singleFractionReject,REJECTS};

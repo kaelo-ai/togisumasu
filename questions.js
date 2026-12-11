@@ -296,6 +296,30 @@ function retireStaleGenerated(db) {
   return n;
 }
 
+// Retire stored items whose reference answer fails the equation printed in their own prompt.
+// Generated rows are replaced by the next seed; hand-added rows are hidden so an admin can correct them.
+// Idempotent: only active rows are looked at, and a retired row is never revisited.
+function retireWrongAnswers(db) {
+  const now = Date.now();
+  const rows = db.prepare("SELECT id, source, data FROM questions WHERE status = 'active'").all();
+  const retire = db.prepare('UPDATE questions SET status = ?, updated_at = ? WHERE id = ?');
+  const retired = [];
+  for (const row of rows) {
+    let q;
+    try { q = JSON.parse(row.data); } catch { continue; }
+    if (!q || core.auditEquation(q).status !== 'fail') continue;
+    retire.run(row.source === 'generated' ? 'deleted' : 'hidden', now, row.id);
+    retired.push(row.id);
+  }
+  return retired;
+}
+
+// Used by the tutor guard: take one served question out of rotation without deleting it.
+function flagWrongAnswer(db, id) {
+  const info = db.prepare("UPDATE questions SET status = 'hidden', updated_at = ? WHERE id = ? AND status = 'active'").run(Date.now(), Number(id));
+  return Number(info.changes || 0) > 0;
+}
+
 function init(db) {
   db.exec(`
     CREATE TABLE IF NOT EXISTS questions (
@@ -332,6 +356,7 @@ function init(db) {
   `);
   catalog.init(db);
   retireStaleGenerated(db);
+  retireWrongAnswers(db);
 
   try {
     db.exec(`
@@ -864,7 +889,7 @@ function units() {
 }
 
 module.exports = {
-  GEN_REVISIONS, retireStaleGenerated,
+  GEN_REVISIONS, retireStaleGenerated, retireWrongAnswers, flagWrongAnswer,
   init, seed, next, similar, search, count, fingerprint, searchText, serialize, hasSkill: id => !!core.SKM[id],
   getActive, adminGet, adminList, adminExport, duplicateQuestion, exportCsv, parseCsvQuestions, parseJsonImport, importQuestions,
   addManual, updateQuestion, setStatus, testAnswer, skills, units, normalizeQuestion,

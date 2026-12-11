@@ -1933,6 +1933,7 @@ document.addEventListener('submit',async e=>{if(e.target.id!=='accountForm')retu
 function aiHTML(t){return esc(t).split(/\n{2,}/).map(p=>`<p>${p.replace(/\n/g,'<br>')}</p>`).join('')}
 async function askTutor(btn,out,payload){btn.disabled=true;btn.textContent='Thinking…';
   try{const r=await API.req('POST','/api/ai/explain',payload);
+    if(r.flagged){out.innerHTML=`<div class="aibox" aria-live="polite"><div class="ailabel">Question flagged</div>${aiHTML(r.text)}</div>`;btn.closest('.row').remove();return}
     out.innerHTML=`<div class="aibox" aria-live="polite"><div class="ailabel">AI tutor</div>${aiHTML(r.text)}<div class="aimeta">AI can make mistakes; the worked solution is the reference. ${r.remaining} explanation${r.remaining===1?'':'s'} left today.</div></div>`;
     btn.closest('.row').remove();typeset(out)}
   catch(e){out.innerHTML=`<p class="warn">${esc(e.message)}</p>`;btn.disabled=false;btn.textContent='Try again'}}
