@@ -295,7 +295,7 @@ If operator billing keeps half, a R59 airtime payment nets R29.50. That is my il
 
 - **Kaelo's actual Fly bill.** Not visible. Estimated from published prices. I also don't know his domain cost.
 - **Real tokens per AI explanation.** Estimated from the prompt. The live admin AI log has the real numbers (and shows if thinking mode inflates output).
-- **Live `LLM_BASE_URL`, `LLM_MAX_TOKENS`.** Secrets, not read. I inferred defaults from `fly secrets list` showing no such names.
+- **Live `LLM_BASE_URL`, `LLM_MAX_TOKENS`.** Secrets, values not read. Correction (11 Dec 2026): `fly secrets list` shows `LLM_BASE_URL` and `LLM_MODEL` **are** set (alongside `LLM_PROVIDER` and `LLM_API_KEY`), so the base URL may or may not be the `/anthropic` one; only `LLM_MAX_TOKENS`, `LLM_DAILY_LIMIT` and `LLM_TIMEOUT_MS` are absent, so those use the code defaults (700, 30, 30000). An earlier draft said no such names existed; that was wrong.
 - **Usage, bandwidth and conversion assumptions** (40 explanations, 15 MB, 1.5 emails, payment mix, 5% to 10% conversion) are mine. Change them in `assets/pricing-model.py` to re-run.
 - **Fly Johannesburg markup of 1.30×** comes from Fly's own pricing page data. Managed Postgres isn't marked up in my numbers, and I'm not sure whether it should be.
 - **Direct carrier billing share, OTT voucher merchant rate, Google Play's new South African billing fee, SnapScan and Zapper rates (summaries only), GoMyCode price, Hlayiso and Eduvate prices, Mindset's current zero-rating:** not verified from primary sources.

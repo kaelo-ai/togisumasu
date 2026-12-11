@@ -1,0 +1,10 @@
+---
+description: Togi project rules. Read AGENTS.md and docs/dev/ before changing code.
+alwaysApply: true
+---
+
+Read `AGENTS.md` at the repo root first, then the relevant file in `docs/dev/`.
+
+Hard rules: no new npm dependencies; no force-push; never print or commit secrets; do not use port 3000;
+do not merge or deploy without Kaelo's explicit OK ("merge" means merge and deploy); marking is deterministic
+and memos are the source of truth; Nov 2022+ papers are exam-only.

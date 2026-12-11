@@ -1,0 +1,64 @@
+# 03 Content pipeline: graph, topics, knowledge points, papers, memos
+
+## Source-of-truth rules (do not break these)
+
+| Rule | Where it is enforced |
+|---|---|
+| **Dipalo memos are the source of truth.** In code comments "memo" means the official DBE marking guideline, transcribed in the sibling Mohlodi question bank and copied unchanged into `data/nsc/memos/`. Marking uses the stored memo key, never a model. | `keys.js` (`importMemos`, `markNode`), `test/memos.test.js`, `test/keys.test.js` |
+| **Pre-2022 NSC papers are practice material** (quizzes, behind prerequisites). **November 2022 onwards is exam-only** (mock exams, never quizzes, never practice, never lessons). The pool comes from the paper year, not from a label. | `nsc.js` `EXAM_FROM_YEAR = 2022`, a `CHECK` on `nsc_papers`, views `nsc_practice_leaves` / `nsc_exam_papers`, `test/quiz.test.js`, `test/exam-style.test.js` |
+| **OpenStax, Siyavula, CK-12, Mind the Gap are for ideas and structure only.** Their text and questions are never copied. Teaching text, generators and worked examples are Togi's own writing. Key-idea cards carry source metadata (`SRC` in `foundations.js`) that learners never see. | review discipline; `docs/research/` records |
+| **The problem of the day never calls a model** and needs no account. | `test/potd.test.js` guards the module's imports |
+| A flagged or missing answer key is never served; a memo key replaces any earlier key. | `keys.js` |
+| Never show university names in the product or docs. | review discipline |
+
+## The graph
+
+Togi has **one global graph**, and a *course* is a slice of it (`courses`, `course_units`, `course_topics`).
+
+- **Nodes** are rows in `topics`. `source` says where they came from: `builtin` (the 48 "algebra & trigonometry" topics, defined as `SK` in `public/core.js` and loaded by `catalog.js`), `caps` (62 Grade 12 topics added by `caps.js`), `graph` (31 hidden Key-idea nodes: 5 from `public/foundations.js` and the Grade 9 and Grade 10 nodes in `public/g9-nodes.js`; their unit `kg` is claimed by no course). Hidden nodes never appear as a course topic; they are evidence-triggered detours (see [04](04-engine.md)).
+- **Two link kinds** (decided 10 Dec 2026, `docs/research/graph-audit-gr10-12.md`):
+  - `pre`: **locks**. A topic opens when its prerequisites are mastered. Stored in each topic's definition and mirrored into `topics.pre` / `topic_prereqs`. Course subsetting and every unlock rule read only `pre`.
+  - `support`: **never locks or hides anything**. Means "this topic leans on that idea". Defined as `[from, to, weight, kp]` rows in `public/graph-links.js` and mirrored into `topic_links`. Gap tracing follows both kinds. Weights: 0.2 used sometimes, 0.3 to 0.4 often, higher for tightly coupled. `kp` narrows a link to one knowledge point.
+  - Every node also carries a CAPS grade (`graph-links.js`).
+- **Corrections to seeded `pre`** live in `PRE_FIXES` in `catalog.js` (applied only when the stored value is still the old default, so admin edits survive reseeding).
+- **Audit:** `npm run audit:graph` (`scripts/audit-minimal-support.js`, logic in `minimal-support.js`) walks the graph and writes `docs/research/minimal-support-report.md`. `test/minimal-support.test.js` fails on cycles, dangling ids, unreached lower-grade nodes, any *new* redundant `pre` link, or a stale committed report. Current numbers on `main`: 0 cycles, 0 hard errors, 2 warnings (the two intended grade-order cases), 93 redundant links (8 accepted `pre` plus intended `support` ones), 0 orphans. Run it after any link change and commit the regenerated report.
+- **Dependencies of a change**: new `pre` links affect locking in every course; check `test/engine-graph.test.js`, `test/caps.test.js` and the audit.
+
+### Adding or changing a topic (checklist)
+
+1. Define the topic (id, unit, name, `pre`) in the right place: `public/core.js` (`SK`) for built-in topics, `caps.js` (`TOPICS`) for CAPS Grade 12 topics. Ids are lowercase with dashes (the admin routes validate `^[a-z0-9-]+$`).
+2. Add knowledge points: `caps-kps.js` (Grade 12) or `ALGEBRA_KPS` in `mastery-data.js` (built-in). Each KP has a name and an optional `keyPrereq`. "No new question content is invented" in these tables: generator branches in `public/caps-gen.js` / `public/core.js` produce the questions.
+3. Add lessons: `public/kp-lessons*.js` (every KP must teach before it tests; `test/lessons.test.js`, `test/gap-lessons.test.js` enforce this), Key-idea cards in `public/foundations.js` / `public/geo-key-ideas.js` with a figure from `public/geo-anim-ki-*.js` where a picture helps (`test/key-idea-anims.test.js`).
+4. Add `support` links in `public/graph-links.js`; run `npm run audit:graph` and commit the report.
+5. Exam coverage: past-paper parts are typed in `data/nsc/taxonomy/exam-coverage.json`; `coverage.js` holds back any part that has no matching lesson (`docs/content/exam-coverage.md` lists 824 audited parts: 610 covered, 204 partial, 10 missing, regenerated by `npm run coverage:report`).
+6. Run `npm test`.
+
+## Past papers and memos (`data/nsc/`)
+
+| Path | Contents |
+|---|---|
+| `papers/*.json` | 28 November NSC papers, 2012 to 2025, P1 and P2: the question tree and figure **specs** (diagrams are drawn from specs, not scans) |
+| `memos/*.json` | 28 marking guidelines + `PROVENANCE.md` + `schema/`; one part per answerable leaf (`memo_ref` equals the question leaf id) |
+| `taxonomy/` | `topics.json` (13 units M1 to M13), `skills.json` (134 skills, all still `proposed`), `exam-coverage.json`, `prereq-tags.json`, `gating-extra-topics.json` |
+| `figure-layouts.json`, `figure-marks.json`, `memo-explain.json` | Pre-computed figure layout, mark positions, and memo explanation text |
+| `schema/`, `docs/DESIGN.md`, `PROVENANCE.md` (all inside `data/nsc/`) | JSON Schemas, the bank's design note, origin and what was left out |
+
+Import is automatic on boot (`nsc.importAll`, then `keys.importMemos`) and idempotent (`content_hash`). Manual runs (use a throwaway `DATA_DIR`): `npm run nsc:import`, `npm run keys:memos`, `npm run keys:solve` (the older "two agreeing offline solves" fallback; every leaf now has a `memo` key), `npm run figures:layout` (rebuilds figure layouts via `euclid.js`).
+
+Quizzes (`quiz.js` `assembleQuiz`) only pick practice-pool leaves whose required topics the learner has at least level `PAPER_MIN_LEVEL = 3`, and skips parts that `coverage.isHeld` holds back (exam-coverage gaps). Mock exams (`quiz.js` `listExams`, `examPaper`, `markExam`) serve whole papers, including the 2022+ exam pool. The exam-style bridge (`exam-style.js`, `data/exam-style/`) is scaffolded practice per topic that never serves 2022+ papers.
+
+## Tagging passes (offline, rule-based, hand-reviewed, no model)
+
+- `scripts/tag-prereqs.js [--check]` builds `data/nsc/taxonomy/prereq-tags.json` (233 tagged parts): which hidden Key ideas a past-paper part relies on. Rules plus a hand `OVERRIDES` table (overrides win). Tagged parts are the only way past-paper misses give gap evidence.
+- `npm run tag:competencies [-- --check]` builds `public/competency-map.js`: which exam skills each knowledge point and past-paper part exercises (see [04](04-engine.md)).
+- Both are checked in CI-style by tests (`test/competencies.test.js`, `test/engine-graph.test.js`); run with `--check` before committing and regenerate without `--check` if they report stale.
+
+## Question bank
+
+`questions.js` keeps generated and imported practice questions in `questions` (+ FTS5 similarity search), seeded `QUESTION_SEED_PER_SKILL` (default 8) per skill. `bank_skill_map` maps bank skills to topics through `SKILL_TOPIC` in `caps.js`; admins can override in Admin -> Skill review. The coarse mapping is known debt (item L6, [backlog](10-backlog.md)). `npm run questions:seed` reseeds (use a throwaway `DATA_DIR`).
+
+## Content gotchas
+
+- Everything under `data/` is baked into the Docker image, so a content change is a deploy.
+- `docs/content/*` and `docs/research/minimal-support-report.md` are **generated**; do not hand-edit them. Commit the regenerated files with the change that moved them.
+- The memo transcriptions are third-party data copied unchanged; fix errors in the Mohlodi bank first, then re-copy, so the two stay identical.
