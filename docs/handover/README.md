@@ -18,7 +18,7 @@ This pack tells AGY everything that was learnt building Togi: where it came from
 
 ## Decisions recorded after the first version
 
-- **11 December 2026, decided by Kaelo:** (1) "first 20% of a course" is measured in topics, not time; (2) exams (including mock exams) and memos are free, and gap repair may not serve paywalled content; (3) the optional "Explain my mistake" tutor is switched on in live Togi. Recorded in [02 §10](02-market-similar-apps-and-gaps.md), [03 §7](03-how-togi-works.md), [04 §12](04-the-engine.md) and [09 §2](09-dipalo-rebuild-brief-for-agy.md).
+- **11 December 2026, decided by Kaelo:** (1) "first 20% of a course" is measured in topics, not time; (2) exams (including mock exams) and memos are free, and gap repair may not serve paywalled content; (3) the optional "Explain my mistake" tutor is switched on in live Togi; (4) reviews of free topics stay free forever; (5) past-paper practice inside course quizzes (2012–2021 parts) is free; (6) Key idea cards are free if they fall within the first 20% of the course (shared-card rule is an interpretation, see `09` §2); (7) the exam-style step inside a lesson of a paid topic is free, as an "exam". Recorded in [02 §10](02-market-similar-apps-and-gaps.md), [03 §7](03-how-togi-works.md), [04 §12](04-the-engine.md) and [09 §2](09-dipalo-rebuild-brief-for-agy.md).
 
 ## Reading order
 

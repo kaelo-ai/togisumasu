@@ -125,9 +125,13 @@ From `device_data/device_data.md` (each claim sourced in `device_stats.csv`):
   1. **"First 20% of a course" is measured in topics, not time:** the first 20% of a course's topics, in course order, are free.
   2. **Exams and memos are free:** past papers, memos, and exam-style/mock exams (mocks count as "exams" per Kaelo).
   3. **Gap repair cannot use content behind the paywall.** For a free user, repair and trace-down may only serve free content (free topics, Key idea cards that are free, exam papers and memos). When the real gap sits in paywalled content, it is shown as found but locked behind the subscription, not served.
+  4. **Reviews of free topics stay free forever:** yes.
+  5. **Past-paper practice inside course quizzes (2012–2021 parts) is free:** yes.
+  6. **Key idea cards are free if they fall within the first 20% of the course:** a card is free in a course when it is attached to, or reached by tracing from, one of that course's free first-20% topics. *Interpretation (AGY/handover, not stated by Kaelo):* for a card shared across topics, the card is **free in a course if any free topic in that course uses it**; it is paywalled in that course only if every topic there that uses it is paid. Entitlement to a card is therefore decided per course.
+  7. **The exam-style step inside a lesson of a paid topic is free**, because it counts as an "exam". *Implication:* a free user can reach the exam-style step of a paid topic, but not that topic's lesson or teaching content (Key idea card opening the lesson, KP worked examples and practice), unless the topic is in the free first 20%. The entitlement check must therefore be able to open one step of a paid topic's lesson without opening the rest.
   - Full wording and design implications: [09 §2](09-dipalo-rebuild-brief-for-agy.md).
 - **Subscription:** the rest of each course; **AI explanations**. One subscription unlocks the **platform** (all courses), not per course.
 - **Price anchors from the research** (not decisions): Math Academy ~R836/month; Kevin Math & Science R359/month; ExamAI R150–R250/month; Brilliant ~R4,097/year; uLesson R1,495/year; Patlisiso's suggested counter to Math Academy was "≤ R0–R50/mo". Sponsor/school/CSI-paid seats and airtime billing are channels to validate.
-- Remaining open questions for Kaelo and AGY are in `09` §2 (points 4–7) and `09` §3.
+- Remaining open questions for Kaelo and AGY are in `09` §2 ("Still open") and `09` §3.
 
 *Gap:* Kaelo planned to hands-on test the top five apps (Matric Live, Siyavula, Matric Ready, SiyaTutor, Brilliant; `testing_checklist.md`, 14 points). Whether he did, and his findings, are not in the sources read.

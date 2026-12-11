@@ -32,17 +32,19 @@ Suggested phasing inside that order:
 - **Decisions (11 December 2026, decided by Kaelo):**
   1. **"First 20% of a course" is measured in topics, not time.** For example, the first 20% of a course's topics, in course order, are free.
   2. **Exams and memos are free:** past papers, memos, and exam-style/mock exams. Mocks are counted as "exams" per Kaelo.
-  3. **Gap repair cannot use content behind the paywall.** Precisely: for a free user, repair and trace-down may only serve free content, meaning (a) free topics, (b) Key idea cards that are free, and (c) exam papers and memos. When the real gap sits in paywalled content, the app shows it as **found but locked behind the subscription**, rather than serving it.
+  3. **Gap repair cannot use content behind the paywall.** Precisely: for a free user, repair and trace-down may only serve free content, meaning (a) free topics, (b) Key idea cards that are free (see decision 6), and (c) exam papers and memos. When the real gap sits in paywalled content, the app shows it as **found but locked behind the subscription**, rather than serving it.
      - **Design implication for the engine:** trace-down must be **entitlement-aware**. The diagnosis (evidence, thresholds, which node the gap is on) stays the same for every user; the serving step filters by entitlement and returns "found, locked" for a paywalled target (see `04` §12). The entitlement check must work offline.
-     - *Flag:* if "exam-style" here means only full mock exams, the optional exam-style step inside a lesson (`03` §3) of a paywalled topic stays paywalled. If it also covers that in-lesson step, free users could reach it. Confirm with Kaelo only if in-lesson exam-style steps are offered from paywalled topics.
-     - *Open:* Kaelo's wording "Key idea cards that are free" implies some Key idea cards may be free and others not, but which ones was not stated.
+  4. **Reviews of free topics stay free forever:** yes.
+  5. **Past-paper practice inside course quizzes (2012–2021 parts) is free:** yes.
+  6. **Key idea cards are free if they fall within the first 20% of the course:** a card is free in a course when it is attached to, or reached by tracing from, one of that course's free first-20% topics. Kaelo: "If they fall within the first 20% of the course."
+     - *Interpretation (AGY/handover, not stated by Kaelo):* for a card shared across topics, the card is **free in a course if any free topic in that course uses it**; it is paywalled in that course only if every topic there that uses it is paid. Entitlement to a card is therefore decided per course.
+  7. **The exam-style step inside a lesson of a paid topic is free**, because it counts as an "exam". Kaelo: yes.
+     - *Implication:* a free user can reach the exam-style step of a paid topic, but not that topic's lesson or teaching content (Key idea card opening the lesson, KP worked examples and practice), unless the topic is in the free first 20%. A Key idea card is free or locked by decision 6, not by the topic it happens to open. The entitlement check must therefore be able to open one step of a paid topic's lesson without opening the rest.
 - Still open (not answered by Kaelo):
-  - Do reviews of free topics stay free forever? (Left open from the earlier list; not answered on 11 December 2026.)
-  - Is past-paper **practice** (2012–2021 parts inside course quizzes) free? "Past papers" are free as exams, but this was not stated separately for practice parts inside quizzes.
-  4. Problem of the day: free and public (as in Togi)?
-  5. Offline entitlement: how long does a subscription stay valid offline (grace period), and how is it verified without a connection?
-  6. Payment rails for the market (card, airtime/carrier billing, vouchers at tills, sponsor/school seats) and price point (research anchors in `02` §10).
-  7. Research participants and the paywall (`08` §4 fairness).
+  - Problem of the day: free and public (as in Togi)?
+  - Offline entitlement: how long does a subscription stay valid offline (grace period), and how is it verified without a connection?
+  - Payment rails for the market (card, airtime/carrier billing, vouchers at tills, sponsor/school seats) and price point (research anchors in `02` §10).
+  - Research participants and the paywall (`08` §4 fairness).
 
 ### AI explanations (subscribers only) and the "no LLM at runtime" rule
 - **Togi's rule (updated 11 December 2026):** Togi's engine, scheduling, graph and content are rule-based, with no LLM: scheduling, locking, tracing, tagging, marking, questions and the public problem of the day are deterministic. LLMs are allowed only as **offline drafting aids that a person approves**. The one runtime LLM is the opt-in "Explain my mistake" tutor, grounded in the memo, worked solution, graph context and examiner misconceptions, with no personal data sent and every explanation logged. **It is switched on in live Togi** (confirmed by Kaelo, 11 December 2026).
