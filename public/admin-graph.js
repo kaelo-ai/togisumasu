@@ -151,7 +151,7 @@
     for (const [id, g] of S.nodeEls) {
       const n = S.byId.get(id);
       const cls = ['node'];
-      if (n.hidden) cls.push('hiddenk');
+      if (n.hidden) cls.push('hiddenk'); if (n.skill) cls.push('skilln');
       if (inCourse && !inCourse.has(id)) cls.push(offCourse.has(id) ? 'off' : 'dim');
       if (q && (id.toLowerCase().includes(q) || n.name.toLowerCase().includes(q))) cls.push('match');
       if (S.sel === id) cls.push('sel');
