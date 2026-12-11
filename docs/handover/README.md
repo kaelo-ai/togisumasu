@@ -19,7 +19,7 @@ This pack tells AGY everything that was learnt building Togi: where it came from
 ## Decisions recorded after the first version
 
 - **11 December 2026, decided by Kaelo:** (1) "first 20% of a course" is measured in topics, not time; (2) exams (including mock exams) and memos are free, and gap repair may not serve paywalled content; (3) the optional "Explain my mistake" tutor is switched on in live Togi; (4) reviews of free topics stay free forever; (5) past-paper practice inside course quizzes (2012–2021 parts) is free; (6) Key idea cards are free if they fall within the first 20% of the course (shared-card rule is an interpretation, see `09` §2); (7) the exam-style step inside a lesson of a paid topic is free, as an "exam"; (8) the problem of the day is free and public. Recorded in [02 §10](02-market-similar-apps-and-gaps.md), [03 §7](03-how-togi-works.md), [04 §12](04-the-engine.md) and [09 §2](09-dipalo-rebuild-brief-for-agy.md).
-- **Still not decided (11 December 2026):** offline entitlement is **AGY to decide** (delegated by Kaelo); payment rails and price are **still under investigation** (working idea about R59/month, to be checked against cost per user; a pricing and cost study will be added as a new section later); research participants and the paywall are **still open**. See [09 §2](09-dipalo-rebuild-brief-for-agy.md).
+- **Still not decided (11 December 2026):** offline entitlement is **AGY to decide** (delegated by Kaelo); the pricing and cost study is **done** ([10](10-pricing-and-cost-per-user.md)): it recommends keeping R59/month as the headline price with term and annual passes, but the price is **not yet decided by Kaelo** (open decisions in `10` §5.6); research participants and the paywall are **still open**. See [09 §2](09-dipalo-rebuild-brief-for-agy.md).
 
 ## Reading order
 
@@ -34,6 +34,7 @@ This pack tells AGY everything that was learnt building Togi: where it came from
 | 7 | [07-research-and-papers.md](07-research-and-papers.md) | Literature read, Patlisiso's findings, references |
 | 8 | [08-phd-paper-plan.md](08-phd-paper-plan.md) | **Most important.** Eight paper plans, their order, ethics, and the logging Dipalo must build from day one |
 | 9 | [09-dipalo-rebuild-brief-for-agy.md](09-dipalo-rebuild-brief-for-agy.md) | The rebuild plan, audit checklist, requirements, freemium gating, AI explanations, open architecture questions, keep/change/drop, risks |
+| 10 | [10-pricing-and-cost-per-user.md](10-pricing-and-cost-per-user.md) | Pricing and cost-per-user study: Togi's costs today, cost per learner at scale, South African payment rails, benchmarks, verdict on R59/month, open pricing decisions (with the model in `assets/pricing-model.py`) |
 
 ## Where the source material lives
 
