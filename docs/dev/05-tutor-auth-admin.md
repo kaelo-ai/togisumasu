@@ -10,9 +10,21 @@
 
 **Flow.** `GET /api/auth/config` -> `ai: true/false` tells the client whether to show the button. `POST /api/ai/offer` records that the button was shown (per day and topic). `POST /api/ai/explain` (signed in; 6 per minute per user; daily limit; 404 if the tutor is off) builds a context (`tutor-context.js` `buildTutorContext`: course, topic, the learner's standing on the topic and its prerequisites, examiner misconceptions from `skills-review.js`) and calls `ai.complete`. Failures return 502 with a safe message and the worked solution still shows.
 
+**Tutor guard (PR #69).** Before any LLM call, `POST /api/ai/explain` runs `core.explainGuard({prompt, answer, given})` on the prompt and the two answer strings the browser sent. It parses the printed equation and substitutes the reference answer.
+
+- If the reference **satisfies** the equation, or the item is not a single-equation "solve" item (`unknown`), the request goes on to the model as before.
+- If the reference **fails** the equation (`reference-wrong`), the model is **not** called and the daily allowance is not used. The response is `{ flagged: true, text, remaining }`. `text` is "Your answer checks out in the original equation, so the reference answer for this question looks wrong. The question has been flagged for review. Your answer is not counted against you." when the student's answer satisfies the equation; otherwise "The reference answer for this question does not satisfy the equation as printed, so it may contain an error. ..." The client shows it in a "Question flagged" box.
+- If the request carried a bank `questionId`, `flagWrongAnswer` sets that active row to `hidden`, so it is no longer served. The server also writes `[ai-flag] reference answer fails its own equation: question ... topic ... hidden ...` to the log.
+- The event is stored in `ai_explanations` as `status = 'error'`, `error = 'flagged-reference-wrong'` (the column only allows `ok` or `error`; see [02](02-data-model.md)).
+- Marking has already happened in the browser before the button is tapped. The guard changes the explanation, not the mark; the marking fallback in [04](04-engine.md) is what stops a correct student being marked wrong.
+
+**Reviewing flagged or hidden questions.** In Admin -> Questions, filter Status = `hidden` (manual rows the sweep hid, and any row the guard hid, generated or manual). Check the answer against the printed equation, fix it with Edit (or fix the generator, for generated items), then Show. If the answer still fails its equation, the next boot sweep hides a manual row again. A generated row that the sweep set to `deleted` needs no action; seeding replaced it. `node ai.js check` is not needed for any of this.
+
+**Prompt version.** `TUTOR_PROMPT_VERSION` is `tutor-v3-checked` (PR #69; before that `tutor-v2-context`). The prompt now tells the model never to state arithmetic it has not checked and to check the memo answer against the **original** equation as printed, not a rearranged step, and to say the memo looks wrong rather than defend it. When the equation parses and the memo passes, `ai.checkedLine` adds a computed "Checked by the app: ..." line to the message. **Bump the version whenever `TUTOR_SYSTEM` or the context format changes**; `test/ai-log.test.js` asserts the current value.
+
 **Logging and privacy.** Every explanation is stored in `ai_explanations` (question, correct answer, student answer, the context sent, response, tokens, latency, provider/model, prompt version and hash) for the PhD A/B work and the admin "AI explanations" tab (summary, CSV/JSON export). `ai-log.js` redacts the API key from stored errors. Treat that table as personal learner data; do not export it into the repo. If you edit `TUTOR_SYSTEM` or the context format, bump `TUTOR_PROMPT_VERSION` in `ai.js` (a hash also catches forgotten bumps).
 
-**Prompt research:** `docs/research/tutor-prompt-research.md`, `docs/research/phd-kg-aware-ai-explanations.md`. Tests: `test/ai.test.js` (fake OpenAI-compatible provider), `test/ai-log.test.js`, `test/tutor.test.js`.
+**Prompt research:** `docs/research/tutor-prompt-research.md`, `docs/research/phd-kg-aware-ai-explanations.md`. Tests: `test/ai.test.js` (fake OpenAI-compatible provider), `test/ai-log.test.js`, `test/tutor.test.js`, `test/explain-guard.test.js` (the guard end to end with a mocked provider; no live LLM call).
 
 ## Auth, sign-up and email
 

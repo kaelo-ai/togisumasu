@@ -43,6 +43,7 @@ These are Kaelo's standing rules. They exist because the live app holds his real
 - Marking is deterministic from stored keys; memos are the source of truth; 2022+ papers are exam-only; the potd never calls a model; reference material (OpenStax, Siyavula, CK-12, Mind the Gap) is for ideas and structure only. See [03](03-content-pipeline.md).
 - Do not change locking links, FSRS/FIRe constants, skill thresholds or the JIT trigger without a dated decision from Kaelo recorded in `docs/research/`. Say what you changed and why in the PR; do not sneak it into a refactor.
 - Keep zero npm dependencies and no build step unless Kaelo decides otherwise.
+- **Reference answers must satisfy the displayed equation.** Any change to a generator, bank question, answer or worked solution must pass `npm run audit:answers` (exit 0), and the stored bank must pass it too (`--db` on a copy). PR #69 fixed a live case where they did not ([03](03-content-pipeline.md)).
 
 ## Ask first (do not just do)
 

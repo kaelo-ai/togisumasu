@@ -38,3 +38,7 @@
 | **Fly / `fly-deploy`** | Hosting, and the local-only branch used to deploy |
 | **Snapshot (`snap.sh`)** | The read-only before/after hash of Kaelo's live progress used to prove a release changed nothing |
 | **OrbStack** | The Mac's container tool that occupies port 3000 |
+| **Answer audit** | `npm run audit:answers`: checks that reference answers satisfy the equation printed in the prompt |
+| **Boot sweep** | `retireWrongAnswers`: at boot, retires stored questions whose reference answer fails their own equation |
+| **Tutor guard** | The check in `POST /api/ai/explain` that stops the model defending a reference answer that fails the printed equation |
+

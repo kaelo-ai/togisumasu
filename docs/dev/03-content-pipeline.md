@@ -57,6 +57,17 @@ Quizzes (`quiz.js` `assembleQuiz`) only pick practice-pool leaves whose required
 
 `questions.js` keeps generated and imported practice questions in `questions` (+ FTS5 similarity search), seeded `QUESTION_SEED_PER_SKILL` (default 8) per skill. `bank_skill_map` maps bank skills to topics through `SKILL_TOPIC` in `caps.js`; admins can override in Admin -> Skill review. The coarse mapping is known debt (item L6, [backlog](10-backlog.md)). `npm run questions:seed` reseeds (use a throwaway `DATA_DIR`).
 
+### Reference answers must satisfy the displayed equation (PR #69)
+
+On 11 December 2026 the live site showed "Solve: 3x^2 - 17x + 17 = 3" in "Quadratics by factoring" with the reference answer x = 5/3 or 4. That answer solves 3x^2 - 17x + 20 = 0. The correct equation is 3x^2 - 17x + 14 = 0, roots 14/3 and 1. A student who entered 14/3 and 1 was marked "Not quite".
+
+- **Root cause:** the `quad-factor` generator in `public/core.js` (around line 281) built the displayed equation as `poly([cs[0],cs[1],cs[2]-moved])=${moved}`. The right-hand constant was subtracted where it had to be added, so every variant with a non-zero right-hand side showed an equation its roots did not solve. The fix is `cs[2]+moved`.
+- **Equation checking in `public/core.js`:** `equationOf(prompt)` reads the single equation out of a prompt that asks to "solve" (or "find the zeros / x-intercepts"), `systemOf` reads systems of two unknowns, and `auditEquation(q)` substitutes the reference answer (`ok`, `fail` or `skip`; `skip` means "not an equation-solving item"). It covers linear, quadratic, absolute-value (including no-solution items), radical, exponential and log equations, trig equations, zeros and intercepts, hyperbolas and systems, plus multiple-choice keys. Domain-restricted items (intervals, inequalities) are checked only for soundness.
+- **`npm run audit:answers`** (`scripts/audit-answers.js`) draws seeded variants of every generator at every key point (defaults `--draws 200`, `--seed 20261211`; also `--only id,id`, `--json`) and exits 1 if any reference fails. `--db <path>` also audits the stored bank rows and the past-paper memo answers in a SQLite file, opened read-only. **Point it at a copy, never at the live file.** `scripts/` is not in the Docker image, so on the live machine use `core.auditEquation` from `/app/public/core.js` instead.
+- **Boot sweep** (`retireWrongAnswers` in `questions.js`, called from `bank.init`): stored rows outlive a generator fix, so at every boot each active row is audited. A failing generated row becomes `deleted` and seeding replaces it; a failing manual row becomes `hidden` for an admin to fix. Idempotent. It logs nothing.
+- **Marking fallback** (`equationFallback` in `core.check`): only when the stored reference itself fails its displayed equation, a student's `num` or `set` answer is accepted if all its values satisfy the equation and they cover every real root (result `{ok:true, viaEquation:true}`). Items with a correct reference are marked exactly as before. It does not apply to restricted-domain or degree-trig items.
+- **Live check after the PR #69 deploy (v48):** the sweep retired 8 stored `quad-factor` rows, all of which failed the check; the 8 replacements passed. On 12 December 2026 a read-only check of the live bank found 1,120 active rows, 137 of them checkable equation items, 0 failing.
+
 ## Content gotchas
 
 - Everything under `data/` is baked into the Docker image, so a content change is a deploy.

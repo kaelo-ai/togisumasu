@@ -27,7 +27,7 @@ browser (public/*.js, index.html)                     Fly machine (256 MB, jnb)
 
 1. `env.js` loads `.env` without overriding real env vars.
 2. `server.js` opens `DATA_DIR/togisumasu.sqlite`, creates `users`, `sessions`, `progress`, `email_tokens`, `review_log` and guarded `ALTER`s on `users` (idempotent).
-3. `bank.init` / `aiLog.schema` / `bank.seed` (`questions.js`) create the question bank tables and seed `QUESTION_SEED_PER_SKILL` (default 8) generated questions per skill.
+3. `bank.init` / `aiLog.schema` / `bank.seed` (`questions.js`) create the question bank tables and seed `QUESTION_SEED_PER_SKILL` (default 8) generated questions per skill. `bank.init` also runs `retireStaleGenerated` (old generator revisions) and, since PR #69, the **boot sweep** `retireWrongAnswers`: stored questions whose reference answer fails the equation printed in their own prompt are retired (generated rows `deleted`, manual rows `hidden`) before seeding tops the bank up. The sweep is silent; it writes no log line (see [03](03-content-pipeline.md)).
 4. `catalog.init` seeds units, topics, graph nodes, CAPS course (`caps.js`), prerequisite fixes, support links, mastery data (`mastery-data.js`), the NSC import (`nsc.js`), answer keys and memo import (`keys.js`), then applies admin Skill-review overrides.
 5. `server.listen(PORT, '0.0.0.0')`. The log says "Togisumasu listening on ..." and the question-bank size.
 

@@ -37,6 +37,10 @@ A second node type beside topics: **9 skills** (`proof-reasons`, `show-that`, `g
 - Weak skills **steer** which knowledge point a *mastered, unlocked* topic serves in review (every second review: `steerEvery`), which mastered topic mixed review picks, and offer a **skill practice set of 6 questions** (`setSize`). They never pick a topic that is not already mastered and unlocked.
 - Past-paper misses feed both systems independently: trace-down (Key ideas) and skill evidence (skills). Decision J5 (11 Dec 2026): these thresholds stay as starting values until real data exists.
 
+## Answer marking (`public/core.js` `check`)
+
+Generated questions are marked in the browser by `core.check(q, input)` (numeric, sets of roots, multiple choice, fields, expressions, and so on). Since PR #69 it has one safety net: if the stored reference answer contradicts the equation shown in the prompt, a student answer whose values satisfy that equation and cover all its real roots is marked correct. It only fires in that case, so correct items mark as before. Details and the audit that finds such items: [03](03-content-pipeline.md). Marking stays deterministic and never calls a model.
+
 ## Where the engine is shown to the user
 
 Course map and list (`public/index.html` inline script), memory map fills and refills (`memory-map.js`, TOG-39, `docs/research/knowledge-map-design.md`), pace/finish-date estimate (`pace.js`), shelf (`shelf-layout.js`), skills list (learner), admin engine graph (`admin-graph.js`, admins only, see [05](05-tutor-auth-admin.md)).

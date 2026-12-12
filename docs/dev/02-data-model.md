@@ -44,3 +44,10 @@ Backups: on Fly the volume is the only copy (see [deploy](07-deploy-runbook.md) 
 Grep `progress\.` in `public/` for the full list; the client is the authority.
 
 Rules: the server treats the document as opaque apart from the review-log queue. A change that renames or reshapes a field needs a **read-time migration in the client** (defaults for missing fields) because live documents are never rewritten in bulk. The deploy runbook's before/after snapshot (sha256 of this document) exists to prove a release did not alter anyone's progress.
+
+## Question bank statuses and the AI log (after PR #69)
+
+- **`questions.status`** is `active`, `hidden` or `deleted`. Only `active` rows are served (`GET /api/questions/next`). `source` is `generated` or `manual` (admin-added or imported). Admins change status in Admin -> Questions: Hide, Show (hidden -> active), Delete, Restore (deleted -> active).
+- Rows retired by the boot sweep or by the tutor guard stay in the table with their old `status`; nothing is physically removed. To see them: `SELECT id, skill_id, source, status, datetime(updated_at/1000,'unixepoch') FROM questions WHERE status <> 'active' ORDER BY updated_at DESC;` on a **copy** of the database.
+- **`ai_explanations.status`** has `CHECK (status IN ('ok', 'error'))`. SQLite cannot change a CHECK in place, so PR #69 did not add a `flagged` status. A tutor-guard flag is stored as `status = 'error'` with `error = 'flagged-reference-wrong'` and the neutral message in `response_text`. In the admin "AI explanations" tab and exports these rows appear among the errors; filter on the error text to find them: `SELECT * FROM ai_explanations WHERE error = 'flagged-reference-wrong';`
+- The sweep and the guard need no schema change.
