@@ -2,7 +2,7 @@
 
 **No open GitHub issues or pull requests existed on 11 Dec 2026** (checked), and no tracker export was available. This list is assembled from the repo: the "still open" and "not built" sections of `docs/research/`, decisions that deferred work, and the known issues. Priorities are suggestions; Kaelo decides. Togi is now his personal app for testing ideas, so each item says what to test.
 
-**In flight, not in the repo:** a **TOG-45 UI draft** sits uncommitted in the main checkout (branch `fix/tog34-diagram-labels`), touching `public/index.html`, `courses.js/.css`, `exam*.css`, `exam-style-ui.js` and `server.js`. A patch backup is at `/Users/kaelo/projects/_togi/archive/main-checkout-tog45-draft-2026-12-11.patch` (1,459 lines). The TOG-45 redesign itself shipped in PR #56; this is later work. Do not touch it. Ask Kaelo before continuing it.
+**In flight, not in the repo:** a **TOG-45 UI draft** sits uncommitted in the main checkout (branch `fix/tog34-diagram-labels`), touching `public/index.html`, `courses.js/.css`, `exam*.css`, `exam-style-ui.js` and `server.js`. A patch backup is at `/Users/kaelo/projects/_togi/archive/main-checkout-tog45-draft-2026-12-11.patch` (1,459 lines). The TOG-45 redesign itself shipped in PR #56; this is later work. Do not touch it. Ask Kaelo before continuing it. See [12](12-handoff.md) for what the draft touches.
 
 ## A. Small, safe cleanups (a good first PR)
 

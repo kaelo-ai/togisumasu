@@ -35,3 +35,8 @@ Found while writing this handover (11 Dec 2026, `main` at `f5a59bb`). Each has e
 20. The Key-idea telemetry table (`jit_events`) does not exist; experiment arms A to D and unexplained-failure clustering are deferred.
 21. The progress document is one opaque JSON, last-write-wins (`PUT /api/progress` replaces it whole). Two devices signed in at once can overwrite each other.
 22. Password reset and verification use the `APP_BASE_URL` value to build links; a wrong value breaks those emails (see the runbook note about the secret and the `fly.toml` value).
+23. **The boot sweep is silent.** `retireWrongAnswers` retires rows without a log line, so `fly logs` cannot show whether it ran or what it retired. Check read-only in the DB (see [07](07-deploy-runbook.md)). A log line with the count would be a small, safe addition.
+24. **`ai_explanations.status` allows only `ok` and `error`.** Tutor-guard flags are stored as `error` with `error = 'flagged-reference-wrong'`, so they inflate the error count in the admin AI log. A real `flagged` status would need a table rebuild (SQLite cannot alter a CHECK).
+25. **The audit only sees equation-solving items it can parse.** Items it cannot parse are counted as "not an equation-solving item" (`skip`), so a pass does not prove every question type is right. Past-paper memo answers are mostly multi-part and largely skipped (1 checked in a fresh database).
+26. **Rows hidden by the tutor guard stay hidden** until an admin shows them again; nothing reminds anyone. Generated rows hidden this way are not replaced unless the skill drops below its seed count.
+

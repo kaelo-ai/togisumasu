@@ -12,7 +12,7 @@ Live: https://togi.kaelom.xyz (Fly app `togisumasu`, region `jnb`). The repo is 
 
 Node >= 22.5 (`node:sqlite`; the Dockerfile uses `node:22-alpine`), plain `node:http` server, vanilla browser JS with no build step, SQLite on a Fly volume. **Zero npm dependencies**; keep it that way. The mastery engine runs in the browser (`public/*.js`); the server stores one progress JSON per user and serves content.
 
-## Commands (all checked against `main` at `f5a59bb`)
+## Commands (all checked against `main` at `8a1ac2f`, 12 December 2026)
 
 ```bash
 npm test                                   # full suite, about 2 minutes, exits non-zero on any failure
@@ -40,7 +40,7 @@ Rules for running locally: **do not use port 3000** (it is taken by OrbStack on 
 | `email.js`, `env.js` | Resend mailer (logs to console when `RESEND_API_KEY` is blank), `.env` loader |
 | `public/` | The client. `index.html` is a ~218 KB monolith; `mastery.js`, `foundations.js`, `competencies.js` are the engine |
 | `data/nsc/`, `data/exam-style/` | Committed past-paper and memo data, with provenance |
-| `scripts/`, `test/` | Offline tools and the test suite (49 files, all wired into `npm test`) |
+| `scripts/`, `test/` | Offline tools and the test suite (51 files, all wired into `npm test`) |
 | `docs/dev/`, `docs/research/`, `docs/handover/` | This handover, the design notes, the Dipalo pack |
 | `fly.toml`, `Dockerfile`, `.dockerignore` | Fly deploy. `DEPLOY.md`, `Caddyfile`, `docker-compose*.yml`, `backup.sh` are the older self-host path |
 
@@ -53,8 +53,9 @@ Rules for running locally: **do not use port 3000** (it is taken by OrbStack on 
 5. No new npm dependencies. No build step. No migration framework: schema changes must be idempotent (see [data model](docs/dev/02-data-model.md)).
 6. Never print, log or commit secrets. Env var **names** only in docs. Never show university names in the product or docs.
 7. **No force-push. No merge or deploy without Kaelo's explicit OK.** "Merge" means merge **and** deploy. Details: [working rules](docs/dev/08-working-rules.md).
-8. Work in a git worktree off `origin/main`. Never touch `/Users/kaelo/projects/togisumasu` (the main checkout holds uncommitted work). Never `pkill` broadly; stop only processes you started.
+8. **Reference answers must satisfy the displayed equation.** After touching a generator, bank item or worked solution, run `npm run audit:answers` (it must exit 0). Background: [content pipeline](docs/dev/03-content-pipeline.md).
+9. Work in a git worktree off `origin/main`. Never touch `/Users/kaelo/projects/togisumasu` (the main checkout holds uncommitted work). Never `pkill` broadly; stop only processes you started.
 
 ## Where to read next
 
-[`docs/dev/README.md`](docs/dev/README.md) is the index: architecture, data model, content pipeline, engine, tutor/auth/admin, testing and local dev, deploy runbook, working rules, known issues, backlog, glossary.
+[`docs/dev/README.md`](docs/dev/README.md) is the index: architecture, data model, content pipeline, engine, tutor/auth/admin, testing and local dev, deploy runbook, working rules, known issues, backlog, glossary, and the final handoff list ([12](docs/dev/12-handoff.md)); recent changes are in the [changelog](docs/dev/CHANGELOG.md).

@@ -15,6 +15,18 @@
 | Config source of truth | `fly.toml` (`[env]` holds non-secret settings). Secrets are set in Fly and are names-only to you: `fly secrets list --app togisumasu` shows names, never values. Do not set, unset or print secrets without Kaelo's say-so. Names present on 11 Dec 2026: `ADMIN_EMAIL`, `APP_BASE_URL`, `EMAIL_FROM`, `LLM_API_KEY`, `LLM_BASE_URL`, `LLM_MODEL`, `LLM_PROVIDER`, `RESEND_API_KEY`, `RESEND_TEMPLATE_RESET`, `RESEND_TEMPLATE_VERIFY`, `RESEND_TEMPLATE_WELCOME` (so `LLM_MAX_TOKENS`, `LLM_DAILY_LIMIT`, `LLM_TIMEOUT_MS` use the code defaults). `APP_BASE_URL` exists both here and in `fly.toml [env]`; the effective value is whichever Fly applies, so check the live verification link before changing either |
 | Fly CLI | `~/.fly/bin/fly` on the Mac (not on `PATH` in every shell: `export PATH="$HOME/.fly/bin:$PATH"`). **No `gh` on the Mac**: use the GitHub connector (or the web UI) for PRs and merges |
 
+## Current live state (checked 12 December 2026)
+
+| | |
+|---|---|
+| Fly release | **v48** (complete), deployed 11 December 2026 at 17:05 SAST for PR #69. Earlier on 11 December: v47 = PR #68, v46 = PR #66, v45 = PR #67 |
+| `main` | `8a1ac2f` "Fix quadratic-by-factoring sign error; audit and guard reference answers (#69)" |
+| GitHub branches | `main` (`8a1ac2f`) and `fly-deploy` (`5ce9ba1`, stale) only |
+| Deploy checkout | `/Users/kaelo/projects/togisumasu-deploy`, local `fly-deploy`, at `8a1ac2f` |
+| Health | `GET /api/health` returned `{"ok":true}` (HTTP 200) |
+| Snapshots | `/Users/kaelo/projects/togi-merge-snap/` holds `before-NN.json` / `after-NN.json` for 62 and 64 to 69; the pairs for 66, 67, 68 and 69 are identical |
+| Deploy logs | `/Users/kaelo/projects/_togi/ops/deploy-logs/fly-deploy-pr66.log` to `fly-deploy-pr69.log` |
+
 ## The deploy checkout (`togisumasu-deploy`)
 
 `/Users/kaelo/projects/togisumasu-deploy` is a clean checkout of the **local** branch `fly-deploy`. Its only job is to be fast-forwarded to `origin/main` and deployed. **Never push `fly-deploy`** (the remote branch of that name is stale at `5ce9ba1`; the local one shows "ahead 206" and that is expected). Never commit in it. If it is dirty or cannot fast-forward, stop and tell Kaelo.
@@ -61,6 +73,7 @@ diff /Users/kaelo/projects/togi-merge-snap/before-NN.json /Users/kaelo/projects/
 
 - `fly status --app togisumasu` shows the machine `started`, checks passing.
 - `fly logs --app togisumasu --no-tail` has no crash loop; the boot log shows the question-bank line and "AI tutor: ...".
+- The boot sweep (PR #69) **does not log**. To confirm it ran, query the live DB read-only over `fly ssh console` with `node:sqlite` in `readOnly` mode (as `snap.sh` does) and use `core.auditEquation` from `/app/public/core.js`: count rows by `status`, and check that no `active` row fails. After v48 this showed 8 `quad-factor` rows deleted at boot and 0 failing active rows.
 - Open the changed screen on the live site if the change was visible. Do not create test accounts on live unless Kaelo asks, and delete any you create.
 
 ## Rollback
@@ -93,7 +106,7 @@ fly ssh console --app togisumasu -C "node admin.js list"   # the image has root 
 
 ## Before a release, from the PR side
 
-1. `npm test` green in a clean environment ([06](06-testing-and-local-dev.md)); audit and tag checks if the graph or tags moved.
+1. `npm test` green in a clean environment ([06](06-testing-and-local-dev.md)); audit and tag checks if the graph or tags moved; `npm run audit:answers` exits 0 if any generator, bank item or worked solution changed (reference answers must satisfy the displayed equation).
 2. The PR description says whether it touches schema, the engine, `fly.toml` or secrets.
 3. Kaelo has said "merge".
 
